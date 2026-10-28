@@ -112,7 +112,7 @@ const BodySchema = z
       .default({}),
   })
   .refine((body) => body.assetIds.length > 0 || body.kitIds.length > 0, {
-    message: "Scan at least one asset or kit to add.",
+    message: "validation.bookingsAddScannedAssets.scanAtLeastOneAsset",
   });
 
 export async function action({ request }: ActionFunctionArgs) {

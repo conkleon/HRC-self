@@ -19,6 +19,7 @@
 
 import { FileBarChartIcon } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 import { REPORTS_PLAN_TITLE } from "~/modules/reports/plan-copy";
 import { REPORT_CATEGORIES } from "~/modules/reports/registry";
@@ -45,6 +46,7 @@ export function UnlockReportsPage({
   reports,
   isOwner,
 }: UnlockReportsPageProps) {
+  const { t } = useTranslation();
   // Group in the registry's category order, keeping only categories that have
   // a report, so a category with nothing in it never shows an empty heading.
   const groups = (
@@ -73,8 +75,7 @@ export function UnlockReportsPage({
           {REPORTS_PLAN_TITLE}
         </h3>
         <p className="mt-1 text-sm text-gray-600">
-          See how your equipment is used, booked and held, across bookings,
-          assets and custody.
+          {t("reports.unlockReportsPage.seeHowYourEquipmentIs")}
         </p>
       </div>
 
@@ -108,15 +109,15 @@ export function UnlockReportsPage({
       <div className="mt-8 flex flex-col items-center gap-3 border-t border-gray-100 pt-6 text-center">
         {isOwner ? (
           <Button to="/account-details/subscription" variant="primary">
-            Upgrade
+            {t("reports.unlockReportsPage.upgrade")}
           </Button>
         ) : (
           <p className="text-sm font-medium text-gray-700">
-            Ask the workspace owner to upgrade.
+            {t("reports.unlockReportsPage.askTheWorkspaceOwnerTo")}
           </p>
         )}
         <p className="text-xs text-gray-500">
-          Your asset list, filters and counts stay available on every plan.
+          {t("reports.unlockReportsPage.yourAssetListFiltersAnd")}
         </p>
       </div>
     </section>

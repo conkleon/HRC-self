@@ -47,11 +47,15 @@ import { requirePermission } from "~/utils/roles.server";
  * Exported so callers (UI forms, tests) can reuse the same validation.
  */
 export const UpsertModelRequestSchema = z.object({
-  assetModelId: z.string().min(1, "Asset model ID is required"),
+  assetModelId: z
+    .string()
+    .min(1, "validation.bookingsBookingidModelRequests.assetModelIdIsRequired"),
   quantity: z.coerce
     .number()
     .int()
-    .positive("Quantity must be a positive integer"),
+    .positive(
+      "validation.bookingsBookingidModelRequests.quantityMustBeAPositive"
+    ),
 });
 
 /**
@@ -59,7 +63,9 @@ export const UpsertModelRequestSchema = z.object({
  * cancel on the booking.
  */
 export const DeleteModelRequestSchema = z.object({
-  assetModelId: z.string().min(1, "Asset model ID is required"),
+  assetModelId: z
+    .string()
+    .min(1, "validation.bookingsBookingidModelRequests.assetModelIdIsRequired"),
 });
 
 export async function action({ context, request, params }: ActionFunctionArgs) {
@@ -137,12 +143,12 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
       });
 
       sendNotification({
-        title: "Model reservation saved",
-        message: `Reserved ${quantity} unit${
-          quantity === 1 ? "" : "s"
-        } of this model on the booking.`,
+        title: "toasts.bookingsBookingidModelRequests.modelReservationSaved",
+        message:
+          "toasts.bookingsBookingidModelRequests.reservedUnitOfThisModel",
         icon: { name: "success", variant: "success" },
         senderId: userId,
+        values: { count: quantity },
       });
 
       return data(payload({ success: true, request: modelRequest }));
@@ -159,8 +165,10 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
       });
 
       sendNotification({
-        title: "Model reservation cancelled",
-        message: "The model-level reservation was removed from the booking.",
+        title:
+          "toasts.bookingsBookingidModelRequests.modelReservationCancelled",
+        message:
+          "toasts.bookingsBookingidModelRequests.theModelLevelReservationWas",
         icon: { name: "success", variant: "success" },
         senderId: userId,
       });

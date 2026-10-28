@@ -1,5 +1,5 @@
 import { TagUseFor } from "@prisma/client";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   MetaFunction,
   LoaderFunctionArgs,
@@ -262,7 +262,11 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 
 export const handle = {
   name: "bookings.index",
-  breadcrumb: () => <Link to="/bookings">Bookings</Link>,
+  breadcrumb: () => (
+    <Link to="/bookings">
+      <Trans i18nKey="bookings.bookingsIndex.bookings" />
+    </Link>
+  ),
 };
 
 export const shouldRevalidate: ShouldRevalidateFunction = ({
@@ -357,8 +361,8 @@ export default function BookingsIndexPage({
             )
           }
           customEmptyStateContent={{
-            title: "No bookings yet",
-            text: "Bookings let your team reserve assets for specific dates. Create a booking to schedule equipment checkouts and returns.",
+            title: t("bookings.bookingsIndex.noBookingsYet"),
+            text: t("bookings.bookingsIndex.bookingsLetYourTeamReserve"),
             newButtonRoute: "/bookings/new",
             newButtonContent: "Create your first booking",
           }}

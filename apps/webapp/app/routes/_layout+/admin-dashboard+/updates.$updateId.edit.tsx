@@ -1,5 +1,6 @@
 import { UpdateStatus } from "@prisma/client";
 import { DateTime } from "luxon";
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, redirect, useLoaderData } from "react-router";
 import { z } from "zod";
@@ -73,12 +74,20 @@ export const action = async ({
     const payload = parseData(
       formData,
       z.object({
-        title: z.string().min(1, "Title is required"),
-        content: z.string().min(1, "Content is required"),
-        url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+        title: z
+          .string()
+          .min(1, "validation.updatesUpdateidEdit.titleIsRequired"),
+        content: z
+          .string()
+          .min(1, "validation.updatesUpdateidEdit.contentIsRequired"),
+        url: z
+          .string()
+          .url("validation.updatesUpdateidEdit.mustBeAValidUrl")
+          .optional()
+          .or(z.literal("")),
         imageUrl: z
           .string()
-          .url("Must be a valid URL")
+          .url("validation.updatesUpdateidEdit.mustBeAValidUrl")
           .optional()
           .or(z.literal("")),
         publishDate: z.string().transform((str) =>
@@ -106,11 +115,14 @@ export const action = async ({
 };
 
 export default function EditUpdate() {
+  const { t } = useTranslation();
   const { update } = useLoaderData<typeof loader>();
 
   return (
     <Card>
-      <h3 className="mb-6 text-lg font-semibold">Edit Update</h3>
+      <h3 className="mb-6 text-lg font-semibold">
+        {t("admin.updatesUpdateidEdit.editUpdate")}
+      </h3>
       <UpdateForm
         id={update.id}
         title={update.title}

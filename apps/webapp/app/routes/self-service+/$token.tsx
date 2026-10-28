@@ -210,7 +210,10 @@ const ItemActionSchema = z.union([
  */
 const UnitsSchema = z.object({
   units: requiredNumberFromString({ fieldName: "Quantity" }).pipe(
-    z.number().int("Enter a whole number").nonnegative("Enter 0 or more")
+    z
+      .number()
+      .int("validation.token.enterAWholeNumber")
+      .nonnegative("validation.token.enter0OrMore")
   ),
 });
 

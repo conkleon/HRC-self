@@ -175,10 +175,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
         : "";
 
     sendNotification({
-      title: "Assets are no longer in custody",
-      message: `These assets are available again.${skippedNote}`,
+      title: "toasts.assetsBulkReleaseCustody.assetsAreNoLongerIn",
+      message: "toasts.assetsBulkReleaseCustody.theseAssetsAreAvailableAgain",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { skippedNote },
     });
 
     return data(payload({ success: true }));

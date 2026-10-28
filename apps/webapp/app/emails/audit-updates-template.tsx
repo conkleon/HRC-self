@@ -2,10 +2,11 @@ import {
   Button,
   Html,
   Head,
-  render,
   Container,
   Heading,
 } from "@react-email/components";
+import { Trans, useTranslation } from "react-i18next";
+import type { AppLocale } from "~/i18n/config";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { formatDate, type ResolvedFormatPrefs } from "~/utils/date-format";
 import { SERVER_URL } from "~/utils/env";
@@ -13,6 +14,7 @@ import type { UserNameFields } from "~/utils/user";
 import { resolveUserDisplayName } from "~/utils/user";
 import { CustomEmailFooter } from "./components/custom-footer";
 import { LogoForEmail } from "./logo";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
 
 /**
@@ -39,6 +41,8 @@ export interface AuditForEmail {
 }
 
 interface Props {
+  /** The recipient's language; English when omitted. */
+  locale?: AppLocale;
   heading: string;
   audit: AuditForEmail;
   assetCount: number;
@@ -64,7 +68,9 @@ export function AuditUpdatesEmailTemplate({
   completedAt,
   wasOverdue,
 }: Props) {
-  const creatorName = resolveUserDisplayName(audit.createdBy) || "Unknown User";
+  const { t } = useTranslation();
+  const creatorName =
+    resolveUserDisplayName(audit.createdBy) || t("emails.audit.unknownUser");
 
   const dueDateFormatted = audit.dueDate
     ? formatDate(audit.dueDate as Date, prefs, { includeTime: true })
@@ -78,7 +84,7 @@ export function AuditUpdatesEmailTemplate({
   return (
     <Html>
       <Head>
-        <title>{`Audit update from ${getAppName()}`}</title>
+        <title>{t("emails.audit.title", { appName: getAppName() })}</title>
       </Head>
 
       <Container
@@ -99,18 +105,21 @@ export function AuditUpdatesEmailTemplate({
             {heading}
           </Heading>
           <Heading as="h2" style={{ ...styles.h2 }}>
-            {audit.name} | {assetCount} {assetCount === 1 ? "asset" : "assets"}
+            {t("emails.audit.summary", {
+              auditName: audit.name,
+              count: assetCount,
+            })}
           </Heading>
           <p style={{ ...styles.p }}>
             <span style={{ color: "#101828", fontWeight: "600" }}>
-              Created by:
+              {t("emails.audit.createdBy")}:
             </span>{" "}
             {creatorName}
           </p>
           {dueDateFormatted && (
             <p style={{ ...styles.p }}>
               <span style={{ color: "#101828", fontWeight: "600" }}>
-                Due date:
+                {t("emails.audit.dueDate")}:
               </span>{" "}
               {dueDateFormatted}
             </p>
@@ -118,7 +127,7 @@ export function AuditUpdatesEmailTemplate({
           {completedAt && (
             <p style={{ ...styles.p }}>
               <span style={{ color: "#101828", fontWeight: "600" }}>
-                Completed on:
+                {t("emails.audit.completedOn")}:
               </span>{" "}
               {formatDate(completedAt, prefs, { includeTime: true })}
               {wasOverdue && (
@@ -132,7 +141,7 @@ export function AuditUpdatesEmailTemplate({
           {audit.description && (
             <p style={{ ...styles.p }}>
               <span style={{ color: "#101828", fontWeight: "600" }}>
-                Description:
+                {t("emails.audit.description")}:
               </span>{" "}
               {audit.description}
             </p>
@@ -153,7 +162,7 @@ export function AuditUpdatesEmailTemplate({
                 maxWidth: "240px",
               }}
             >
-              View audit in app
+              {t("emails.audit.viewInApp")}
             </Button>
             {receiptUrl && (
               <Button
@@ -167,7 +176,7 @@ export function AuditUpdatesEmailTemplate({
                   maxWidth: "240px",
                 }}
               >
-                Download receipt
+                {t("emails.audit.downloadReceipt")}
               </Button>
             )}
           </div>
@@ -191,13 +200,18 @@ export function AuditUpdatesEmailTemplate({
                 color: "#344054",
               }}
             >
-              This email was sent to you because you are the OWNER or ADMIN of
-              the workspace{" "}
-              <span style={{ color: "#101828", fontWeight: "600" }}>
-                "{audit.organization.name}"
-              </span>
-              . <br /> If you think you weren't supposed to have received this
-              email please contact support.
+              <Trans
+                t={t}
+                i18nKey="emails.footers.admin"
+                values={{ workspace: audit.organization.name }}
+                components={[
+                  <span
+                    key="slot0"
+                    style={{ color: "#101828", fontWeight: "600" }}
+                  />,
+                  <br key="slot1" />,
+                ]}
+              />
             </p>
           ) : (
             <p
@@ -208,9 +222,9 @@ export function AuditUpdatesEmailTemplate({
                 color: "#71717A",
               }}
             >
-              Thanks,
+              {t("emails.common.thanks")}
               <br />
-              {`The ${getAppName()} Team`}
+              {t("emails.common.team", { appName: getAppName() })}
             </p>
           )}
           <p
@@ -231,10 +245,11 @@ export function AuditUpdatesEmailTemplate({
 
 /**
  * The HTML content of an email will be accessed by a server file to send email.
- * We cannot import a TSX component in a server file so we are exporting TSX
- * converted to HTML string using render function by react-email.
+ * We cannot import a TSX component in a server file, so this renders the
+ * template to an HTML string in the recipient's `locale`.
  */
 export const auditUpdatesTemplateString = ({
+  locale,
   audit,
   heading,
   prefs,
@@ -244,7 +259,7 @@ export const auditUpdatesTemplateString = ({
   completedAt,
   wasOverdue,
 }: Props) =>
-  render(
+  renderEmail(
     <AuditUpdatesEmailTemplate
       audit={audit}
       heading={heading}
@@ -254,5 +269,6 @@ export const auditUpdatesTemplateString = ({
       isAdminEmail={isAdminEmail}
       completedAt={completedAt}
       wasOverdue={wasOverdue}
-    />
+    />,
+    locale
   );

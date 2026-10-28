@@ -123,8 +123,8 @@ export async function action({ params, request, context }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Location updated",
-      message: "Your kit's location has been updated successfully",
+      title: "toasts.kitsKitidAssetsUpdateLocation.locationUpdated",
+      message: "toasts.kitsKitidAssetsUpdateLocation.yourKitsLocationHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });

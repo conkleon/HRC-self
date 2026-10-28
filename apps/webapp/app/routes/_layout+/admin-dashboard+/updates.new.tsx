@@ -1,5 +1,6 @@
 import { UpdateStatus } from "@prisma/client";
 import { DateTime } from "luxon";
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
 import { z } from "zod";
@@ -54,12 +55,16 @@ export const action = async ({ context, request }: ActionFunctionArgs) => {
     const payload = parseData(
       formData,
       z.object({
-        title: z.string().min(1, "Title is required"),
-        content: z.string().min(1, "Content is required"),
-        url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+        title: z.string().min(1, "validation.updatesNew.titleIsRequired"),
+        content: z.string().min(1, "validation.updatesNew.contentIsRequired"),
+        url: z
+          .string()
+          .url("validation.updatesNew.mustBeAValidUrl")
+          .optional()
+          .or(z.literal("")),
         imageUrl: z
           .string()
-          .url("Must be a valid URL")
+          .url("validation.updatesNew.mustBeAValidUrl")
           .optional()
           .or(z.literal("")),
         publishDate: z.string().transform((str) =>
@@ -87,9 +92,12 @@ export const action = async ({ context, request }: ActionFunctionArgs) => {
 };
 
 export default function NewUpdate() {
+  const { t } = useTranslation();
   return (
     <Card>
-      <h3 className="mb-6 text-lg font-semibold">Create New Update</h3>
+      <h3 className="mb-6 text-lg font-semibold">
+        {t("admin.updatesNew.createNewUpdate")}
+      </h3>
       <UpdateForm />
     </Card>
   );

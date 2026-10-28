@@ -14,8 +14,10 @@ import type { Dispatch, KeyboardEvent } from "react";
 import { Fragment, useId, useRef, useState } from "react";
 import { CrossCircledIcon } from "@radix-ui/react-icons";
 import { Reorder, useDragControls } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { useAutoFocus } from "~/hooks/use-auto-focus";
 import { useKeyboardReorder } from "~/hooks/use-keyboard-reorder";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import type {
   OptionListAction,
   OptionListState,
@@ -111,6 +113,7 @@ function OptionBuilder({
   optionName,
   renameName,
 }: Props) {
+  const { t } = useTranslation();
   const [entry, setEntry] = useState("");
   const [entryError, setEntryError] = useState("");
   const [pendingRemovalKey, setPendingRemovalKey] = useState<string | null>(
@@ -167,9 +170,9 @@ function OptionBuilder({
     <div className="container flex-1 grow rounded border px-6 py-4 text-[14px] text-gray-600">
       <Input
         onChange={({ target }) => setEntry(target.value)}
-        label="New option"
+        label={t("shared.optionBuilder.newOption")}
         value={entry}
-        placeholder="Type an option here and press enter"
+        placeholder={t("shared.optionBuilder.typeAnOptionHereAnd")}
         className="w-full"
         error={entryError}
         hideLabel
@@ -179,7 +182,7 @@ function OptionBuilder({
       {rows.length > 1 ? (
         <div className="mt-3 flex items-center justify-between gap-2">
           <p className="text-xs text-gray-500">
-            Drag a handle, or focus it and press Alt+↑↓, to reorder
+            {t("shared.optionBuilder.dragAHandleOrFocus")}
           </p>
           <div className="flex shrink-0 items-center gap-2">
             {beforeSort ? (
@@ -189,7 +192,7 @@ function OptionBuilder({
                 size="xs"
                 onClick={() => dispatch({ type: "undoSort" })}
               >
-                Undo sort
+                {t("shared.optionBuilder.undoSort")}
               </Button>
             ) : null}
             <Button
@@ -199,7 +202,7 @@ function OptionBuilder({
               disabled={isSorted}
               onClick={() => dispatch({ type: "sort" })}
             >
-              Sort A-Z
+              {t("shared.optionBuilder.sortAZ")}
             </Button>
           </div>
         </div>
@@ -210,12 +213,11 @@ function OptionBuilder({
           <div>
             <p className="font-medium">
               {duplicateCount === 1
-                ? "1 option is a duplicate of another"
+                ? t("shared.optionBuilder.text1OptionIsADuplicate")
                 : `${duplicateCount} options are duplicates of others`}
             </p>
             <p className="text-xs">
-              They differ only in capital letters or spaces. Merging keeps the
-              first spelling, and their assets move to it when you save.
+              {t("shared.optionBuilder.theyDifferOnlyInCapital")}
             </p>
           </div>
           <Button
@@ -225,14 +227,13 @@ function OptionBuilder({
             className="shrink-0"
             onClick={() => dispatch({ type: "mergeDuplicates" })}
           >
-            Merge duplicates
+            {t("shared.optionBuilder.mergeDuplicates")}
           </Button>
         </div>
       ) : null}
 
       <p id={instructionsId} className="sr-only">
-        Focus a drag handle and press Alt plus arrow up or arrow down to move
-        the option.
+        {t("shared.optionBuilder.focusADragHandleAnd")}
       </p>
       <div
         role="status"
@@ -247,7 +248,7 @@ function OptionBuilder({
         values={rows}
         onReorder={reorder}
         as="ul"
-        aria-label="Options"
+        aria-label={t("shared.optionBuilder.options")}
       >
         {rows.map((row, index) => (
           <OptionListItem
@@ -293,7 +294,9 @@ function OptionBuilder({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                Remove "{pendingRemoval.value}"?
+                {t("shared.optionBuilder.remove", {
+                  value: pendingRemoval.value,
+                })}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 It is used on{" "}
@@ -306,7 +309,7 @@ function OptionBuilder({
             <AlertDialogFooter>
               <AlertDialogCancel asChild>
                 <Button type="button" variant="secondary">
-                  Cancel
+                  {t("shared.optionBuilder.cancel")}
                 </Button>
               </AlertDialogCancel>
               <Button
@@ -317,7 +320,7 @@ function OptionBuilder({
                   setPendingRemovalKey(null);
                 }}
               >
-                Remove option
+                {t("shared.optionBuilder.removeOption")}
               </Button>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -347,6 +350,7 @@ function OptionListItem({
   onRename: (value: string) => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   const dragControls = useDragControls();
   const [isEditing, setIsEditing] = useState(false);
   const nameRef = useRef<HTMLButtonElement>(null);
@@ -371,10 +375,10 @@ function OptionListItem({
         onPointerDown={(event) => dragControls.start(event)}
         onKeyDown={onHandleKeyDown}
         className="flex cursor-grab touch-none items-center p-1 text-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label={`Reorder ${label}`}
+        aria-label={t("shared.optionBuilder.reorder", { label })}
         aria-describedby={instructionsId}
         aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-        title="Drag to reorder or use Alt+Arrow keys"
+        title={t("shared.optionBuilder.dragToReorderOrUse")}
       >
         <span className="block h-3 w-2">
           <HandleIcon />
@@ -385,7 +389,7 @@ function OptionListItem({
         {isEditing ? (
           <OptionRenameInput
             initialValue={row.value}
-            label={`Rename ${label}`}
+            label={t("shared.optionBuilder.rename", { label })}
             resolve={resolveRename}
             onRename={onRename}
             onDone={stopEditing}
@@ -396,8 +400,8 @@ function OptionListItem({
             type="button"
             onClick={() => setIsEditing(true)}
             className="group flex max-w-full items-center gap-2 rounded text-left text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label={`Rename ${label}`}
-            title="Click to rename"
+            aria-label={t("shared.optionBuilder.rename", { label })}
+            title={t("shared.optionBuilder.clickToRename")}
           >
             <span
               className={
@@ -411,7 +415,7 @@ function OptionListItem({
         )}
         {usage && usage.assets > 0 ? (
           <p className="text-xs text-gray-500">
-            Used on {assetCount(usage.assets)}
+            {t("shared.optionBuilder.usedOn")} {assetCount(usage.assets)}
             {usage.updating > 0
               ? `. ${usage.updating} will be updated on save`
               : ""}
@@ -423,7 +427,7 @@ function OptionListItem({
         type="button"
         onClick={onRemove}
         className="rounded text-gray-500 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label={`Remove ${label}`}
+        aria-label={t("shared.optionBuilder.remove2", { label })}
       >
         <CrossCircledIcon className="size-6" />
       </button>
@@ -448,6 +452,7 @@ function OptionRenameInput({
   onRename: (value: string) => void;
   onDone: (restoreFocus: boolean) => void;
 }) {
+  const translateError = useTranslateMessage();
   const inputRef = useAutoFocus<HTMLInputElement>();
   const [draft, setDraft] = useState(initialValue);
   const [error, setError] = useState("");
@@ -500,7 +505,7 @@ function OptionRenameInput({
       />
       {error ? (
         <p id={errorId} className="text-sm text-error-500">
-          {error}
+          {translateError(error)}
         </p>
       ) : null}
     </div>

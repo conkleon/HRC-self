@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData } from "react-router";
 import { z } from "zod";
@@ -116,6 +117,7 @@ export const action = async ({
 };
 
 export default function AdminOrgQrCodes() {
+  const { t } = useTranslation();
   const { organization } = useLoaderData<typeof loader>();
   const codes = organization?.qrCodes.sort((a, b) => {
     const aHasKitId = a.kitId !== null;
@@ -150,10 +152,12 @@ export default function AdminOrgQrCodes() {
     <>
       <div className="flex justify-between">
         <div className="flex items-end gap-3">
-          <h2>QR Codes</h2>
+          <h2>{t("admin.orgOrganizationidQrCodes.qrCodes")}</h2>
           <span>
-            {organization?.qrCodes.length} total codes ({unlinkedCodes.length}{" "}
-            unlinked)
+            {t("admin.orgOrganizationidQrCodes.totalCodesUnlinked", {
+              qrCodesCount: organization?.qrCodes.length,
+              unlinkedCodesCount: unlinkedCodes.length,
+            })}
           </span>
         </div>
         <div className="flex flex-col justify-end gap-3">
@@ -175,7 +179,7 @@ export default function AdminOrgQrCodes() {
               name="intent"
               value="createOrphans"
             >
-              Generate Unlinked QR codes
+              {t("admin.orgOrganizationidQrCodes.generateUnlinkedQrCodes")}
             </Button>
           </Form>
           <div className="flex justify-end gap-3">
@@ -187,7 +191,7 @@ export default function AdminOrgQrCodes() {
               className="whitespace-nowrap"
               variant="secondary"
             >
-              Print unlinked codes
+              {t("admin.orgOrganizationidQrCodes.printUnlinkedCodes")}
             </Button>
             <Button
               to={`/api/${organization.id}/qr-codes.zip?${new URLSearchParams({
@@ -197,7 +201,7 @@ export default function AdminOrgQrCodes() {
               className="whitespace-nowrap"
               variant="secondary"
             >
-              Print linked codes
+              {t("admin.orgOrganizationidQrCodes.printLinkedCodes")}
             </Button>
           </div>
         </div>
@@ -207,16 +211,16 @@ export default function AdminOrgQrCodes() {
           <thead className="bg-gray-100">
             <tr className="font-semibold">
               <th className="border-b p-4 text-left text-gray-600 md:px-6">
-                QR code id
+                {t("admin.orgOrganizationidQrCodes.qrCodeId")}
               </th>
               <th className="border-b p-4 text-left text-gray-600 md:px-6">
-                Asset
+                {t("admin.orgOrganizationidQrCodes.asset")}
               </th>
               <th className="border-b p-4 text-left text-gray-600 md:px-6">
-                Kit
+                {t("admin.orgOrganizationidQrCodes.kit")}
               </th>
               <th className="border-b p-4 text-left text-gray-600 md:px-6">
-                Created At
+                {t("admin.orgOrganizationidQrCodes.createdAt")}
               </th>
             </tr>
           </thead>

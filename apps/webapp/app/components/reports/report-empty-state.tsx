@@ -8,6 +8,7 @@
  * @see {@link file://../../components/dashboard/empty-state.tsx}
  */
 
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 import { tw } from "~/utils/tw";
 
@@ -66,6 +67,7 @@ export function ReportEmptyState({
   onClearFilters,
   className,
 }: ReportEmptyStateProps) {
+  const { t } = useTranslation();
   const content = CONTENT[reason];
 
   return (
@@ -98,12 +100,12 @@ export function ReportEmptyState({
         <div className="flex items-center gap-3">
           {ctaTo && (
             <Button to={ctaTo} variant="primary">
-              {ctaLabel || "Get started"}
+              {ctaLabel || t("reports.reportEmptyState.getStarted")}
             </Button>
           )}
           {onClearFilters && (
             <Button type="button" variant="secondary" onClick={onClearFilters}>
-              Clear filters
+              {t("reports.reportEmptyState.clearFilters")}
             </Button>
           )}
         </div>

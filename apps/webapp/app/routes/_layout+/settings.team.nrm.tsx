@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type {
   MetaFunction,
   LoaderFunctionArgs,
@@ -161,6 +162,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
  * performs. The routes behind them keep their own gates.
  */
 export default function NrmSettings() {
+  const { t } = useTranslation();
   const { canImportNRM } = useLoaderData<typeof loader>();
   const roles = useOrganizationRoles();
   const can = (action: PermissionAction) =>
@@ -183,8 +185,7 @@ export default function NrmSettings() {
   return (
     <div>
       <p className="mb-6 text-xs text-gray-600">
-        Non-registered members can be given custody of an asset. If you want
-        them to get reminders, invite them via email.
+        {t("settings.settingsTeamNrm.nonRegisteredMembersCanBe")}
       </p>
 
       <ListContentWrapper>
@@ -201,7 +202,9 @@ export default function NrmSettings() {
                 to="add-member"
                 className="mt-2 w-full md:mt-0 md:w-max"
               >
-                <span className=" whitespace-nowrap">Add NRM</span>
+                <span className=" whitespace-nowrap">
+                  {t("settings.settingsTeamNrm.addNrm")}
+                </span>
               </Button>
             ) : null}
           </div>
@@ -215,8 +218,8 @@ export default function NrmSettings() {
           ItemComponent={TeamMemberRow}
           extraItemComponentProps={rowPermissions}
           customEmptyStateContent={{
-            title: "No non-registered members yet",
-            text: "Non-registered members are name-only records for assigning custody. They can't log in.",
+            title: t("settings.settingsTeamNrm.noNonRegisteredMembersYet"),
+            text: t("settings.settingsTeamNrm.nonRegisteredMembersAreName"),
             newButtonRoute: "add-member",
             newButtonContent: "Add NRM",
           }}
@@ -224,9 +227,9 @@ export default function NrmSettings() {
           headerChildren={
             <>
               <Th>ID</Th>
-              <Th>Name</Th>
-              <Th>Custodies</Th>
-              <Th>Actions</Th>
+              <Th>{t("settings.settingsTeamNrm.name")}</Th>
+              <Th>{t("settings.settingsTeamNrm.custodies")}</Th>
+              <Th>{t("settings.settingsTeamNrm.actions")}</Th>
             </>
           }
         />

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Location } from "@prisma/client";
 import { MapIcon, PencilIcon, QrCodeIcon, Trash2Icon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useOrganizationRoles } from "~/hooks/use-organization-roles";
 import {
   PermissionAction,
@@ -23,6 +24,7 @@ export default function LocationQuickActions({
   style,
   location,
 }: LocationQuickActionsProps) {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
 
   const canUpdate = userHasPermission({
@@ -51,8 +53,8 @@ export default function LocationQuickActions({
           variant="secondary"
           className="p-2"
           to={`/locations/${location.id}/edit`}
-          aria-label="Edit location"
-          tooltip="Edit location"
+          aria-label={t("locations.locationQuickActions.editLocation")}
+          tooltip={t("locations.locationQuickActions.editLocation")}
         >
           <PencilIcon className="size-4" />
         </Button>
@@ -64,8 +66,8 @@ export default function LocationQuickActions({
           variant="secondary"
           className="p-2"
           to={`/locations/${location.id}/assets/manage-assets`}
-          aria-label="Manage location assets"
-          tooltip="Manage location assets"
+          aria-label={t("locations.locationQuickActions.manageLocationAssets")}
+          tooltip={t("locations.locationQuickActions.manageLocationAssets")}
         >
           <MapIcon className="size-4" />
         </Button>
@@ -77,8 +79,8 @@ export default function LocationQuickActions({
           variant="secondary"
           className="p-2"
           to={`/locations/${location.id}/scan-assets-kits`}
-          aria-label="Scan assets or kits"
-          tooltip="Scan assets or kits"
+          aria-label={t("locations.locationQuickActions.scanAssetsOrKits")}
+          tooltip={t("locations.locationQuickActions.scanAssetsOrKits")}
         >
           <QrCodeIcon className="size-4" />
         </Button>
@@ -96,8 +98,8 @@ export default function LocationQuickActions({
               size="sm"
               variant="secondary"
               className="p-2"
-              aria-label="Delete location"
-              tooltip="Delete location"
+              aria-label={t("locations.locationQuickActions.deleteLocation")}
+              tooltip={t("locations.locationQuickActions.deleteLocation")}
             >
               <Trash2Icon className="size-4" />
             </Button>

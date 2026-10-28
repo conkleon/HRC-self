@@ -1,4 +1,5 @@
 import { TagUseFor } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, redirect, useActionData, useLoaderData } from "react-router";
 import { useZorm } from "react-zorm";
@@ -27,7 +28,7 @@ import { requirePermission } from "~/utils/roles.server";
 import { zodFieldIsRequired } from "~/utils/zod";
 
 export const NewTagFormSchema = z.object({
-  name: z.string().min(3, "Name is required"),
+  name: z.string().min(3, "validation.tagsNew.nameIsRequired"),
   description: z.string(),
   color: z
     .string()
@@ -100,8 +101,8 @@ export async function action({ context, request }: LoaderFunctionArgs) {
     });
 
     sendNotification({
-      title: "Tag created",
-      message: "Your tag has been created successfully",
+      title: "toasts.tagsNew.tagCreated",
+      message: "toasts.tagsNew.yourTagHasBeenCreated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });
@@ -114,6 +115,7 @@ export async function action({ context, request }: LoaderFunctionArgs) {
 }
 
 export default function NewTag() {
+  const { t } = useTranslation();
   // Focus the Name input on mount of the new-tag page.
   const nameInputRef = useAutoFocus<HTMLInputElement>();
   const zo = useZorm("NewQuestionWizardScreen", NewTagFormSchema);
@@ -133,8 +135,8 @@ export default function NewTag() {
           <div className="gap-3 lg:flex lg:items-end">
             <Input
               ref={nameInputRef}
-              label="Name"
-              placeholder="Tag name"
+              label={t("catalog.tagsNew.name")}
+              placeholder={t("catalog.tagsNew.tagName")}
               className="mb-4 lg:mb-0 lg:max-w-[180px]"
               name={zo.fields.name()}
               disabled={disabled}
@@ -143,8 +145,8 @@ export default function NewTag() {
               required={zodFieldIsRequired(NewTagFormSchema.shape.name)}
             />
             <Input
-              label="Description"
-              placeholder="Description (optional)"
+              label={t("catalog.tagsNew.description")}
+              placeholder={t("catalog.tagsNew.descriptionOptional")}
               name={zo.fields.description()}
               disabled={disabled}
               data-test-id="tagDescription"
@@ -166,10 +168,10 @@ export default function NewTag() {
               items={tagUseFor}
               labelKey="label"
               valueKey="value"
-              label="Use for"
-              placeholder="Select use for"
+              label={t("catalog.tagsNew.useFor")}
+              placeholder={t("catalog.tagsNew.selectUseFor")}
               tooltip={{
-                title: "Use for",
+                title: t("catalog.tagsNew.useFor"),
                 content:
                   "When no specific entry is selected, this tag will be available for all entries.",
               }}
@@ -183,10 +185,10 @@ export default function NewTag() {
               size="sm"
               disabled={disabled}
             >
-              Cancel
+              {t("catalog.tagsNew.cancel")}
             </Button>
             <Button type="submit" size="sm" disabled={disabled}>
-              Create
+              {t("catalog.tagsNew.create")}
             </Button>
           </div>
         </div>

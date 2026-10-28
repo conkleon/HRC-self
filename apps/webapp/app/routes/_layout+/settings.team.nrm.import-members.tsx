@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { parseFormData } from "@remix-run/form-data-parser";
+import { Trans, useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher } from "react-router";
 import Input from "~/components/forms/input";
@@ -105,6 +106,7 @@ export function links() {
 }
 
 export default function ImportNRMs() {
+  const { t } = useTranslation();
   return (
     <>
       <div className="modal-content-wrapper">
@@ -112,19 +114,28 @@ export default function ImportNRMs() {
           <UserIcon />
         </div>
         <div className="mb-5">
-          <h4>Import team members</h4>
+          <h4>
+            {t("settings.settingsTeamNrmImportMembers.importTeamMembers")}
+          </h4>
           <p>
-            Team members just have 1 field and that is a name field. Importing
-            team members just requires you to upload a txt file with member
-            names separated by comas.
+            {t("settings.settingsTeamNrmImportMembers.teamMembersJustHave1")}
             <br />
             <ul className="list-inside list-disc pl-4">
-              <li>Names which are already in the system will be ignored.</li>
-              <li>Duplicates will be skipped.</li>
+              <li>
+                {t(
+                  "settings.settingsTeamNrmImportMembers.namesWhichAreAlreadyIn"
+                )}
+              </li>
+              <li>
+                {t(
+                  "settings.settingsTeamNrmImportMembers.duplicatesWillBeSkipped"
+                )}
+              </li>
             </ul>
             <WarningBox className="my-2">
-              Import is final and cannot be reverted. If you want to later edit
-              team members, you can do so from the Team settings page.
+              {t(
+                "settings.settingsTeamNrmImportMembers.importIsFinalAndCannot"
+              )}
             </WarningBox>
           </p>
         </div>
@@ -135,6 +146,7 @@ export default function ImportNRMs() {
 }
 
 function ImportForm() {
+  const { t } = useTranslation();
   const [agreed, setAgreed] = useState<"I AGREE" | "">("");
   const formRef = useRef<HTMLFormElement>(null);
   const fetcher = useFetcher<typeof action>();
@@ -163,7 +175,7 @@ function ImportForm() {
       <Input
         type="file"
         name="file"
-        label="Select a txt file"
+        label={t("settings.settingsTeamNrmImportMembers.selectATxtFile")}
         required
         onChange={handleFileSelect}
         accept=".txt"
@@ -173,33 +185,42 @@ function ImportForm() {
         <AlertDialogTrigger asChild>
           <Button
             type="button"
-            title={"Confirm NRM import"}
+            title={t("settings.settingsTeamNrmImportMembers.confirmNrmImport")}
             disabled={!selectedFile}
             className="mt-4 w-full"
           >
-            Confirm Non-registered members import
+            {t(
+              "settings.settingsTeamNrmImportMembers.confirmNonRegisteredMembersImport"
+            )}
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Confirm Non-registered members import
+              {t(
+                "settings.settingsTeamNrmImportMembers.confirmNonRegisteredMembersImport"
+              )}
             </AlertDialogTitle>
             {!isSuccessful ? (
               <>
                 <AlertDialogDescription>
-                  You need to type: <b>"I AGREE"</b> in the field below to
-                  accept the import. By doing this you agree that you have read
-                  the requirements and you understand the limitations and
-                  consequences of using this feature.
+                  <Trans
+                    t={t}
+                    i18nKey="settings.settingsTeamNrmImportMembers.youNeedToType0"
+                    components={[<b key="slot0" />]}
+                  />
                 </AlertDialogDescription>
                 <Input
                   type="text"
-                  label={"Confirmation"}
+                  label={t(
+                    "settings.settingsTeamNrmImportMembers.confirmation"
+                  )}
                   name="agree"
                   value={agreed}
                   onChange={(e) => setAgreed(e.target.value as any)}
-                  placeholder="I AGREE"
+                  placeholder={t(
+                    "settings.settingsTeamNrmImportMembers.iAgree2"
+                  )}
                   pattern="^I AGREE$" // We use a regex to make sure the user types the exact string
                   required
                 />
@@ -210,29 +231,36 @@ function ImportForm() {
             <div>
               <b className="text-red-500">{data.error.message}</b>
               <p>
-                Please fix your txt file and try again. If the issue persists,
-                don't hesitate to get in touch with us.
+                {t(
+                  "settings.settingsTeamNrmImportMembers.pleaseFixYourTxtFile"
+                )}
               </p>
             </div>
           ) : null}
 
           {isSuccessful ? (
             <div>
-              <b className="text-green-500">Success!</b>
-              <p>Your Non-registered members have been imported.</p>
+              <b className="text-green-500">
+                {t("settings.settingsTeamNrmImportMembers.success")}
+              </b>
+              <p>
+                {t(
+                  "settings.settingsTeamNrmImportMembers.yourNonRegisteredMembersHave"
+                )}
+              </p>
             </div>
           ) : null}
 
           <AlertDialogFooter>
             {isSuccessful ? (
               <Button to="/settings/team/nrm" variant="secondary">
-                Close
+                {t("settings.settingsTeamNrmImportMembers.close")}
               </Button>
             ) : (
               <>
                 <AlertDialogCancel asChild>
                   <Button type="button" variant="secondary">
-                    Cancel
+                    {t("settings.settingsTeamNrmImportMembers.cancel")}
                   </Button>
                 </AlertDialogCancel>
                 <Button
@@ -243,7 +271,9 @@ function ImportForm() {
                   }}
                   disabled={disabled}
                 >
-                  {isFormProcessing(fetcher.state) ? "Importing..." : "Import"}
+                  {isFormProcessing(fetcher.state)
+                    ? "Importing..."
+                    : t("settings.settingsTeamNrmImportMembers.import")}
                 </Button>
               </>
             )}

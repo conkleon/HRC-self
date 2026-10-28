@@ -1,4 +1,5 @@
 import type { Tag } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -146,8 +147,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     await deleteTag({ id, organizationId });
 
     sendNotification({
-      title: "Tag deleted",
-      message: "Your tag has been deleted successfully",
+      title: "toasts.tags.tagDeleted",
+      message: "toasts.tags.yourTagHasBeenDeleted",
       icon: { name: "trash", variant: "error" },
       senderId: userId,
     });
@@ -160,11 +161,16 @@ export async function action({ context, request }: ActionFunctionArgs) {
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/tags">Tags</Link>,
+  breadcrumb: () => (
+    <Link to="/tags">
+      <Trans i18nKey="catalog.tags.tags" />
+    </Link>
+  ),
 };
 export const ErrorBoundary = () => <ErrorContent />;
 
 export default function CategoriesPage() {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
   // The bulk menu offers Delete only.
   const showBulkActions = userHasPermission({
@@ -179,10 +185,10 @@ export default function CategoriesPage() {
         <Button
           to="new"
           role="link"
-          aria-label={`new tag`}
+          aria-label={t("catalog.tags.newTag2")}
           data-test-id="createNewTag"
         >
-          New tag
+          {t("catalog.tags.newTag")}
         </Button>
       </Header>
       <ListContentWrapper>
@@ -195,17 +201,17 @@ export default function CategoriesPage() {
         <List
           bulkActions={showBulkActions ? <BulkActionsDropdown /> : undefined}
           customEmptyStateContent={{
-            title: "No tags yet",
-            text: "Tags let you label assets with flexible keywords. Create tags to add custom metadata to your inventory.",
+            title: t("catalog.tags.noTagsYet"),
+            text: t("catalog.tags.tagsLetYouLabelAssets"),
             newButtonRoute: "/tags/new",
             newButtonContent: "Create your first tag",
           }}
           ItemComponent={TagItem}
           headerChildren={
             <>
-              <Th>Description</Th>
-              <Th>Use for</Th>
-              <Th>Actions</Th>
+              <Th>{t("catalog.tags.description")}</Th>
+              <Th>{t("catalog.tags.useFor")}</Th>
+              <Th>{t("catalog.tags.actions")}</Th>
             </>
           }
         />
@@ -218,36 +224,42 @@ const TagItem = ({
   item,
 }: {
   item: Pick<Tag, "id" | "description" | "name" | "useFor" | "color">;
-}) => (
-  <>
-    <Td className="w-1/4 text-left" title={`Tag: ${item.name}`}>
-      <TagBadge color={item.color ?? undefined} withDot={false}>
-        {item.name}
-      </TagBadge>
-    </Td>
-    <Td className="max-w-62 md:w-3/4">
-      {item.description ? (
-        <LineBreakText
-          className="md:w-3/4"
-          text={item.description}
-          numberOfLines={3}
-          charactersPerLine={60}
-        />
-      ) : null}
-    </Td>
-    <Td>
-      <div className="flex min-w-32 items-center gap-2">
-        {item.useFor && item.useFor.length > 0 ? (
-          item.useFor.map((useFor) => (
-            <GrayBadge key={useFor}>{formatEnum(useFor)}</GrayBadge>
-          ))
-        ) : (
-          <GrayBadge>All</GrayBadge>
-        )}
-      </div>
-    </Td>
-    <Td className="text-left">
-      <TagQuickActions tag={item} />
-    </Td>
-  </>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Td
+        className="w-1/4 text-left"
+        title={t("catalog.tags.tag", { name: item.name })}
+      >
+        <TagBadge color={item.color ?? undefined} withDot={false}>
+          {item.name}
+        </TagBadge>
+      </Td>
+      <Td className="max-w-62 md:w-3/4">
+        {item.description ? (
+          <LineBreakText
+            className="md:w-3/4"
+            text={item.description}
+            numberOfLines={3}
+            charactersPerLine={60}
+          />
+        ) : null}
+      </Td>
+      <Td>
+        <div className="flex min-w-32 items-center gap-2">
+          {item.useFor && item.useFor.length > 0 ? (
+            item.useFor.map((useFor) => (
+              <GrayBadge key={useFor}>{formatEnum(useFor)}</GrayBadge>
+            ))
+          ) : (
+            <GrayBadge>{t("catalog.tags.all")}</GrayBadge>
+          )}
+        </div>
+      </Td>
+      <Td className="text-left">
+        <TagQuickActions tag={item} />
+      </Td>
+    </>
+  );
+};

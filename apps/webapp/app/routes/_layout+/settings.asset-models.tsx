@@ -9,6 +9,7 @@
  * @see {@link file://./settings.asset-models.new.tsx} Create route
  * @see {@link file://./settings.asset-models.$assetModelId_.edit.tsx} Edit route
  */
+import { Trans } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, Link, Outlet } from "react-router";
 import { z } from "zod";
@@ -89,8 +90,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
       });
 
       sendNotification({
-        title: "Asset models deleted",
-        message: "Selected asset models have been deleted successfully",
+        title: "toasts.settingsAssetModels.assetModelsDeleted",
+        message: "toasts.settingsAssetModels.selectedAssetModelsHaveBeen",
         icon: { name: "trash", variant: "error" },
         senderId: userId,
       });
@@ -117,8 +118,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     await deleteAssetModel({ id, organizationId, userId });
 
     sendNotification({
-      title: "Asset model deleted",
-      message: "Your asset model has been deleted successfully",
+      title: "toasts.settingsAssetModels.assetModelDeleted",
+      message: "toasts.settingsAssetModels.yourAssetModelHasBeen",
       icon: { name: "trash", variant: "error" },
       senderId: userId,
     });
@@ -131,7 +132,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/settings/asset-models">Asset Models</Link>,
+  breadcrumb: () => (
+    <Link to="/settings/asset-models">
+      <Trans i18nKey="settings.settingsAssetModels.assetModels" />
+    </Link>
+  ),
 };
 
 export default function AssetModelsLayout() {

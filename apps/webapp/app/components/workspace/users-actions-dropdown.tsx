@@ -11,6 +11,7 @@
  */
 import { useState, type ReactNode } from "react";
 import type { InviteStatuses, OrganizationRoles, User } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import {
   PenIcon,
@@ -75,6 +76,7 @@ export function TeamUsersActionsDropdown({
   /** The member's full membership, for the change-role preview. */
   roles: OrganizationRoles[];
 }) {
+  const { t } = useTranslation();
   const fetcher = useFetcher();
   const disabled = useDisabled(fetcher);
   const { ref, open, setOpen } = useControlledDropdownMenu();
@@ -122,7 +124,7 @@ export function TeamUsersActionsDropdown({
               variant="tertiary"
               width="full"
               className="border-0 pr-0"
-              aria-label="Actions Trigger"
+              aria-label={t("settings.usersActionsDropdown.actionsTrigger")}
             >
               {disabled ? <Spinner className="size-4" /> : <VerticalDotsIcon />}
             </Button>
@@ -163,7 +165,8 @@ export function TeamUsersActionsDropdown({
                   }
                 >
                   <span className="flex items-center gap-2">
-                    <RefreshIcon /> Resend invite
+                    <RefreshIcon />{" "}
+                    {t("settings.usersActionsDropdown.resendInvite")}
                   </span>
                 </Button>
                 <Button
@@ -176,7 +179,8 @@ export function TeamUsersActionsDropdown({
                   disabled={disabled}
                 >
                   <span className="flex items-center gap-2">
-                    <UserXIcon /> Cancel invite
+                    <UserXIcon />{" "}
+                    {t("settings.usersActionsDropdown.cancelInvite")}
                   </span>
                 </Button>
               </>
@@ -208,7 +212,7 @@ export function TeamUsersActionsDropdown({
                   }}
                 >
                   <span className="flex items-center gap-2">
-                    <PenIcon /> Change role
+                    <PenIcon /> {t("settings.usersActionsDropdown.changeRole")}
                   </span>
                 </Button>
                 <Button
@@ -236,7 +240,8 @@ export function TeamUsersActionsDropdown({
                   }}
                 >
                   <span className="flex items-center gap-2">
-                    <RemoveUserIcon /> Revoke access
+                    <RemoveUserIcon />{" "}
+                    {t("settings.usersActionsDropdown.revokeAccess")}
                   </span>
                 </Button>
               </>

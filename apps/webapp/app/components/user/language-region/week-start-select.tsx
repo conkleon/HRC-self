@@ -13,6 +13,7 @@
  * @see {@link file://./language-region-form.tsx}
  */
 import type { WeekStartPreference } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { EnumPreferenceSelect } from "./enum-preference-select";
 
 /** One selectable week-start option. */
@@ -62,11 +63,12 @@ type WeekStartSelectProps = {
  * @returns The week-start selector control
  */
 export function WeekStartSelect(props: WeekStartSelectProps) {
+  const { t } = useTranslation();
   return (
     <EnumPreferenceSelect
       {...props}
       options={OPTIONS}
-      ariaLabel="Week start options"
+      ariaLabel={t("settings.weekStartSelect.weekStartOptions")}
     />
   );
 }

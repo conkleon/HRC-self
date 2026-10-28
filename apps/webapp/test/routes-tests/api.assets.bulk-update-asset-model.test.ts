@@ -16,6 +16,7 @@
  * @see {@link file://./../../app/routes/api+/assets.bulk-update-asset-model.ts}
  * @see {@link file://./../../app/modules/asset/service.server.ts} `bulkUpdateAssetModel`
  */
+import { inEnglish } from "@helpers/notifications";
 import { accessFor } from "@helpers/role-access";
 import { OrganizationRoles } from "@prisma/client";
 import type { ActionFunctionArgs } from "react-router";
@@ -159,7 +160,7 @@ async function callAction({
  */
 function sentNotification() {
   expect(sendNotificationMock).toHaveBeenCalledTimes(1);
-  return sendNotificationMock.mock.calls[0][0];
+  return inEnglish(sendNotificationMock.mock.calls[0][0]);
 }
 
 beforeEach(() => {

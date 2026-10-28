@@ -69,10 +69,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: `Marked as ${type}.`,
-      message: `All the assets are marked as ${type} now.`,
+      title: "toasts.assetsBulkMarkAvailability.markedAs",
+      message: "toasts.assetsBulkMarkAvailability.allTheAssetsAreMarked",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { type },
     });
 
     return data(payload({ success: true }));

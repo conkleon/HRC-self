@@ -14,6 +14,7 @@
  */
 
 import type { ColumnDef } from "@tanstack/react-table";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { AssetImage } from "~/components/assets/asset-image";
@@ -30,16 +31,18 @@ import { tw } from "~/utils/tw";
 // setTrigger(...) loops during navigation transitions ("Maximum update depth
 // exceeded" — see SHELF-WEBAPP-1J4).
 function AvgDurationHeader() {
+  const { t } = useTranslation();
   return (
     <span className="flex items-center gap-1">
-      Avg Duration
+      {t("reports.topBookedAssetsContent.avgDuration")}
       <InfoTooltip
         iconClassName="size-3.5"
         content={
           <p>
-            <strong>Average booking duration</strong> — How long this asset is
-            typically kept per booking. Calculated as total days booked ÷ number
-            of bookings.
+            <strong>
+              {t("reports.topBookedAssetsContent.averageBookingDuration")}
+            </strong>{" "}
+            {t("reports.topBookedAssetsContent.howLongThisAssetIs")}
           </p>
         }
       />
@@ -53,10 +56,31 @@ function AvgDurationHeader() {
  * renders. See the loop fix explanation in IDLE_ASSETS_COLUMNS / the
  * commit history of this file.
  */
+
+/**
+ * The booking count of a row, linking to that asset's bookings.
+ *
+ * @param props.id - The asset the row describes
+ * @param props.count - How many bookings it appears in
+ */
+function BookingCountLink({ id, count }: { id: string; count: number }) {
+  const { t } = useTranslation();
+  return (
+    <Link
+      to={`/assets/${id}/bookings`}
+      onClick={(e) => e.stopPropagation()}
+      className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-200"
+      title={t("reports.topBookedAssetsContent.viewAllBookingsForThis")}
+    >
+      {count}
+    </Link>
+  );
+}
+
 const TOP_BOOKED_ASSETS_COLUMNS: ColumnDef<TopBookedAssetRow>[] = [
   {
     accessorKey: "assetName",
-    header: "Asset",
+    header: () => <Trans i18nKey="reports.topBookedAssetsContent.asset" />,
     cell: ({ row }) => (
       <AssetCell
         name={row.original.assetName}
@@ -69,21 +93,17 @@ const TOP_BOOKED_ASSETS_COLUMNS: ColumnDef<TopBookedAssetRow>[] = [
   },
   {
     accessorKey: "bookingCount",
-    header: "Bookings",
+    header: () => <Trans i18nKey="reports.topBookedAssetsContent.bookings" />,
     cell: ({ row }) => (
-      <Link
-        to={`/assets/${row.original.assetId}/bookings`}
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-200"
-        title="View all bookings for this asset"
-      >
-        {row.original.bookingCount}
-      </Link>
+      <BookingCountLink
+        id={row.original.assetId}
+        count={row.original.bookingCount}
+      />
     ),
   },
   {
     accessorKey: "totalDaysBooked",
-    header: "Total Days",
+    header: () => <Trans i18nKey="reports.topBookedAssetsContent.totalDays" />,
     cell: ({ row }) => (
       <span className="text-sm text-gray-700">
         {row.original.totalDaysBooked}
@@ -128,13 +148,13 @@ const TOP_BOOKED_ASSETS_COLUMNS: ColumnDef<TopBookedAssetRow>[] = [
   },
   {
     accessorKey: "category",
-    header: "Category",
+    header: () => <Trans i18nKey="reports.topBookedAssetsContent.category" />,
     cell: ({ row }) =>
       row.original.category || <span className="text-gray-400">—</span>,
   },
   {
     accessorKey: "location",
-    header: "Location",
+    header: () => <Trans i18nKey="reports.topBookedAssetsContent.location" />,
     cell: ({ row }) =>
       row.original.location || <span className="text-gray-400">—</span>,
   },
@@ -172,6 +192,7 @@ export function TopBookedAssetsContent({
   topBookedAsset,
   onRowClick,
 }: Props) {
+  const { t } = useTranslation();
   // Stable reference is guaranteed by `TOP_BOOKED_ASSETS_COLUMNS` living
   // at module scope (see its JSDoc for why that matters).
   const columns = TOP_BOOKED_ASSETS_COLUMNS;
@@ -203,10 +224,12 @@ export function TopBookedAssetsContent({
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-medium text-gray-700">
-                Total Bookings
+                {t("reports.topBookedAssetsContent.totalBookings")}
               </span>
               <span className="text-xs text-gray-500">
-                {uniqueAssetsBooked} assets booked
+                {t("reports.topBookedAssetsContent.assetsBooked", {
+                  uniqueAssetsBooked,
+                })}
               </span>
             </div>
           </div>
@@ -214,7 +237,9 @@ export function TopBookedAssetsContent({
           {/* Supporting stats */}
           <div className="flex gap-6 border-t border-gray-100 pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Avg per Asset</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.topBookedAssetsContent.avgPerAsset")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {avgBookingsPerAsset.toFixed(1)}
               </span>
@@ -223,7 +248,9 @@ export function TopBookedAssetsContent({
             {/* Most booked asset with image */}
             {topAsset && (
               <div className="flex flex-col">
-                <span className="text-xs text-gray-500">Most Booked</span>
+                <span className="text-xs text-gray-500">
+                  {t("reports.topBookedAssetsContent.mostBooked")}
+                </span>
                 <Link
                   to={`/assets/${topAsset.assetId}`}
                   className="group -mx-1.5 mt-0.5 flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-gray-50"
@@ -237,7 +264,9 @@ export function TopBookedAssetsContent({
                       mainImage: topAsset.mainImage,
                       assetModel: topAsset.assetModel,
                     }}
-                    alt={`Image of ${topAsset.assetName}`}
+                    alt={t("reports.topBookedAssetsContent.imageOf", {
+                      assetName: topAsset.assetName,
+                    })}
                     className="size-8 rounded object-cover ring-1 ring-gray-200"
                   />
                   <div className="flex min-w-0 flex-col">
@@ -248,8 +277,9 @@ export function TopBookedAssetsContent({
                       {topAsset.assetName}
                     </span>
                     <span className="text-xs text-gray-500">
-                      {topAsset.bookingCount} booking
-                      {topAsset.bookingCount !== 1 ? "s" : ""} · #1 most booked
+                      {t("reports.topBookedAssetsContent.mostBooked", {
+                        count: topAsset.bookingCount,
+                      })}
                     </span>
                   </div>
                 </Link>
@@ -261,17 +291,22 @@ export function TopBookedAssetsContent({
         {/* Context guidance */}
         <div className="border-t border-gray-100 bg-gray-50/50 px-4 py-2 md:px-6">
           <p className="text-xs text-gray-500">
-            <span className="font-medium text-gray-600">
-              Understanding this report:
-            </span>{" "}
-            Shows which assets are booked most frequently during{" "}
-            <span className="font-medium">
-              {(timeframeLabel || "the selected period").toLowerCase()}
-            </span>
-            . <span className="italic">Total Days</span> = cumulative booking
-            days. <span className="italic">Avg Duration</span> = typical booking
-            length per checkout. Use longer timeframes (30+ days) for meaningful
-            duration trends.
+            <Trans
+              t={t}
+              i18nKey="reports.topBookedAssetsContent.guidance"
+              values={{
+                period: (
+                  timeframeLabel ||
+                  t("reports.topBookedAssetsContent.theSelectedPeriod")
+                ).toLowerCase(),
+              }}
+              components={[
+                <span key="slot0" className="font-medium text-gray-600" />,
+                <span key="slot1" className="font-medium" />,
+                <span key="slot2" className="italic" />,
+                <span key="slot3" className="italic" />,
+              ]}
+            />
           </p>
         </div>
       </div>
@@ -280,7 +315,9 @@ export function TopBookedAssetsContent({
           and scrolls internally when row count exceeds the visible area. */}
       <div className="overflow-hidden rounded border border-gray-200 bg-white">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 md:px-6">
-          <h3 className="text-sm font-semibold text-gray-900">Top Assets</h3>
+          <h3 className="text-sm font-semibold text-gray-900">
+            {t("reports.topBookedAssetsContent.topAssets")}
+          </h3>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
             {totalRows}
           </span>
@@ -292,8 +329,10 @@ export function TopBookedAssetsContent({
           emptyContent={
             <ReportEmptyState
               reason="no_data"
-              title="No booking data"
-              description="No assets have been booked within the selected timeframe."
+              title={t("reports.topBookedAssetsContent.noBookingData")}
+              description={t(
+                "reports.topBookedAssetsContent.noAssetsHaveBeenBooked"
+              )}
             />
           }
         />

@@ -37,10 +37,10 @@ import { resolveUserDisplayName } from "~/utils/user";
  * Used by both bulk selection (asset index) and context-based (location/kit/user) flows.
  */
 export const BaseAuditSchema = z.object({
-  name: z.string().trim().min(1, "Audit name is required"),
+  name: z.string().trim().min(1, "validation.auditsStart.auditNameIsRequired"),
   description: z
     .string()
-    .max(1000, "Description must be 1000 characters or fewer")
+    .max(1000, "validation.auditsStart.descriptionMustBe1000Characters")
     .optional(),
   dueDate: z.string().optional(),
   assignee: z
@@ -91,8 +91,7 @@ export const StartAuditSchema = BaseAuditSchema.extend({
     return hasAssetIds || hasContext || hasLocationSelection || hasKitSelection;
   },
   {
-    message:
-      "Provide assetIds, context parameters (contextType + contextId), a location selection (contextType=location + locationIds), or a kit selection (contextType=kit + kitIds).",
+    message: "validation.auditsStart.provideAssetidsContextParametersContextt",
   }
 );
 

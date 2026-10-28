@@ -14,6 +14,7 @@
 
 import { isAuditCompleted } from "@shelf/labels";
 import { ImageIcon, MessageSquare } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 
 import { ArchivedBadge } from "~/components/assets/archived-badge";
@@ -57,6 +58,7 @@ type AuditAssetItem = LoaderData["data"]["items"][number];
  * @param props.item - The audit-asset row data from the loader.
  */
 export function AuditAssetListItem({ item }: { item: AuditAssetItem }) {
+  const { t } = useTranslation();
   const { session, canRemoveAssets } = useLoaderData<typeof loader>();
   /**
    * What a person recorded against this asset, kept as TWO numbers.
@@ -137,7 +139,9 @@ export function AuditAssetListItem({ item }: { item: AuditAssetItem }) {
                   mainImageExpiration: item.mainImageExpiration,
                   assetModel: item.assetModel ?? null,
                 }}
-                alt={`Image of ${item.title}`}
+                alt={t("audits.auditAssetListItem.imageOf", {
+                  title: item.title,
+                })}
                 className="size-full rounded-[4px] border object-cover"
                 withPreview
               />
@@ -183,8 +187,14 @@ export function AuditAssetListItem({ item }: { item: AuditAssetItem }) {
                       to={`/audits/${session.id}/scan/${item.auditData.auditAssetId}/details`}
                       variant="link"
                       className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[12px] font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900"
-                      title={`${evidenceLabel} on ${item.title}`}
-                      aria-label={`${evidenceLabel} on ${item.title}`}
+                      title={t("audits.auditAssetListItem.on", {
+                        evidenceLabel,
+                        title: item.title,
+                      })}
+                      aria-label={t("audits.auditAssetListItem.on", {
+                        evidenceLabel,
+                        title: item.title,
+                      })}
                     >
                       {/* why these two glyphs: they are the ones the
                           destination panel already heads its Notes and Images

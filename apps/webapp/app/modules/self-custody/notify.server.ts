@@ -29,6 +29,7 @@ import {
   selfCustodyReceiptSubject,
   selfCustodyReceiptText,
 } from "~/emails/self-custody-receipt";
+import { getLocaleForEmail, getLocalesForEmails } from "~/i18n/i18n.server";
 import { getOrganizationNotificationAudience } from "~/modules/organization/service.server";
 import { SERVER_URL } from "~/utils/env";
 import { ShelfError } from "~/utils/error";
@@ -75,8 +76,11 @@ async function alertManagers(alert: SelfCustodyAlert): Promise<void> {
       ? `${SERVER_URL}/kits/${alert.kitId}`
       : `${SERVER_URL}/assets/${alert.assetId}`;
 
+    const localeFor = await getLocalesForEmails(recipients.map((r) => r.email));
+
     for (const recipient of recipients) {
       const props: SelfCustodyAlertProps = {
+        locale: localeFor(recipient.email),
         firstName: resolveUserGreetingName(recipient) || null,
         kind: alert.kind,
         assetTitle: alert.assetTitle,
@@ -131,7 +135,9 @@ async function sendVolunteerReceipt(alert: SelfCustodyAlert): Promise<void> {
     });
     if (!volunteer?.email) return;
 
+    // A volunteer has no account, so the instance language applies.
     const props = {
+      locale: await getLocaleForEmail(volunteer.email),
       volunteerName: alert.volunteerName,
       kind: alert.kind,
       assetTitle: alert.assetTitle,

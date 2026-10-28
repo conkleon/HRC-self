@@ -73,7 +73,7 @@ const LoginFormSchema = z.object({
     .refine(validEmail, () => ({
       message: "Please enter a valid email",
     })),
-  password: z.string().min(8, "Password is too short. Minimum 8 characters."),
+  password: z.string().min(8, "validation.login.passwordIsTooShortMinimum"),
   redirectTo: z.string().optional(),
 });
 

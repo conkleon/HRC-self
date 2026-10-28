@@ -311,7 +311,9 @@ export function BookingAssetsColumn() {
                     booking.from && booking.to
                       ? "No assets added yet"
                       : "Start by defining a booking period",
-                  text: "Assets added to your booking will show up here. Scan tags or search for assets to add to your booking.",
+                  text: t(
+                    "bookings.bookingAssetsColumn.assetsAddedToYourBooking"
+                  ),
                   newButtonRoute: manageAssetsUrl,
                   newButtonContent: "Add assets",
                   buttonProps: {

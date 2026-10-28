@@ -7,6 +7,7 @@
  * @see {@link file://../../routes/_layout+/settings.team.users.$userId.tsx}
  * @see {@link file://../../routes/_layout+/me.tsx}
  */
+import { Trans, useTranslation } from "react-i18next";
 import type { UserContactForDisplay } from "~/modules/user-contact/service.server";
 import { Button } from "../shared/button";
 
@@ -20,6 +21,7 @@ export function UserSubheading({
 }: {
   user: { email: string; contact: UserContactForDisplay };
 }) {
+  const { t } = useTranslation();
   const { contact } = user;
   const hasAnyContactInfo =
     [
@@ -37,10 +39,18 @@ export function UserSubheading({
         </Button>{" "}
         {contact?.phone && (
           <>
-            &bull;{" "}
-            <Button variant="inherit" to={`tel:${contact.phone}`}>
-              {contact.phone}
-            </Button>{" "}
+            <Trans
+              t={t}
+              i18nKey="settings.userSubheading.text00"
+              values={{ phone: contact.phone }}
+              components={[
+                <Button
+                  key="slot0"
+                  variant="inherit"
+                  to={`tel:${contact.phone}`}
+                />,
+              ]}
+            />
           </>
         )}
         {hasAnyContactInfo && (
@@ -54,7 +64,7 @@ export function UserSubheading({
               contact.countryRegion,
             ]
               .filter(Boolean)
-              .join(", ") || "No address provided"}
+              .join(", ") || t("settings.userSubheading.noAddressProvided")}
           </>
         )}
       </span>

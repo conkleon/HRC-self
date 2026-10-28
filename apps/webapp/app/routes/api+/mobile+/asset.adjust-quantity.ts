@@ -61,8 +61,13 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
  */
 const MobileAdjustQuantitySchema = z
   .object({
-    assetId: z.string().min(1, "Asset ID is required"),
-    quantity: z.coerce.number().int().positive("Quantity must be at least 1"),
+    assetId: z
+      .string()
+      .min(1, "validation.assetAdjustQuantity.assetIdIsRequired"),
+    quantity: z.coerce
+      .number()
+      .int()
+      .positive("validation.assetAdjustQuantity.quantityMustBeAtLeast"),
     category: z.enum(["RESTOCK", "ADJUSTMENT", "LOSS"]),
     direction: z.enum(["add", "subtract"]),
     note: z
@@ -77,7 +82,7 @@ const MobileAdjustQuantitySchema = z
       (category === "LOSS" && direction === "subtract"),
     {
       message:
-        "Invalid category/direction combination — RESTOCK must add, LOSS must subtract.",
+        "validation.assetAdjustQuantity.invalidCategoryDirectionCombinationResto",
       path: ["direction"],
     }
   );

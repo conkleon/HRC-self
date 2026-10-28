@@ -1,3 +1,4 @@
+import { Trans } from "react-i18next";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 import { Link, Outlet } from "react-router";
 import { ErrorContent } from "~/components/errors";
@@ -25,7 +26,11 @@ export function shouldRevalidate({
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/assets">Assets</Link>,
+  breadcrumb: () => (
+    <Link to="/assets">
+      <Trans i18nKey="assets.assets.assets" />
+    </Link>
+  ),
 };
 
 export default function AssetsPage() {

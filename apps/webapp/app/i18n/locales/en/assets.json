@@ -212,7 +212,8 @@
     "reasonForRelease": "Reason for release...",
     "othersHaveCustody_one": "+{{count}} other person also has custody of this asset.",
     "othersHaveCustody_other": "+{{count}} other people also have custody of this asset.",
-    "heldViaKit00": "Held via kit <0>{{name}}</0>. Release the kit's custody to clear this allocation."
+    "heldViaKit00": "Held via kit <0>{{name}}</0>. Release the kit's custody to clear this allocation.",
+    "usedUpAreTakenOff": "Used-up {{unitLabel}} are taken off"
   },
   "assetModelFormRow": {
     "assignAModelToGroup": "Assign a model to group similar assets together.",
@@ -224,7 +225,9 @@
   },
   "bookingActionsDropdown": {
     "book": "Book",
-    "cannotBookThisAssetDirectly": "Cannot book this asset directly because it's part of a kit. Please book the <0>kit</0> instead."
+    "cannotBookThisAssetDirectly": "Cannot book this asset directly because it's part of a kit. Please book the <0>kit</0> instead.",
+    "createNewBooking": "Create new booking",
+    "addToExistingBooking": "Add to existing booking"
   },
   "archivedBadge": {
     "archived": "Archived"
@@ -286,7 +289,9 @@
     "assignCustody": "Assign custody"
   },
   "updateGpsCoordinatesForm": {
-    "updateGpsCoordinates": "Update GPS coordinates"
+    "updateGpsCoordinates": "Update GPS coordinates",
+    "locationPermissionsBlocked": "Location permissions blocked",
+    "pleaseGiveYourBrowserPermission": "Please give your browser permission to access GPS coordinates."
   },
   "bulkAssetModelRemoveDialog": {
     "cancel": "Cancel",
@@ -425,7 +430,8 @@
   },
   "preferredBarcodeFormRow": {
     "preferredDisplayCodeForThis": "Preferred display code for this asset",
-    "text0OnlyNeededIfYou": "<0>Only needed if you want this asset to behave differently from the workspace default.</0> Most assets should leave this on \"Workspace default\", it'll automatically use your workspace's <1>preferred display code setting</1>. Pick a specific barcode below to override that for this asset (useful when an asset has multiple barcodes of the same type and you want one in particular)."
+    "text0OnlyNeededIfYou": "<0>Only needed if you want this asset to behave differently from the workspace default.</0> Most assets should leave this on \"Workspace default\", it'll automatically use your workspace's <1>preferred display code setting</1>. Pick a specific barcode below to override that for this asset (useful when an asset has multiple barcodes of the same type and you want one in particular).",
+    "settings": "settings"
   },
   "actionsDropdown": {
     "actions": "Actions",
@@ -803,7 +809,8 @@
     "status": "Status",
     "totalValue": "Total value",
     "imageOf": "Image of {{title}}",
-    "thisColumnShowsIfA": "This column shows if a user has custody of the asset either via direct assignment or via a booking. If you see <0>private</0> that means you don't have the permissions to see who has custody of the asset."
+    "thisColumnShowsIfA": "This column shows if a user has custody of the asset either via direct assignment or via a booking. If you see <0>private</0> that means you don't have the permissions to see who has custody of the asset.",
+    "noAssetModelsYet": "No asset models yet"
   },
   "assetModelRow": {
     "in": "{{available}} in",
@@ -859,7 +866,13 @@
     "upcomingBookings": "Upcoming Bookings",
     "imageOf": "Image of {{title}}",
     "individual": "Individual",
-    "text1UpcomingBooking": "1 upcoming booking"
+    "text1UpcomingBooking": "1 upcoming booking",
+    "moreCustodians_one": "+{{count}} more custodian",
+    "moreCustodians_other": "+{{count}} more custodians",
+    "moreKits_one": "+{{count}} more kit",
+    "moreKits_other": "+{{count}} more kits",
+    "moreLocations_one": "+{{count}} more location",
+    "moreLocations_other": "+{{count}} more locations"
   },
   "lastAuditDateCell": {
     "couldNotLoadAudits": "Could not load audits.",
@@ -886,7 +899,17 @@
     "theImportRunsInThe": "The import runs in the background. You can leave this page; we will email you when it finishes.",
     "import": "Import",
     "barcodeValueWarnings_one": "{{count}} barcode value may not match its label",
-    "barcodeValueWarnings_other": "{{count}} barcode values may not match their labels"
+    "barcodeValueWarnings_other": "{{count}} barcode values may not match their labels",
+    "somethingWentWrongPleaseTry": "Something went wrong. Please try again.",
+    "newCategories": "New categories",
+    "newLocations": "New locations",
+    "newTags": "New tags",
+    "newKits": "New kits",
+    "newCustodians": "New custodians",
+    "newCustomFields": "New custom fields",
+    "newAssetModels": "New asset models",
+    "newWillBeCreatedOn": "New: will be created on import",
+    "checkThisValue": "Check this value"
   },
   "importProgress": {
     "youCanLeaveThisPage": "You can leave this page. We will email you when it is done.",
@@ -972,17 +995,36 @@
     "applyChanges": "Apply {{changes}}",
     "applying": "Applying...",
     "aboutToApply": "You are about to apply <bold>{{changes}}</bold> across <bold>{{assets}}</bold>. This action cannot be undone. Empty cells will clear existing values where applicable.",
-    "doubleCheckTheseForTypos": "Double-check these for typos against your column headers. If they're meant to hold custom data, create matching <0>Custom Fields</0> first, then come back and re-analyze."
+    "doubleCheckTheseForTypos": "Double-check these for typos against your column headers. If they're meant to hold custom data, create matching <0>Custom Fields</0> first, then come back and re-analyze.",
+    "newCategories": "New categories",
+    "newLocations": "New locations",
+    "newTags": "New tags",
+    "fieldsUnchanged_one": "{{count}} field across {{assets}} will remain unchanged.",
+    "fieldsUnchanged_other": "{{count}} fields across {{assets}} will remain unchanged.",
+    "valuesNeedFixing_one": "{{count}} value needs fixing before you apply",
+    "valuesNeedFixing_other": "{{count}} values need fixing before you apply",
+    "ignoredColumns_one": "Your file also has {{count}} column {{appName}} recognizes but doesn't update through bulk import (click to see which)",
+    "ignoredColumns_other": "Your file also has {{count}} columns {{appName}} recognizes but doesn't update through bulk import (click to see which)",
+    "assetsWithNoChanges_one": "{{count}} asset with no changes (click to expand)",
+    "assetsWithNoChanges_other": "{{count}} assets with no changes (click to expand)",
+    "newCategories_one": "{{count}} new category",
+    "newCategories_other": "{{count}} new categories",
+    "newLocations_one": "{{count}} new location",
+    "newLocations_other": "{{count}} new locations",
+    "newTags_one": "{{count}} new tag",
+    "newTags_other": "{{count}} new tags"
   },
   "spreadsheetPreview": {
-    "assetChangesPreview": "Asset changes preview"
+    "assetChangesPreview": "Asset changes preview",
+    "noChangesNeedFixing_one": "No changes to apply: {{count}} asset needs fixing",
+    "noChangesNeedFixing_other": "No changes to apply: {{count}} assets need fixing",
+    "changesAcrossAssets": "{{changes}} across {{assets}}"
   },
   "resultsDisplay": {
     "updateComplete": "Update complete",
     "asset": "Asset",
     "fieldsChanged": "Fields changed",
     "reason": "Reason",
-    "warning": "{{warningsCount}} warning",
     "row": "Row",
     "warning2": "Warning",
     "error": "Error",
@@ -993,7 +1035,15 @@
     "unchanged": "unchanged",
     "failed": "failed",
     "warnings": "warnings",
-    "unknown": "(unknown)"
+    "unknown": "(unknown)",
+    "updatedSuccessfully_one": "{{count}} asset updated successfully",
+    "updatedSuccessfully_other": "{{count}} assets updated successfully",
+    "unchanged_one": "{{count}} asset unchanged",
+    "unchanged_other": "{{count}} assets unchanged",
+    "warnings_one": "{{count}} warning",
+    "warnings_other": "{{count}} warnings",
+    "rowsFailed_one": "{{count}} row failed",
+    "rowsFailed_other": "{{count}} rows failed"
   },
   "shared": {
     "file": "File:",
@@ -1101,7 +1151,22 @@
     "selectTags": "Select tags",
     "tags": "tags",
     "selectTag": "Select Tag",
-    "selectTag2": "Select tag"
+    "selectTag2": "Select tag",
+    "filterByCustodian": "Filter by custodian",
+    "searchTeamMembers": "Search team members",
+    "filterByCategory": "Filter by category",
+    "searchCategories": "Search categories",
+    "filterByAssetModel": "Filter by asset model",
+    "searchAssetModels": "Search asset models",
+    "filterByLocation": "Filter by location",
+    "searchLocations": "Search locations",
+    "filterByKit": "Filter by kit",
+    "searchKits": "Search kits",
+    "filterByBooking": "Filter by booking",
+    "searchBookings": "Search bookings",
+    "filterByTag": "Filter by tag",
+    "individual": "Individual",
+    "trackedByQuantity": "Tracked by quantity"
   },
   "fieldSelector": {
     "noColumnsFound": "No columns found",
@@ -1119,5 +1184,23 @@
   },
   "assetStatusBadge": {
     "unavailableTitle": "This asset is marked as unavailable for bookings"
+  },
+  "assetsImportUpdate": {
+    "updateExistingAssets": "Update existing assets"
+  },
+  "assetsImport": {
+    "import": "Import"
+  },
+  "assetsImportImportid": {
+    "importProgress": "Import progress"
+  },
+  "assets": {
+    "assets": "Assets"
+  },
+  "assetsIndex": {
+    "nothingArchived": "Nothing archived",
+    "archivingHidesAnAssetFrom": "Archiving hides an asset from your lists and reports without deleting it. Its history, ID and QR code stay intact, and you can reinstate it at any time.",
+    "noAssetsYet": "No assets yet",
+    "assetsAreTheCoreOf": "Assets are the core of your inventory. Create your first asset to start tracking equipment, devices, or anything your team manages."
   }
 }

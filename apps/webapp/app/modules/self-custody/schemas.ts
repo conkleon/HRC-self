@@ -13,7 +13,9 @@ import { z } from "zod";
 import { OptionalEmailSchema } from "~/modules/team-member/schemas";
 
 /** A workspace PIN: 4 to 8 digits. */
-export const PinSchema = z.string().regex(/^\d{4,8}$/, "Use 4 to 8 digits");
+export const PinSchema = z
+  .string()
+  .regex(/^\d{4,8}$/, "validation.schemas.use4To8Digits");
 
 /**
  * Trims a typed name and collapses runs of whitespace, so " Maria  P. " and
@@ -33,8 +35,8 @@ export const VolunteerNameSchema = z
   .pipe(
     z
       .string()
-      .min(2, "Enter your name (2 to 60 characters)")
-      .max(60, "Enter your name (2 to 60 characters)")
+      .min(2, "validation.schemas.enterYourName2To")
+      .max(60, "validation.schemas.enterYourName2To")
   );
 
 /**

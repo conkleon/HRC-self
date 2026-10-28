@@ -40,7 +40,7 @@ import When from "../when/when";
 export const NewKitFormSchema = z.object({
   name: z
     .string()
-    .min(2, "Name is required")
+    .min(2, "validation.form.nameIsRequired")
     .transform((value) => value.trim()),
   description: z
     .string()

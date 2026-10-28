@@ -1608,8 +1608,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
       });
 
       sendNotification({
-        title: "Booking deleted",
-        message: "Your booking has been deleted successfully",
+        title: "toasts.bookingsBookingidOverview.bookingDeleted",
+        message: "toasts.bookingsBookingidOverview.yourBookingHasBeenDeleted",
         icon: { name: "trash", variant: "error" },
         senderId: userId,
       });
@@ -1756,8 +1756,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Booking saved",
-          message: "Your booking has been saved successfully",
+          title: "toasts.bookingsBookingidOverview.bookingSaved",
+          message: "toasts.bookingsBookingidOverview.yourBookingHasBeenSaved",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -1815,8 +1815,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Booking reserved",
-          message: "Your booking has been reserved successfully",
+          title: "toasts.bookingsBookingidOverview.bookingReserved",
+          message:
+            "toasts.bookingsBookingidOverview.yourBookingHasBeenReserved",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -1859,8 +1860,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Booking checked-out",
-          message: "Your booking has been checked-out successfully",
+          title: "toasts.bookingsBookingidOverview.bookingCheckedOut",
+          message: "toasts.bookingsBookingidOverview.yourBookingHasBeenChecked",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -1964,8 +1965,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         }
 
         sendNotification({
-          title: "Booking checked-in",
-          message: "Your booking has been checked-in successfully",
+          title: "toasts.bookingsBookingidOverview.bookingCheckedIn",
+          message:
+            "toasts.bookingsBookingidOverview.yourBookingHasBeenChecked2",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -2041,8 +2043,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Asset removed",
-          message: "Your asset has been removed from the booking",
+          title: "toasts.bookingsBookingidOverview.assetRemoved",
+          message: "toasts.bookingsBookingidOverview.yourAssetHasBeenRemoved",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -2055,8 +2057,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         await archiveBooking({ id, organizationId, userId: user.id });
 
         sendNotification({
-          title: "Booking archived",
-          message: "Your booking has been archived successfully",
+          title: "toasts.bookingsBookingidOverview.bookingArchived",
+          message:
+            "toasts.bookingsBookingidOverview.yourBookingHasBeenArchived",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -2101,8 +2104,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Booking canceled",
-          message: "Your booking has been canceled successfully",
+          title: "toasts.bookingsBookingidOverview.bookingCanceled",
+          message:
+            "toasts.bookingsBookingidOverview.yourBookingHasBeenCanceled",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -2153,8 +2157,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Kit removed",
-          message: "Your kit has been removed from the booking",
+          title: "toasts.bookingsBookingidOverview.kitRemoved",
+          message: "toasts.bookingsBookingidOverview.yourKitHasBeenRemoved",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -2172,8 +2176,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Booking reverted",
-          message: "Your booking has been reverted back to draft successfully",
+          title: "toasts.bookingsBookingidOverview.bookingReverted",
+          message:
+            "toasts.bookingsBookingidOverview.yourBookingHasBeenReverted",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -2216,8 +2221,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Booking extended",
-          message: "Your booking has been extended to new end date.",
+          title: "toasts.bookingsBookingidOverview.bookingExtended",
+          message:
+            "toasts.bookingsBookingidOverview.yourBookingHasBeenExtended",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -2250,8 +2256,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Notifications updated",
-          message: "Booking notification recipients have been updated.",
+          title: "toasts.bookingsBookingidOverview.notificationsUpdated",
+          message:
+            "toasts.bookingsBookingidOverview.bookingNotificationRecipientsHaveBeen",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -2355,13 +2362,17 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         // lone kit, which read as "the assets weren't removed".
         const removedCount = standaloneAssets.length + kits.length;
         sendNotification({
-          title: removedCount === 1 ? "Item removed" : "Items removed",
+          title:
+            removedCount === 1
+              ? "toasts.bookingsBookingidOverview.itemRemoved"
+              : "toasts.bookingsBookingidOverview.itemsRemoved",
           message:
             removedCount === 1
-              ? "The selected item has been removed from the booking"
-              : `${removedCount} items have been removed from the booking`,
+              ? "toasts.bookingsBookingidOverview.theSelectedItemHasBeen"
+              : "toasts.bookingsBookingidOverview.itemsHaveBeenRemovedFrom",
           icon: { name: "success", variant: "success" },
           senderId: userId,
+          values: { removedCount },
         });
 
         return data(payload({ booking: b, success: true }), { headers });

@@ -38,6 +38,7 @@ import {
   TooltipTrigger,
 } from "~/components/shared/tooltip";
 import { useFormatPrefs } from "~/hooks/use-format-prefs";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import type { AssetIndexLoaderData } from "~/routes/_layout+/assets._index";
 import {
   adjustDateToUserTimezone,
@@ -59,8 +60,9 @@ import { userFriendlyAssetStatus } from "../../asset-status-badge";
  * would remount the error text on every keystroke.
  */
 function ErrorDisplay({ error }: { error?: string }) {
+  const translateError = useTranslateMessage();
   return error ? (
-    <div className="mt-1 text-sm text-red-500">{error}</div>
+    <div className="mt-1 text-sm text-red-500">{translateError(error)}</div>
   ) : null;
 }
 
@@ -164,6 +166,7 @@ export function ValueField({
   zormError?: string;
   disabled?: boolean;
 }) {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   const data = useLoaderData<AssetIndexLoaderData>();
   const customFields = useMemo(() => data?.customFields || [], [data]);
@@ -420,7 +423,9 @@ export function ValueField({
               />
             </div>
             {error && (
-              <div className="!mt-0 text-[12px] text-red-500">{error}</div>
+              <div className="!mt-0 text-[12px] text-red-500">
+                {translateError(error)}
+              </div>
             )}
           </div>
         );
@@ -465,7 +470,9 @@ export function ValueField({
               />
             </div>
             {error && (
-              <div className="!mt-0 text-[12px] text-red-500">{error}</div>
+              <div className="!mt-0 text-[12px] text-red-500">
+                {translateError(error)}
+              </div>
             )}
           </div>
         );
@@ -1036,10 +1043,10 @@ function CustodyEnumField({
     renderItem: (item: any) => resolveTeamMemberName(item, true),
     initialDataKey: "teamMembers",
     countKey: "totalTeamMembers",
-    label: "Filter by custodian",
+    label: t("assets.valueField.filterByCustodian"),
     hideLabel: true,
     hideCounter: true,
-    placeholder: "Search team members",
+    placeholder: t("assets.valueField.searchTeamMembers"),
     withValueItem: {
       id: "in-custody",
       name: "In custody",
@@ -1173,10 +1180,10 @@ function CategoryEnumField({
     ),
     initialDataKey: "categories",
     countKey: "totalCategories",
-    label: "Filter by category",
+    label: t("assets.valueField.filterByCategory"),
     hideLabel: true,
     hideCounter: true,
-    placeholder: "Search categories",
+    placeholder: t("assets.valueField.searchCategories"),
     withoutValueItem: {
       id: "uncategorized",
       name: "Uncategorized",
@@ -1291,10 +1298,10 @@ function AssetModelEnumField({
     renderItem: (item: any) => <span>{item.name}</span>,
     initialDataKey: "assetModels",
     countKey: "totalAssetModels",
-    label: "Filter by asset model",
+    label: t("assets.valueField.filterByAssetModel"),
     hideLabel: true,
     hideCounter: true,
-    placeholder: "Search asset models",
+    placeholder: t("assets.valueField.searchAssetModels"),
     withoutValueItem: {
       id: "without-model",
       name: "No model",
@@ -1412,10 +1419,10 @@ function LocationEnumField({
     renderItem: (item: any) => (item.name ? item.name : "Without location"),
     initialDataKey: "locations",
     countKey: "totalLocations",
-    label: "Filter by location",
+    label: t("assets.valueField.filterByLocation"),
     hideLabel: true,
     hideCounter: true,
-    placeholder: "Search locations",
+    placeholder: t("assets.valueField.searchLocations"),
     withValueItem: {
       id: "in-location",
       name: "In a location",
@@ -1546,10 +1553,10 @@ function KitEnumField({
     renderItem: (item: any) => (item.name ? item.name : "Without kit"),
     initialDataKey: "kits",
     countKey: "totalKits",
-    label: "Filter by kit",
+    label: t("assets.valueField.filterByKit"),
     hideLabel: true,
     hideCounter: true,
-    placeholder: "Search kits",
+    placeholder: t("assets.valueField.searchKits"),
     withValueItem: {
       id: "in-kit",
       name: "In a kit",
@@ -1678,10 +1685,10 @@ function UpcomingBookingsEnumField({
     renderItem: (item: any) => item.name,
     initialDataKey: "bookings",
     countKey: "totalBookings",
-    label: "Filter by booking",
+    label: t("assets.valueField.filterByBooking"),
     hideLabel: true,
     hideCounter: true,
-    placeholder: "Search bookings",
+    placeholder: t("assets.valueField.searchBookings"),
     withValueItem: {
       id: "has-booking",
       name: "Has upcoming bookings",
@@ -1809,7 +1816,7 @@ function TagsField({
     },
     initialDataKey: "tags",
     countKey: "totalTags",
-    label: "Filter by tag",
+    label: t("assets.valueField.filterByTag"),
     hideLabel: true,
     hideCounter: true,
     withoutValueItem: {
@@ -1913,8 +1920,8 @@ function TrackingTypeEnumField({
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
   const options = [
-    { id: "INDIVIDUAL", label: "Individual" },
-    { id: "QUANTITY_TRACKED", label: "Tracked by quantity" },
+    { id: "INDIVIDUAL", label: t("assets.valueField.individual") },
+    { id: "QUANTITY_TRACKED", label: t("assets.valueField.trackedByQuantity") },
   ];
 
   /** Find the label for the currently selected value */
@@ -2040,6 +2047,7 @@ function ValueEnumField({
   error?: string;
   disabled?: boolean;
 }) {
+  const translateError = useTranslateMessage();
   if (fieldName === "status") {
     return (
       <>
@@ -2050,7 +2058,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }
@@ -2065,7 +2077,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }
@@ -2080,7 +2096,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }
@@ -2096,7 +2116,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }
@@ -2111,7 +2135,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }
@@ -2126,7 +2154,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }
@@ -2140,7 +2172,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }
@@ -2155,7 +2191,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }
@@ -2171,7 +2211,11 @@ function ValueEnumField({
           name={name}
           disabled={disabled}
         />
-        {error && <div className="mt-1 text-[12px] text-red-500">{error}</div>}
+        {error && (
+          <div className="mt-1 text-[12px] text-red-500">
+            {translateError(error)}
+          </div>
+        )}
       </>
     );
   }

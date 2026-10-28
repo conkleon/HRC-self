@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import type { Category } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useZorm } from "react-zorm";
 import z from "zod";
 import { useAutoFocus } from "~/hooks/use-auto-focus";
@@ -15,7 +16,7 @@ import Input from "../forms/input";
 import { Button } from "../shared/button";
 
 export const NewCategoryFormSchema = z.object({
-  name: z.string().min(3, "Name is required"),
+  name: z.string().min(3, "validation.newCategoryForm.nameIsRequired"),
   description: z.string(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   preventRedirect: z.string().optional(),
@@ -42,6 +43,7 @@ export default function NewCategoryForm({
   onCancel,
   onSuccess,
 }: NewCategoryFormProps) {
+  const { t } = useTranslation();
   const zo = useZorm("NewQuestionWizardScreen", NewCategoryFormSchema);
   const fetcher = useFetcherWithReset<typeof action>();
   const disabled = useDisabled(fetcher);
@@ -96,8 +98,8 @@ export default function NewCategoryForm({
       <div className={tw("gap-4 md:flex md:items-center", className)}>
         <Input
           ref={nameInputRef}
-          label="Name"
-          placeholder="Category name"
+          label={t("catalog.newCategoryForm.name")}
+          placeholder={t("catalog.newCategoryForm.categoryName")}
           className={tw("mb-4 lg:mb-0 lg:max-w-[180px]", inputClassName)}
           name={zo.fields.name()}
           disabled={disabled}
@@ -107,8 +109,8 @@ export default function NewCategoryForm({
           required={zodFieldIsRequired(NewCategoryFormSchema.shape.name)}
         />
         <Input
-          label="Description"
-          placeholder="Description (optional)"
+          label={t("catalog.newCategoryForm.description")}
+          placeholder={t("catalog.newCategoryForm.descriptionOptional")}
           name={zo.fields.description()}
           disabled={disabled}
           data-test-id="categoryDescription"
@@ -144,7 +146,7 @@ export default function NewCategoryForm({
               className="flex-1"
               disabled={disabled}
             >
-              Cancel
+              {t("catalog.newCategoryForm.cancel")}
             </Button>
           ) : (
             <Button
@@ -154,7 +156,7 @@ export default function NewCategoryForm({
               className="flex-1"
               disabled={disabled}
             >
-              Cancel
+              {t("catalog.newCategoryForm.cancel")}
             </Button>
           )}
           <Button
@@ -163,7 +165,7 @@ export default function NewCategoryForm({
             className="flex-1"
             disabled={disabled}
           >
-            {disabled ? "Creating..." : "Create"}
+            {disabled ? "Creating..." : t("catalog.newCategoryForm.create")}
           </Button>
         </div>
 

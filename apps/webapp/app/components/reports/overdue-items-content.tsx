@@ -15,6 +15,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { Trans, useTranslation } from "react-i18next";
 import { useCurrentOrganization } from "~/hooks/use-current-organization";
 import type { OverdueItemRow, ReportKpi } from "~/modules/reports/types";
 import { useHints } from "~/utils/client-hints";
@@ -32,20 +33,20 @@ import { ReportTable, CurrencyCell, DateCell } from "./report-table";
 const OVERDUE_ITEMS_COLUMNS: ColumnDef<OverdueItemRow>[] = [
   {
     accessorKey: "bookingName",
-    header: "Booking",
+    header: () => <Trans i18nKey="reports.overdueItemsContent.booking" />,
     cell: ({ row }) => (
       <span className="font-medium">{row.original.bookingName}</span>
     ),
   },
   {
     accessorKey: "custodian",
-    header: "Booked by",
+    header: () => <Trans i18nKey="reports.overdueItemsContent.bookedBy" />,
     cell: ({ row }) =>
       row.original.custodian || <span className="text-gray-400">—</span>,
   },
   {
     accessorKey: "uncheckedCount",
-    header: "Assets",
+    header: () => <Trans i18nKey="reports.overdueItemsContent.assets" />,
     cell: ({ row }) => {
       const { uncheckedCount, assetCount, checkedInCount } = row.original;
       const hasPartialReturns = checkedInCount > 0;
@@ -72,12 +73,12 @@ const OVERDUE_ITEMS_COLUMNS: ColumnDef<OverdueItemRow>[] = [
   },
   {
     accessorKey: "scheduledEnd",
-    header: "Due Date",
+    header: () => <Trans i18nKey="reports.overdueItemsContent.dueDate" />,
     cell: ({ row }) => <DateCell date={row.original.scheduledEnd} />,
   },
   {
     accessorKey: "daysOverdue",
-    header: "Days Overdue",
+    header: () => <Trans i18nKey="reports.overdueItemsContent.daysOverdue" />,
     cell: ({ row }) => {
       const days = row.original.daysOverdue;
       return (
@@ -91,14 +92,14 @@ const OVERDUE_ITEMS_COLUMNS: ColumnDef<OverdueItemRow>[] = [
               : "bg-yellow-100 text-yellow-700"
           )}
         >
-          {days} days
+          <Trans i18nKey="reports.overdueItemsContent.days" values={{ days }} />
         </span>
       );
     },
   },
   {
     accessorKey: "valueAtRisk",
-    header: "Value",
+    header: () => <Trans i18nKey="reports.overdueItemsContent.value" />,
     // A real $0 value-at-risk renders as "$0" (or workspace equivalent), not "—".
     cell: ({ row }) => <CurrencyCell value={row.original.valueAtRisk} />,
   },
@@ -128,6 +129,7 @@ export function OverdueItemsContent({
   totalRows,
   onRowClick,
 }: Props) {
+  const { t } = useTranslation();
   const currentOrganization = useCurrentOrganization();
   const { locale } = useHints();
   const columns = OVERDUE_ITEMS_COLUMNS;
@@ -162,16 +164,21 @@ export function OverdueItemsContent({
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-medium text-gray-700">
-                {assetsAtRisk === 1 ? "Asset" : "Assets"} Outstanding
+                {assetsAtRisk === 1
+                  ? t("reports.overdueItemsContent.asset")
+                  : t("reports.overdueItemsContent.assets")}{" "}
+                {t("reports.overdueItemsContent.outstanding")}
               </span>
               {totalOverdue > 0 ? (
                 <span className="text-xs text-gray-500">
-                  across {totalOverdue} overdue booking
-                  {totalOverdue !== 1 ? "s" : ""}
+                  {t("reports.overdueItemsContent.acrossOverdueBooking", {
+                    totalOverdue,
+                    count: totalOverdue,
+                  })}
                 </span>
               ) : (
                 <span className="text-xs text-green-600">
-                  All assets returned on time
+                  {t("reports.overdueItemsContent.allAssetsReturnedOnTime")}
                 </span>
               )}
             </div>
@@ -181,7 +188,9 @@ export function OverdueItemsContent({
           {totalOverdue > 0 && (
             <div className="flex gap-6 border-t border-gray-100 pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
               <div className="flex flex-col">
-                <span className="text-xs text-gray-500">Total Value</span>
+                <span className="text-xs text-gray-500">
+                  {t("reports.overdueItemsContent.totalValue")}
+                </span>
                 <span className="text-lg font-medium text-gray-900">
                   {valueAtRisk > 0
                     ? formatCurrency({
@@ -193,7 +202,9 @@ export function OverdueItemsContent({
                 </span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xs text-gray-500">Longest Overdue</span>
+                <span className="text-xs text-gray-500">
+                  {t("reports.overdueItemsContent.longestOverdue")}
+                </span>
                 <span className="text-lg font-medium text-red-600">
                   {longestOverdue > 0 ? `${longestOverdue} days` : "—"}
                 </span>
@@ -207,7 +218,7 @@ export function OverdueItemsContent({
       <div className="rounded border border-gray-200 bg-white">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 md:px-6">
           <h3 className="text-sm font-semibold text-gray-900">
-            Overdue Bookings
+            {t("reports.overdueItemsContent.overdueBookings")}
           </h3>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
             {totalRows}
@@ -221,8 +232,10 @@ export function OverdueItemsContent({
           emptyContent={
             <ReportEmptyState
               reason="no_data"
-              title="No items waiting"
-              description="All items have been returned on schedule."
+              title={t("reports.overdueItemsContent.noItemsWaiting")}
+              description={t(
+                "reports.overdueItemsContent.allItemsHaveBeenReturned"
+              )}
             />
           }
         />

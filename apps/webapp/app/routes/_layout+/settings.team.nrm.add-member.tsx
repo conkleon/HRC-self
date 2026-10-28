@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, redirect, useActionData, useNavigation } from "react-router";
 import { useZorm } from "react-zorm";
@@ -103,8 +104,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     }
 
     sendNotification({
-      title: "Successfully added a new team member",
-      message: "You are now able to give this team member custody over assets.",
+      title: "toasts.settingsTeamNrmAddMember.successfullyAddedANewTeam",
+      message: "toasts.settingsTeamNrmAddMember.youAreNowAbleTo",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });
@@ -121,6 +122,7 @@ export function links() {
 }
 
 export default function AddMember() {
+  const { t } = useTranslation();
   const zo = useZorm("NewMember", NewOrEditMemberSchema);
 
   const actionData = useActionData<typeof action>();
@@ -142,20 +144,19 @@ export default function AddMember() {
           <UserIcon />
         </div>
         <div className="mb-5">
-          <h4>Add team member</h4>
-          <p>
-            Team members are added to your environment but do not have an
-            account to log in with.
-          </p>
+          <h4>{t("settings.settingsTeamNrmAddMember.addTeamMember")}</h4>
+          <p>{t("settings.settingsTeamNrmAddMember.teamMembersAreAddedTo")}</p>
         </div>
         <Form method="post" ref={zo.ref}>
           <Input
             ref={nameInputRef}
             name={zo.fields.name()}
             type="text"
-            label="Name"
+            label={t("settings.settingsTeamNrmAddMember.name")}
             className="mb-4"
-            placeholder="Enter team member’s name"
+            placeholder={t(
+              "settings.settingsTeamNrmAddMember.enterTeamMembersName"
+            )}
             required
             error={validationErrors?.name?.message || zo.errors.name()?.message}
             disabled={disabled}
@@ -174,7 +175,7 @@ export default function AddMember() {
             type="submit"
             disabled={disabled}
           >
-            Add team member
+            {t("settings.settingsTeamNrmAddMember.addTeamMember")}
           </Button>
         </Form>
         {actionData?.error && (

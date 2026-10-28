@@ -8,6 +8,7 @@
  * @see {@link file://../../modules/custom-field/service.server.ts}
  */
 import type { Prisma } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link, useLoaderData } from "react-router";
 import { CategoryBadge } from "~/components/assets/category-badge";
@@ -126,6 +127,7 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
 
 /** The custom fields list, with its create button and bulk actions. */
 export default function CustomFieldsIndexPage() {
+  const { t } = useTranslation();
   const { canCreateMoreCustomFields } = useLoaderData<typeof loader>();
   const roles = useOrganizationRoles();
   // The bulk menu offers Activate and Deactivate.
@@ -138,11 +140,13 @@ export default function CustomFieldsIndexPage() {
   return (
     <>
       <div className="mb-2.5 flex items-center justify-between bg-white md:rounded md:border md:border-gray-200 md:px-6 md:py-5">
-        <h2 className=" text-lg text-gray-900">Custom Fields</h2>
+        <h2 className=" text-lg text-gray-900">
+          {t("settings.settingsCustomFieldsIndex.customFields")}
+        </h2>
         <Button
           to="new"
           role="link"
-          aria-label="new custom field"
+          aria-label={t("settings.settingsCustomFieldsIndex.newCustomField2")}
           data-test-id="createNewCustomField"
           variant="primary"
           disabled={
@@ -154,7 +158,7 @@ export default function CustomFieldsIndexPage() {
               : false
           }
         >
-          New custom field
+          {t("settings.settingsCustomFieldsIndex.newCustomField")}
         </Button>
       </div>
       <List
@@ -162,11 +166,11 @@ export default function CustomFieldsIndexPage() {
         ItemComponent={CustomFieldRow}
         headerChildren={
           <>
-            <Th>Categories</Th>
-            <Th>Required</Th>
-            <Th>Status</Th>
-            <Th>Used on</Th>
-            <Th>Actions</Th>
+            <Th>{t("settings.settingsCustomFieldsIndex.categories")}</Th>
+            <Th>{t("settings.settingsCustomFieldsIndex.required")}</Th>
+            <Th>{t("settings.settingsCustomFieldsIndex.status")}</Th>
+            <Th>{t("settings.settingsCustomFieldsIndex.usedOn")}</Th>
+            <Th>{t("settings.settingsCustomFieldsIndex.actions")}</Th>
           </>
         }
       />
@@ -180,6 +184,7 @@ function CustomFieldRow({
     usageCount: number;
   };
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <Td className="w-full">
@@ -200,7 +205,9 @@ function CustomFieldRow({
       <Td>
         <ItemsWithViewMore
           items={item.categories}
-          emptyMessage={<GrayBadge>All</GrayBadge>}
+          emptyMessage={
+            <GrayBadge>{t("settings.settingsCustomFieldsIndex.all")}</GrayBadge>
+          }
           renderItem={(category) => (
             <CategoryBadge
               category={category}
@@ -212,23 +219,27 @@ function CustomFieldRow({
       </Td>
       <Td>
         <span className="text-text-sm font-medium capitalize text-gray-600">
-          {item.required ? "Yes" : "No"}
+          {item.required
+            ? t("settings.settingsCustomFieldsIndex.yes")
+            : t("settings.settingsCustomFieldsIndex.no")}
         </span>
       </Td>
       <Td>
         {!item.active ? (
           <Badge color="#dc2626" withDot={false}>
-            Inactive
+            {t("settings.settingsCustomFieldsIndex.inactive")}
           </Badge>
         ) : (
           <Badge color="#059669" withDot={false}>
-            Active
+            {t("settings.settingsCustomFieldsIndex.active")}
           </Badge>
         )}
       </Td>
       <Td>
         <span className="text-text-sm font-medium text-gray-600">
-          {item.usageCount === 1 ? "1 asset" : `${item.usageCount} assets`}
+          {item.usageCount === 1
+            ? t("settings.settingsCustomFieldsIndex.text1Asset")
+            : `${item.usageCount} assets`}
         </span>
       </Td>
       <Td>

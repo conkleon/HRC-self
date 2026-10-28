@@ -1,0 +1,280 @@
+{
+  "actionsDropdown": {
+    "actions": "Ενέργειες",
+    "createAudit": "Δημιουργία απογραφής",
+    "edit": "Επεξεργασία",
+    "delete": "Διαγραφή",
+    "close": "Κλείσιμο"
+  },
+  "assetRowActionsDropdown": {
+    "actionsTrigger": "Ενέργειες"
+  },
+  "bulkActionsDropdown": {
+    "actions": "Ενέργειες",
+    "createAudit": "Δημιουργία απογραφής",
+    "delete": "Διαγραφή"
+  },
+  "bulkRemoveAssetsFromLocationDialog": {
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "removeSelectedAssets": "Αφαίρεση επιλεγμένων αντικειμένων ({{totalSelectedItems}})",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να αφαιρέσετε {{totalSelectedItems}} επιλεγμένα αντικείμενα από αυτή την τοποθεσία;"
+  },
+  "bulkRemoveKitsFromLocationDialog": {
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "removeSelectedKits": "Αφαίρεση επιλεγμένων σετ ({{totalSelectedItems}})",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να αφαιρέσετε {{totalSelectedItems}} επιλεγμένα σετ από αυτή την τοποθεσία; Θα αφαιρεθούν και όλα τα αντικείμενα των σετ."
+  },
+  "bulkStartAuditDialog": {
+    "auditingAssetsIn": "Απογραφή αντικειμένων σε",
+    "viewList": "Προβολή λίστας",
+    "selectedLocations": "Επιλεγμένες τοποθεσίες ({{count}})",
+    "matching": "που ταιριάζουν",
+    "startAnAudit": "Έναρξη απογραφής",
+    "setUpAnAuditFor": "Ρυθμίστε μια απογραφή για τα αντικείμενα των τοποθεσιών που επιλέξατε.",
+    "untitledLocation": "Τοποθεσία χωρίς τίτλο",
+    "allLocations_one": "και η {{count}} τοποθεσία",
+    "allLocations_other": "και οι {{count}} τοποθεσίες",
+    "locationCount_one": "{{count}} τοποθεσία",
+    "locationCount_other": "{{count}} τοποθεσίες",
+    "asset_one": "{{assetCount}} αντικείμενα",
+    "asset_other": "{{assetCount}} αντικείμενα",
+    "includesDirectAssets_one": "Η απογραφή θα περιλαμβάνει κάθε αντικείμενο που ανήκει απευθείας στην επιλεγμένη τοποθεσία. Τα αντικείμενα των υποτοποθεσιών δεν περιλαμβάνονται.",
+    "includesDirectAssets_other": "Η απογραφή θα περιλαμβάνει κάθε αντικείμενο που ανήκει απευθείας στις επιλεγμένες τοποθεσίες. Τα αντικείμενα των υποτοποθεσιών δεν περιλαμβάνονται."
+  },
+  "deleteLocation": {
+    "delete": "Διαγραφή",
+    "delete2": "Διαγραφή {{name}}",
+    "thisPermanentlyDeletesTheLocation": "Η τοποθεσία διαγράφεται οριστικά μαζί με τις σημειώσεις και την εικόνα της. Τα αντικείμενα και τα σετ που βρίσκονται εδώ μένουν χωρίς τοποθεσία. Η ενέργεια δεν αναιρείται.",
+    "cancel": "Ακύρωση",
+    "childrenMove_one": "Αυτή η τοποθεσία έχει <bold>{{count}}</bold> υποτοποθεσία. Θα μετακινηθεί στο ανώτερο επίπεδο αν διαγράψετε αυτή την τοποθεσία.",
+    "childrenMove_other": "Αυτή η τοποθεσία έχει <bold>{{count}}</bold> υποτοποθεσίες. Θα μετακινηθούν στο ανώτερο επίπεδο αν διαγράψετε αυτή την τοποθεσία."
+  },
+  "form": {
+    "optionalNestThisLocationUnder": "Προαιρετικό. Τοποθετήστε αυτή την τοποθεσία μέσα σε μια υπάρχουσα για να σχηματιστεί ιεραρχία.",
+    "parentLocation": "Γονική τοποθεσία",
+    "acceptsPngJpgJpegOr": "Δεκτά αρχεία PNG, JPG, JPEG ή WebP (έως 4 MB)",
+    "willSetLocationsGeoPosition": "Η γεωγραφική θέση της τοποθεσίας θα οριστεί από τη διεύθυνση. Βάλτε ακριβή διεύθυνση ώστε η θέση στον χάρτη να είναι όσο πιο ακριβής γίνεται",
+    "thisIsTheInitialObject": "Αυτή είναι η αρχική περιγραφή. Θα εμφανίζεται στη σελίδα της τοποθεσίας και μπορείτε να την αλλάξετε οποιαδήποτε στιγμή.",
+    "cancel": "Ακύρωση",
+    "save": "Αποθήκευση",
+    "addAnother": "Προσθήκη και άλλου",
+    "saveTheLocationAndAdd": "Αποθήκευση τοποθεσίας και προσθήκη νέας",
+    "name": "Όνομα",
+    "storageRoom": "Αποθήκη",
+    "noParent": "Χωρίς γονική",
+    "mainImage": "Κύρια εικόνα",
+    "address": "Διεύθυνση",
+    "description": "Περιγραφή",
+    "addADescriptionForYour": "Προσθέστε μια περιγραφή για την τοποθεσία σας."
+  },
+  "kitListBulkActionsDropdown": {
+    "actions": "Ενέργειες",
+    "removeKits": "Αφαίρεση σετ"
+  },
+  "kitRowActionsDropdown": {
+    "actionsTrigger": "Ενέργειες"
+  },
+  "listBulkActionsDropdown": {
+    "actions": "Ενέργειες",
+    "removeAssets": "Αφαίρεση αντικειμένων"
+  },
+  "locationBadge": {
+    "loadingHierarchy": "Φόρτωση ιεραρχίας…",
+    "currentLocation": "Τρέχουσα τοποθεσία",
+    "parentChain": "Ιεραρχία γονικών",
+    "childLocations": "Υποτοποθεσίες",
+    "noChildLocations": "Δεν υπάρχουν υποτοποθεσίες.",
+    "unableToLoadLocationHierarchy": "Δεν ήταν δυνατή η φόρτωση της ιεραρχίας τοποθεσιών."
+  },
+  "locationDescriptionColumn": {
+    "locationDescription": "Περιγραφή τοποθεσίας"
+  },
+  "locationImageField": {
+    "mainImage": "Κύρια εικόνα",
+    "locationImage": "Εικόνα τοποθεσίας"
+  },
+  "locationQuickActions": {
+    "editLocation": "Επεξεργασία τοποθεσίας",
+    "manageLocationAssets": "Διαχείριση αντικειμένων τοποθεσίας",
+    "scanAssetsOrKits": "Σάρωση αντικειμένων ή σετ",
+    "deleteLocation": "Διαγραφή τοποθεσίας"
+  },
+  "locationSelect": {
+    "locations": "Τοποθεσίες",
+    "createNewLocation": "Δημιουργία νέας τοποθεσίας",
+    "withoutLocation": "Χωρίς τοποθεσία"
+  },
+  "map": {
+    "mapMarker": "Σημάδι χάρτη"
+  },
+  "deleteNote": {
+    "delete": "Διαγραφή",
+    "deleteNote": "Διαγραφή σημείωσης",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να διαγράψετε αυτή τη σημείωση; Η ενέργεια δεν αναιρείται.",
+    "cancel": "Ακύρωση"
+  },
+  "index": {
+    "exportActivityCsv": "Εξαγωγή δραστηριότητας σε CSV",
+    "noNotes": "Χωρίς σημειώσεις",
+    "graphicForNoNotes": "Γραφικό για απουσία σημειώσεων"
+  },
+  "removeAssetFromLocation": {
+    "remove": "Αφαίρεση",
+    "removeFromLocation": "Αφαίρεση του \"{{title}}\" από την τοποθεσία",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να αφαιρέσετε αυτό το αντικείμενο από την τοποθεσία;",
+    "cancel": "Ακύρωση"
+  },
+  "removeKitFromLocation": {
+    "remove": "Αφαίρεση",
+    "removeFromLocation": "Αφαίρεση του \"{{name}}\" από την τοποθεσία",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να αφαιρέσετε αυτό το σετ από την τοποθεσία; Θα αφαιρεθούν από την τοποθεσία και όλα τα αντικείμενα του σετ.",
+    "cancel": "Ακύρωση"
+  },
+  "scanDetails": {
+    "dateTime": "Ημερομηνία/ώρα",
+    "coordinates": "Συντεταγμένες",
+    "fromTheScanOn": "Από τη σάρωση στις",
+    "device": "Συσκευή",
+    "browser": "Πρόγραμμα περιήγησης",
+    "scannedBy": "Σαρώθηκε από",
+    "source": "Πηγή",
+    "sourceOfLocationData": "Πηγή των δεδομένων τοποθεσίας",
+    "theLocationDataCanBe": "Τα δεδομένα τοποθεσίας προκύπτουν με 2 τρόπους:",
+    "userManuallyUpdatedTheLocation": "Ο χρήστης ενημέρωσε χειροκίνητα τα δεδομένα τοποθεσίας.",
+    "text1ManualGpsUpdate": "1. Χειροκίνητη ενημέρωση GPS:",
+    "userScannedTheQrCode": "Ο χρήστης σάρωσε τον κωδικό QR, έναν γραμμωτό κώδικα ή το SAM ID του αντικειμένου.",
+    "text2Scan": "2. Σάρωση:",
+    "seeInGoogleMaps": "Προβολή στο Google Maps",
+    "waitingForFirstQrCode": "Αναμονή για την πρώτη σάρωση QR",
+    "scanYourAssetsQrCode": "Σαρώστε τον κωδικό QR του αντικειμένου σας με ένα κινητό και δώστε πρόσβαση στην τοποθεσία. Περιμένετε λίγα δευτερόλεπτα και δείτε την πρώτη θέση σάρωσης στον χάρτη!",
+    "unknownDevice": "Άγνωστη συσκευή",
+    "unknown": "Άγνωστο"
+  },
+  "locationsLocationidActivity": {
+    "insufficientPermissions": "Ανεπαρκή δικαιώματα",
+    "youAreNotAllowedTo": "Δεν έχετε δικαίωμα προβολής των σημειώσεων τοποθεσιών",
+    "notes": "Σημειώσεις"
+  },
+  "locationsLocationidAssetsManageAssets": {
+    "assets": "Αντικείμενα",
+    "kits": "Σετ",
+    "categories": "Κατηγορίες",
+    "tags": "Ετικέτες",
+    "locations": "Τοποθεσίες",
+    "location": "Τοποθεσία",
+    "category": "Κατηγορία",
+    "selected": "επιλεγμένα",
+    "close": "Κλείσιμο",
+    "confirm": "Επιβεβαίωση",
+    "youHaveAddedSomeAssets": "Προσθέσατε αντικείμενα στην κράτηση αλλά δεν την αποθηκεύσατε ακόμη. Θέλετε να επιβεβαιώσετε την προσθήκη τους;",
+    "available": "· {{maxAllowedForThisLocation}} διαθέσιμες",
+    "alsoAt": "Επίσης στο:",
+    "qty": "Ποσ.:",
+    "was": "ήταν {{initialAtThisLocation}}",
+    "filterByCategory": "Φίλτρο κατά κατηγορία",
+    "searchCategories": "Αναζήτηση κατηγοριών",
+    "filterByTag": "Φίλτρο κατά ετικέτα",
+    "filterByLocation": "Φίλτρο κατά τοποθεσία",
+    "imageOf": "Εικόνα του {{title}}",
+    "quantityFor": "Ποσότητα για {{title}}",
+    "units": "μονάδες",
+    "youHaventAddedAnyAssets": "Δεν έχετε προσθέσει ακόμη αντικείμενα.",
+    "whatAreYouWaitingFor": "Τι περιμένετε; Δημιουργήστε το πρώτο σας αντικείμενο τώρα!"
+  },
+  "locationsLocationidAssets": {
+    "custodian": "Υπεύθυνος",
+    "scan": "Σάρωση",
+    "addAssets": "Προσθήκη αντικειμένων",
+    "category": "Κατηγορία",
+    "tags": "Ετικέτες",
+    "assetCustody": "Χρέωση αντικειμένου",
+    "atThisLocation": "· {{atLocation}} {{unit}} σε αυτή την τοποθεσία",
+    "assets": "Αντικείμενα",
+    "filterByCustodian": "Φίλτρο κατά υπεύθυνο",
+    "searchTeamMembers": "Αναζήτηση μελών ομάδας",
+    "imageOf": "Εικόνα του {{title}}",
+    "viaKit": "μέσω σετ",
+    "placedViaMultipleKits": "Τοποθετήθηκε μέσω πολλών σετ",
+    "thisColumnShowsIfA": "Αυτή η στήλη δείχνει αν ένας χρήστης έχει χρέωση του αντικειμένου, είτε με άμεση ανάθεση είτε μέσω κράτησης. Αν βλέπετε <0>ιδιωτικό</0>, δεν έχετε δικαίωμα να δείτε ποιος έχει τη χρέωση.",
+    "unitsHereViaKits_one": "Αυτές οι μονάδες βρίσκονται σε αυτή την τοποθεσία επειδή το αντικείμενο ανήκει σε αυτό το σετ. Αλλάξτε την τοποθεσία του σετ για να τις μετακινήσετε.",
+    "unitsHereViaKits_other": "Αυτές οι μονάδες βρίσκονται εδώ επειδή το αντικείμενο ανήκει σε αυτά τα σετ. Αλλάξτε την τοποθεσία των σετ για να τις μετακινήσετε.",
+    "noArchivedAssetsAtThis": "Δεν υπάρχουν αρχειοθετημένα αντικείμενα σε αυτή την τοποθεσία"
+  },
+  "locationsLocationidKitsManageKits": {
+    "assets": "Αντικείμενα",
+    "kits": "Σετ",
+    "location": "Τοποθεσία",
+    "category": "Κατηγορία",
+    "selected": "επιλεγμένα",
+    "close": "Κλείσιμο",
+    "confirm": "Επιβεβαίωση",
+    "youHaveAddedSomeKits": "Προσθέσατε σετ στην κράτηση αλλά δεν την αποθηκεύσατε ακόμη. Θέλετε να επιβεβαιώσετε την προσθήκη τους;",
+    "locationUpdateNotice": "Ειδοποίηση αλλαγής τοποθεσίας",
+    "changingKitLocationsWillAlso": "Η αλλαγή τοποθεσίας των σετ αλλάζει αυτόματα και την τοποθεσία όλων των αντικειμένων τους.",
+    "thisActionWillAffect": "Αυτή η ενέργεια θα επηρεάσει:",
+    "allAssetsInKitsBeing": "Όλα τα αντικείμενα των σετ που προστίθενται σε αυτή την τοποθεσία",
+    "allAssetsInKitsBeing2": "Όλα τα αντικείμενα των σετ που αφαιρούνται από αυτή την τοποθεσία",
+    "doYouWantToContinue": "Θέλετε να συνεχίσετε;",
+    "cancel": "Ακύρωση",
+    "yesUpdateLocations": "Ναι, ενημέρωση τοποθεσιών",
+    "youHaventAddedAnyKits": "Δεν έχετε προσθέσει ακόμη σετ.",
+    "whatAreYouWaitingFor": "Τι περιμένετε; Δημιουργήστε το πρώτο σας σετ τώρα!"
+  },
+  "locationsLocationidKits": {
+    "custodian": "Υπεύθυνος",
+    "scan": "Σάρωση",
+    "addKits": "Προσθήκη σετ",
+    "category": "Κατηγορία",
+    "kitCustody": "Χρέωση σετ",
+    "kits": "Σετ",
+    "filterByCustodian": "Φίλτρο κατά υπεύθυνο",
+    "searchTeamMembers": "Αναζήτηση μελών ομάδας",
+    "thisColumnShowsIfA": "Αυτή η στήλη δείχνει αν ένας χρήστης έχει χρέωση του σετ, είτε με άμεση ανάθεση είτε μέσω κράτησης. Αν βλέπετε <0>ιδιωτικό</0>, δεν έχετε δικαίωμα να δείτε ποιος έχει τη χρέωση.",
+    "youHaventAddedAnyKits": "Δεν έχετε προσθέσει ακόμη σετ.",
+    "whatAreYouWaitingFor": "Τι περιμένετε; Προσθέστε το πρώτο σας σετ τώρα!",
+    "thereAreCurrentlyNoKits": "Δεν υπάρχουν σετ σε αυτή την τοποθεσία",
+    "kitsPlacedAtThisLocation": "Τα σετ που τοποθετούνται εδώ θα εμφανίζονται σε αυτή τη λίστα."
+  },
+  "locationsLocationidOverview": {
+    "created": "Δημιουργήθηκε",
+    "address": "Διεύθυνση",
+    "description": "Περιγραφή",
+    "totalValue": "Συνολική αξία",
+    "aSumOfAllAssets": "Το άθροισμα των αξιών όλων των αντικειμένων σε αυτή την τοποθεσία. Αν δεν υπάρχουν αντικείμενα, είναι μηδέν."
+  },
+  "locationsLocationid": {
+    "childLocations": "Υποτοποθεσίες",
+    "address": "Διεύθυνση",
+    "seeInGoogleMaps": "Προβολή στο Google Maps",
+    "geocodingBy": "Γεωκωδικοποίηση από",
+    "openstreetmapNominatim": "OpenStreetMap Nominatim",
+    "details": "Στοιχεία",
+    "weCouldntGeolocateYourAddress": "Δεν ήταν δυνατός ο εντοπισμός της διεύθυνσής σας. Δοκιμάστε να τη γράψετε διαφορετικά.",
+    "addAnAddressToSee": "Προσθέστε μια διεύθυνση για να τη δείτε στον χάρτη."
+  },
+  "locationsIndex": {
+    "newLocation": "Νέα τοποθεσία",
+    "description": "Περιγραφή",
+    "parentLocation": "Γονική τοποθεσία",
+    "childLocations": "Υποτοποθεσίες",
+    "assets": "Αντικείμενα",
+    "kits": "Σετ",
+    "actions": "Ενέργειες",
+    "newLocation2": "νέα τοποθεσία",
+    "mainImage": "Κύρια εικόνα του {{name}}",
+    "noLocationsYet": "Δεν υπάρχουν ακόμη τοποθεσίες",
+    "locationsHelpYouTrackWhere": "Οι τοποθεσίες σάς βοηθούν να ξέρετε πού βρίσκονται τα αντικείμενά σας. Δημιουργήστε τοποθεσίες για να οργανώσετε τα αντικείμενα ανά χώρο, κτίριο ή σημείο.",
+    "locationsHelpYouTrackWhere2": "Οι τοποθεσίες σάς βοηθούν να ξέρετε πού βρίσκονται τα αντικείμενά σας. Οι τοποθεσίες του χώρου εργασίας θα εμφανίζονται εδώ."
+  },
+  "locationsNew": {
+    "untitledLocation": "Τοποθεσία χωρίς τίτλο"
+  },
+  "locationsLocationidEdit": {
+    "edit": "Επεξεργασία"
+  },
+  "locations": {
+    "locations": "Τοποθεσίες"
+  }
+}

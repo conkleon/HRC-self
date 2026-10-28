@@ -54,8 +54,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Non-registered members deleted",
-          message: "Your non-registered members has been deleted successfully",
+          title: "toasts.nrmBulkActions.nonRegisteredMembersDeleted",
+          message: "toasts.nrmBulkActions.yourNonRegisteredMembersHas",
           icon: { name: "trash", variant: "error" },
           senderId: userId,
         });

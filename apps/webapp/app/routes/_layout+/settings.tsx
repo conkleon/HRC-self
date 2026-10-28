@@ -1,3 +1,4 @@
+import { Trans } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link, Outlet, useLoaderData, useMatches } from "react-router";
 import { ErrorContent } from "~/components/errors";
@@ -16,7 +17,11 @@ import {
 import { requireAnyPermission } from "~/utils/roles.server";
 
 export const handle = {
-  breadcrumb: () => <Link to="/settings">Settings</Link>,
+  breadcrumb: () => (
+    <Link to="/settings">
+      <Trans i18nKey="settings.settings.settings" />
+    </Link>
+  ),
 };
 
 /**

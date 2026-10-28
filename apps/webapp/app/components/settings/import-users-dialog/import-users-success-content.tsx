@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ClientOnly } from "remix-utils/client-only";
 import SuccessAnimation from "~/components/scanner/success-animation";
 import { Button } from "~/components/shared/button";
@@ -20,6 +21,7 @@ export default function ImportUsersSuccessContent({
   onClose,
   onViewInvites,
 }: ImportUsersSuccessContentProps) {
+  const { t } = useTranslation();
   return (
     <div
       className={tw(
@@ -29,10 +31,9 @@ export default function ImportUsersSuccessContent({
     >
       <ClientOnly fallback={null}>{() => <SuccessAnimation />}</ClientOnly>
 
-      <h4>Import completed</h4>
+      <h4>{t("settings.importUsersSuccessContent.importCompleted")}</h4>
       <p className="mb-4">
-        Users from the csv file has been invited. Below you can find a summary
-        of the invited users.
+        {t("settings.importUsersSuccessContent.usersFromTheCsvFile")}
       </p>
 
       <When truthy={!!data.extraMessage}>
@@ -44,14 +45,14 @@ export default function ImportUsersSuccessContent({
       <When truthy={!!data?.inviteSentUsers?.length}>
         <ImportUsersTable
           className="mb-4"
-          title="Invited users"
+          title={t("settings.importUsersSuccessContent.invitedUsers")}
           users={data?.inviteSentUsers ?? []}
         />
       </When>
       <When truthy={!!data?.skippedUsers?.length}>
         <ImportUsersTable
           className="mb-4"
-          title="Skipped users"
+          title={t("settings.importUsersSuccessContent.skippedUsers")}
           users={data?.skippedUsers ?? []}
         />
       </When>
@@ -63,10 +64,10 @@ export default function ImportUsersSuccessContent({
           onClick={onClose}
           className="flex-1"
         >
-          Close
+          {t("settings.importUsersSuccessContent.close")}
         </Button>
         <Button type="button" onClick={onViewInvites} className="flex-1">
-          View Invites
+          {t("settings.importUsersSuccessContent.viewInvites")}
         </Button>
       </div>
     </div>

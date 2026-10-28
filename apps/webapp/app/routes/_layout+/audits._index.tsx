@@ -6,6 +6,7 @@ import {
   auditAssetStatusLabel,
   isAuditCompleted,
 } from "@shelf/labels";
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link, useLoaderData } from "react-router";
 import { DescriptionColumn } from "~/components/assets/assets-index/advanced-asset-columns";
@@ -178,6 +179,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 export type AuditsIndexLoaderData = typeof loader;
 
 export default function AuditsIndexPage() {
+  const { t } = useTranslation();
   const { canCreateAudits, canBulkActAudits, assetFilter } =
     useLoaderData<typeof loader>();
   return (
@@ -216,16 +218,18 @@ export default function AuditsIndexPage() {
           ItemComponent={ListItemContent}
           headerChildren={
             <>
-              <Th>Status</Th>
-              <Th>Description</Th>
-              <Th>Created by</Th>
-              <Th>Assignee</Th>
-              <Th className="whitespace-nowrap">Due date</Th>
-              <Th>Created</Th>
-              <Th>Started</Th>
-              <Th>Completed</Th>
-              <Th className="text-right">Expected</Th>
-              <Th className="text-right">Found</Th>
+              <Th>{t("audits.auditsIndex.status")}</Th>
+              <Th>{t("audits.auditsIndex.description")}</Th>
+              <Th>{t("audits.auditsIndex.createdBy")}</Th>
+              <Th>{t("audits.auditsIndex.assignee")}</Th>
+              <Th className="whitespace-nowrap">
+                {t("audits.auditsIndex.dueDate")}
+              </Th>
+              <Th>{t("audits.auditsIndex.created")}</Th>
+              <Th>{t("audits.auditsIndex.started")}</Th>
+              <Th>{t("audits.auditsIndex.completed")}</Th>
+              <Th className="text-right">{t("audits.auditsIndex.expected")}</Th>
+              <Th className="text-right">{t("audits.auditsIndex.found")}</Th>
               {/* why: one header spans audits in every state, so it uses the
                   word that is true in both — "Not scanned". ("Missing" was
                   not: missingAssetCount is seeded with the full expected count
@@ -240,16 +244,17 @@ export default function AuditsIndexPage() {
                     iconClassName="size-3.5"
                     content={
                       <p className="text-sm text-gray-600">
-                        Expected assets that have not been scanned. Once an
-                        audit is completed these are reported as &ldquo;
-                        {AUDIT_ASSET_STATUS_LABELS.MISSING}&rdquo; on its
-                        overview page.
+                        {t("audits.auditsIndex.expectedAssetsThatHaveNot", {
+                          MISSING: AUDIT_ASSET_STATUS_LABELS.MISSING,
+                        })}
                       </p>
                     }
                   />
                 </span>
               </Th>
-              <Th className="text-right">Unexpected</Th>
+              <Th className="text-right">
+                {t("audits.auditsIndex.unexpected")}
+              </Th>
             </>
           }
         />
@@ -269,6 +274,7 @@ export default function AuditsIndexPage() {
  * @param props.title - The filtered asset's title, or null when unscoped
  */
 function AssetFilterChip({ title }: { title: string | null }) {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   if (title === null) return null;
   const next = new URLSearchParams(searchParams);
@@ -280,11 +286,12 @@ function AssetFilterChip({ title }: { title: string | null }) {
     <div className="flex min-w-0">
       <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-gray-300 bg-gray-50 py-1.5 pl-3 pr-1.5 text-sm text-gray-700">
         <span className="truncate">
-          <span className="text-gray-500">Asset:</span> {title}
+          <span className="text-gray-500">{t("audits.auditsIndex.asset")}</span>{" "}
+          {title}
         </span>
         <Link
           to={query ? `?${query}` : "."}
-          aria-label="Remove asset filter"
+          aria-label={t("audits.auditsIndex.removeAssetFilter")}
           className="inline-flex size-5 items-center justify-center rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         >
           {iconsMap.x}

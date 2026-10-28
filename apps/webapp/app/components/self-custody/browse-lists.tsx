@@ -186,8 +186,12 @@ export function ListTabs({
 }) {
   const { t } = useTranslation();
   const tabs: { id: BrowseTab; label: string; count: number }[] = [
-    { id: "take", label: "Available", count: offeredCount },
-    { id: "mine", label: "Your items", count: mineCount },
+    {
+      id: "take",
+      label: t("custody.browseLists.available"),
+      count: offeredCount,
+    },
+    { id: "mine", label: t("custody.browseLists.yourItems"), count: mineCount },
   ];
   return (
     <nav
@@ -344,7 +348,7 @@ function ItemRow({
   const { t } = useTranslation();
   const details = [
     item.kind === "kit"
-      ? `Kit of ${item.itemCount} item${item.itemCount === 1 ? "" : "s"}`
+      ? t("custody.selfCustodySteps.kitOfItems", { count: item.itemCount })
       : null,
     item.units
       ? intent === "take"

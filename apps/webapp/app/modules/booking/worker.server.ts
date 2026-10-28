@@ -5,7 +5,6 @@ import { db } from "~/database/db.server";
 import { bookingUpdatesTemplateString } from "~/emails/bookings-updates-template";
 import { sendEmail } from "~/emails/mail.server";
 import { getAppName } from "~/modules/branding/instance-branding";
-import { getTimeRemainingMessage } from "~/utils/date-fns";
 import { resolveFormatPrefs } from "~/utils/date-format";
 import { isNotFoundError, ShelfError } from "~/utils/error";
 import { Logger } from "~/utils/logger";
@@ -17,7 +16,9 @@ import {
   BOOKING_SCHEDULER_EVENTS_ENUM,
 } from "./constants";
 import {
+  bookingTimeRemaining,
   checkoutReminderEmailContent,
+  getBookingEmailTranslators,
   overdueBookingEmailContent,
   sendCheckinReminder,
 } from "./email-helpers";
@@ -64,17 +65,19 @@ const checkoutReminder = async ({ data }: PgBoss.Job<SchedulerData>) => {
         resolveUserDisplayName(booking.custodianUser) ||
         (booking.custodianTeamMember?.name as string);
 
-      const subject = `🔔 Checkout reminder (${
-        booking.name
-      }) - ${getAppName()}`;
+      const translatorFor = await getBookingEmailTranslators(
+        recipients.map((r) => r.email)
+      );
 
       for (const recipient of recipients) {
+        const { t, locale } = translatorFor(recipient.email);
         // Pure resolve from the loaded recipient row; hints as null-field
         // fallback only. No per-recipient DB fetch (avoids an N+1).
         const recipientPrefs = resolveFormatPrefs(recipient, data.hints);
         const canOpenBooking = recipientCanOpenBooking(recipient);
 
         const text = checkoutReminderEmailContent({
+          t,
           showBookingLink: canOpenBooking,
           bookingName: booking.name,
           assetsCount: booking._count.bookingAssets,
@@ -87,11 +90,11 @@ const checkoutReminder = async ({ data }: PgBoss.Job<SchedulerData>) => {
         });
 
         const html = await bookingUpdatesTemplateString({
+          locale,
           booking,
-          heading: `Your booking is due for checkout in ${getTimeRemainingMessage(
-            new Date(booking.from),
-            new Date()
-          )}.`,
+          heading: t("emails.booking.checkoutDue", {
+            time: bookingTimeRemaining(t, booking.from),
+          }),
           assetCount: booking._count.bookingAssets,
           prefs: recipientPrefs,
           recipientReason: recipient.reason,
@@ -101,7 +104,10 @@ const checkoutReminder = async ({ data }: PgBoss.Job<SchedulerData>) => {
 
         sendEmail({
           to: recipient.email,
-          subject,
+          subject: t("emails.booking.subjectCheckoutReminder", {
+            bookingName: booking.name,
+            appName: getAppName(),
+          }),
           text,
           html,
         });
@@ -210,15 +216,19 @@ const overdueHandler = async ({ data }: PgBoss.Job<SchedulerData>) => {
       resolveUserDisplayName(booking.custodianUser) ||
       (booking.custodianTeamMember?.name as string);
 
-    const subject = `⚠️ Overdue booking (${booking.name}) - ${getAppName()}`;
+    const translatorFor = await getBookingEmailTranslators(
+      recipients.map((r) => r.email)
+    );
 
     for (const recipient of recipients) {
+      const { t, locale } = translatorFor(recipient.email);
       // Pure resolve from the loaded recipient row; hints as null-field
       // fallback only. No per-recipient DB fetch (avoids an N+1).
       const recipientPrefs = resolveFormatPrefs(recipient, data.hints);
       const canOpenBooking = recipientCanOpenBooking(recipient);
 
       const text = overdueBookingEmailContent({
+        t,
         showBookingLink: canOpenBooking,
         bookingName: booking.name,
         assetsCount: booking._count.bookingAssets,
@@ -231,8 +241,9 @@ const overdueHandler = async ({ data }: PgBoss.Job<SchedulerData>) => {
       });
 
       const html = await bookingUpdatesTemplateString({
+        locale,
         booking,
-        heading: `You have passed the deadline for checking in your booking "${booking.name}".`,
+        heading: t("emails.booking.overdue", { bookingName: booking.name }),
         assetCount: booking._count.bookingAssets,
         prefs: recipientPrefs,
         recipientReason: recipient.reason,
@@ -242,7 +253,10 @@ const overdueHandler = async ({ data }: PgBoss.Job<SchedulerData>) => {
 
       sendEmail({
         to: recipient.email,
-        subject,
+        subject: t("emails.booking.subjectOverdue", {
+          bookingName: booking.name,
+          appName: getAppName(),
+        }),
         text,
         html,
       });

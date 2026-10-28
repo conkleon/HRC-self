@@ -11,6 +11,7 @@
  * @see {@link file://./me.note.tsx} for the create/delete action route
  * @see {@link file://./../../components/user/notes/index.tsx} for the UserNotes container component
  */
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, useLoaderData } from "react-router";
 import { NoPermissionsIcon } from "~/components/icons/library";
@@ -95,6 +96,7 @@ export const handle = {
  * Shows notes on the current user's own profile, with permission-gated actions.
  */
 export default function MyNotesPage() {
+  const { t } = useTranslation();
   const { notes } = useLoaderData<typeof loader>();
   const roles = useOrganizationRoles();
   const canReadNotes = userHasPermission({
@@ -117,7 +119,10 @@ export default function MyNotesPage() {
     <div className="mt-4 w-full">
       {canReadNotes ? (
         <>
-          <TextualDivider text="Notes" className="mb-8 lg:hidden" />
+          <TextualDivider
+            text={t("settings.meNotes.notes")}
+            className="mb-8 lg:hidden"
+          />
           <UserNotes
             notes={notes}
             canCreate={canCreateNotes}
@@ -131,8 +136,8 @@ export default function MyNotesPage() {
             <div className="mb-4 inline-flex size-8 items-center justify-center rounded-full bg-primary-100 p-2 text-primary-600">
               <NoPermissionsIcon />
             </div>
-            <h5>Insufficient permissions</h5>
-            <p>You are not allowed to view notes</p>
+            <h5>{t("settings.meNotes.insufficientPermissions")}</h5>
+            <p>{t("settings.meNotes.youAreNotAllowedTo")}</p>
           </div>
         </div>
       )}

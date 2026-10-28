@@ -20,6 +20,7 @@
  * @see {@link file://../../../app/routes/api+/audits.bulk-actions.ts}
  * @see {@link file://../../../app/modules/audit/service.server.ts}
  */
+import { inEnglish } from "@helpers/notifications";
 import { OrganizationRoles } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { accessFor } from "@helpers/role-access";
@@ -349,7 +350,9 @@ describe("api/audits.bulk-actions action", () => {
         currentSearchParams: "status=ARCHIVED",
         confirmation: "3",
       });
-      expect(sendNotification).toHaveBeenCalledWith(
+      expect(
+        vi.mocked(sendNotification).mock.calls.map(([sent]) => inEnglish(sent))
+      ).toContainEqual(
         expect.objectContaining({
           title: "Audits deleted",
           message: expect.stringMatching(/3 audits/),
@@ -372,7 +375,9 @@ describe("api/audits.bulk-actions action", () => {
         })
       );
 
-      expect(sendNotification).toHaveBeenCalledWith(
+      expect(
+        vi.mocked(sendNotification).mock.calls.map(([sent]) => inEnglish(sent))
+      ).toContainEqual(
         expect.objectContaining({
           title: "Audit deleted",
           message: expect.stringMatching(/1 audit\./),

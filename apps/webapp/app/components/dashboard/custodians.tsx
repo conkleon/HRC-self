@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 import { useCurrentOrganization } from "~/hooks/use-current-organization";
 import { useOrganizationRoles } from "~/hooks/use-organization-roles";
@@ -30,6 +31,7 @@ const PLACEHOLDER_ROW_KEYS = [
 ] as const;
 
 export default function CustodiansList() {
+  const { t } = useTranslation();
   const { custodiansData } = useLoaderData<typeof loader>();
   const roles = useOrganizationRoles();
   const currentOrganization = useCurrentOrganization();
@@ -43,7 +45,7 @@ export default function CustodiansList() {
     <div className="flex h-full flex-col rounded border border-gray-200 bg-white">
       <div className="flex items-center justify-between border-b px-4 py-3 md:px-6">
         <span className="text-[14px] font-semibold text-gray-900">
-          Top custodians
+          {t("shared.custodians.topCustodians")}
         </span>
         <div className="flex items-center gap-2">
           {!isPersonal && (
@@ -52,7 +54,7 @@ export default function CustodiansList() {
               variant="block-link-gray"
               className="!mt-0 text-xs"
             >
-              View all
+              {t("shared.custodians.viewAll")}
             </Button>
           )}
         </div>
@@ -61,11 +63,11 @@ export default function CustodiansList() {
       {isPersonal ? (
         <div className="flex flex-1 items-center justify-center p-4">
           <PremiumFeatureTeaser
-            headline="Track who has what"
-            description="Add non-registered members to assign asset custody, or create a Team workspace to invite users with full access."
-            ctaLabel="Add a member"
+            headline={t("shared.custodians.trackWhoHasWhat")}
+            description={t("shared.custodians.addNonRegisteredMembersTo")}
+            ctaLabel={t("shared.custodians.addAMember")}
             ctaTo="/settings/team/nrm"
-            secondaryLabel="Or create a Team workspace →"
+            secondaryLabel={t("shared.custodians.orCreateATeamWorkspace")}
             secondaryTo="/account-details/workspace"
           />
         </div>
@@ -107,10 +109,10 @@ export default function CustodiansList() {
       ) : (
         <div className="flex flex-1 items-center justify-center p-4">
           <DashboardEmptyState
-            text="No assets in custody"
-            subText="Assign custody of assets to team members to track who has what."
+            text={t("shared.custodians.noAssetsInCustody")}
+            subText={t("shared.custodians.assignCustodyOfAssetsTo")}
             ctaTo="/assets"
-            ctaText="Go to assets"
+            ctaText={t("shared.custodians.goToAssets")}
           />
         </div>
       )}
@@ -132,6 +134,7 @@ function Row({
   /** Does the current user have permissions to acess this teamMember page */
   canNavigate: boolean;
 }) {
+  const { t } = useTranslation();
   const teamMemberName = resolveTeamMemberName(custodian);
   return (
     <>
@@ -164,7 +167,9 @@ function Row({
                     <span className="mt-px">{teamMemberName}</span>
                   )}
                 </span>
-                <span className="block text-gray-600">{count} Assets</span>
+                <span className="block text-gray-600">
+                  {t("shared.custodians.assets", { count })}
+                </span>
               </div>
             </div>
           </span>

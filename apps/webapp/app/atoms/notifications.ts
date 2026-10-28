@@ -11,8 +11,15 @@ export type NotificationIcon = {
 
 export interface NotificationType {
   open: boolean;
+  /**
+   * A translation key ("toasts.assets.updated") or plain text. The toast
+   * translates it in the viewer's language; text that is not a key shows as is.
+   */
   title: string;
+  /** Same as `title`: a translation key or plain text. */
   message?: string | null;
+  /** Values interpolated into the translated title and message. */
+  values?: Record<string, string | number>;
   icon: NotificationIcon;
   time?: number;
   senderId: User["id"] | null;

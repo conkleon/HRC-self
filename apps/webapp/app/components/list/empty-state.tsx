@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useLoaderData, useLocation } from "react-router";
 
 import { useSearchParams } from "~/hooks/search-params";
@@ -32,6 +33,7 @@ export const EmptyState = ({
   customContent,
   modelName,
 }: CustomEmptyState) => {
+  const { t } = useTranslation();
   const {
     search,
     modelName: modelNameData,
@@ -114,7 +116,7 @@ export const EmptyState = ({
             setSearchParams(() => new URLSearchParams());
           }}
         >
-          Clear All
+          {t("shared.emptyState.clearAll")}
         </Button>
       );
     }
@@ -132,7 +134,7 @@ export const EmptyState = ({
             });
           }}
         >
-          Clear Search
+          {t("shared.emptyState.clearSearch")}
         </Button>
       );
     }
@@ -154,7 +156,7 @@ export const EmptyState = ({
           });
         }}
       >
-        Clear Filters
+        {t("shared.emptyState.clearFilters")}
       </Button>
     );
   })();
@@ -202,7 +204,7 @@ export const EmptyState = ({
           : customContent?.newButtonRoute && (
               <Button
                 to={customContent.newButtonRoute}
-                aria-label={`new ${singular}`}
+                aria-label={t("shared.emptyState.new", { singular })}
                 {...(customContent?.buttonProps || undefined)}
               >
                 {customContent?.newButtonContent

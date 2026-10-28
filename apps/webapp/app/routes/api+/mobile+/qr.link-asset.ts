@@ -46,8 +46,8 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
 
 /** Zod schema for the link-existing-asset JSON body. */
 const LinkQrAssetSchema = z.object({
-  qrId: z.string().min(1, "QR ID is required"),
-  assetId: z.string().min(1, "Asset ID is required"),
+  qrId: z.string().min(1, "validation.qrLinkAsset.qrIdIsRequired"),
+  assetId: z.string().min(1, "validation.qrLinkAsset.assetIdIsRequired"),
 });
 
 /**

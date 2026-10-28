@@ -8,6 +8,7 @@
 import { db } from "~/database/db.server";
 import { sendEmail } from "~/emails/mail.server";
 import type { BookingEmailActor } from "~/emails/types";
+import { createI18n } from "~/i18n/instance";
 import type { ResolvedFormatPrefs } from "~/utils/date-format";
 import { BOOKING_INCLUDE_FOR_EMAIL } from "./constants";
 import {
@@ -64,6 +65,7 @@ const baseArgs = {
   from: new Date("2026-10-01T08:00:00Z"),
   to: new Date("2026-10-03T17:00:00Z"),
   bookingId: "booking-1",
+  t: createI18n("en").t,
   prefs: berlinPrefs,
 };
 

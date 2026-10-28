@@ -1,0 +1,224 @@
+{
+  "assetModelQuickActions": {
+    "editAssetModel": "Edit asset model",
+    "deleteAssetModel": "Delete asset model"
+  },
+  "bulkActionsDropdown": {
+    "actions": "Actions",
+    "delete": "Delete",
+    "activate": "Activate",
+    "deactivate": "Deactivate"
+  },
+  "deleteAssetModel": {
+    "delete": "Delete {{name}}",
+    "thisPermanentlyDeletesTheAsset": "This permanently deletes the asset model. Every booking reservation made by this model is removed with it. This cannot be undone.",
+    "cancel": "Cancel",
+    "delete2": "Delete",
+    "assetsKept_one": "<bold>Warning:</bold> This model has {{count}} asset assigned to it. It is kept, but loses the model.",
+    "assetsKept_other": "<bold>Warning:</bold> This model has {{count}} assets assigned to it. They are kept, but lose the model."
+  },
+  "form": {
+    "optionalShownOnEveryAsset": "Optional. Shown on every asset of this model that has no image of its own. PNG, JPG, JPEG or WebP, max. 8 MB.",
+    "cancel": "Cancel",
+    "assetModel": "Asset model",
+    "name": "Name",
+    "assetModelName": "Asset model name",
+    "description": "Description",
+    "descriptionOptional": "Description (optional)",
+    "image": "Image",
+    "eGMacbookPro16": "e.g. MacBook Pro 16-inch",
+    "aShortDescriptionOfThis": "A short description of this asset model. Maximum 1000 characters.",
+    "addADescriptionForThis": "Add a description for this asset model.",
+    "defaultCategory": "Default category",
+    "assetsCreatedFromThisModel": "Assets created from this model will inherit this category.",
+    "categories": "Categories",
+    "category": "Category",
+    "defaultValuation": "Default valuation",
+    "assetsCreatedFromThisModel2": "Assets created from this model will inherit this value.",
+    "uploadedOnceAndShownOn": "Uploaded once and shown on every asset of this model that has no image of its own.",
+    "image2": "{{name}} image",
+    "assetModelImage": "Asset model image",
+    "create": "Create",
+    "editTheDetailsOfYour": "Edit the details of your asset model.",
+    "defineAReusableTemplateFor": "Define a reusable template for your assets.",
+    "save": "Save",
+    "type": "Type",
+    "required": "Required",
+    "active": "Active",
+    "deactivatingAFieldWillNo": "Deactivating a field will no longer show it on the asset form and page",
+    "selectAssetCategoriesForWhich": "Select asset categories for which you want to use this custom field.",
+    "readMore": "Read more",
+    "useForSelectCategories": "Use for select categories",
+    "inCaseYouOnlyWant": "In case you only want to use this custom field for asset with certain categories.",
+    "thisTextWillFunctionAs": "This text will function as a help text that is visible when filling the field",
+    "chooseAFieldName": "Choose a field name",
+    "chooseAFieldType": "Choose a field type",
+    "helpText": "Help Text",
+    "addAHelpTextFor": "Add a help text for your custom field.",
+    "usedByAssetsWithoutImage_one": "Used by <bold>{{count}}</bold> asset that doesn't have an image of its own.",
+    "usedByAssetsWithoutImage_other": "Used by <bold>{{count}}</bold> assets that don't have an image of their own."
+  },
+  "actionsDropdown": {
+    "edit": "Edit",
+    "editReminder": "Edit Reminder",
+    "actionsTrigger": "Actions Trigger"
+  },
+  "deleteReminder": {
+    "delete": "Delete",
+    "delete2": "Delete {{name}}",
+    "areYouSureYouWant": "Are you sure you want to delete this reminder? This action cannot be undone.",
+    "cancel": "Cancel"
+  },
+  "reminderTeamMembers": {
+    "thisTeamMemberHasBeen": "This team member has been removed from the workspace. As a fallback the reminder email will be sent to the workspace Owner. You can always edit the reminder to assign it to a different user."
+  },
+  "remindersTable": {
+    "message": "Message",
+    "asset": "Asset",
+    "alertDate": "Alert Date",
+    "status": "Status",
+    "users": "Users",
+    "createFirstLink": "What are you waiting for? Create your first <0>reminder</0> now!",
+    "createFirst": "What are you waiting for? Create your first reminder now!"
+  },
+  "setOrEditReminderDialog": {
+    "setReminder": "Set Reminder",
+    "notifyYouAndOrOthers": "Notify you and / or others via email about this asset.",
+    "thisWillShowInThe": "This will show in the reminder mail that gets sent to selected team member(s).",
+    "seeASample": "See a sample",
+    "weWillSendTheReminder": "We will send the reminder at this date/time.",
+    "selectTeamMemberS": "Select team member(s)",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "curiousAboutTheReminderMail": "Curious about the reminder mail?",
+    "name": "Name",
+    "enterNameOfReminder": "Enter name of reminder",
+    "message": "Message",
+    "enterDescription": "Enter description...",
+    "reminderDate": "Reminder Date"
+  },
+  "teamMembersSelector": {
+    "findTeamMembers": "Find team members",
+    "sImg": "{{name}}'s img"
+  },
+  "categoryQuickActions": {
+    "editCategory": "Edit category",
+    "deleteCategory": "Delete category"
+  },
+  "categorySelectNoCategories": {
+    "youDontSeemToHave": "You don't seem to have any categories yet.",
+    "createYourFirstCategory": "Create your first category"
+  },
+  "deleteCategory": {
+    "delete": "Delete {{name}}",
+    "cancel": "Cancel",
+    "delete2": "Delete",
+    "thisPermanentlyDeletesTheCategory": "This permanently deletes the category. This cannot be undone."
+  },
+  "filterInput": {
+    "searchCategories": "Search categories"
+  },
+  "newCategoryForm": {
+    "cancel": "Cancel",
+    "name": "Name",
+    "categoryName": "Category name",
+    "description": "Description",
+    "descriptionOptional": "Description (optional)",
+    "create": "Create"
+  },
+  "bulkActivateDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "activateCustomFields": "Activate ({{totalSelected}}) custom fields.",
+    "allSelectedCustomFieldsBe": "All selected ({{totalSelected}}) custom fields be activated on confirm."
+  },
+  "bulkDeactivateDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "deactivateCustomFields": "Deactivate ({{totalSelected}}) custom fields.",
+    "allSelectedCustomFieldsBe": "All selected ({{totalSelected}}) custom fields be deactivated on confirm."
+  },
+  "deleteDialog": {
+    "delete": "Delete",
+    "deleteCustomField": "Delete \"{{name}}\" custom field",
+    "itDisappearsFromEveryAsset": "It disappears from every asset, and its values are no longer shown anywhere. The app cannot bring the field or its values back.",
+    "thisFieldWillBeDeleted": "This field will be deleted.",
+    "theFieldNameWillBe": "The field name will be available for reuse after deleting.",
+    "note": "Note:",
+    "cancel": "Cancel"
+  },
+  "deleteTag": {
+    "delete": "Delete {{name}}",
+    "cancel": "Cancel",
+    "delete2": "Delete",
+    "thisPermanentlyDeletesTheTag": "This permanently deletes the tag. This cannot be undone."
+  },
+  "tagQuickActions": {
+    "editTag": "Edit tag",
+    "deleteTag": "Delete tag"
+  },
+  "tagUseForFilter": {
+    "filterByUsage": "Filter by usage",
+    "filterByStatus": "Filter by status"
+  },
+  "tagsAutocomplete": {
+    "tags": "Tags"
+  },
+  "categoriesCategoryidEdit": {
+    "cancel": "Cancel",
+    "update": "Update",
+    "name": "Name",
+    "categoryName": "Category name",
+    "description": "Description",
+    "descriptionOptional": "Description (optional)"
+  },
+  "categories": {
+    "newCategory": "New category",
+    "description": "Description",
+    "assets": "Assets",
+    "actions": "Actions",
+    "newCategory2": "new category",
+    "category": "Category: {{name}}",
+    "categories": "Categories",
+    "noCategoriesYet": "No categories yet",
+    "categoriesHelpYouOrganizeAssets": "Categories help you organize assets by type. Create categories to group and filter your inventory."
+  },
+  "remindersIndex": {
+    "toCreateANewReminder": "To create a new reminder, navigate to the asset of your choice and use"
+  },
+  "tagsTagidEdit": {
+    "cancel": "Cancel",
+    "update": "Update",
+    "name": "Name",
+    "tagName": "Tag name",
+    "description": "Description",
+    "descriptionOptional": "Description (optional)",
+    "useFor": "Use for",
+    "selectUseFor": "Select use for"
+  },
+  "tagsNew": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "name": "Name",
+    "tagName": "Tag name",
+    "description": "Description",
+    "descriptionOptional": "Description (optional)",
+    "useFor": "Use for",
+    "selectUseFor": "Select use for"
+  },
+  "tags": {
+    "newTag": "New tag",
+    "description": "Description",
+    "useFor": "Use for",
+    "actions": "Actions",
+    "all": "All",
+    "newTag2": "new tag",
+    "tag": "Tag: {{name}}",
+    "tags": "Tags",
+    "noTagsYet": "No tags yet",
+    "tagsLetYouLabelAssets": "Tags let you label assets with flexible keywords. Create tags to add custom metadata to your inventory."
+  },
+  "reminders": {
+    "reminders": "Reminders"
+  }
+}

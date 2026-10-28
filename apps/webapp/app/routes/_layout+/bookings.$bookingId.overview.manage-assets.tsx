@@ -1775,8 +1775,12 @@ export default function AddAssetsToNewBooking() {
           }}
           emptyStateClassName="py-10"
           customEmptyStateContent={{
-            title: "You haven't added any assets yet.",
-            text: "What are you waiting for? Create your first asset now!",
+            title: t(
+              "bookings.bookingsBookingidOverviewManageAssets.youHaventAddedAnyAssets"
+            ),
+            text: t(
+              "bookings.bookingsBookingidOverviewManageAssets.whatAreYouWaitingFor"
+            ),
             newButtonRoute: "/assets/new",
             newButtonContent: "New asset",
           }}

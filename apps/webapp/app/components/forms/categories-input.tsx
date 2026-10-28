@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { generateClientId } from "~/utils/id/client-id";
 import { tw } from "~/utils/tw";
 import DynamicSelect from "../dynamic-select/dynamic-select";
@@ -34,6 +35,7 @@ export default function CategoriesInput({
   categories: incomingCategories,
   error,
 }: CategoriesInputProps) {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<CategoryRow[]>(() => {
     const source = incomingCategories.length === 0 ? [""] : incomingCategories;
     return source.map((value) => ({ clientKey: makeCategoryKey(), value }));
@@ -58,10 +60,10 @@ export default function CategoriesInput({
                 fieldName={name(i)}
                 defaultValue={category}
                 model={{ name: "category", queryKey: "name" }}
-                contentLabel="Category"
+                contentLabel={t("shared.categoriesInput.category")}
                 initialDataKey="categories"
                 countKey="totalCategories"
-                placeholder="Select Category"
+                placeholder={t("shared.categoriesInput.selectCategory")}
                 className="flex-1"
                 excludeItems={siblingValues}
                 onChange={(value) => {
@@ -74,8 +76,8 @@ export default function CategoriesInput({
                 extraContent={({ onItemCreated, closePopover }) => (
                   <InlineEntityCreationDialog
                     type="category"
-                    title="Create new category"
-                    buttonLabel="Create new category"
+                    title={t("shared.categoriesInput.createNewCategory")}
+                    buttonLabel={t("shared.categoriesInput.createNewCategory")}
                     onCreated={(created) => {
                       if (created?.type !== "category") return;
 
@@ -128,7 +130,7 @@ export default function CategoriesInput({
           ]);
         }}
       >
-        Add another category
+        {t("shared.categoriesInput.addAnotherCategory")}
       </Button>
     </div>
   );

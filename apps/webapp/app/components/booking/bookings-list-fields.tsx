@@ -40,7 +40,7 @@ export const BookingsListSchema = z
     assetId: z.string().min(1).optional(),
   })
   .refine(({ kitId, assetId }) => !(kitId && assetId), {
-    message: "A bookings list belongs to a kit or to an asset, not to both.",
+    message: "validation.bookingsListFields.aBookingsListBelongsTo",
     path: ["assetId"],
   })
   .refine(
@@ -51,7 +51,7 @@ export const BookingsListSchema = z
         ? Boolean(assetId)
         : !kitId && !assetId,
     {
-      message: "The bookings list does not match the kit or asset posted.",
+      message: "validation.bookingsListFields.theBookingsListDoesNot",
       path: ["bookingsList"],
     }
   )

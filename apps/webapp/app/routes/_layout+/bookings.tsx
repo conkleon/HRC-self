@@ -1,3 +1,4 @@
+import { Trans } from "react-i18next";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 import { Link, Outlet } from "react-router";
 import { ErrorContent } from "~/components/errors";
@@ -26,7 +27,11 @@ export function shouldRevalidate(args: ShouldRevalidateFunctionArgs) {
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/bookings">Bookings</Link>,
+  breadcrumb: () => (
+    <Link to="/bookings">
+      <Trans i18nKey="bookings.bookings.bookings" />
+    </Link>
+  ),
 };
 
 export default function BookingsPage() {

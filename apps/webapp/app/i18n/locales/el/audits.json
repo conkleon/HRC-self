@@ -1,0 +1,374 @@
+{
+  "actionsDropdown": {
+    "actions": "Ενέργειες",
+    "editDetails": "Επεξεργασία στοιχείων",
+    "cancelAudit": "Ακύρωση απογραφής",
+    "archive": "Αρχειοθέτηση",
+    "duplicateAudit": "Αντιγραφή απογραφής",
+    "delete": "Διαγραφή",
+    "downloadReceipt": "Λήψη αποδεικτικού",
+    "close": "Κλείσιμο",
+    "deleteNote": "Διαγραφή σημείωσης"
+  },
+  "archiveAuditDialog": {
+    "archive": "Αρχειοθέτηση {{auditName}}",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να αρχειοθετήσετε αυτή την απογραφή; Οι αρχειοθετημένες απογραφές κρύβονται από την προεπιλεγμένη λίστα αλλά βρίσκονται με το φίλτρο κατάστασης. Η ενέργεια δεν αναιρείται.",
+    "cancel": "Ακύρωση",
+    "archive2": "Αρχειοθέτηση"
+  },
+  "assetAuditHistoryList": {
+    "viewAllAudits": "Προβολή όλων των απογραφών",
+    "completed": "Ολοκληρώθηκε",
+    "inProgress": "Σε εξέλιξη",
+    "due": "Λήγει",
+    "scheduled": "Προγραμματισμένη",
+    "upcoming": "Επερχόμενη"
+  },
+  "auditAssetActions": {
+    "addComment": "Προσθήκη σχολίου",
+    "addImage": "Προσθήκη εικόνας"
+  },
+  "auditAssetListItem": {
+    "imageOf": "Εικόνα του {{title}}",
+    "on": "{{evidenceLabel}} για {{title}}"
+  },
+  "auditAssetNoteItem": {
+    "attachImagesToThisNote": "Επισύναψη εικόνων σε αυτή τη σημείωση"
+  },
+  "auditAssetRowActionsDropdown": {
+    "actionsTrigger": "Ενέργειες"
+  },
+  "auditDrawer": {
+    "close": "Κλείσιμο",
+    "auditFound": "Απογραφή: {{contextName}} • {{foundCount}}/{{totalExpected}} βρέθηκαν",
+    "savingScansRemaining": "Αποθήκευση σαρώσεων: απομένουν {{pendingScanCount}}",
+    "audit": "Απογραφή:",
+    "expectedFoundUnexpected": "Αναμενόμενα: {{totalExpected}} • Βρέθηκαν: {{foundCount}} • Απρόσμενα: {{unexpectedCount}}",
+    "auditProgressOfAssetsFound": "Πρόοδος απογραφής: βρέθηκαν {{foundCount}} από {{totalExpected}} αντικείμενα",
+    "scannedThisSession": "Σαρώθηκαν σε αυτή τη συνεδρία",
+    "pending": "Σε εκκρεμότητα"
+  },
+  "auditImageUploadBox": {
+    "addPhotosOptional": "Προσθήκη φωτογραφιών (προαιρετικό)",
+    "images": "{{totalCount}}/{{maxCount}} εικόνες",
+    "addUpToPhotosTo": "Προσθέστε έως {{maxCount}} φωτογραφίες για να τεκμηριώσετε την ολοκλήρωση της απογραφής.",
+    "uploadingImages": "Μεταφόρτωση εικόνων...",
+    "audit": "Απογραφή",
+    "auditImage": "Εικόνα απογραφής",
+    "onlyMoreImages_one": "Μπορείτε να ανεβάσετε μόνο {{count}} ακόμη εικόνα",
+    "onlyMoreImages_other": "Μπορείτε να ανεβάσετε μόνο {{count}} ακόμη εικόνες"
+  },
+  "auditImageUploadDialog": {
+    "close": "Κλείσιμο",
+    "selectedImages": "Επιλεγμένες εικόνες ({{selectedImagesCount}}/{{maxCount}})",
+    "addMore": "Προσθήκη κι άλλων",
+    "noteOptional": "Σημείωση (προαιρετικό)",
+    "addANoteToAccompany": "Προσθέστε μια σημείωση για αυτές τις εικόνες.",
+    "imagesWillBeAddedTo": "Οι εικόνες θα προστεθούν στην υπάρχουσα σημείωση.",
+    "cancel": "Ακύρωση",
+    "selected": "Επιλεγμένη",
+    "addANoteAboutThese": "Προσθέστε μια σημείωση για αυτές τις εικόνες...",
+    "attachImagesToNote": "Επισύναψη εικόνων στη σημείωση",
+    "uploadImages": "Μεταφόρτωση εικόνων",
+    "addMoreImages": "Προσθήκη κι άλλων εικόνων",
+    "youCanAddMoreImage_one": "Μπορείτε να προσθέσετε {{remainingSlots}} ακόμη εικόνα",
+    "youCanAddMoreImage_other": "Μπορείτε να προσθέσετε {{remainingSlots}} ακόμη εικόνες"
+  },
+  "auditIndexBulkActionsDropdown": {
+    "actions": "Ενέργειες",
+    "archive": "Αρχειοθέτηση",
+    "delete": "Διαγραφή"
+  },
+  "auditItemRow": {
+    "asset": "αντικείμενο",
+    "pending": "Σε εκκρεμότητα",
+    "pendingScan": "Αναμονή σάρωσης",
+    "thisAssetIsExpectedBut": "Αυτό το αντικείμενο αναμένεται αλλά δεν έχει σαρωθεί ακόμη.",
+    "asset2": "Αντικείμενο",
+    "kit": "σετ"
+  },
+  "auditSelector": {
+    "createdBy": "Δημιουργήθηκε από: {{creatorName}}",
+    "assignee": "Υπεύθυνος: {{assigneeName}}",
+    "expectedAssets": "Αναμενόμενα αντικείμενα: {{expectedAssetCount}}",
+    "searchAudits": "Αναζήτηση απογραφών...",
+    "loadingAudits": "Φόρτωση απογραφών...",
+    "noAuditsFound": "Δεν βρέθηκαν απογραφές",
+    "noPendingAuditsFound": "Δεν βρέθηκαν εκκρεμείς απογραφές"
+  },
+  "auditStatusBadgeWithOverdue": {
+    "overdue": "Εκπρόθεσμη"
+  },
+  "auditStatusFilter": {
+    "filterByAuditStatus": "Φίλτρο κατά κατάσταση απογραφής",
+    "filterByStatus": "Φίλτρο κατά κατάσταση"
+  },
+  "auditTeamMemberSelector": {
+    "noTeamMembersAvailable": "Δεν υπάρχουν διαθέσιμα μέλη ομάδας",
+    "findTeamMembers": "Εύρεση μελών ομάδας",
+    "sImg": "Εικόνα του/της {{name}}",
+    "assignedToSelf": "Ανατέθηκε στον εαυτό",
+    "assignToSelf": "Ανάθεση στον εαυτό"
+  },
+  "bulkActionsDropdown": {
+    "actions": "Ενέργειες",
+    "removeFromAudit": "Αφαίρεση από την απογραφή"
+  },
+  "bulkArchiveAuditsDialog": {
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "archiveAudits": "Αρχειοθέτηση ({{totalSelected}}) απογραφών",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να αρχειοθετήσετε και τις ({{totalSelected}}) απογραφές; Οι αρχειοθετημένες απογραφές κρύβονται από την προεπιλεγμένη λίστα αλλά βρίσκονται με το φίλτρο κατάστασης. Η ενέργεια δεν αναιρείται."
+  },
+  "bulkRemoveAssetsFromAuditDialog": {
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "title_one": "Αφαίρεση {{count}} αντικειμένου από την απογραφή",
+    "title_other": "Αφαίρεση {{count}} αντικειμένων από την απογραφή",
+    "description_one": "Είστε σίγουροι ότι θέλετε να αφαιρέσετε {{count}} επιλεγμένο αντικείμενο από την απογραφή; Η ενέργεια δεν αναιρείται.",
+    "description_other": "Είστε σίγουροι ότι θέλετε να αφαιρέσετε {{count}} επιλεγμένα αντικείμενα από την απογραφή; Η ενέργεια δεν αναιρείται."
+  },
+  "cancelAuditDialog": {
+    "cancel": "Ακύρωση {{auditName}}",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να ακυρώσετε αυτή την απογραφή; Η ενέργεια δεν αναιρείται.",
+    "close": "Κλείσιμο",
+    "cancelAudit": "Ακύρωση απογραφής"
+  },
+  "completeAuditDialog": {
+    "completeAudit": "Ολοκλήρωση απογραφής",
+    "close": "Κλείσιμο",
+    "auditSummary": "Σύνοψη απογραφής",
+    "expected": "Αναμενόμενα:",
+    "found": "Βρέθηκαν:",
+    "missing": "Λείπουν:",
+    "unexpected": "Απρόσμενα:",
+    "completionNoteOptional": "Σημείωση ολοκλήρωσης (προαιρετικό)",
+    "addAnyFinalObservationsOr": "Προσθέστε τελικές παρατηρήσεις ή σημειώσεις για την απογραφή.",
+    "cancel": "Ακύρωση",
+    "addCompletionNotesHere": "Προσθέστε εδώ σημειώσεις ολοκλήρωσης...",
+    "youAreAboutToComplete": "Πρόκειται να ολοκληρώσετε την απογραφή <0>{{auditName}}</0>. Η ενέργεια δεν αναιρείται.",
+    "noAssetsWereScannedCompleting": "Δεν σαρώθηκε κανένα αντικείμενο. Αν ολοκληρώσετε τώρα, και τα <0>{{expectedCount}}</0> αναμενόμενα αντικείμενα θα σημειωθούν ως ελλείποντα."
+  },
+  "deleteAuditDialog": {
+    "delete": "Διαγραφή \"{{auditName}}\"",
+    "thisWillPermanentlyDeleteThis": "Η απογραφή θα διαγραφεί οριστικά μαζί με όλα τα δεδομένα της (σαρώσεις, σημειώσεις και εικόνες). Η ενέργεια δεν αναιρείται.",
+    "cancel": "Ακύρωση",
+    "delete2": "Διαγραφή"
+  },
+  "duplicateAuditDialog": {
+    "duplicateAudit": "Αντιγραφή απογραφής: {{name}}",
+    "youreAboutToDuplicateThe": "Πρόκειται να αντιγράψετε την απογραφή",
+    "aNewAuditWillBe": "Θα δημιουργηθεί νέα απογραφή με το ίδιο όνομα, περιγραφή και αντικείμενα. Οι αναθέσεις, οι σημειώσεις, οι σαρώσεις, οι εικόνες και η προθεσμία δεν αντιγράφονται.",
+    "ofAssetsFromTheOriginal": "{{droppedAssetCount}} από {{originalAssetCount}} αντικείμενα της αρχικής απογραφής δεν υπάρχουν πια και δεν θα συμπεριληφθούν.",
+    "noneOfTheOriginalAssets": "Κανένα από τα αρχικά αντικείμενα δεν υπάρχει πια. Η απογραφή δεν μπορεί να αντιγραφεί.",
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση"
+  },
+  "editAuditDialog": {
+    "editAuditDetails": "Επεξεργασία στοιχείων απογραφής",
+    "updateTheNameDescriptionDue": "Ενημερώστε το όνομα, την περιγραφή, την προθεσμία και τον υπεύθυνο αυτής της απογραφής.",
+    "activeAudit": "Ενεργή απογραφή",
+    "thisAuditIsCurrentlyActive": "Αυτή η απογραφή είναι ενεργή. Η αλλαγή υπευθύνου μπορεί να επηρεάσει τις σαρώσεις σε εξέλιξη.",
+    "selectAssigneeOptional": "Επιλέξτε υπεύθυνο (προαιρετικό)",
+    "choosingAssigneesAlsoLetsThose": "{{AUDIT_ANY_PERFORMER_SENTENCE}} Η επιλογή υπευθύνων επιτρέπει επίσης σε αυτά τα άτομα να την εκτελέσουν, ακόμη και σε πολλά άτομα σε διαφορετικές στιγμές.",
+    "cancel": "Ακύρωση",
+    "auditName": "Όνομα απογραφής",
+    "quarterlyWarehouseAudit": "Τριμηνιαία απογραφή αποθήκης",
+    "description": "Περιγραφή",
+    "addContextThatWillHelp": "Προσθέστε πληροφορίες που θα βοηθήσουν όσους κάνουν την απογραφή (προαιρετικό).",
+    "dueDate": "Προθεσμία",
+    "saveChanges": "Αποθήκευση αλλαγών"
+  },
+  "expectedAssetsList": {
+    "auditing": "Απογραφή:",
+    "expectedFoundMissing": "Αναμενόμενα: {{totalExpected}} • Βρέθηκαν: {{foundCount}} • Λείπουν: {{missingCount}}",
+    "unexpected": "• Απρόσμενα: {{unexpectedCount}}",
+    "expectedAssets": "Αναμενόμενα αντικείμενα ({{expectedAssetsCount}})",
+    "noExpectedAssetsForThis": "Δεν υπάρχουν αναμενόμενα αντικείμενα για αυτή την απογραφή.",
+    "found": "Βρέθηκε",
+    "pending": "Σε εκκρεμότητα",
+    "theseAssetsWereNotExpected": "Αυτά τα αντικείμενα δεν αναμένονταν σε αυτή την απογραφή αλλά σαρώθηκαν.",
+    "unexpectedScanned_one": "Σαρώθηκε {{count}} απρόσμενο αντικείμενο",
+    "unexpectedScanned_other": "Σαρώθηκαν {{count}} απρόσμενα αντικείμενα",
+    "startScanning": "Ξεκινήστε τη σάρωση αντικειμένων για να αρχίσει η απογραφή: {{context}}.",
+    "keepScanning_one": "Συνεχίστε τη σάρωση! Απομένει {{count}} αντικείμενο.",
+    "keepScanning_other": "Συνεχίστε τη σάρωση! Απομένουν {{count}} αντικείμενα."
+  },
+  "newAuditInfoDialog": {
+    "newAudit": "Νέα απογραφή",
+    "createANewAudit": "Δημιουργία νέας απογραφής",
+    "auditsHelpYouVerifyYour": "Οι απογραφές σάς βοηθούν να επαληθεύετε το απόθεμα ελέγχοντας ότι τα αναμενόμενα αντικείμενα βρίσκονται στις τοποθεσίες τους. Επιλέξτε πώς θέλετε να δημιουργήσετε την απογραφή:",
+    "fromAssetsListAdvancedMode": "Από τη λίστα αντικειμένων (προηγμένη λειτουργία)",
+    "selectSpecificAssetsFromYour": "Επιλέξτε συγκεκριμένα αντικείμενα του αποθέματός σας για την απογραφή. Ιδανικό για στοχευμένους ελέγχους. Χρησιμοποιήστε το μενού ενεργειών στη σελίδα Αντικείμενα για να ξεκινήσετε.",
+    "goToAssets": "Μετάβαση στα αντικείμενα",
+    "fromLocations": "Από τοποθεσίες",
+    "auditTheAssetsAcrossOne": "Απογραφή των αντικειμένων σε μία ή περισσότερες τοποθεσίες. Ιδανικό για έλεγχο ανά χώρο ή περιοχή. Επιλέξτε τις τοποθεσίες στη σελίδα Τοποθεσίες και μετά Ενέργειες → Δημιουργία απογραφής.",
+    "goToLocations": "Μετάβαση στις τοποθεσίες",
+    "fromKits": "Από σετ",
+    "auditTheAssetsAcrossOne2": "Απογραφή των αντικειμένων σε ένα ή περισσότερα σετ. Ιδανικό για να επαληθεύετε ότι τα σετ είναι πλήρη. Επιλέξτε σετ στη σελίδα Σετ και μετά Ενέργειες → Δημιουργία απογραφής.",
+    "goToKits": "Μετάβαση στα σετ"
+  },
+  "index": {
+    "exportActivityCsv": "Εξαγωγή δραστηριότητας σε CSV",
+    "noActivity": "Χωρίς δραστηριότητα",
+    "graphicForNoNotes": "Γραφικό για απουσία σημειώσεων",
+    "yourAuditHasNoActivity": "Η απογραφή `{{name}}` δεν έχει ακόμη δραστηριότητα <0></0>."
+  },
+  "removeAssetFromAudit": {
+    "removeFromAudit": "Αφαίρεση από την απογραφή",
+    "removeFromAudit2": "Αφαίρεση {{assetTitle}} από την απογραφή",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να αφαιρέσετε αυτό το αντικείμενο από την απογραφή; Η ενέργεια δεν αναιρείται.",
+    "cancel": "Ακύρωση",
+    "remove": "Αφαίρεση"
+  },
+  "startAuditDialogContent": {
+    "selectAssigneeOptional": "Επιλέξτε υπεύθυνο (προαιρετικό).",
+    "choosingAssigneesAlsoLetsThose": "{{AUDIT_ANY_PERFORMER_SENTENCE}} Η επιλογή υπευθύνων επιτρέπει επίσης σε αυτά τα άτομα να την εκτελέσουν, ακόμη και σε πολλά άτομα σε διαφορετικές στιγμές.",
+    "cancel": "Ακύρωση",
+    "createAudit": "Δημιουργία απογραφής",
+    "auditName": "Όνομα απογραφής",
+    "quarterlyWarehouseAudit": "Τριμηνιαία απογραφή αποθήκης",
+    "description": "Περιγραφή",
+    "addContextThatWillHelp": "Προσθέστε πληροφορίες που θα βοηθήσουν όσους κάνουν την απογραφή (προαιρετικό).",
+    "dueDate": "Προθεσμία"
+  },
+  "startAuditFromContextDialog": {
+    "createAudit": "Δημιουργία απογραφής",
+    "includeAssetsFromChildLocations": "Συμπερίληψη αντικειμένων από υποτοποθεσίες",
+    "selectAssigneeOptional": "Επιλέξτε υπεύθυνο (προαιρετικό).",
+    "choosingAssigneesAlsoLetsThose": "{{AUDIT_ANY_PERFORMER_SENTENCE}} Η επιλογή υπευθύνων επιτρέπει επίσης σε αυτά τα άτομα να την εκτελέσουν, ακόμη και σε πολλά άτομα σε διαφορετικές στιγμές.",
+    "cancel": "Ακύρωση",
+    "auditName": "Όνομα απογραφής",
+    "quarterlyWarehouseAudit": "Τριμηνιαία απογραφή αποθήκης",
+    "description": "Περιγραφή",
+    "addContextThatWillHelp": "Προσθέστε πληροφορίες που θα βοηθήσουν όσους κάνουν την απογραφή (προαιρετικό).",
+    "dueDate": "Προθεσμία"
+  },
+  "unlockAuditsPage": {
+    "unlock": "Ξεκλείδωμα: {{label}}",
+    "whatYouGetWithAudits": "Τι περιλαμβάνουν οι απογραφές",
+    "selectYourPricingPlan": "Επιλέξτε πρόγραμμα τιμολόγησης",
+    "perWorkspace": "ανά χώρο εργασίας",
+    "yourAuditsTrialHasEnded": "Η δοκιμαστική περίοδος των απογραφών έληξε",
+    "addAPaymentMethodTo": "Προσθέστε τρόπο πληρωμής για να συνεχίσετε να χρησιμοποιείτε τις απογραφές.",
+    "yourPlan": "Το πρόγραμμά σας:",
+    "billedMonthly": "(μηνιαία χρέωση)",
+    "iUnderstandThatAfterThe": "Κατανοώ ότι μετά τη δωρεάν δοκιμή 7 ημερών ο αποθηκευμένος τρόπος πληρωμής μου θα χρεωθεί αυτόματα με την κανονική τιμή συνδρομής. Μπορώ να ακυρώσω οποιαδήποτε στιγμή πριν λήξει η δοκιμή για να μη χρεωθώ.",
+    "monthly": "Μηνιαία",
+    "yearly": "Ετήσια",
+    "addPaymentMethodToContinue": "Προσθήκη τρόπου πληρωμής για συνέχεια",
+    "enableForFreeFor7": "Δωρεάν ενεργοποίηση για 7 ημέρες"
+  },
+  "auditsAuditidActivity": {
+    "insufficientPermissions": "Ανεπαρκή δικαιώματα",
+    "youAreNotAllowedTo": "Δεν έχετε δικαίωμα προβολής της δραστηριότητας απογραφών",
+    "activity": "Δραστηριότητα"
+  },
+  "auditsAuditidOverview": {
+    "statistics": "Στατιστικά",
+    "auditInformation": "Στοιχεία απογραφής",
+    "status": "Κατάσταση",
+    "created": "Δημιουργήθηκε",
+    "dueDate": "Προθεσμία",
+    "started": "Ξεκίνησε",
+    "completed": "Ολοκληρώθηκε",
+    "createdBy": "Δημιουργήθηκε από",
+    "assignedTo": "Ανατέθηκε σε",
+    "notAssigned": "Χωρίς ανάθεση",
+    "findings": "Ευρήματα",
+    "theConditionNotesAndPhotos": "Οι σημειώσεις κατάστασης και οι φωτογραφίες που καταγράφηκαν κατά την απογραφή, ομαδοποιημένες ανά αντικείμενο. Οι σημειώσεις για την ίδια την απογραφή, όπως μια σημείωση ολοκλήρωσης, εμφανίζονται πρώτες. Η δραστηριότητα του συστήματος βρίσκεται στην καρτέλα Δραστηριότητα.",
+    "aboutThisAudit": "Σχετικά με την απογραφή",
+    "nothingWasRecordedDuringThis": "Δεν καταγράφηκε τίποτα σε αυτή την απογραφή",
+    "auditStatus": "Κατάσταση απογραφής",
+    "location": "Τοποθεσία",
+    "category": "Κατηγορία",
+    "tags": "Ετικέτες",
+    "viewAll": "Προβολή όλων",
+    "custodian": "Υπεύθυνος",
+    "expected": "Αναμενόμενα",
+    "photoOf": "Φωτογραφία του {{assetName}}",
+    "unknown": "Άγνωστο",
+    "generalAuditImage": "Γενική εικόνα απογραφής"
+  },
+  "auditsAuditidScanAuditassetidDetails": {
+    "notes": "Σημειώσεις",
+    "noNotesYet": "Δεν υπάρχουν ακόμη σημειώσεις",
+    "images": "Εικόνες",
+    "addANote": "Προσθέστε μια σημείωση...",
+    "addingNote": "Προσθήκη σημείωσης...",
+    "addNote": "Προσθήκη σημείωσης"
+  },
+  "auditsAuditid": {
+    "continueScanning": "Συνέχεια σάρωσης",
+    "startScanning": "Έναρξη σάρωσης"
+  },
+  "auditsIndex": {
+    "status": "Κατάσταση",
+    "description": "Περιγραφή",
+    "createdBy": "Δημιουργήθηκε από",
+    "assignee": "Υπεύθυνος",
+    "dueDate": "Προθεσμία",
+    "created": "Δημιουργήθηκε",
+    "started": "Ξεκίνησε",
+    "completed": "Ολοκληρώθηκε",
+    "expected": "Αναμενόμενα",
+    "found": "Βρέθηκε",
+    "expectedAssetsThatHaveNot": "Αναμενόμενα αντικείμενα που δεν έχουν σαρωθεί. Μόλις ολοκληρωθεί η απογραφή, αναφέρονται ως “{{MISSING}}” στη σελίδα επισκόπησής της.",
+    "unexpected": "Απρόσμενα",
+    "asset": "Αντικείμενο:",
+    "removeAssetFilter": "Αφαίρεση φίλτρου αντικειμένου"
+  },
+  "audits": {
+    "audits": "Απογραφές"
+  },
+  "blockers": {
+    "auditBlockers": {
+      "kitsNotAudited": {
+        "message_one": "Σαρώθηκε <bold>{{count}} σετ</bold>.",
+        "message_other": "Σαρώθηκαν <bold>{{count}} σετ</bold>.",
+        "description": "Οι απογραφές παρακολουθούν αντικείμενα. Σαρώστε τα αντικείμενα του σετ."
+      },
+      "invalidCodes": {
+        "message_one": "<bold>{{count}} κωδικός QR</bold> δεν είναι έγκυρος.",
+        "message_other": "<bold>{{count}} κωδικοί QR</bold> δεν είναι έγκυροι."
+      }
+    }
+  },
+  "auditsAuditidScan": {
+    "alreadyScanned": "Έχει ήδη σαρωθεί"
+  },
+  "auditReceiptPdf": {
+    "generateAuditReceiptFor": "Δημιουργία αποδεικτικού απογραφής για \"{{name}}\"",
+    "youCanPreviewTheReceipt": "Μπορείτε να κάνετε προεπισκόπηση του αποδεικτικού και μετά λήψη του PDF.",
+    "downloadPdf": "Λήψη PDF",
+    "generatingReceiptPreview": "Δημιουργία προεπισκόπησης αποδεικτικού...",
+    "weCouldntLoadTheReceipt": "Δεν ήταν δυνατή η φόρτωση της προεπισκόπησης του αποδεικτικού.",
+    "pleaseCloseTheDialogAnd": "Κλείστε το παράθυρο και δοκιμάστε ξανά.",
+    "close": "Κλείσιμο",
+    "auditReceiptFor": "Αποδεικτικό απογραφής για {{name}}",
+    "auditName": "Όνομα απογραφής",
+    "status": "Κατάσταση",
+    "createdBy": "Δημιουργήθηκε από",
+    "assignedTo": "Ανατέθηκε σε",
+    "created": "Δημιουργήθηκε",
+    "dueDate": "Προθεσμία",
+    "started": "Ξεκίνησε",
+    "completed": "Ολοκληρώθηκε",
+    "description": "Περιγραφή",
+    "statistics": "Στατιστικά",
+    "expected": "Αναμενόμενα",
+    "findings": "Ευρήματα",
+    "aboutThisAudit": "Σχετικά με την απογραφή",
+    "assets": "Αντικείμενα",
+    "image": "Εικόνα",
+    "name": "Όνομα",
+    "category": "Κατηγορία",
+    "location": "Τοποθεσία",
+    "code": "Κωδικός",
+    "activityLog": "Αρχείο δραστηριότητας",
+    "codeFor": "Κωδικός του {{title}}",
+    "system": "Σύστημα",
+    "auditImage": "Εικόνα απογραφής",
+    "generatedOn00Powered": "Δημιουργήθηκε στις <0></0> | Με την υποστήριξη του {{appName}}"
+  }
+}

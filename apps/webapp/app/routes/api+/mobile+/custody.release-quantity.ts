@@ -67,12 +67,16 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
  * web's `ReleaseQuantityCustodySchema` (assets.release-quantity-custody.ts).
  */
 const ReleaseQuantityCustodySchema = z.object({
-  assetId: z.string().min(1, "Asset ID is required"),
-  teamMemberId: z.string().min(1, "Team member is required"),
+  assetId: z
+    .string()
+    .min(1, "validation.custodyReleaseQuantity.assetIdIsRequired"),
+  teamMemberId: z
+    .string()
+    .min(1, "validation.custodyReleaseQuantity.teamMemberIsRequired"),
   quantity: z.coerce
     .number()
     .int()
-    .positive("Quantity must be a positive integer"),
+    .positive("validation.custodyReleaseQuantity.quantityMustBeAPositive"),
   /**
    * How many of the released units were used up. Optional: when absent the
    * server derives it from the asset's consumptionType. Only a consumable

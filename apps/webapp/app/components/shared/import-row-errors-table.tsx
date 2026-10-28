@@ -8,6 +8,7 @@
  *
  * @see {@link file://./../../utils/import-row-errors.ts}
  */
+import { useTranslation } from "react-i18next";
 import type { ImportRowError } from "~/utils/import-row-errors";
 import When from "../when/when";
 
@@ -35,6 +36,7 @@ export function ImportRowErrorsTable({
   totalRowErrors,
   tone = "error",
 }: ImportRowErrorsTableProps) {
+  const { t } = useTranslation();
   const isWarning = tone === "warning";
   return (
     <>
@@ -44,10 +46,12 @@ export function ImportRowErrorsTable({
         >
           <tr>
             <th scope="col" className="px-2 py-1">
-              Row
+              {t("shared.importRowErrorsTable.row")}
             </th>
             <th scope="col" className="px-2 py-1">
-              {isWarning ? "Check" : "Problem"}
+              {isWarning
+                ? t("shared.importRowErrorsTable.check")
+                : t("shared.importRowErrorsTable.problem")}
             </th>
           </tr>
         </thead>
@@ -59,7 +63,9 @@ export function ImportRowErrorsTable({
               key={`${rowError.row}-${rowError.message}`}
             >
               <td className="px-2 py-1">
-                {rowError.row > 0 ? rowError.row : "File"}
+                {rowError.row > 0
+                  ? rowError.row
+                  : t("shared.importRowErrorsTable.file")}
               </td>
               <td className="px-2 py-1">{rowError.message}</td>
             </tr>
@@ -70,8 +76,10 @@ export function ImportRowErrorsTable({
         truthy={totalRowErrors !== null && totalRowErrors > rowErrors.length}
       >
         <p className="mt-2 text-sm text-gray-600">
-          Showing the first {rowErrors.length} of {totalRowErrors} problems. Fix
-          these and upload again to see the rest.
+          {t("shared.importRowErrorsTable.showingTheFirstOfProblems", {
+            rowErrorsCount: rowErrors.length,
+            totalRowErrors,
+          })}
         </p>
       </When>
     </>

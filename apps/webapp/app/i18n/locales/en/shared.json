@@ -1,0 +1,542 @@
+{
+  "availabilityCalendar": {
+    "outOf": "out of {{totalItems}}",
+    "loadingCalendar": "Loading calendar...",
+    "month": "Month",
+    "week": "Week",
+    "day": "Day"
+  },
+  "barcodeCard": {
+    "searchForProductOnGoogle": "Search for product {{value}} on Google"
+  },
+  "unlockBarcodesBanner": {
+    "unlock": "Unlock {{label}}",
+    "close": "Close",
+    "learnMore": "Learn more",
+    "monthly": "Monthly",
+    "save": "Save {{yearlyDiscount}}%",
+    "yearly": "Yearly",
+    "iUnderstandThatAfterThe": "I understand that after the 7-day free trial, my payment method on file will be automatically charged at the regular subscription rate. I can cancel anytime before the trial ends to avoid being charged.",
+    "enableForFreeFor7": "Enable for free for 7 days"
+  },
+  "bulkDeleteConfirmation": {
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "calendarFeedControls": {
+    "calendarFeedUrl": "Calendar feed URL",
+    "addToCalendar": "Add to calendar",
+    "stopUpdatingThisLink": "Stop updating this link?",
+    "cancel": "Cancel",
+    "stopSharing": "Stop sharing",
+    "copyCalendarLink": "Copy calendar link",
+    "working": "Working…",
+    "regenerate": "Regenerate",
+    "stopping": "Stopping…",
+    "yesStop": "Yes, stop",
+    "generating": "Generating…",
+    "generateCalendarLink": "Generate calendar link",
+    "inGoogleCalendar0Other": "In Google Calendar: <0>Other calendars → From URL</0>, then paste the link. Regenerating creates a new link and stops the old one — use it if the link is ever shared by mistake."
+  },
+  "calendarNavigation": {
+    "today": "Today",
+    "previousMonth": "Previous month",
+    "goToToday": "Go to today",
+    "nextMonth": "Next month"
+  },
+  "calendarSubscribeDialog": {
+    "subscribeToYourBookingCalendar": "Subscribe to your booking calendar",
+    "addALiveCalendarTo": "Add a live calendar to Google, Apple or Outlook and your Shelf bookings appear automatically. Subscribed calendars refresh on your calendar app's own schedule (often a few hours), so updates are not instant. Keep this link private — anyone with it can see these bookings."
+  },
+  "eventCard": {
+    "returned": "Returned",
+    "custodian": "Custodian:",
+    "createdBy": "Created by:",
+    "tags": "Tags:",
+    "reservedOnThisBooking": "Reserved on this booking:",
+    "qty": "Qty {{quantity}}",
+    "standalone": "Standalone",
+    "viaAKit": "via a kit",
+    "totalReservedUnit_one": "Total reserved {{bookedTotal}} unit",
+    "totalReservedUnit_other": "Total reserved {{bookedTotal}} units"
+  },
+  "addBarcodeDialog": {
+    "addBarcodeTo": "Add barcode to {{type}}",
+    "inputCode": "Input code",
+    "scanCode": "Scan code"
+  },
+  "addBarcodeForm": {
+    "barcodeType": "Barcode Type",
+    "cancel": "Cancel",
+    "addBarcode": "Add Barcode",
+    "barcodeValue": "Barcode Value",
+    "enterBarcodeValue": "Enter barcode value"
+  },
+  "codePreviewDialog": {
+    "fetchingCodes": "Fetching codes...",
+    "close": "Close"
+  },
+  "codePreview": {
+    "sales": "sales",
+    "download": "Download",
+    "print": "Print",
+    "poweredBy": "Powered by",
+    "shelfQrCodesAreIncluded": "Shelf QR codes are included in every plan. Adding other barcodes, like Code128 or a QR code from another system, needs the Alternative Barcodes add-on.",
+    "shelfQrCodesAreIncluded2": "Shelf QR codes are included in every plan. Adding other barcodes needs the Alternative Barcodes add-on: contact your workspace owner to enable it, or get in touch with",
+    "selectCodeToDisplay": "Select code to display",
+    "addCodeToAsset": "Add code to asset",
+    "learnMore": "Learn more",
+    "shelfQrCode": "Shelf QR Code"
+  },
+  "scanBarcodeTab": {
+    "detectedBarcode": "Detected Barcode"
+  },
+  "assetsByStatusChart": {
+    "assetsByStatus": "Assets by status",
+    "viewAll": "View all",
+    "noAssetsYet": "No assets yet",
+    "addAssetsToSeeTheir": "Add assets to see their status distribution here.",
+    "createAnAsset": "Create an asset"
+  },
+  "checklist": {
+    "learnMore": "Learn more",
+    "welcome": "Welcome",
+    "completeAllTasksToUnlock": "Complete all tasks to unlock your dashboard.",
+    "stayOrganized": "Stay organized",
+    "organizingYourAssetsImprovesOverview": "Organizing your assets improves overview and unlocks the power of our filters and search bar.",
+    "createYourFirstAsset": "Create your first asset",
+    "eachAssetGetsItsOwn": "Each asset gets it’s own encrypted QR tag.",
+    "newAsset": "New asset",
+    "createACustomCategory": "Create a custom category",
+    "viewEditOrDeleteOur": "View, edit or delete our default categories and build your own.",
+    "newCategory": "New category",
+    "createATag": "Create a tag",
+    "tagsAreSmallPiecesOf": "Tags are small pieces of information that can be added to assets.",
+    "newTag": "New tag",
+    "teamCustodyAndBookings": "Team, custody and bookings",
+    "assignCustodyToYourTeam": "Assign custody to your team members. Consider upgrading to Team to invite other users to your workspace.",
+    "addATeamMember": "Add a team member",
+    "trackWhoHasCustodyOver": "Track who has custody over an asset by adding your team members to shelf.",
+    "newTeamMember": "New team member",
+    "assignCustodyOverAnAsset": "Assign custody over an asset",
+    "customizeYourExperience": "Customize your experience",
+    "optimizeYourWorkflowAndUse": "Optimize your workflow and use {{appName}} in way that works for you and your organizations.",
+    "createACustomField": "Create a custom field",
+    "improveYourAssetDatabaseWith": "Improve your asset database with custom field types.",
+    "newCustomField": "New custom field",
+    "skipTourContinueToDashboard": "Skip tour, continue to dashboard"
+  },
+  "custodians": {
+    "topCustodians": "Top custodians",
+    "viewAll": "View all",
+    "assets": "{{count}} Assets",
+    "trackWhoHasWhat": "Track who has what",
+    "addNonRegisteredMembersTo": "Add non-registered members to assign asset custody, or create a Team workspace to invite users with full access.",
+    "addAMember": "Add a member",
+    "orCreateATeamWorkspace": "Or create a Team workspace →",
+    "noAssetsInCustody": "No assets in custody",
+    "assignCustodyOfAssetsTo": "Assign custody of assets to team members to track who has what.",
+    "goToAssets": "Go to assets"
+  },
+  "inventoryValueChart": {
+    "inventoryValue": "Inventory value",
+    "valueKnown": "Value Known",
+    "assets": "{{valueKnownAssets}}/{{totalAssets}} assets",
+    "noAssetValuesYet": "No asset values yet",
+    "addValuationsToYourAssets": "Add valuations to your assets to see your total inventory value here.",
+    "goToAssets": "Go to assets"
+  },
+  "newestAssets": {
+    "newestAssets": "Newest assets",
+    "viewAll": "View all",
+    "noAssetsYet": "No assets yet",
+    "createYourFirstAssetTo": "Create your first asset to start building your inventory.",
+    "createAnAsset": "Create an asset",
+    "imageOf": "Image of {{title}}"
+  },
+  "dynamicDropdown": {
+    "clearFilter": "Clear filter",
+    "selectAll": "Select all",
+    "showAll": "Show all",
+    "done": "Done"
+  },
+  "emptyState": {
+    "noMatchingResults": "No matching results",
+    "yourSearchDidNotMatch": "Your search “{{searchQuery}}” did not match any {{modelName}}.",
+    "clearAll": "Clear All",
+    "clearSearch": "Clear Search",
+    "clearFilters": "Clear Filters",
+    "new": "new {{singular}}"
+  },
+  "dynamicSelect": {
+    "clearSelection": "Clear selection",
+    "showAll": "Show all",
+    "showingOutOfTypeTo": "Showing {{itemsCount}} out of {{totalItems}}, type to search for more",
+    "search": "Search {{contentLabel}}"
+  },
+  "bubbleMenu": {
+    "inlineFormatting": "Inline formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "link": "Link"
+  },
+  "dialogs": {
+    "editLink": "Edit link",
+    "enterTheUrlForThe": "Enter the URL for the selected text.",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "editRawMarkdocBlock": "Edit raw Markdoc block",
+    "unsupportedMarkdocContentIsPreserved": "Unsupported Markdoc content is preserved as raw blocks. Updating the source will replace the block contents.",
+    "saveRawBlock": "Save raw block",
+    "url": "URL"
+  },
+  "slashCommandMenu": {
+    "slashCommandMenu": "Slash command menu"
+  },
+  "toolbar": {
+    "textStyle": "Text style",
+    "paragraph": "Paragraph",
+    "heading1": "Heading 1",
+    "heading2": "Heading 2",
+    "heading3": "Heading 3",
+    "heading4": "Heading 4",
+    "bulletList": "Bullet list",
+    "numberedList": "Numbered list",
+    "quote": "Quote",
+    "editorFormattingToolbar": "Editor formatting toolbar",
+    "undo": "Undo",
+    "undoZ": "Undo (⌘Z)",
+    "redo": "Redo",
+    "redoZ": "Redo (⌘⇧Z)",
+    "bold": "Bold",
+    "boldB": "Bold (⌘B)",
+    "italic": "Italic",
+    "italicI": "Italic (⌘I)",
+    "link": "Link",
+    "linkK": "Link (⌘⇧K)",
+    "bulletedList": "Bulleted list",
+    "bulletedList8": "Bulleted list (⌘⇧8)",
+    "numberedList7": "Numbered list (⌘⇧7)",
+    "quote9": "Quote (⌘⇧9)",
+    "divider": "Divider",
+    "divider2": "Divider (---)"
+  },
+  "editorV2": {
+    "supportsMarkdownAndMarkdoc": "{{label}} supports Markdown and Markdoc. {{HINT_TEXT}}"
+  },
+  "error404Handler": {
+    "belongsToAnotherWorkspace": "belongs to another workspace.",
+    "switchWorkspace": "Switch workspace",
+    "belongsToAnotherWorkspaceS": "belongs to another workspace(s).",
+    "teamMember": "Team Member",
+    "theTeamMemberYouAre": "The team member you are trying to view belongs to one/some of your different workspace you are part of. Would you like to switch to workspace to view the team member?",
+    "selectWorkspaceToSwitch": "Select workspace to switch",
+    "theYouAreTryingTo": "The {{modelLabel}} you are trying to view belongs to a different workspace you are part of. Would you like to switch to workspace <0>\"{{name}}\"</0> to view the {{modelLabel}}?"
+  },
+  "index": {
+    "traceId": "(Trace id: {{traceId}})",
+    "backToHome": "Back to home",
+    "errorId": "(Error ID: {{sentryEventId}})",
+    "reloadPage": "Reload page",
+    "reportThisIssue": "Report this issue",
+    "notFound": "Not found",
+    "tooManyRequests": "Too many requests",
+    "page": "Page",
+    "of": "of",
+    "perPage": "per page",
+    "goToPage1": "Go to page 1",
+    "goToPreviousPage": "Go to previous page",
+    "goToNextPage": "Go to next page",
+    "goToLastPage": "Go to last page"
+  },
+  "feedbackModal": {
+    "type": "Type",
+    "screenshot": "Screenshot",
+    "optional": "(optional)",
+    "attachAScreenshot": "Attach a screenshot",
+    "thankYou": "Thank you!",
+    "yourFeedbackHasBeenSubmitted": "Your feedback has been submitted.",
+    "yourCurrentPageAndBrowser": "Your current page and browser details are included automatically to help us debug.",
+    "chatWithUs": "Chat with us",
+    "screenshotPreview": "Screenshot preview",
+    "removeScreenshot": "Remove screenshot",
+    "uploadScreenshot": "Upload screenshot",
+    "message": "Message",
+    "reportThisIssue": "Report this issue",
+    "shareFeedback": "Share feedback",
+    "tellUsWhatHappenedThe": "Tell us what happened. The technical details are included automatically.",
+    "whatWouldYouLikeTo": "What would you like to share?",
+    "whatWereYouTryingTo": "What were you trying to do when this error happened?",
+    "tellUsAboutTheIssue": "Tell us about the issue you're experiencing...",
+    "shareYourIdeaForImproving": "Share your idea for improving Shelf...",
+    "sendFeedback": "Send feedback"
+  },
+  "feedbackNavItem": {
+    "questionsFeedback": "Questions/Feedback"
+  },
+  "barcodesInput": {
+    "barcodes": "Barcodes",
+    "selectBarcodeType": "Select barcode type",
+    "scanBarcode": "Scan barcode",
+    "barcodeValue": "Barcode Value",
+    "enterBarcodeValue": "Enter barcode value",
+    "addBarcode": "Add barcode",
+    "addAnotherBarcode": "Add another barcode"
+  },
+  "categoriesInput": {
+    "addAnotherCategory": "Add another category",
+    "category": "Category",
+    "selectCategory": "Select Category",
+    "createNewCategory": "Create new category"
+  },
+  "colorInput": {
+    "hexColor": "Hex Color",
+    "generateRandomColorPreviewShows": "Generate random color (preview shows how badge will look)"
+  },
+  "optionBuilder": {
+    "dragAHandleOrFocus": "Drag a handle, or focus it and press Alt+↑↓, to reorder",
+    "undoSort": "Undo sort",
+    "sortAZ": "Sort A-Z",
+    "theyDifferOnlyInCapital": "They differ only in capital letters or spaces. Merging keeps the first spelling, and their assets move to it when you save.",
+    "mergeDuplicates": "Merge duplicates",
+    "focusADragHandleAnd": "Focus a drag handle and press Alt plus arrow up or arrow down to move the option.",
+    "remove": "Remove \"{{value}}\"?",
+    "cancel": "Cancel",
+    "removeOption": "Remove option",
+    "usedOn": "Used on",
+    "newOption": "New option",
+    "typeAnOptionHereAnd": "Type an option here and press enter",
+    "options": "Options",
+    "reorder": "Reorder {{label}}",
+    "dragToReorderOrUse": "Drag to reorder or use Alt+Arrow keys",
+    "rename": "Rename {{label}}",
+    "clickToRename": "Click to rename",
+    "remove2": "Remove {{label}}",
+    "text1OptionIsADuplicate": "1 option is a duplicate of another"
+  },
+  "scanBarcodeDialog": {
+    "scanBarcode": "Scan barcode",
+    "cancel": "Cancel",
+    "scanAgain": "Scan again",
+    "useBarcode": "Use barcode"
+  },
+  "selectWithOther": {
+    "other": "Other"
+  },
+  "timeSelect": {
+    "selectTime": "Select time"
+  },
+  "unsavedChangesBar": {
+    "discard": "Discard",
+    "youHaveChangesThatAre": "You have changes that are not saved. Leave this page and lose them?",
+    "unsavedChanges": "Unsaved changes",
+    "leavePage": "Leave page",
+    "stay": "Stay"
+  },
+  "activeBookings": {
+    "activeBookings": "Active bookings",
+    "viewAll": "View all",
+    "due": "Due",
+    "seeWhoHasWhatLive": "See who has what, live",
+    "trackEveryCheckedOutAsset": "Track every checked-out asset in real time and know exactly when it's coming back.",
+    "noActiveBookings": "No active bookings",
+    "checkedOutBookingsWillAppear": "Checked-out bookings will appear here.",
+    "asset_one": "{{assetCount}} asset",
+    "asset_other": "{{assetCount}} assets"
+  },
+  "assetGrowthChart": {
+    "assetGrowth": "Asset growth",
+    "text12Months": "12 months",
+    "viewAll": "View all",
+    "noAssetsYet": "No assets yet",
+    "createAssetsToSeeYour": "Create assets to see your growth trend here.",
+    "createAnAsset": "Create an asset"
+  },
+  "kpiCards": {
+    "totalAssets": "Total assets",
+    "categories": "Categories",
+    "locations": "Locations",
+    "teamMembers": "Team members"
+  },
+  "locationDistribution": {
+    "topLocations": "Top locations",
+    "viewAll": "View all",
+    "noLocationsAssigned": "No locations assigned",
+    "assignLocationsToAssetsTo": "Assign locations to assets to see distribution here.",
+    "manageLocations": "Manage locations",
+    "asset_one": "{{assetCount}} asset",
+    "asset_other": "{{assetCount}} assets"
+  },
+  "overdueBookings": {
+    "overdueBookings": "Overdue bookings",
+    "viewAll": "View all",
+    "due": "Due",
+    "neverLoseTrackOfReturns": "Never lose track of returns",
+    "getInstantVisibilityIntoOverdue": "Get instant visibility into overdue checkouts and keep your team accountable.",
+    "noOverdueBookings": "No overdue bookings",
+    "allBookingsAreOnTrack": "All bookings are on track.",
+    "asset_one": "{{assetCount}} asset",
+    "asset_other": "{{assetCount}} assets"
+  },
+  "upcomingBookings": {
+    "upcomingBookings": "Upcoming bookings",
+    "viewAll": "View all",
+    "scheduleTrackCheckouts": "Schedule & track checkouts",
+    "reserveAssetsAheadOfTime": "Reserve assets ahead of time and never double-book equipment again.",
+    "noPlannedBookings": "No planned bookings",
+    "bookingsWithReservedStatusWill": "Bookings with Reserved status will appear here.",
+    "createABooking": "Create a booking",
+    "asset_one": "{{assetCount}} asset",
+    "asset_other": "{{assetCount}} assets"
+  },
+  "upcomingReminders": {
+    "upcomingReminders": "Upcoming reminders",
+    "viewAll": "View all",
+    "noUpcomingReminders": "No upcoming reminders",
+    "assetRemindersYouSetWill": "Asset reminders you set will appear here.",
+    "goToAssets": "Go to assets"
+  },
+  "imageWithPreview": {
+    "failedToLoad": "Failed to load",
+    "retry": "Retry",
+    "editImageS": "Edit image(s)",
+    "close": "Close",
+    "retryLoadingImage": "Retry loading image",
+    "previous": "Previous",
+    "next": "Next",
+    "text1ImageS": "1 image(s)"
+  },
+  "filteringForm": {
+    "hereComesTheFilters": "Here comes the filters"
+  },
+  "searchForm": {
+    "clearSearch": "Clear search"
+  },
+  "sortBy": {
+    "sortedBy": "Sorted by:",
+    "sortBy": "Sort by:",
+    "ascending": "Ascending",
+    "descending": "Descending"
+  },
+  "listHeader": {
+    "name": "Name",
+    "adjustNameColumnOptions": "Adjust name column options",
+    "unfreezeColumn": "Unfreeze column",
+    "freezeColumn": "Freeze column",
+    "hideAssetImage": "Hide asset image",
+    "showAssetImage": "Show asset image"
+  },
+  "listTitle": {
+    "selected": "selected",
+    "selectAllEntries": "Select all {{totalItems}} entries",
+    "outOf": "out of {{totalItems}}",
+    "clearSelectedItems": "Clear selected items"
+  },
+  "perPageItemsSelect": {
+    "selectPerPage": "Select per page"
+  },
+  "assetsListComponent": {
+    "loadingAssets": "Loading assets...",
+    "failedToLoadAssetDetails": "Failed to load asset details",
+    "noAssetsFound": "No assets found",
+    "mainImage": "{{title}} main image"
+  },
+  "auditImagesComponent": {
+    "deleted": "Deleted",
+    "noImagesAttached": "No images attached",
+    "imageDeleted": "Image deleted",
+    "auditImage": "Audit image",
+    "loadingImage_one": "Loading {{count}} image",
+    "loadingImage_other": "Loading {{count}} images"
+  },
+  "descriptionComponent": {
+    "to": "to",
+    "descriptionUpdated": "Description updated",
+    "fullDescription": "Full Description:",
+    "previousDescription": "Previous Description:",
+    "newDescription": "New Description:"
+  },
+  "kitsListComponent": {
+    "loadingKits": "Loading kits...",
+    "assets": "({{assetsCount}} assets)",
+    "failedToLoadKitDetails": "Failed to load kit details",
+    "noKitsFound": "No kits found",
+    "mainImage": "{{title}} main image"
+  },
+  "logos": {
+    "logo": "{{appName}} logo"
+  },
+  "upgradeMessage": {
+    "pleaseConsider0Upgrading0": "Please consider <0>upgrading</0> your subscription to access this feature."
+  },
+  "sequentialIdMigrationModal": {
+    "sequentialAssetIds": "Sequential Asset IDs",
+    "thisMayTakeAMoment": "This may take a moment depending on the number of assets...",
+    "tryAgain": "Try Again",
+    "close": "Close",
+    "settingUpSequentialIdsFor": "Setting up sequential IDs for your organization..."
+  },
+  "dateTimePicker": {
+    "clear": "Clear",
+    "openCalendar": "Open calendar",
+    "selectTime": "Select time",
+    "date": "Date"
+  },
+  "fileDropzone": {
+    "orDragAndDrop": "or drag and drop",
+    "clickToUpload": "Click to upload",
+    "pngJpgJpegOrWebp": "PNG, JPG, JPEG, or WebP (max."
+  },
+  "genericAddToBookingsActionsDropdown": {
+    "close": "Close"
+  },
+  "importRowErrorsTable": {
+    "row": "Row",
+    "showingTheFirstOfProblems": "Showing the first {{rowErrorsCount}} of {{totalRowErrors}} problems. Fix these and upload again to see the rest.",
+    "check": "Check",
+    "problem": "Problem",
+    "file": "File"
+  },
+  "inlineEditableField": {
+    "cancel": "Cancel",
+    "edit": "Edit {{label}}",
+    "save": "Save"
+  },
+  "returnedBadge": {
+    "returned": "Returned"
+  },
+  "sheet": {
+    "close": "Close"
+  },
+  "timeDisplay": {
+    "openTimesNotSpecified": "Open (times not specified)"
+  },
+  "toast": {
+    "closeNotification": "Close notification"
+  },
+  "typeToConfirm": {
+    "confirmation": "Confirmation"
+  },
+  "useFilterPreview": {
+    "noActiveFiltersOrSorting": "No active filters or sorting"
+  },
+  "useVideoDevices": {
+    "permissionsHaveBeenDeniedYou": "Permissions have been denied. You need to allow shelf to use your device's camera to scan QR codes.",
+    "requestPermissionsAgain": "Request permissions again",
+    "noMediaDevicesFoundPlease": "No media devices found. Please ensure you have a camera connected to your device.",
+    "waitingForPermissionToAccess": "Waiting for permission to access camera/s."
+  },
+  "file": {
+    "pageNotFound": "Page not found",
+    "weCouldntFindThePage": "We couldn't find the page you were looking for.",
+    "backToHome": "Back to home"
+  },
+  "layout": {
+    "activatingWorkspace": "Activating workspace...",
+    "home": "Home",
+    "scanQrCode": "Scan QR Code"
+  },
+  "home": {
+    "home": "Home"
+  }
+}

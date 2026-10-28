@@ -8,6 +8,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db } from "~/database/db.server";
+import { toEnglish } from "~/i18n/translate-message";
 import {
   NewVolunteerSchema,
   VolunteerNameSchema,
@@ -46,7 +47,7 @@ describe("VolunteerNameSchema", () => {
     for (const name of ["M", "x".repeat(61)]) {
       const result = VolunteerNameSchema.safeParse(name);
       expect(result.success).toBe(false);
-      expect(result.error?.issues[0]?.message).toBe(
+      expect(toEnglish(result.error?.issues[0]?.message ?? "")).toBe(
         "Enter your name (2 to 60 characters)"
       );
     }

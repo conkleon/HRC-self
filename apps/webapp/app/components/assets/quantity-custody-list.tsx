@@ -550,7 +550,10 @@ function releaseSourceInfo({
   if (source.name) {
     return isConsumable ? (
       <>
-        Used-up {unitLabel} are taken off{" "}
+        <Trans
+          i18nKey="assets.quantityCustodyList.usedUpAreTakenOff"
+          values={{ unitLabel }}
+        />{" "}
         <span className="font-medium">{source.name}</span>.
       </>
     ) : (

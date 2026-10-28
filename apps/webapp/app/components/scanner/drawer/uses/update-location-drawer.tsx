@@ -28,6 +28,7 @@ import {
 } from "~/components/shared/modal";
 import { Spinner } from "~/components/shared/spinner";
 import { useDisabled } from "~/hooks/use-disabled";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { getPrimaryLocation } from "~/modules/asset/utils";
 import type {
   AssetFromQr,
@@ -126,6 +127,7 @@ export default function UpdateLocationDrawer({
 }
 
 function AddToLocationForm({ disableSubmit }: { disableSubmit: boolean }) {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   const { assetIds, idsTotalCount, kitIds } = useAtomValue(scannedItemIdsAtom);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -249,7 +251,7 @@ function AddToLocationForm({ disableSubmit }: { disableSubmit: boolean }) {
             />
             {zo.errors.newLocationId()?.message ? (
               <p className="text-sm text-error-500">
-                {zo.errors.newLocationId()?.message}
+                {translateError(zo.errors.newLocationId()?.message)}
               </p>
             ) : null}
           </div>

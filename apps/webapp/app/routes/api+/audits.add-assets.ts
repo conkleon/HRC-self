@@ -23,8 +23,10 @@ import {
 import { requirePermission } from "~/utils/roles.server";
 
 const AddAssetsToAuditSchema = z.object({
-  auditId: z.string().min(1, "Audit ID is required"),
-  assetIds: z.array(z.string()).min(1, "At least one asset must be selected"),
+  auditId: z.string().min(1, "validation.auditsAddAssets.auditIdIsRequired"),
+  assetIds: z
+    .array(z.string())
+    .min(1, "validation.auditsAddAssets.atLeastOneAssetMust"),
 });
 
 export async function action({ request, context }: ActionFunctionArgs) {

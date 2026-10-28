@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { InfoIcon } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { useRouteLoaderData } from "react-router";
 import type Stripe from "stripe";
 import type { loader as layoutLoader } from "~/routes/_layout+/_layout";
@@ -34,6 +35,7 @@ export function SubscriptionsOverview({
    * Pass the viewed user's organizations when rendering in admin context. */
   organizations?: { id: string; name: string }[];
 }) {
+  const { t } = useTranslation();
   // Separate subscriptions into workspace plans and addons
   const { workspaceSubscriptions, addonSubscriptions } = useMemo(() => {
     const workspace: Stripe.Subscription[] = [];
@@ -68,10 +70,7 @@ export function SubscriptionsOverview({
 
   if (!customer) {
     return (
-      <div>
-        Your account doesn't have a customer id. Please contact support to get
-        this issue resolved
-      </div>
+      <div>{t("settings.subscriptionsOverview.yourAccountDoesntHaveA")}</div>
     );
   }
 
@@ -99,7 +98,7 @@ export function SubscriptionsOverview({
       {workspaceSubscriptions.length > 0 && (
         <div>
           <h4 className="mb-3 text-sm font-medium uppercase text-gray-500">
-            Workspace Subscriptions
+            {t("settings.subscriptionsOverview.workspaceSubscriptions")}
           </h4>
           {workspaceSubscriptions.map((subscription) => (
             <SubscriptionBox
@@ -111,7 +110,7 @@ export function SubscriptionsOverview({
             />
           ))}
           <div className="mt-2 text-right font-medium">
-            Subtotal:{" "}
+            {t("settings.subscriptionsOverview.subtotal")}{" "}
             {new Intl.NumberFormat("en-US", {
               style: "currency",
               currency: "USD",
@@ -123,7 +122,7 @@ export function SubscriptionsOverview({
       {addonSubscriptions.length > 0 && (
         <div>
           <h4 className="mb-3 text-sm font-medium uppercase text-gray-500">
-            Add-ons
+            {t("settings.subscriptionsOverview.addOns")}
           </h4>
           {addonSubscriptions.map((subscription) => (
             <SubscriptionBox
@@ -135,7 +134,7 @@ export function SubscriptionsOverview({
             />
           ))}
           <div className="mt-2 text-right font-medium">
-            Subtotal:{" "}
+            {t("settings.subscriptionsOverview.subtotal")}{" "}
             {new Intl.NumberFormat("en-US", {
               style: "currency",
               currency: "USD",
@@ -187,6 +186,7 @@ function Item({
   };
   organizations?: { id: string; name: string }[];
 }) {
+  const { t } = useTranslation();
   const interval = item.price?.recurring?.interval;
   const isLegacyPricing = item?.price?.metadata?.legacy === "true";
   const subscriptionPrice = findPriceById(prices, item.price.id);
@@ -265,7 +265,8 @@ function Item({
         id: "legacyPricing",
         content: (
           <div className="flex items-center gap-1">
-            <span>Legacy pricing</span> <LegacyPricingTooltip />
+            <span>{t("settings.subscriptionsOverview.legacyPricing")}</span>{" "}
+            <LegacyPricingTooltip />
           </div>
         ),
       });
@@ -278,6 +279,7 @@ function Item({
     subscription.status,
     isLegacyPricing,
     workspaceName,
+    t,
   ]);
 
   return (
@@ -301,32 +303,42 @@ function Item({
           <div className="flex gap-2">
             {/* Start */}
             <div>
-              <span className="font-medium">ACQUIRED ON:</span>{" "}
+              <span className="font-medium">
+                {t("settings.subscriptionsOverview.acquiredOn")}
+              </span>{" "}
               <DateS date={new Date(subscription.created * 1000)} />
             </div>{" "}
             {/* End */}
             <div>
               {isTrial && (
                 <>
-                  <span className="font-medium">DAYS LEFT ON TRIAL:</span>{" "}
+                  <span className="font-medium">
+                    {t("settings.subscriptionsOverview.daysLeftOnTrial")}
+                  </span>{" "}
                   {calculateDaysLeft(subscription.trial_end as number)}
                 </>
               )}
               {isActive && (
                 <>
-                  <span className="font-medium">RENEWS ON:</span>{" "}
+                  <span className="font-medium">
+                    {t("settings.subscriptionsOverview.renewsOn")}
+                  </span>{" "}
                   <DateS date={new Date(item.current_period_end * 1000)} />
                 </>
               )}
               {isPaused && (
                 <>
-                  <span className="font-medium">PAUSED ON:</span>{" "}
+                  <span className="font-medium">
+                    {t("settings.subscriptionsOverview.pausedOn")}
+                  </span>{" "}
                   <DateS date={new Date(item.current_period_end * 1000)} />
                 </>
               )}
             </div>
             <div>
-              <span className="font-medium">QUANTITY:</span>{" "}
+              <span className="font-medium">
+                {t("settings.subscriptionsOverview.quantity")}
+              </span>{" "}
               {(item?.quantity as number) || 1}
             </div>
           </div>
@@ -373,27 +385,28 @@ function SubscriptionCost({
   isTrial,
   trialEnded,
 }: SubscriptionCostProps) {
+  const { t } = useTranslation();
   /** Cost for singular price. To get the total we still need to multiply by quantity */
   if (trialEnded) {
     return (
       <>
-        <div>Trial ended</div>
+        <div>{t("settings.subscriptionsOverview.trialEnded")}</div>
 
         <div className="text-gray-500">
           <CustomerPortalForm
-            buttonText="Add payment"
+            buttonText={t("settings.subscriptionsOverview.addPayment")}
             buttonProps={{
               variant: "link",
               className: tw("font-normal underline"),
             }}
             className="inline"
           />{" "}
-          information to start subscription.
+          {t("settings.subscriptionsOverview.informationToStartSubscription")}
         </div>
       </>
     );
   }
-  if (isPaused) return <>Paused</>;
+  if (isPaused) return <>{t("settings.subscriptionsOverview.paused")}</>;
   return (
     <>
       <div>
@@ -406,7 +419,8 @@ function SubscriptionCost({
 
       {isTrial && (
         <div className="text-gray-500">
-          after trial ends <TrialPaymentTooltip />
+          {t("settings.subscriptionsOverview.afterTrialEnds")}{" "}
+          <TrialPaymentTooltip />
         </div>
       )}
     </>
@@ -414,6 +428,7 @@ function SubscriptionCost({
 }
 
 function TrialPaymentTooltip() {
+  const { t } = useTranslation();
   return (
     <TooltipProvider delayDuration={100}>
       <Tooltip>
@@ -424,11 +439,9 @@ function TrialPaymentTooltip() {
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-[300px]">
           <p className="text-sm">
-            You will not be automatically charged when your trial ends, unless
-            you have already added your payment information. To manage your
-            payment methods, please go to the{" "}
+            {t("settings.subscriptionsOverview.youWillNotBeAutomatically")}{" "}
             <CustomerPortalForm
-              buttonText="customer portal"
+              buttonText={t("settings.subscriptionsOverview.customerPortal")}
               className={tw("inline")}
               buttonProps={{
                 variant: "link",
@@ -443,6 +456,7 @@ function TrialPaymentTooltip() {
 }
 
 function LegacyPricingTooltip() {
+  const { t } = useTranslation();
   const legacyPlanFaqUrl = helpSiteUrl("/legacy-plan-faq");
   return (
     <TooltipProvider delayDuration={100}>
@@ -454,18 +468,23 @@ function LegacyPricingTooltip() {
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-[300px]">
           <p>
-            You are on a{" "}
-            {legacyPlanFaqUrl ? (
-              <Button to={legacyPlanFaqUrl} target="_blank" variant="link">
-                legacy pricing plan
-              </Button>
-            ) : (
-              "legacy pricing plan"
-            )}
-            . We have since updated our pricing plans. <br />
-            You can view the new pricing plans in the customer portal. If you
-            cancel your subscription, you will not be able to renew it. For any
-            questions - get in touch with support
+            <Trans
+              t={t}
+              i18nKey="settings.subscriptionsOverview.legacyPlanNotice"
+              components={[
+                legacyPlanFaqUrl ? (
+                  <Button
+                    key="slot0"
+                    to={legacyPlanFaqUrl}
+                    target="_blank"
+                    variant="link"
+                  />
+                ) : (
+                  <span key="slot0" />
+                ),
+                <br key="slot1" />,
+              ]}
+            />
           </p>
         </TooltipContent>
       </Tooltip>

@@ -14,6 +14,7 @@
 
 import type { ReactNode } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { Spinner } from "~/components/shared/spinner";
@@ -87,6 +88,7 @@ export function ReportShell({
   loading = false,
   className,
 }: ReportShellProps) {
+  const { t } = useTranslation();
   return (
     <div className={tw("flex flex-col", className)}>
       {/* Header - matches app header pattern */}
@@ -102,7 +104,7 @@ export function ReportShell({
             )}
           >
             <ArrowLeft className="size-4" />
-            <span>Reports</span>
+            <span>{t("reports.reportShell.reports")}</span>
           </Link>
 
           {/* Export action - always visible, disabled when no data */}
@@ -117,10 +119,14 @@ export function ReportShell({
               "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
               "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
             )}
-            title={!exportable ? "No data to export" : undefined}
+            title={
+              !exportable ? t("reports.reportShell.noDataToExport") : undefined
+            }
           >
             <Download className="size-4" />
-            <span>{exporting ? "Exporting..." : "Export CSV"}</span>
+            <span>
+              {exporting ? "Exporting..." : t("reports.reportShell.exportCsv")}
+            </span>
           </button>
         </div>
 
@@ -195,6 +201,7 @@ export function ReportFooter({
   /** Hide row count for visualization-only reports (e.g., distribution) */
   hideRowCount?: boolean;
 }) {
+  const { t } = useTranslation();
   const start = totalRows > 0 ? (page - 1) * pageSize + 1 : 0;
   const end = Math.min(page * pageSize, totalRows);
   const totalPages = Math.ceil(totalRows / pageSize);
@@ -207,7 +214,7 @@ export function ReportFooter({
       ) : (
         <span>
           {totalRows === 0
-            ? "No results for selected timeframe"
+            ? t("reports.reportShell.noResultsForSelectedTimeframe")
             : `Showing ${start}–${end} of ${totalRows.toLocaleString()} results`}
         </span>
       )}
@@ -216,7 +223,7 @@ export function ReportFooter({
         {showPagination && (
           <ReportPaginationInline page={page} totalPages={totalPages} />
         )}
-        <span>Computed in {computedMs}ms</span>
+        <span>{t("reports.reportShell.computedInMs", { computedMs })}</span>
       </div>
     </div>
   );
@@ -233,6 +240,7 @@ function ReportPaginationInline({
   page: number;
   totalPages: number;
 }) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const canGoPrev = page > 1;
@@ -257,7 +265,7 @@ function ReportPaginationInline({
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
           "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white"
         )}
-        aria-label="Previous page"
+        aria-label={t("reports.reportShell.previousPage")}
       >
         <ChevronLeft className="size-3.5" />
       </button>
@@ -277,7 +285,7 @@ function ReportPaginationInline({
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
           "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white"
         )}
-        aria-label="Next page"
+        aria-label={t("reports.reportShell.nextPage")}
       >
         <ChevronRight className="size-3.5" />
       </button>

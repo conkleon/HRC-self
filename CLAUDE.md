@@ -244,7 +244,10 @@ All HTML emails must follow the design established in
 - **Personalized greeting** with user's first name: `Hey {firstName},`
 - **CTA buttons** using `styles.button` (not bare links)
 - **Info/warning boxes**: yellow background `#FFF8E1` + border `#FFE082` for important notices
-- **Both HTML and plain text exports**: HTML via `render()`, plain text as template literal
+- **Both HTML and plain text exports**: HTML via `renderEmail(element, locale)`
+  (`app/emails/render-email.tsx`), plain text as a template literal built with
+  the recipient's `t`. Emails speak the recipient's language; see
+  [translations.md](./apps/docs/translations.md#emails)
 - **Send wrapper function** with `try/catch` + `Logger.error` + `ShelfError`
 - **Closing**: `The Shelf Team`
 

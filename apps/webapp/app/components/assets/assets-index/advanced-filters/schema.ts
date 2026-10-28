@@ -99,7 +99,7 @@ export const filterSchema = z
       return true;
     },
     {
-      message: "Invalid filter configuration",
+      message: "validation.schema.invalidFilterConfiguration",
       path: ["value"],
     }
   );
@@ -134,7 +134,7 @@ filterSchema.refine(
     ].includes(data.operator);
   },
   {
-    message: "Invalid operator for this field type",
+    message: "validation.schema.invalidOperatorForThisField",
     path: ["operator"],
   }
 );

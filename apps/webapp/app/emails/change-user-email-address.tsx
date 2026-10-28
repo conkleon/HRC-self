@@ -1,27 +1,52 @@
-import { Container, Head, Html, render, Text } from "@react-email/components";
+/**
+ * Change Email Address Email
+ *
+ * Carries the one-time code that confirms a user's new email address, in the
+ * user's language: a plain-text body and an HTML version.
+ *
+ * @see {@link file://../routes/_layout+/account-details.general.tsx} sends it
+ */
+import { Container, Head, Html, Text } from "@react-email/components";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+import type { AppLocale } from "~/i18n/config";
 import { getAppName } from "~/modules/branding/instance-branding";
 import type { UserNameFields } from "~/utils/user";
 import { resolveUserDisplayName } from "~/utils/user";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
 
+/** "Howdy Sam," or, for a user with no name, "Howdy,". */
+function greeting(t: TFunction, user: UserNameFields) {
+  const name = resolveUserDisplayName(user);
+  return name
+    ? t("emails.changeEmail.greeting", { name })
+    : t("emails.changeEmail.greetingNoName");
+}
+
 /**
- * THis is the text version of the change email address email
+ * The plain-text version of the change email address email.
+ *
+ * @param args.t - Translates into the user's language
  */
 export const changeEmailAddressTextEmail = ({
+  t,
   otp,
   user,
 }: {
+  t: TFunction;
   otp: string;
   user: UserNameFields & { email: string };
-}) => `Howdy ${resolveUserDisplayName(user) || "there"},
+}) => `${greeting(t, user)}
 
-Your verification code for email change is: ${otp}
+${t("emails.changeEmail.codeIs")} ${otp}
 
-Don't share this OTP with anyone. Our customer service team will never ask you for your password, OTP, credit card, or banking info.
-This code will expire in 1 hour. If you have not requested this change, please ignore the email and contact support immediately.
+${t("emails.changeEmail.dontShare")}
 
-Kind regards,
-the ${getAppName()} team`;
+${t("emails.changeEmail.expires")}
+
+${t("emails.common.kindRegards")}
+${t("emails.common.team", { appName: getAppName() })}`;
 
 function ChangeEmailAddressHtmlEmailTemplate({
   otp,
@@ -30,35 +55,30 @@ function ChangeEmailAddressHtmlEmailTemplate({
   otp: string;
   user: UserNameFields & { email: string };
 }) {
+  const { t } = useTranslation();
   return (
     <Html>
       <Head>
-        <title>🔐 Your verification code for email change is: {otp}</title>
+        <title>{`🔐 ${t("emails.changeEmail.codeIs")} ${otp}`}</title>
       </Head>
 
       <Container style={{ maxWidth: "100%" }}>
         <div style={{ paddingTop: "8px" }}>
-          <Text style={{ ...styles.p }}>
-            Howdy {resolveUserDisplayName(user) || "there"},
-          </Text>
-          <Text style={{ ...styles.p }}>
-            Your verification code for email change is:
-          </Text>
+          <Text style={{ ...styles.p }}>{greeting(t, user)}</Text>
+          <Text style={{ ...styles.p }}>{t("emails.changeEmail.codeIs")}</Text>
           <h2>
             <b>{otp}</b>
           </h2>
           <Text style={{ ...styles.p }}>
-            Don't share this OTP with anyone. Our customer service team will
-            never ask you for your password, OTP, credit card, or banking info.
+            {t("emails.changeEmail.dontShare")}
           </Text>
           <Text style={{ ...styles.p }}>
-            This code will expire in 1 hour. If you have not requested this
-            change, please ignore the email and contact support immediately.
+            {t("emails.changeEmail.expires")}
             <br />
             <br />
-            Kind regards,
+            {t("emails.common.kindRegards")}
             <br />
-            {`the ${getAppName()} team`}
+            {t("emails.common.team", { appName: getAppName() })}
           </Text>
         </div>
       </Container>
@@ -66,11 +86,16 @@ function ChangeEmailAddressHtmlEmailTemplate({
   );
 }
 
-/*
- *The HTML content of an email will be accessed by a server file to send email,
-  we cannot import a TSX component in a server file so we are exporting TSX converted to HTML string using render function by react-email.
+/**
+ * Renders the change email address email to an HTML string in the user's
+ * `locale`, for server code that cannot import a TSX component.
  */
 export const changeEmailAddressHtmlEmail = (
   otp: string,
-  user: UserNameFields & { email: string }
-) => render(<ChangeEmailAddressHtmlEmailTemplate otp={otp} user={user} />);
+  user: UserNameFields & { email: string },
+  locale?: AppLocale
+) =>
+  renderEmail(
+    <ChangeEmailAddressHtmlEmailTemplate otp={otp} user={user} />,
+    locale
+  );

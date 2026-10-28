@@ -15,6 +15,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "~/hooks/search-params";
 import type { BookingComplianceSortColumn } from "~/modules/reports/helpers.server";
 import type { BookingComplianceRow } from "~/modules/reports/types";
@@ -31,14 +32,14 @@ import { ReportTable, StatusCell, DateCell, NumberCell } from "./report-table";
 const BOOKING_COMPLIANCE_COLUMNS: ColumnDef<BookingComplianceRow>[] = [
   {
     accessorKey: "bookingName",
-    header: "Booking",
+    header: () => <Trans i18nKey="reports.bookingComplianceContent.booking" />,
     cell: ({ row }) => (
       <span className="font-medium">{row.original.bookingName}</span>
     ),
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: () => <Trans i18nKey="reports.bookingComplianceContent.status" />,
     cell: ({ row }) => {
       const status = row.original.status;
       const variant = getStatusVariant(status);
@@ -47,23 +48,25 @@ const BOOKING_COMPLIANCE_COLUMNS: ColumnDef<BookingComplianceRow>[] = [
   },
   {
     accessorKey: "custodian",
-    header: "Booked by",
+    header: () => <Trans i18nKey="reports.bookingComplianceContent.bookedBy" />,
     cell: ({ row }) =>
       row.original.custodian || <span className="text-gray-400">—</span>,
   },
   {
     accessorKey: "assetCount",
-    header: "Assets",
+    header: () => <Trans i18nKey="reports.bookingComplianceContent.assets" />,
     cell: ({ row }) => <NumberCell value={row.original.assetCount} />,
   },
   {
     accessorKey: "scheduledEnd",
-    header: "Due Date",
+    header: () => <Trans i18nKey="reports.bookingComplianceContent.dueDate" />,
     cell: ({ row }) => <DateCell date={row.original.scheduledEnd} />,
   },
   {
     accessorKey: "latenessMs",
-    header: "Return Status",
+    header: () => (
+      <Trans i18nKey="reports.bookingComplianceContent.returnStatus" />
+    ),
     cell: ({ row }) => {
       const { isOnTime, latenessMs } = row.original;
       if (isOnTime) {
@@ -117,6 +120,7 @@ export function BookingComplianceContent({
   timeframeLabel,
   onRowClick,
 }: Props) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Map column accessorKey to server sort column
@@ -175,7 +179,7 @@ export function BookingComplianceContent({
       <div className="overflow-hidden rounded border border-gray-200 bg-white">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 md:px-6">
           <h3 className="text-sm font-semibold text-gray-900">
-            Booking Details
+            {t("reports.bookingComplianceContent.bookingDetails")}
           </h3>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
             {totalBookings}
@@ -193,8 +197,10 @@ export function BookingComplianceContent({
           emptyContent={
             <ReportEmptyState
               reason="no_data"
-              title="No bookings found"
-              description="No bookings match the current filters."
+              title={t("reports.bookingComplianceContent.noBookingsFound")}
+              description={t(
+                "reports.bookingComplianceContent.noBookingsMatchTheCurrent"
+              )}
             />
           }
         />

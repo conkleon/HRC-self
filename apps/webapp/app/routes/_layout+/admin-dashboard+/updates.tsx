@@ -1,4 +1,5 @@
 import { UpdateStatus } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, Outlet, useFetcher, useLoaderData } from "react-router";
 import { z } from "zod";
@@ -63,12 +64,13 @@ export const action = async ({ context, request }: ActionFunctionArgs) => {
 };
 
 export default function Updates() {
+  const { t } = useTranslation();
   const { updates } = useLoaderData<typeof loader>();
   const fetcher = useFetcher();
 
   const getRoleBadges = (targetRoles: string[]) => {
     if (targetRoles.length === 0) {
-      return <Badge color="gray">All roles</Badge>;
+      return <Badge color="gray">{t("admin.updates.allRoles")}</Badge>;
     }
     return targetRoles.map((role) => (
       <Badge key={role} color="blue" className="mr-1">
@@ -80,14 +82,13 @@ export default function Updates() {
   return (
     <div>
       <div className="flex justify-between">
-        <h2>Updates</h2>
+        <h2>{t("admin.updates.updates")}</h2>
         <Button variant="primary" to="new">
-          New Update
+          {t("admin.updates.newUpdate")}
         </Button>
       </div>
       <p className="mb-8 text-left">
-        Manage updates that appear in the sidebar for users. Target specific
-        roles or make them visible to all users.
+        {t("admin.updates.manageUpdatesThatAppearIn")}
       </p>
       <Outlet />
 
@@ -95,15 +96,15 @@ export default function Updates() {
         <Table>
           <thead>
             <Tr className="text-left">
-              <Th>Title</Th>
-              <Th>Content</Th>
+              <Th>{t("admin.updates.title")}</Th>
+              <Th>{t("admin.updates.content")}</Th>
               <Th>URL</Th>
-              <Th>Target Roles</Th>
-              <Th>Publish Date</Th>
-              <Th>Analytics</Th>
-              <Th>Status</Th>
-              <Th>Created By</Th>
-              <Th>Actions</Th>
+              <Th>{t("admin.updates.targetRoles")}</Th>
+              <Th>{t("admin.updates.publishDate")}</Th>
+              <Th>{t("admin.updates.analytics")}</Th>
+              <Th>{t("admin.updates.status")}</Th>
+              <Th>{t("admin.updates.createdBy")}</Th>
+              <Th>{t("admin.updates.actions")}</Th>
             </Tr>
           </thead>
           <tbody>
@@ -129,7 +130,9 @@ export default function Updates() {
                       {update.url}
                     </a>
                   ) : (
-                    <span className="text-sm text-gray-400">No URL</span>
+                    <span className="text-sm text-gray-400">
+                      {t("admin.updates.noUrl")}
+                    </span>
                   )}
                 </Td>
                 <Td>{getRoleBadges(update.targetRoles)}</Td>
@@ -137,9 +140,19 @@ export default function Updates() {
                   <DateS date={update.publishDate} />
                 </Td>
                 <Td className="text-sm">
-                  <div>Views: {update.viewCount}</div>
-                  <div>Clicks: {update.clickCount}</div>
-                  <div>Read by: {update._count.userReads}</div>
+                  <div>
+                    {t("admin.updates.views", { viewCount: update.viewCount })}
+                  </div>
+                  <div>
+                    {t("admin.updates.clicks", {
+                      clickCount: update.clickCount,
+                    })}
+                  </div>
+                  <div>
+                    {t("admin.updates.readBy", {
+                      userReads: update._count.userReads,
+                    })}
+                  </div>
                 </Td>
                 <Td>
                   <fetcher.Form
@@ -176,7 +189,7 @@ export default function Updates() {
                     size="sm"
                     to={`${update.id}/edit`}
                   >
-                    Edit
+                    {t("admin.updates.edit")}
                   </Button>
                 </Td>
               </Tr>
@@ -186,9 +199,9 @@ export default function Updates() {
 
         {updates.length === 0 && (
           <div className="py-8 text-center text-gray-500">
-            <p>No updates created yet.</p>
+            <p>{t("admin.updates.noUpdatesCreatedYet")}</p>
             <Button variant="primary" to="new" className="mt-4">
-              Create your first update
+              {t("admin.updates.createYourFirstUpdate")}
             </Button>
           </div>
         )}

@@ -6,6 +6,7 @@
  * @see {@link file://./../../components/assets/bulk-update/index.tsx} UI component
  * @see {@link file://./../../utils/import-update.server.ts} Server-side logic
  */
+import { Trans } from "react-i18next";
 import type {
   ActionFunctionArgs,
   MetaFunction,
@@ -156,7 +157,9 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 
 export const handle = {
   breadcrumb: () => (
-    <Link to="/assets/import-update">Update existing assets</Link>
+    <Link to="/assets/import-update">
+      <Trans i18nKey="assets.assetsImportUpdate.updateExistingAssets" />
+    </Link>
   ),
 };
 

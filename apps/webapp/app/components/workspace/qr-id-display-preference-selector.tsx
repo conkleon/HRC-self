@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
 } from "@radix-ui/react-popover";
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AssetCodeBadge } from "~/components/assets/asset-code-badge";
 import { handleActivationKeyPress } from "~/utils/keyboard";
 import { tw } from "~/utils/tw";
@@ -103,6 +104,7 @@ export default function QrIdDisplayPreferenceSelector({
   name,
   canUseBarcodes = false,
 }: QrIdDisplayPreferenceSelectorProps) {
+  const { t } = useTranslation();
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Available options depend on the org's barcode add-on. Computed once per
@@ -269,7 +271,9 @@ export default function QrIdDisplayPreferenceSelector({
             <div className="flex items-center border-b">
               <SearchIcon className="ml-4 size-4 text-gray-500" />
               <input
-                placeholder="Search options..."
+                placeholder={t(
+                  "settings.qrIdDisplayPreferenceSelector.searchOptions"
+                )}
                 className="border-0 px-4 py-2 pl-2 text-[14px] focus:border-0 focus:ring-0"
                 value={searchQuery}
                 onChange={(event) => {
@@ -280,7 +284,9 @@ export default function QrIdDisplayPreferenceSelector({
                 // accessible name. The placeholder alone is not a substitute
                 // for screen readers — `aria-label` gives the same visible
                 // text a non-visual equivalent.
-                aria-label="Search display code preferences"
+                aria-label={t(
+                  "settings.qrIdDisplayPreferenceSelector.searchDisplayCodePreferences"
+                )}
               />
             </div>
             {filteredOptions.map((option, index) => {
@@ -330,7 +336,7 @@ export default function QrIdDisplayPreferenceSelector({
             })}
             {filteredOptions.length === 0 && (
               <div className="px-4 py-2 text-sm text-gray-500">
-                No options found
+                {t("settings.qrIdDisplayPreferenceSelector.noOptionsFound")}
               </div>
             )}
           </PopoverContent>
@@ -348,7 +354,9 @@ export default function QrIdDisplayPreferenceSelector({
         className="flex items-center gap-2 text-xs text-gray-500"
         aria-live="polite"
       >
-        <span>List rows will look like:</span>
+        <span>
+          {t("settings.qrIdDisplayPreferenceSelector.listRowsWillLookLike")}
+        </span>
         <AssetCodeBadge
           value={selectedOption.exampleValue}
           // Drive the preview off the RESOLVED `selectedOption.value`, not the

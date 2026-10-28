@@ -9,6 +9,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "~/hooks/search-params";
 import { tw } from "~/utils/tw";
 
@@ -35,6 +36,7 @@ export function ReportPagination({
   totalRows,
   className,
 }: ReportPaginationProps) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const totalPages = Math.ceil(totalRows / pageSize);
@@ -65,14 +67,21 @@ export function ReportPagination({
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
           "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
         )}
-        aria-label="Go to previous page"
+        aria-label={t("reports.reportPagination.goToPreviousPage")}
       >
         <ChevronLeft className="size-4" />
       </button>
 
       <span className="px-2 text-xs text-gray-500">
-        Page <span className="font-medium text-gray-700">{page}</span> of{" "}
-        <span className="font-medium text-gray-700">{totalPages}</span>
+        <Trans
+          t={t}
+          i18nKey="reports.reportPagination.page00Of1"
+          values={{ page, totalPages }}
+          components={[
+            <span key="slot0" className="font-medium text-gray-700" />,
+            <span key="slot1" className="font-medium text-gray-700" />,
+          ]}
+        />
       </span>
 
       <button
@@ -86,7 +95,7 @@ export function ReportPagination({
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
           "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
         )}
-        aria-label="Go to next page"
+        aria-label={t("reports.reportPagination.goToNextPage")}
       >
         <ChevronRight className="size-4" />
       </button>

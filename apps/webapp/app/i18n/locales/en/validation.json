@@ -1,0 +1,421 @@
+{
+  "zod": {
+    "invalidJson": "Invalid JSON"
+  },
+  "schemas": {
+    "use4To8Digits": "Use 4 to 8 digits",
+    "enterYourName2To": "Enter your name (2 to 60 characters)",
+    "pleaseEnterAValidEmail": "Please enter a valid email address",
+    "nameIsRequired": "Name is required",
+    "nameTooLong": "Name too long",
+    "presetIdIsRequired": "Preset ID is required"
+  },
+  "schema": {
+    "pleaseProvideAtLeast10": "Please provide at least 10 characters",
+    "messageIsTooLong": "Message is too long",
+    "invalidFilterConfiguration": "Invalid filter configuration",
+    "invalidOperatorForThisField": "Invalid operator for this field type"
+  },
+  "zodUtils": {
+    "timeMustBeInHh": "Time must be in HH:MM format (24-hour)",
+    "invalidTimeValue": "Invalid time value",
+    "openTimeIsRequiredWhen": "Open time is required when day is marked as open",
+    "closeTimeIsRequiredWhen": "Close time is required when day is marked as open",
+    "closeTimeMustBeAfter": "Close time must be after open time",
+    "atLeastOneDayMust": "At least one day must be marked as open",
+    "dateIsRequired": "Date is required",
+    "dateMustBeInYyyy": "Date must be in YYYY-MM-DD format",
+    "reasonMustBeLessThan": "Reason must be less than 500 characters",
+    "invalidDate": "Invalid date",
+    "openTimeIsRequiredWhen2": "Open time is required when override is open",
+    "invalidOpenTimeFormat": "Invalid open time format",
+    "closeTimeIsRequiredWhen2": "Close time is required when override is open",
+    "invalidCloseTimeFormat": "Invalid close time format"
+  },
+  "startAuditFromContextDialog": {
+    "auditNameIsRequired": "Audit name is required",
+    "descriptionMustBe1000Characters": "Description must be 1000 characters or fewer",
+    "dueDateMustBeIn": "Due date must be in the future"
+  },
+  "editAuditDialog": {
+    "auditNameIsRequired": "Audit name is required",
+    "descriptionMustBe1000Characters": "Description must be 1000 characters or fewer"
+  },
+  "bulkRemoveAssetsFromAuditDialog": {
+    "pleaseSelectAtLeastOne": "Please select at least one asset."
+  },
+  "bulkStartAuditDialog": {
+    "dueDateMustBeIn": "Due date must be in the future"
+  },
+  "bulkAssignTagsDialog": {
+    "atLeastOneAssetMust": "At least one asset must be selected",
+    "atLeastOneTagMust": "At least one tag must be selected"
+  },
+  "bulkLocationUpdateDialog": {
+    "pleaseSelectALocation": "Please select a location"
+  },
+  "bulkAssetModelUpdateDialog": {
+    "pleaseSelectAnAssetModel": "Please select an asset model"
+  },
+  "bulkAddToAuditDialog": {
+    "pleaseSelectAnAudit": "Please select an audit"
+  },
+  "moveUnitsDialog": {
+    "pleasePickADestination": "Please pick a destination.",
+    "quantityMustBeAWhole": "Quantity must be a whole number.",
+    "quantityMustBeGreaterThan": "Quantity must be greater than zero."
+  },
+  "form": {
+    "nameIsRequired": "Name is required",
+    "quantityMustBeANumber": "Quantity must be a number",
+    "quantityMustBeAWhole": "Quantity must be a whole number",
+    "quantityIsRequiredAndMust": "Quantity is required and must be at least 1",
+    "minQuantityMustBeA": "Min quantity must be a number",
+    "minQuantityMustBeA2": "Min quantity must be a whole number",
+    "minQuantityCannotBeNegative": "Min quantity cannot be negative",
+    "unitOfMeasureMayNot": "Unit of measure may not contain Markdoc syntax (`{%` / `%}`)",
+    "pleaseSelectAnAssetModel": "Please select an asset model",
+    "nameTemplateIsRequired": "Name template is required",
+    "countMustBeANumber": "Count must be a number",
+    "countMustBeAWhole": "Count must be a whole number",
+    "countMustBeAtLeast": "Count must be at least 2",
+    "countMustBeAtMost": "Count must be at most 100",
+    "pleaseSelectACategory": "Please select a category"
+  },
+  "markdownNoteForm": {
+    "contentIsRequired": "Content is required"
+  },
+  "validation": {
+    "barcodeValueIsRequired": "Barcode value is required"
+  },
+  "modelReservationsSchema": {
+    "assetModelIdIsRequired": "Asset model ID is required",
+    "quantityMustBeAPositive": "Quantity must be a positive integer"
+  },
+  "utilsServer": {
+    "filterMustBeInFormat": "Filter must be in format 'operator:value' with valid operator"
+  },
+  "transferOwnershipCard": {
+    "newOwnerIsRequired": "New owner is required",
+    "youMustAgreeToChanging": "You must agree to changing the owner of the workspace"
+  },
+  "inviteUserDialog": {
+    "pleaseSelectARole": "Please select a role"
+  },
+  "bookingsListFields": {
+    "aBookingsListBelongsTo": "A bookings list belongs to a kit or to an asset, not to both.",
+    "theBookingsListDoesNot": "The bookings list does not match the kit or asset posted."
+  },
+  "autoArchiveSettings": {
+    "mustBeAWholeNumber": "Must be a whole number",
+    "mustBeAtLeast1": "Must be at least 1 day",
+    "cannotExceed365Days": "Cannot exceed 365 days"
+  },
+  "bulkPartialCheckinDialog": {
+    "pleaseSelectAtLeastOne": "Please select at least one asset to check in."
+  },
+  "bulkPartialCheckoutDialog": {
+    "pleaseSelectAtLeastOne": "Please select at least one asset to check out."
+  },
+  "bulkRemoveAssetAndKitDialog": {
+    "pleaseSelectAtLeastOne": "Please select at least one asset or kit."
+  },
+  "timeSettings": {
+    "bufferMustBeAtLeast": "Buffer must be at least 0 hours",
+    "bufferCannotExceed168Hours": "Buffer cannot exceed 168 hours (7 days)",
+    "maximumBookingLengthMustBe": "Maximum booking length must be at least 1 hour",
+    "maximumBookingLengthCannotExceed": "Maximum booking length cannot exceed 8760 hours (1 year)"
+  },
+  "setOrEditReminderDialog": {
+    "pleaseEnterName": "Please enter name.",
+    "pleaseEnterMessage": "Please enter message.",
+    "pleaseSelectADateIn": "Please select a date in the future",
+    "pleaseSelectAtLeastOne": "Please select at least one team member"
+  },
+  "bulkRemoveKitsFromLocationDialog": {
+    "pleaseSelectAtLeastOne": "Please select at least one kit."
+  },
+  "bulkRemoveAssetsFromLocationDialog": {
+    "pleaseSelectAtLeastOne": "Please select at least one asset."
+  },
+  "settingsSelfService": {
+    "theTwoPinsDoNot": "The two PINs do not match"
+  },
+  "tagsTagidEdit": {
+    "nameIsRequired": "Name is required"
+  },
+  "assetsAssetidOverviewDuplicate": {
+    "thereShouldBeAtLeast": "There should be at least 1 duplicate."
+  },
+  "categoriesCategoryidEdit": {
+    "nameIsRequired": "Name is required"
+  },
+  "assetsAssetidOverview": {
+    "invalidSourceLocation": "Invalid source location.",
+    "pleasePickADestination": "Please pick a destination.",
+    "quantityMustBeAWhole": "Quantity must be a whole number.",
+    "quantityMustBeGreaterThan": "Quantity must be greater than zero.",
+    "invalidSourceKit": "Invalid source kit."
+  },
+  "tagsNew": {
+    "nameIsRequired": "Name is required"
+  },
+  "kitsKitidAssetsAddToExistingBooking": {
+    "pleaseSelectABooking": "Please select a booking"
+  },
+  "assetsAssetid": {
+    "barcodeValueIsRequired": "Barcode value is required"
+  },
+  "settingsCustomFields": {
+    "confirmationIsRequired": "Confirmation is required"
+  },
+  "assetsAssetidOverviewAddToExistingBooking": {
+    "atLeastOneAssetIs": "At least one asset is required.",
+    "pleaseSelectABooking": "Please select a booking."
+  },
+  "kitsKitid": {
+    "barcodeValueIsRequired": "Barcode value is required"
+  },
+  "settingsGeneral": {
+    "labelIsRequired": "Label is required"
+  },
+  "login": {
+    "passwordIsTooShortMinimum": "Password is too short. Minimum 8 characters."
+  },
+  "forgotPassword": {
+    "otpIsRequired": "OTP is required.",
+    "passwordAndConfirmPasswordMust": "Password and confirm password must match"
+  },
+  "otp": {
+    "pleaseEnterTheCodeSent": "Please enter the code sent to your email"
+  },
+  "join": {
+    "passwordAndConfirmPasswordMust": "Password and confirm password must match"
+  },
+  "assetsReleaseQuantityCustody": {
+    "assetIdIsRequired": "Asset ID is required",
+    "teamMemberIsRequired": "Team member is required",
+    "quantityMustBeAPositive": "Quantity must be a positive integer",
+    "theQuantitiesPerLocationCould": "The quantities per location could not be read."
+  },
+  "auditsStart": {
+    "auditNameIsRequired": "Audit name is required",
+    "descriptionMustBe1000Characters": "Description must be 1000 characters or fewer",
+    "provideAssetidsContextParametersContextt": "Provide assetIds, context parameters (contextType + contextId), a location selection (contextType=location + locationIds), or a kit selection (contextType=kit + kitIds)."
+  },
+  "clientNotification": {
+    "titleIsRequired": "Title is required",
+    "messageIsRequired": "Message is required"
+  },
+  "bookingsBookingidAdjustAssetQuantity": {
+    "assetIdIsRequired": "Asset ID is required",
+    "quantityMustBeAPositive": "Quantity must be a positive integer"
+  },
+  "auditsAddAssets": {
+    "auditIdIsRequired": "Audit ID is required",
+    "atLeastOneAssetMust": "At least one asset must be selected"
+  },
+  "assetsAdjustQuantity": {
+    "quantityMustBeAtLeast": "Quantity must be at least 1",
+    "invalidCategoryDirectionCombinationResto": "Invalid category/direction combination — RESTOCK must add, LOSS must subtract."
+  },
+  "bookingsBookingidModelAvailability": {
+    "selectAtLeastOneAsset": "Select at least one asset model."
+  },
+  "assetsAssignQuantityCustody": {
+    "assetIdIsRequired": "Asset ID is required",
+    "teamMemberIsRequired": "Team member is required",
+    "quantityMustBeAPositive": "Quantity must be a positive integer"
+  },
+  "modelFilters": {
+    "invalidBookingStatus": "Invalid booking status"
+  },
+  "bookingsBookingidModelRequests": {
+    "assetModelIdIsRequired": "Asset model ID is required",
+    "quantityMustBeAPositive": "Quantity must be a positive integer"
+  },
+  "assetModelsAvailability": {
+    "selectAtLeastOneAsset": "Select at least one asset model."
+  },
+  "onboarding": {
+    "mustBeAtLeast4": "Must be at least 4 characters long",
+    "firstNameIsRequired": "First name is required",
+    "lastNameIsRequired": "Last name is required",
+    "fieldIsRequired": "Field is required.",
+    "passwordAndConfirmPasswordMust": "Password and confirm password must match",
+    "teamSizeIsRequired": "Team size is required",
+    "companyOrOrganizationIsRequired": "Company or organization is required"
+  },
+  "token": {
+    "enterAWholeNumber": "Enter a whole number",
+    "enter0OrMore": "Enter 0 or more"
+  },
+  "changeEmail": {
+    "pleaseEnterAValidEmail": "Please enter a valid email",
+    "theEmailsDomainIsNot": "The email's domain is not allowed for security reasons. For more information, please get in touch with support.",
+    "newEmailMustBeDifferent": "New email must be different from your current email",
+    "emailsDoNotMatch": "Emails do not match",
+    "codeMustBe6Digits": "Code must be 6 digits"
+  },
+  "detailsForm": {
+    "pleaseEnterAValidEmail": "Please enter a valid email.",
+    "mustBeAtLeast4": "Must be at least 4 characters long"
+  },
+  "requestDeleteUser": {
+    "reasonIsARequiredField": "Reason is a required field"
+  },
+  "newCategoryForm": {
+    "nameIsRequired": "Name is required"
+  },
+  "editForm": {
+    "nameIsRequired": "Name is required",
+    "mapAtLeastOneGroup": "Map at least one group to a role. Only the roles you use need a group."
+  },
+  "addAssetsToExistingBookingDialog": {
+    "pleaseSelectBooking": "Please select booking.",
+    "pleaseSelectAtLeastOne": "Please select at least one asset."
+  },
+  "formsSchema": {
+    "dateIsRequired": "Date is required",
+    "invalidDateFormat": "Invalid date format",
+    "endDateCannotBeEarlier": "End date cannot be earlier than start date",
+    "nameIsRequired": "Name is required",
+    "pleaseSelectACustodian": "Please select a custodian",
+    "atLeastOneTagIs": "At least one tag is required",
+    "cancellationReasonMustBe500": "Cancellation reason must be 500 characters or less"
+  },
+  "moveLocationImages": {
+    "maximum150LocationsAtA": "Maximum 150 locations at a time"
+  },
+  "generateLocations": {
+    "imageIsRequired": "Image is required"
+  },
+  "updatesNew": {
+    "titleIsRequired": "Title is required",
+    "contentIsRequired": "Content is required",
+    "mustBeAValidUrl": "Must be a valid URL"
+  },
+  "orgOrganizationid": {
+    "mapAtLeastOneGroup": "Map at least one group to a role. Only the roles you use need a group."
+  },
+  "updatesUpdateidEdit": {
+    "titleIsRequired": "Title is required",
+    "contentIsRequired": "Content is required",
+    "mustBeAValidUrl": "Must be a valid URL"
+  },
+  "qridContactOwner": {
+    "pleaseEnterAValidEmail": "Please enter a valid Email address",
+    "contentIsRequired": "Content is required"
+  },
+  "bookingsCreate": {
+    "nameIsRequired": "Name is required",
+    "pleaseSelectACustodian": "Please select a custodian",
+    "startDateIsRequired": "Start date is required",
+    "endDateIsRequired": "End date is required",
+    "timeZoneIsRequired": "Time zone is required",
+    "timeZoneMustBeA": "Time zone must be a valid IANA zone"
+  },
+  "bookingsUpdate": {
+    "nameIsRequired": "Name is required",
+    "pleaseSelectACustodian": "Please select a custodian",
+    "startDateIsRequired": "Start date is required",
+    "endDateIsRequired": "End date is required",
+    "timeZoneIsRequired": "Time zone is required",
+    "timeZoneMustBeA": "Time zone must be a valid IANA zone"
+  },
+  "custodyReleaseQuantity": {
+    "assetIdIsRequired": "Asset ID is required",
+    "teamMemberIsRequired": "Team member is required",
+    "quantityMustBeAPositive": "Quantity must be a positive integer"
+  },
+  "qrClaim": {
+    "qrIdIsRequired": "QR ID is required"
+  },
+  "qrLinkAsset": {
+    "qrIdIsRequired": "QR ID is required",
+    "assetIdIsRequired": "Asset ID is required"
+  },
+  "assetUpdate": {
+    "assetIdIsRequired": "Asset ID is required",
+    "titleMustBeAtLeast": "Title must be at least 2 characters"
+  },
+  "bookingsReserve": {
+    "timeZoneIsRequired": "Time zone is required",
+    "timeZoneMustBeA": "Time zone must be a valid IANA zone"
+  },
+  "assetDelete": {
+    "assetIdIsRequired": "Asset ID is required"
+  },
+  "tagsCreate": {
+    "nameIsRequired": "Name is required"
+  },
+  "custodyAssignQuantity": {
+    "assetIdIsRequired": "Asset ID is required",
+    "teamMemberIsRequired": "Team member is required",
+    "quantityMustBeAPositive": "Quantity must be a positive integer"
+  },
+  "assetAdjustQuantity": {
+    "assetIdIsRequired": "Asset ID is required",
+    "quantityMustBeAtLeast": "Quantity must be at least 1",
+    "invalidCategoryDirectionCombinationResto": "Invalid category/direction combination — RESTOCK must add, LOSS must subtract."
+  },
+  "assetCreate": {
+    "titleMustBeAtLeast": "Title must be at least 2 characters"
+  },
+  "bookingsExtend": {
+    "endDateIsRequired": "End date is required",
+    "timeZoneIsRequired": "Time zone is required",
+    "timeZoneMustBeA": "Time zone must be a valid IANA zone"
+  },
+  "bookingsAddScannedAssets": {
+    "scanAtLeastOneAsset": "Scan at least one asset or kit to add."
+  },
+  "assetReinstate": {
+    "assetIdIsRequired": "Asset ID is required"
+  },
+  "exchange": {
+    "authorizationCodeIsRequired": "Authorization code is required"
+  },
+  "auditsNote": {
+    "noteContentIsRequired": "Note content is required"
+  },
+  "bookingsRemoveAssets": {
+    "selectAtLeastOneAsset": "Select at least one asset or kit to remove."
+  },
+  "addAssetsToBookingDrawer": {
+    "atLeastOneAssetOr": "At least one asset or kit must be selected"
+  },
+  "releaseCustodyDrawer": {
+    "atLeastOneAssetOr": "At least one asset or kit must be selected"
+  },
+  "assignCustodyDrawer": {
+    "atLeastOneAssetOr": "At least one asset or kit must be selected"
+  },
+  "partialCheckoutDrawer": {
+    "invalidCheckoutDispositionPayload": "Invalid checkout disposition payload",
+    "checkoutsIsNotValidJson": "checkouts is not valid JSON"
+  },
+  "partialCheckinDrawer": {
+    "invalidCheckinDispositionPayload": "Invalid checkin disposition payload",
+    "checkinsIsNotValidJson": "checkins is not valid JSON"
+  },
+  "addModelsToExistingBookingDialog": {
+    "pleaseSelectABooking": "Please select a booking."
+  },
+  "valueClientValidator": {
+    "valueIsRequired": "Value is required",
+    "pleaseSelectAValue": "Please select a value",
+    "dateIsRequired": "Date is required",
+    "startDateMustBeBefore": "Start date must be before or equal to end date",
+    "amountMustBePositive": "Amount must be positive",
+    "rangeMustHaveTwoValues": "Range must have two values",
+    "startValueMustBeLess": "Start value must be less than or equal to end value",
+    "numberIsRequired": "Number is required",
+    "pleaseSelectAtLeastOne": "Please select at least one value",
+    "atLeastOneFilterIs": "At least one filter is required"
+  },
+  "languageRegionForm": {
+    "timeZoneIsRequired": "Time zone is required",
+    "invalidTimeZone": "Invalid time zone"
+  }
+}

@@ -37,8 +37,10 @@ Each `<area>.json` (`assets`, `bookings`, `kits`, `custody`, `scanner`, `auth`,
 `nav`, `settings`, `common`, `labels`) is a top-level key, so
 `t("assets.form.save")` reads `locales/<lang>/assets.json`.
 
-Keys are **typed** against the English files: a misspelt or removed key is a
-compile error. `locale-parity.test.ts` fails when a Greek file is missing a key,
+`used-keys.test.ts` fails when the source uses a key the English files do not
+define. Keys are deliberately not typed: checking every `t()` call against
+thousands of keys pushes the webapp over TypeScript's instantiation ceiling.
+`locale-parity.test.ts` fails when a Greek file is missing a key,
 has an extra one, leaves a value empty, or drops a `{{placeholder}}` or a
 `<0>` component tag.
 
@@ -100,10 +102,29 @@ Its [README](../../scripts/i18n/README.md) walks through converting an area.
 3. Register the files in `resources.ts`.
 4. Run the parity test: `pnpm webapp:test -- --run app/i18n`.
 
+## Emails
+
+An email is written in its recipient's language, not the sender's: the saved
+`User.locale` of the account with that address, else the instance
+`DEFAULT_LOCALE`. People without an account (invitees, volunteers) get the
+instance default.
+
+- `getLocaleForEmail(email)` resolves one recipient; `getLocalesForEmails`
+  resolves a whole fan-out in one query (`~/i18n/i18n.server`).
+- Render the HTML with `renderEmail(<Template />, locale)`
+  (`app/emails/render-email.tsx`). It wraps the template in an
+  `I18nextProvider`, so templates use `useTranslation()` and `<Trans>`.
+- The subject and the plain-text body are built outside React: pass them a `t`
+  from `tForLocale(locale)` (`~/i18n/instance`).
+- Strings go in the `emails` area. Shared pieces (`emails.common.thanks`,
+  `emails.common.team`, the booking footers) already exist.
+
+Emails that only reach the instance operator (`ADMIN_EMAIL`), the Stripe
+billing emails and the founder's onboarding email stay in English.
+
 ## Not translated yet
 
-Phase 1 covers sign-in, navigation, assets, bookings, kits, custody (including
-the self-service page) and the scanner. Still in English: settings and admin
-pages, reports, audits, locations, categories, emails, PDFs, and messages
-built on the server (toasts, validation and error messages). They fall back to
-English cleanly until their area is converted.
+Messages a service throws as a `ShelfError` stay in English, as do the
+change lists in "booking updated" emails, which are built before the
+recipients are known. Everything else on screen, in toasts, validation
+messages, PDFs and emails is translated.

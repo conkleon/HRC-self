@@ -25,13 +25,13 @@ export const OptionalEmailSchema = z
   .optional()
   .transform((raw) => raw?.trim().toLowerCase() || undefined)
   .refine((email) => email === undefined || validEmail(email), {
-    message: "Please enter a valid email address",
+    message: "validation.schemas.pleaseEnterAValidEmail",
   });
 
 /** Form schema for creating or editing a non-registered team member. */
 export const NewOrEditMemberSchema = z.object({
   // Trim BEFORE the length check: `" "` is one character, so it satisfies
   // `min(1)` and is then stored as the empty string.
-  name: z.string().trim().min(1, "Name is required"),
+  name: z.string().trim().min(1, "validation.schemas.nameIsRequired"),
   email: OptionalEmailSchema,
 });

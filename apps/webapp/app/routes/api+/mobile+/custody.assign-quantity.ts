@@ -47,12 +47,16 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
  * web's `AssignQuantityCustodySchema` (assets.assign-quantity-custody.ts).
  */
 const AssignQuantityCustodySchema = z.object({
-  assetId: z.string().min(1, "Asset ID is required"),
-  teamMemberId: z.string().min(1, "Team member is required"),
+  assetId: z
+    .string()
+    .min(1, "validation.custodyAssignQuantity.assetIdIsRequired"),
+  teamMemberId: z
+    .string()
+    .min(1, "validation.custodyAssignQuantity.teamMemberIsRequired"),
   quantity: z.coerce
     .number()
     .int()
-    .positive("Quantity must be a positive integer"),
+    .positive("validation.custodyAssignQuantity.quantityMustBeAPositive"),
   note: z
     .string()
     .optional()

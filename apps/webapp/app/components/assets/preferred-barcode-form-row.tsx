@@ -65,7 +65,7 @@ export function PreferredBarcodeFormRow({
                 target="_blank"
                 rel="noreferrer"
               >
-                settings
+                {t("assets.preferredBarcodeFormRow.settings")}
               </a>,
             ]}
           />

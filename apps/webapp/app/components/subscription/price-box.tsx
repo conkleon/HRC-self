@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { tw } from "~/utils/tw";
 import type { PriceType } from "./prices";
 import {
@@ -16,6 +17,7 @@ import {
 } from "../shared/tooltip";
 
 export const PriceBox = ({ price }: { price: PriceType }) => {
+  const { t } = useTranslation();
   const amount = price.unit_amount ?? null;
 
   const { shelf_tier } = price.product.metadata;
@@ -46,7 +48,10 @@ export const PriceBox = ({ price }: { price: PriceType }) => {
               })}
               {price.recurring ? (
                 <span>
-                  /{price.recurring.interval === "year" ? "yr" : "mo"}
+                  /
+                  {price.recurring.interval === "year"
+                    ? t("settings.priceBox.yr")
+                    : t("settings.priceBox.mo")}
                 </span>
               ) : null}
             </div>
@@ -58,7 +63,7 @@ export const PriceBox = ({ price }: { price: PriceType }) => {
               {shelf_tier === "tier_2" && (
                 <div className="flex items-center justify-center gap-1">
                   <div className="text-xs font-normal text-gray-500">
-                    per workspace
+                    {t("settings.priceBox.perWorkspace")}
                   </div>{" "}
                   <PerWorkspaceTooltip />
                 </div>
@@ -80,24 +85,33 @@ export const plansIconsMap: { [key: string]: JSX.Element } = {
   tier_2: <MultiLayerIcon />,
 };
 
-export const PerWorkspaceTooltip = () => (
-  <TooltipProvider delayDuration={100}>
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <i className="cursor-pointer text-gray-400 hover:text-gray-700">
-          <HelpIcon />
-        </i>
-      </TooltipTrigger>
-      <TooltipContent side="bottom">
-        <p className="text-xs font-medium text-gray-500">
-          To enable multiple workspaces for your account, <br />
-          please{" "}
-          <CrispButton variant="link" className="!w-auto text-xs">
-            contact sales
-          </CrispButton>
-          .
-        </p>
-      </TooltipContent>
-    </Tooltip>
-  </TooltipProvider>
-);
+export const PerWorkspaceTooltip = () => {
+  const { t } = useTranslation();
+  return (
+    <TooltipProvider delayDuration={100}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <i className="cursor-pointer text-gray-400 hover:text-gray-700">
+            <HelpIcon />
+          </i>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          <p className="text-xs font-medium text-gray-500">
+            <Trans
+              t={t}
+              i18nKey="settings.priceBox.toEnableMultipleWorkspacesFor"
+              components={[
+                <br key="slot0" />,
+                <CrispButton
+                  key="slot1"
+                  variant="link"
+                  className="!w-auto text-xs"
+                />,
+              ]}
+            />
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+};

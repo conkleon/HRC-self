@@ -9,6 +9,7 @@ import type Stripe from "stripe";
 
 import { db } from "~/database/db.server";
 import { sendEmail } from "~/emails/mail.server";
+import { getLocaleForEmail, getTForLocale } from "~/i18n/i18n.server";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { DEFAULT_MAX_IMAGE_UPLOAD_SIZE } from "~/utils/constants";
 import { ADMIN_EMAIL } from "~/utils/env";
@@ -1245,12 +1246,17 @@ export async function transferOwnership({
     }
 
     /** Send email to new owner */
+    const newOwnerT = getTForLocale(
+      await getLocaleForEmail(newOwnerUserOrg.user.email)
+    );
     sendEmail({
-      subject: `🎉 You're now the Owner of ${
-        currentOrganization.name
-      } - ${getAppName()}`,
+      subject: newOwnerT("emails.ownership.subjectNewOwner", {
+        workspaceName: currentOrganization.name,
+        appName: getAppName(),
+      }),
       to: newOwnerUserOrg.user.email,
       text: newOwnerEmailText({
+        t: newOwnerT,
         newOwnerName: resolveUserDisplayName(newOwnerUserOrg.user),
         workspaceName: currentOrganization.name,
         subscriptionTransferred,
@@ -1258,10 +1264,16 @@ export async function transferOwnership({
     });
 
     /** Send email to previous owner */
+    const previousOwnerT = getTForLocale(
+      await getLocaleForEmail(currentOwnerUserOrg.user.email)
+    );
     sendEmail({
-      subject: `🔁 You've Transferred Ownership of ${currentOrganization.name}`,
+      subject: previousOwnerT("emails.ownership.subjectPreviousOwner", {
+        workspaceName: currentOrganization.name,
+      }),
       to: currentOwnerUserOrg.user.email,
       text: previousOwnerEmailText({
+        t: previousOwnerT,
         previousOwnerName: resolveUserDisplayName(currentOwnerUserOrg.user),
         newOwnerName: resolveUserDisplayName(newOwnerUserOrg.user),
         workspaceName: currentOrganization.name,

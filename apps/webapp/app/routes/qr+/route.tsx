@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router";
 import { ErrorContent } from "~/components/errors";
 import { ShelfFullLogo } from "~/components/marketing/logos";
@@ -7,13 +8,14 @@ import { appendToMetaTitle } from "~/utils/append-to-meta-title";
 export const meta = () => [{ title: appendToMetaTitle("QR codes") }];
 
 export default function QR() {
+  const { t } = useTranslation();
   usePosition();
   return (
     <div className="container h-full min-h-screen px-4 py-12">
       <div className="flex h-full flex-col justify-center text-center">
         <Link
           to="/"
-          title="Home"
+          title={t("qr.route.home")}
           className="logo mx-auto inline-block h-[32px]"
           reloadDocument
         >

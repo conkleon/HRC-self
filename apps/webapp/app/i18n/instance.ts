@@ -10,7 +10,12 @@
  * @see {@link file://../root.tsx} where the instance is provided to the tree
  */
 
-import { createInstance, type i18n, type InitOptions } from "i18next";
+import {
+  createInstance,
+  type i18n,
+  type InitOptions,
+  type TFunction,
+} from "i18next";
 import { FALLBACK_LOCALE, type AppLocale } from "./config";
 import { resources } from "./resources";
 
@@ -45,4 +50,24 @@ export function createI18n(locale: AppLocale): i18n {
   const instance = createInstance();
   void instance.init(i18nOptions(locale));
   return instance;
+}
+
+/** One shared, read-only instance per locale, for `tForLocale`. */
+const sharedByLocale = new Map<AppLocale, i18n>();
+
+/**
+ * A translation function for a fixed locale, from an instance shared across
+ * calls. For code that only reads translations (email bodies and subjects),
+ * never for an instance whose language is changed later.
+ *
+ * @param locale - Language to translate into; English when omitted
+ * @returns `t` bound to that locale
+ */
+export function tForLocale(locale: AppLocale = FALLBACK_LOCALE): TFunction {
+  let instance = sharedByLocale.get(locale);
+  if (!instance) {
+    instance = createI18n(locale);
+    sharedByLocale.set(locale, instance);
+  }
+  return instance.t;
 }

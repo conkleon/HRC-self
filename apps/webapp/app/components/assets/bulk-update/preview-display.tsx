@@ -10,6 +10,7 @@
 import type React from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type useFetcherWithReset from "~/hooks/use-fetcher-with-reset";
+import { getAppName } from "~/modules/branding/instance-branding";
 import type { action } from "~/routes/_layout+/assets.import-update";
 import type { UpdatePreview } from "~/utils/import-update.server";
 import {
@@ -73,17 +74,17 @@ export function PreviewDisplay({
   /** Human summary of what will be created, used in the confirm dialog. */
   const newEntitiesSummary = [
     preview.newEntities.categories.length > 0 &&
-      `${preview.newEntities.categories.length} new categor${
-        preview.newEntities.categories.length !== 1 ? "ies" : "y"
-      }`,
+      t("assets.previewDisplay.newCategories", {
+        count: preview.newEntities.categories.length,
+      }),
     preview.newEntities.locations.length > 0 &&
-      `${preview.newEntities.locations.length} new location${
-        preview.newEntities.locations.length !== 1 ? "s" : ""
-      }`,
+      t("assets.previewDisplay.newLocations", {
+        count: preview.newEntities.locations.length,
+      }),
     preview.newEntities.tags.length > 0 &&
-      `${preview.newEntities.tags.length} new tag${
-        preview.newEntities.tags.length !== 1 ? "s" : ""
-      }`,
+      t("assets.previewDisplay.newTags", {
+        count: preview.newEntities.tags.length,
+      }),
   ]
     .filter(Boolean)
     .join(", ");
@@ -142,13 +143,13 @@ export function PreviewDisplay({
         {/* Reassurance message */}
         {preview.totalUnchangedFields > 0 && (
           <p className="mt-3 text-sm text-gray-500">
-            {preview.totalUnchangedFields} field
-            {preview.totalUnchangedFields !== 1 ? "s" : ""} across{" "}
-            {preview.assetsToUpdate.length + preview.skippedAssets.length} asset
-            {preview.assetsToUpdate.length + preview.skippedAssets.length !== 1
-              ? "s"
-              : ""}{" "}
-            will remain unchanged.
+            {t("assets.previewDisplay.fieldsUnchanged", {
+              count: preview.totalUnchangedFields,
+              assets: t("assets.previewDisplay.assetCount", {
+                count:
+                  preview.assetsToUpdate.length + preview.skippedAssets.length,
+              }),
+            })}
           </p>
         )}
       </div>
@@ -157,9 +158,9 @@ export function PreviewDisplay({
       {hasWarnings && (
         <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-4">
           <p className="mb-2 font-medium text-red-800">
-            {allWarnings.length} value
-            {allWarnings.length !== 1 ? "s" : ""} need
-            {allWarnings.length === 1 ? "s" : ""} fixing before you apply
+            {t("assets.previewDisplay.valuesNeedFixing", {
+              count: allWarnings.length,
+            })}
           </p>
           <div className="max-h-[200px] overflow-y-auto">
             <Table className="[&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-1.5">
@@ -256,9 +257,10 @@ export function PreviewDisplay({
       {preview.ignoredColumns.length > 0 && (
         <details className="mb-4">
           <summary className="cursor-pointer text-sm text-gray-500">
-            Your file also has {preview.ignoredColumns.length} column
-            {preview.ignoredColumns.length !== 1 ? "s" : ""} Shelf recognizes
-            but doesn't update through bulk import (click to see which)
+            {t("assets.previewDisplay.ignoredColumns", {
+              count: preview.ignoredColumns.length,
+              appName: getAppName(),
+            })}
           </summary>
           <p className="mt-1 text-xs text-gray-500">
             {preview.ignoredColumns.join(", ")}{" "}
@@ -270,9 +272,18 @@ export function PreviewDisplay({
       {/* New entity creation warning */}
       <NewEntitiesNotice
         entities={[
-          { label: "New categories", names: preview.newEntities.categories },
-          { label: "New locations", names: preview.newEntities.locations },
-          { label: "New tags", names: preview.newEntities.tags },
+          {
+            label: t("assets.previewDisplay.newCategories"),
+            names: preview.newEntities.categories,
+          },
+          {
+            label: t("assets.previewDisplay.newLocations"),
+            names: preview.newEntities.locations,
+          },
+          {
+            label: t("assets.previewDisplay.newTags"),
+            names: preview.newEntities.tags,
+          },
         ]}
       />
 
@@ -327,9 +338,9 @@ export function PreviewDisplay({
       {preview.skippedAssets.length > 0 && (
         <details className="mb-4">
           <summary className="cursor-pointer text-sm text-gray-500">
-            {preview.skippedAssets.length} asset
-            {preview.skippedAssets.length !== 1 ? "s" : ""} with no changes
-            (click to expand)
+            {t("assets.previewDisplay.assetsWithNoChanges", {
+              count: preview.skippedAssets.length,
+            })}
           </summary>
           <div className="mt-2 max-h-[200px] overflow-y-auto rounded-md border">
             <Table className="[&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-1.5">

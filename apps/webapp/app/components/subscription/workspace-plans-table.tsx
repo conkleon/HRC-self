@@ -11,6 +11,7 @@
  * @see {@link file://./../../utils/workspace-plans.ts}
  * @see {@link file://./../../routes/_layout+/account-details.subscription.tsx}
  */
+import { useTranslation } from "react-i18next";
 import { Badge } from "~/components/shared/badge";
 import { Button } from "~/components/shared/button";
 import { Image } from "~/components/shared/image";
@@ -64,26 +65,36 @@ export function WorkspacePlansTable({
   rows: WorkspacePlanRow[];
   onUpgradePersonal?: () => void;
 }) {
+  const { t } = useTranslation();
   if (rows.length === 0) {
     return null;
   }
 
   return (
     <section>
-      <h3 className="text-text-lg font-semibold">Your workspaces' plans</h3>
+      <h3 className="text-text-lg font-semibold">
+        {t("settings.workspacePlansTable.yourWorkspacesPlans")}
+      </h3>
       <p className="text-sm text-gray-600">
-        A workspace's plan is paid for by its owner. Everyone in the workspace
-        gets its features.
+        {t("settings.workspacePlansTable.aWorkspacesPlanIsPaid")}
       </p>
 
       <div className="mt-4 overflow-x-auto rounded border border-gray-200 bg-white">
         <table className="w-full table-auto border-collapse">
           <thead>
             <tr>
-              <Th className="whitespace-nowrap">Workspace</Th>
-              <Th className="whitespace-nowrap">Plan</Th>
-              <Th className="whitespace-nowrap">Your role</Th>
-              <Th className="whitespace-nowrap">Paid by</Th>
+              <Th className="whitespace-nowrap">
+                {t("settings.workspacePlansTable.workspace")}
+              </Th>
+              <Th className="whitespace-nowrap">
+                {t("settings.workspacePlansTable.plan")}
+              </Th>
+              <Th className="whitespace-nowrap">
+                {t("settings.workspacePlansTable.yourRole")}
+              </Th>
+              <Th className="whitespace-nowrap">
+                {t("settings.workspacePlansTable.paidBy")}
+              </Th>
             </tr>
           </thead>
           <tbody>
@@ -115,7 +126,7 @@ export function WorkspacePlansTable({
                           textColor={CURRENT_BADGE_COLORS.text}
                           withDot={false}
                         >
-                          Current
+                          {t("settings.workspacePlansTable.current")}
                         </Badge>
                       </span>
                     ) : null}
@@ -155,12 +166,13 @@ function PaidByLabel({
   row: WorkspacePlanRow;
   onUpgradePersonal?: () => void;
 }) {
+  const { t } = useTranslation();
   if (row.plan.tierId === "free") {
     const canUpgrade =
       onUpgradePersonal && row.paidBy.isYou && row.type === "PERSONAL";
     return (
       <span className="inline-flex flex-wrap items-center gap-x-2">
-        No one
+        {t("settings.workspacePlansTable.noOne")}
         {canUpgrade ? (
           <Button
             type="button"
@@ -168,12 +180,12 @@ function PaidByLabel({
             className="w-auto text-sm font-normal underline"
             onClick={onUpgradePersonal}
           >
-            Upgrade to Plus
+            {t("settings.workspacePlansTable.upgradeToPlus")}
           </Button>
         ) : null}
       </span>
     );
   }
-  if (row.paidBy.isYou) return <>You</>;
+  if (row.paidBy.isYou) return <>{t("settings.workspacePlansTable.you")}</>;
   return <>{`${row.paidBy.name} (owner)`}</>;
 }

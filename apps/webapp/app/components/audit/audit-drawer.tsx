@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { z } from "zod";
 import {
@@ -111,6 +112,7 @@ function AuditDrawerFooter({
   };
   expanded: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       className={tw(
@@ -120,7 +122,7 @@ function AuditDrawerFooter({
     >
       {/* Close button */}
       <Button type="button" variant="secondary" to=".." className="ml-auto">
-        Close
+        {t("audits.auditDrawer.close")}
       </Button>
       {/* Complete Audit dialog trigger */}
       <CompleteAuditDialog
@@ -162,21 +164,29 @@ function AuditDrawerTitle({
   unexpectedCount,
   pendingScanCount,
 }: AuditDrawerTitleProps) {
+  const { t } = useTranslation();
   return (
     <div className="text-right">
       <span className="block text-gray-600">
-        Audit: {contextName} • {foundCount}/{totalExpected} found
+        {t("audits.auditDrawer.auditFound", {
+          contextName,
+          foundCount,
+          totalExpected,
+        })}
         {unexpectedCount > 0 && ` • ${unexpectedCount} unexpected`}
       </span>
       {pendingScanCount > 0 ? (
         <span className="flex items-center gap-1.5 text-xs text-gray-500">
-          Saving scans: {pendingScanCount} remaining
+          {t("audits.auditDrawer.savingScansRemaining", { pendingScanCount })}
           <Spinner className="size-3" />
         </span>
       ) : (
         <span className="flex h-5 flex-col justify-center font-medium text-gray-900">
           <Progress
-            aria-label={`Audit progress: ${foundCount} of ${totalExpected} assets found`}
+            aria-label={t("audits.auditDrawer.auditProgressOfAssetsFound", {
+              foundCount,
+              totalExpected,
+            })}
             value={totalExpected > 0 ? (foundCount / totalExpected) * 100 : 0}
           />
         </span>
@@ -220,6 +230,7 @@ function AuditDrawerEmptyState({
   contextLabel,
   contextName,
 }: AuditDrawerEmptyStateProps) {
+  const { t } = useTranslation();
   if (customEmptyState) {
     return customEmptyState({
       expanded,
@@ -240,11 +251,14 @@ function AuditDrawerEmptyState({
       {auditSession && expanded && (
         <div className="mt-4 rounded-lg bg-blue-50 p-3">
           <p className="text-sm text-blue-700">
-            Audit: <strong>{contextName}</strong>
+            {t("audits.auditDrawer.audit")} <strong>{contextName}</strong>
           </p>
           <p className="mt-1 text-xs text-blue-600">
-            Expected: {stats.totalExpected} • Found: {stats.foundCount} •
-            Unexpected: {stats.unexpectedCount}
+            {t("audits.auditDrawer.expectedFoundUnexpected", {
+              totalExpected: stats.totalExpected,
+              foundCount: stats.foundCount,
+              unexpectedCount: stats.unexpectedCount,
+            })}
           </p>
         </div>
       )}
@@ -299,6 +313,7 @@ export default function AuditDrawer({
   getAdditionalBlockers,
   emptyStateContent,
 }: AuditDrawerProps) {
+  const { t } = useTranslation();
   const items = useAtomValue(scannedItemsAtom);
   const auditSession = useAtomValue(auditSessionAtom);
   const duplicateScan = useAtomValue(lastDuplicateScanAtom);
@@ -553,7 +568,7 @@ export default function AuditDrawer({
       <>
         {scannedCount > 0 ? (
           <ScanItemGroup
-            label="Scanned this session"
+            label={t("audits.auditDrawer.scannedThisSession")}
             count={scannedCount}
             tone="active"
             openWhenCountGrows
@@ -562,7 +577,11 @@ export default function AuditDrawer({
           </ScanItemGroup>
         ) : null}
         {pendingCount > 0 ? (
-          <ScanItemGroup label="Pending" count={pendingCount} tone="muted">
+          <ScanItemGroup
+            label={t("audits.auditDrawer.pending")}
+            count={pendingCount}
+            tone="muted"
+          >
             {renderAuditPendingRows(rowArgs)}
           </ScanItemGroup>
         ) : null}

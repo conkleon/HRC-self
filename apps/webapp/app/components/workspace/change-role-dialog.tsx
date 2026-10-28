@@ -7,6 +7,7 @@ import {
   PopoverPortal,
   PopoverTrigger,
 } from "@radix-ui/react-popover";
+import { Trans, useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { ChevronRight, SuccessIcon } from "~/components/icons/library";
 import { useRoleAccess } from "~/hooks/use-role-access";
@@ -143,6 +144,7 @@ export function ChangeRoleDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const fetcher = useFetcher<{ error?: { message: string } }>();
   const countsFetcher = useFetcher<EntityCounts>();
   const recipientsFetcher = useFetcher<TransferRecipient[]>();
@@ -237,10 +239,11 @@ export function ChangeRoleDialog({
                 <SuccessIcon className="size-6 text-success-600" />
               </div>
               <AlertDialogHeader className="mb-0">
-                <AlertDialogTitle>Role updated successfully</AlertDialogTitle>
+                <AlertDialogTitle>
+                  {t("settings.changeRoleDialog.roleUpdatedSuccessfully")}
+                </AlertDialogTitle>
                 <AlertDialogDescription id="change-role-description">
-                  The user's role has been changed. The change takes effect
-                  immediately.
+                  {t("settings.changeRoleDialog.theUsersRoleHasBeen")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
             </div>
@@ -251,17 +254,18 @@ export function ChangeRoleDialog({
                 width="full"
                 onClick={() => onOpenChange(false)}
               >
-                Close
+                {t("settings.changeRoleDialog.close")}
               </Button>
             </AlertDialogFooter>
           </>
         ) : (
           <>
             <AlertDialogHeader>
-              <AlertDialogTitle>Change user role</AlertDialogTitle>
+              <AlertDialogTitle>
+                {t("settings.changeRoleDialog.changeUserRole")}
+              </AlertDialogTitle>
               <AlertDialogDescription id="change-role-description">
-                Change this user's role in the workspace. This takes effect
-                immediately.
+                {t("settings.changeRoleDialog.changeThisUsersRoleIn")}
               </AlertDialogDescription>
             </AlertDialogHeader>
 
@@ -279,7 +283,7 @@ export function ChangeRoleDialog({
 
               <div className="py-3">
                 <label htmlFor="role-select" className="mb-1 block font-medium">
-                  Role
+                  {t("settings.changeRoleDialog.role")}
                 </label>
                 <Popover
                   open={rolePopoverOpen}
@@ -297,7 +301,7 @@ export function ChangeRoleDialog({
                       <ChevronRight className="ml-[2px] inline-block rotate-90" />
                       <span className="ml-2">
                         {ROLE_LABELS[selectedRole as OrganizationRole] ??
-                          "Select role"}
+                          t("settings.changeRoleDialog.selectRole")}
                       </span>
                     </Button>
                   </PopoverTrigger>
@@ -349,50 +353,87 @@ export function ChangeRoleDialog({
                 {showDemotion ? (
                   <div className="mt-4 rounded-md border border-warning-200 bg-warning-25 p-3">
                     <p className="text-sm font-medium text-warning-700">
-                      Demotion — entities will be transferred
+                      {t(
+                        "settings.changeRoleDialog.demotionEntitiesWillBeTransferred"
+                      )}
                     </p>
                     {isLoadingDemotionData ? (
                       <p className="mt-2 text-sm text-gray-600">
-                        Loading entity counts...
+                        {t("settings.changeRoleDialog.loadingEntityCounts")}
                       </p>
                     ) : entityCounts && entityCounts.total > 0 ? (
                       <>
                         <p className="mt-2 text-sm text-gray-600">
-                          This user owns{" "}
-                          <strong>{entityCounts.total} entities</strong> that
-                          will be transferred to the selected recipient:
+                          <Trans
+                            t={t}
+                            i18nKey="settings.changeRoleDialog.thisUserOwns0Entities"
+                            values={{ total: entityCounts.total }}
+                            components={[<strong key="slot0" />]}
+                          />
                         </p>
                         <ul className="mt-1 list-inside list-disc text-sm text-gray-600">
                           {entityCounts.assets > 0 && (
-                            <li>{entityCounts.assets} assets</li>
+                            <li>
+                              {t("settings.changeRoleDialog.assets", {
+                                assets: entityCounts.assets,
+                              })}
+                            </li>
                           )}
                           {entityCounts.categories > 0 && (
-                            <li>{entityCounts.categories} categories</li>
+                            <li>
+                              {t("settings.changeRoleDialog.categories", {
+                                categories: entityCounts.categories,
+                              })}
+                            </li>
                           )}
                           {entityCounts.tags > 0 && (
-                            <li>{entityCounts.tags} tags</li>
+                            <li>
+                              {t("settings.changeRoleDialog.tags", {
+                                tags: entityCounts.tags,
+                              })}
+                            </li>
                           )}
                           {entityCounts.locations > 0 && (
-                            <li>{entityCounts.locations} locations</li>
+                            <li>
+                              {t("settings.changeRoleDialog.locations", {
+                                locations: entityCounts.locations,
+                              })}
+                            </li>
                           )}
                           {entityCounts.customFields > 0 && (
-                            <li>{entityCounts.customFields} custom fields</li>
+                            <li>
+                              {t("settings.changeRoleDialog.customFields", {
+                                customFields: entityCounts.customFields,
+                              })}
+                            </li>
                           )}
                           {entityCounts.kits > 0 && (
-                            <li>{entityCounts.kits} kits</li>
+                            <li>
+                              {t("settings.changeRoleDialog.kits", {
+                                kits: entityCounts.kits,
+                              })}
+                            </li>
                           )}
                           {entityCounts.assetReminders > 0 && (
                             <li>
-                              {entityCounts.assetReminders} asset reminders
+                              {t("settings.changeRoleDialog.assetReminders", {
+                                assetReminders: entityCounts.assetReminders,
+                              })}
                             </li>
                           )}
                           {entityCounts.images > 0 && (
-                            <li>{entityCounts.images} images</li>
+                            <li>
+                              {t("settings.changeRoleDialog.images", {
+                                images: entityCounts.images,
+                              })}
+                            </li>
                           )}
                           {entityCounts.bookings > 0 && (
                             <li>
-                              {entityCounts.bookings} bookings created for
-                              others
+                              {t(
+                                "settings.changeRoleDialog.bookingsCreatedForOthers",
+                                { bookings: entityCounts.bookings }
+                              )}
                             </li>
                           )}
                         </ul>
@@ -403,7 +444,9 @@ export function ChangeRoleDialog({
                               htmlFor="recipient-select"
                               className="mb-1 block text-sm font-medium"
                             >
-                              Transfer entities to
+                              {t(
+                                "settings.changeRoleDialog.transferEntitiesTo"
+                              )}
                             </label>
                             <Popover
                               open={recipientPopoverOpen}
@@ -429,7 +472,9 @@ export function ChangeRoleDialog({
                                             ? " (Owner)"
                                             : ""
                                         } — ${selectedRecipient.email}`
-                                      : "Select recipient"}
+                                      : t(
+                                          "settings.changeRoleDialog.selectRecipient"
+                                        )}
                                   </span>
                                 </Button>
                               </PopoverTrigger>
@@ -465,7 +510,10 @@ export function ChangeRoleDialog({
                                       )}
                                     >
                                       {r.name}
-                                      {r.isOwner ? " (Owner)" : ""} — {r.email}
+                                      {r.isOwner
+                                        ? t("settings.changeRoleDialog.owner")
+                                        : ""}{" "}
+                                      — {r.email}
                                     </div>
                                   ))}
                                 </PopoverContent>
@@ -476,7 +524,7 @@ export function ChangeRoleDialog({
                       </>
                     ) : entityCounts && entityCounts.total === 0 ? (
                       <p className="mt-2 text-sm text-gray-600">
-                        This user has no entities to transfer.
+                        {t("settings.changeRoleDialog.thisUserHasNoEntities")}
                       </p>
                     ) : null}
                   </div>
@@ -497,7 +545,7 @@ export function ChangeRoleDialog({
                   disabled={disabled}
                   onClick={() => onOpenChange(false)}
                 >
-                  Cancel
+                  {t("settings.changeRoleDialog.cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -508,7 +556,9 @@ export function ChangeRoleDialog({
                     (showDemotion && isLoadingDemotionData)
                   }
                 >
-                  {disabled ? "Changing..." : "Change role"}
+                  {disabled
+                    ? "Changing..."
+                    : t("settings.changeRoleDialog.changeRole")}
                 </Button>
               </AlertDialogFooter>
             </fetcher.Form>

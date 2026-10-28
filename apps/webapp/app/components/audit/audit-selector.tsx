@@ -8,7 +8,9 @@ import {
   PopoverTrigger,
 } from "@radix-ui/react-popover";
 import { Search } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { handleActivationKeyPress } from "~/utils/keyboard";
 import { tw } from "~/utils/tw";
 import type { UserNameFields } from "~/utils/user";
@@ -52,6 +54,8 @@ const AuditSelector: FunctionComponent<AuditSelectorProps> = ({
   error,
   isLoading = false,
 }) => {
+  const { t } = useTranslation();
+  const translateError = useTranslateMessage();
   // `selectedAudit` is initialized from `defaultValue` at mount using a lazy
   // initializer. Downstream callers don't currently change `defaultValue`
   // after mount, and the local selection is owned by this component once the
@@ -177,7 +181,7 @@ const AuditSelector: FunctionComponent<AuditSelectorProps> = ({
               <Search className="ml-4 size-4 text-gray-500" />
               <input
                 ref={searchInputRef}
-                placeholder="Search audits..."
+                placeholder={t("audits.auditSelector.searchAudits")}
                 className="border-0 px-4 py-2 pl-2 text-[14px] focus:border-0 focus:ring-0"
                 value={searchQuery}
                 onChange={handleSearch}
@@ -218,9 +222,17 @@ const AuditSelector: FunctionComponent<AuditSelectorProps> = ({
                       {audit.name}
                     </div>
                     <div className="mt-1 flex flex-col gap-0.5 text-xs text-gray-600">
-                      <span>Created by: {creatorName}</span>
-                      <span>Assignee: {assigneeName}</span>
-                      <span>Expected assets: {audit.expectedAssetCount}</span>
+                      <span>
+                        {t("audits.auditSelector.createdBy", { creatorName })}
+                      </span>
+                      <span>
+                        {t("audits.auditSelector.assignee", { assigneeName })}
+                      </span>
+                      <span>
+                        {t("audits.auditSelector.expectedAssets", {
+                          expectedAssetCount: audit.expectedAssetCount,
+                        })}
+                      </span>
                     </div>
                   </div>
                 );
@@ -228,17 +240,19 @@ const AuditSelector: FunctionComponent<AuditSelectorProps> = ({
             ) : (
               <div className="px-4 py-3 text-sm text-gray-500">
                 {isLoading
-                  ? "Loading audits..."
+                  ? t("audits.auditSelector.loadingAudits")
                   : searchQuery
-                  ? "No audits found"
-                  : "No pending audits found"}
+                  ? t("audits.auditSelector.noAuditsFound")
+                  : t("audits.auditSelector.noPendingAuditsFound")}
               </div>
             )}
           </PopoverContent>
         </PopoverPortal>
       </Popover>
 
-      {error && <p className="mt-2 text-sm text-error-500">{error}</p>}
+      {error && (
+        <p className="mt-2 text-sm text-error-500">{translateError(error)}</p>
+      )}
     </div>
   );
 };

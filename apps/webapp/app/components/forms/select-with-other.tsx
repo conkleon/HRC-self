@@ -8,10 +8,12 @@ import {
   PopoverTrigger,
 } from "@radix-ui/react-popover";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useHydrated } from "remix-utils/use-hydrated";
 
 import Input from "~/components/forms/input";
 import When from "~/components/when/when";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { handleActivationKeyPress } from "~/utils/keyboard";
 import { resolveSelectState } from "~/utils/options";
 import { tw } from "~/utils/tw";
@@ -109,6 +111,7 @@ function UnhydratedSelectWithOther({
 }: SelectWithOtherProps & {
   selectRef?: RefObject<HTMLSelectElement | null>;
 }) {
+  const translateError = useTranslateMessage();
   const { selection, customValue } = resolveSelectState(
     options,
     defaultValue ?? undefined
@@ -160,7 +163,9 @@ function UnhydratedSelectWithOther({
         ) : null}
         <option value={OTHER_FALLBACK_VALUE}>{OTHER_FALLBACK_VALUE}</option>
       </select>
-      {error ? <p className="text-sm text-error-500">{error}</p> : null}
+      {error ? (
+        <p className="text-sm text-error-500">{translateError(error)}</p>
+      ) : null}
       {children}
     </div>
   );
@@ -220,6 +225,8 @@ function EnhancedSelectWithOther({
   onValueChange,
   className,
 }: SelectWithOtherProps) {
+  const translateError = useTranslateMessage();
+  const { t } = useTranslation();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputId = `${name}-other`;
 
@@ -378,7 +385,9 @@ function EnhancedSelectWithOther({
                 handleSelect(OTHER_OPTION_VALUE)
               )}
             >
-              <span className="font-medium">Other</span>
+              <span className="font-medium">
+                {t("shared.selectWithOther.other")}
+              </span>
               <When truthy={selection === OTHER_OPTION_VALUE}>
                 <CheckIcon className="size-4 text-primary" />
               </When>
@@ -400,7 +409,9 @@ function EnhancedSelectWithOther({
           />
         </div>
       </When>
-      {error ? <p className="text-sm text-error-500">{error}</p> : null}
+      {error ? (
+        <p className="text-sm text-error-500">{translateError(error)}</p>
+      ) : null}
       {children}
     </div>
   );

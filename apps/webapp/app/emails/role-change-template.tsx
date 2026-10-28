@@ -1,12 +1,17 @@
-import { Html, Text, Head, render, Container } from "@react-email/components";
+import { Html, Text, Head, Container } from "@react-email/components";
+import { Trans, useTranslation } from "react-i18next";
 import { config } from "~/config/shelf.config";
+import type { AppLocale } from "~/i18n/config";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { SUPPORT_EMAIL } from "~/utils/env";
 import { CustomEmailFooter } from "./components/custom-footer";
 import { LogoForEmail } from "./logo";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
 
 interface Props {
+  /** The recipient's language; English when omitted. */
+  locale?: AppLocale;
   orgName: string;
   previousRole: string;
   newRole: string;
@@ -21,11 +26,12 @@ export function RoleChangeEmailTemplate({
   recipientEmail,
   customEmailFooter,
 }: Props) {
+  const { t } = useTranslation();
   const { emailPrimaryColor } = config;
   return (
     <Html>
       <Head>
-        <title>Your role has been changed</title>
+        <title>{t("emails.access.roleChangedTitle")}</title>
       </Head>
 
       <Container
@@ -35,28 +41,41 @@ export function RoleChangeEmailTemplate({
 
         <div style={{ paddingTop: "8px" }}>
           <Text style={{ marginBottom: "24px", ...styles.p }}>
-            Howdy,
+            {t("emails.common.howdy")}
             <br />
-            Your role in <strong>{orgName}</strong> has been changed from{" "}
-            <strong>{previousRole}</strong> to <strong>{newRole}</strong>.
+            <Trans
+              t={t}
+              i18nKey="emails.access.roleChangedHtml"
+              values={{ orgName, previousRole, newRole }}
+              components={[
+                <strong key="slot0" />,
+                <strong key="slot1" />,
+                <strong key="slot2" />,
+              ]}
+            />
           </Text>
 
           <Text style={{ ...styles.p, marginBottom: "24px" }}>
-            If you think this is a mistake, please contact the workspace
-            administrator. If you have any questions or need assistance, please
-            don't hesitate to contact our support team at {SUPPORT_EMAIL}.
+            {t("emails.access.roleChangedMistake")}{" "}
+            {t("emails.common.contactSupport", { supportEmail: SUPPORT_EMAIL })}
           </Text>
 
           <Text style={{ marginBottom: "32px", ...styles.p }}>
-            Thanks, <br />
-            {`The ${getAppName()} team`}
+            {t("emails.common.thanks")} <br />
+            {t("emails.common.team", { appName: getAppName() })}
           </Text>
 
           <CustomEmailFooter footerText={customEmailFooter} />
 
           <Text style={{ fontSize: "14px", color: "#344054" }}>
-            This is an automatic email sent from {getAppName()} to{" "}
-            <span style={{ color: emailPrimaryColor }}>{recipientEmail}</span>.
+            <Trans
+              t={t}
+              i18nKey="emails.common.automaticEmail"
+              values={{ appName: getAppName(), email: recipientEmail }}
+              components={[
+                <span key="slot0" style={{ color: emailPrimaryColor }} />,
+              ]}
+            />
           </Text>
         </div>
       </Container>
@@ -64,10 +83,9 @@ export function RoleChangeEmailTemplate({
   );
 }
 
-/*
- * The HTML content of an email will be accessed by a server file to send email,
- * we cannot import a TSX component in a server file so we are exporting TSX
- * converted to HTML string using render function by react-email.
+/**
+ * Renders the role-change email to an HTML string in the recipient's
+ * `locale`, for server code that cannot import a TSX component.
  */
 export const roleChangeTemplateString = (props: Props) =>
-  render(<RoleChangeEmailTemplate {...props} />);
+  renderEmail(<RoleChangeEmailTemplate {...props} />, props.locale);

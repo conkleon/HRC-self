@@ -1,5 +1,6 @@
 import { useAtomValue } from "jotai";
 import { ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useHydrated } from "remix-utils/use-hydrated";
 import { selectedBulkItemsAtom } from "~/atoms/list";
 import { useControlledDropdownMenu } from "~/hooks/use-controlled-dropdown-menu";
@@ -16,13 +17,15 @@ import {
 import { MobileDropdownStyles } from "../shared/mobile-dropdown-styles";
 
 export default function KitListBulkActionsDropdown() {
+  const { t } = useTranslation();
   const isHydrated = useHydrated();
 
   if (!isHydrated) {
     return (
       <Button variant="secondary" to="#">
         <span className="flex items-center gap-2">
-          Actions <ChevronRight className="chev rotate-90" />
+          {t("locations.kitListBulkActionsDropdown.actions")}{" "}
+          <ChevronRight className="chev rotate-90" />
         </span>
       </Button>
     );
@@ -36,6 +39,7 @@ export default function KitListBulkActionsDropdown() {
 }
 
 function ConditionalDropdown() {
+  const { t } = useTranslation();
   const selectedItems = useAtomValue(selectedBulkItemsAtom);
   const actionsButtonDisabled = selectedItems.length === 0;
 
@@ -76,7 +80,9 @@ function ConditionalDropdown() {
           disabled={actionsButtonDisabled}
         >
           <Button type="button" variant="secondary">
-            <span className="flex items-center gap-2">Actions</span>
+            <span className="flex items-center gap-2">
+              {t("locations.kitListBulkActionsDropdown.actions")}
+            </span>
           </Button>
         </DropdownMenuTrigger>
 
@@ -87,7 +93,9 @@ function ConditionalDropdown() {
           disabled={actionsButtonDisabled}
           type="button"
         >
-          <span className="flex items-center gap-2">Actions</span>
+          <span className="flex items-center gap-2">
+            {t("locations.kitListBulkActionsDropdown.actions")}
+          </span>
         </Button>
 
         <MobileDropdownStyles open={open} />
@@ -108,7 +116,7 @@ function ConditionalDropdown() {
             >
               <BulkUpdateDialogTrigger
                 type="trash"
-                label="Remove kits"
+                label={t("locations.kitListBulkActionsDropdown.removeKits")}
                 onClick={closeMenu}
               />
             </DropdownMenuItem>

@@ -14,6 +14,7 @@
  * @see {@link file://./new-team-member-form.tsx}
  * @see {@link file://./../dynamic-select/dynamic-select.tsx}
  */
+import { useTranslation } from "react-i18next";
 import InlineEntityCreationDialog from "~/components/inline-entity-creation-dialog/inline-entity-creation-dialog";
 import type { ModelFilterItem } from "~/hooks/use-model-filters";
 import { useOrganizationRoles } from "~/hooks/use-organization-roles";
@@ -39,6 +40,7 @@ export function InlineTeamMemberCreation({
   closePopover,
   transformItem,
 }: InlineTeamMemberCreationProps) {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
   const canCreate = userHasPermission({
     roles,
@@ -50,9 +52,9 @@ export function InlineTeamMemberCreation({
 
   return (
     <InlineEntityCreationDialog
-      title="Create new team member"
+      title={t("settings.inlineTeamMemberCreation.createNewTeamMember")}
       type="teamMember"
-      buttonLabel="Create new team member"
+      buttonLabel={t("settings.inlineTeamMemberCreation.createNewTeamMember")}
       onCreated={(created) => {
         if (created?.type !== "teamMember") return;
         const teamMember = created.entity;

@@ -26,6 +26,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 import { AssetImage } from "~/components/assets/asset-image";
 import type { AssetModelImage } from "~/components/assets/asset-image/types";
 import KitImage from "~/components/kits/kit-image";
@@ -97,6 +98,7 @@ export function ReportTable<TData>({
   manualSorting = false,
   onSortChange,
 }: ReportTableProps<TData>) {
+  const { t } = useTranslation();
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
 
   // Sync sorting state when initialSorting prop changes (e.g., browser back/forward navigation)
@@ -214,7 +216,7 @@ export function ReportTable<TData>({
                 colSpan={columns.length}
                 className="px-4 py-12 text-center text-sm text-gray-500"
               >
-                {emptyContent || "No data available"}
+                {emptyContent || t("reports.reportTable.noDataAvailable")}
               </td>
             </tr>
           )}

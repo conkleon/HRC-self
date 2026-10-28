@@ -117,8 +117,13 @@ export async function action({ request, context }: ActionFunctionArgs) {
     sendNotification({
       icon: { name: "success", variant: "success" },
       senderId: userId,
-      title: "Bulk assets added to kit",
-      message: `Successfully added ${individualAssetIds.length} assets to kit "${updatedKit.name}".${skippedNote}`,
+      title: "toasts.assetsBulkAddToKit.bulkAssetsAddedToKit",
+      message: "toasts.assetsBulkAddToKit.successfullyAddedAssetsToKit",
+      values: {
+        individualAssetIdsCount: individualAssetIds.length,
+        updatedKit: updatedKit.name,
+        skippedNote,
+      },
     });
 
     return data(payload({ success: true }));

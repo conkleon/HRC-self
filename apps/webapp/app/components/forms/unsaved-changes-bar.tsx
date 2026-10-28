@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { useDisabled } from "~/hooks/use-disabled";
 import {
   useUnsavedChanges,
@@ -121,6 +122,7 @@ export function UnsavedChangesBar({
   saveLabel = "Save",
   saveDisabled = false,
 }: UnsavedChangesBarProps) {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   const visible = state.status !== "clean";
   const bounds = useContentBounds(visible);
@@ -148,7 +150,7 @@ export function UnsavedChangesBar({
       {createPortal(
         <div
           role="region"
-          aria-label="Unsaved changes"
+          aria-label={t("shared.unsavedChangesBar.unsavedChanges")}
           className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[env(safe-area-inset-bottom)] md:bottom-4 md:left-[var(--unsaved-bar-left)] md:right-auto md:w-[var(--unsaved-bar-width)] md:pb-0 xl:bottom-auto xl:top-3"
           style={
             bounds
@@ -168,7 +170,9 @@ export function UnsavedChangesBar({
                 aria-hidden="true"
                 className="size-2 shrink-0 rounded-full bg-warning-500"
               />
-              {isSaving ? "Saving..." : "Unsaved changes"}
+              {isSaving
+                ? "Saving..."
+                : t("shared.unsavedChangesBar.unsavedChanges")}
             </span>
             <div className="flex items-center gap-2">
               <Button
@@ -179,7 +183,7 @@ export function UnsavedChangesBar({
                 onClick={onDiscard}
                 disabled={disabled || isSaving}
               >
-                Discard
+                {t("shared.unsavedChangesBar.discard")}
               </Button>
               <Button
                 type="button"
@@ -200,9 +204,9 @@ export function UnsavedChangesBar({
           if (open || leavingRef.current) return;
           if (state.status === "blocked") state.stay();
         }}
-        title="Unsaved changes"
-        cancelLabel="Leave page"
-        confirmLabel="Stay"
+        title={t("shared.unsavedChangesBar.unsavedChanges")}
+        cancelLabel={t("shared.unsavedChangesBar.leavePage")}
+        confirmLabel={t("shared.unsavedChangesBar.stay")}
         onCancel={() => {
           if (state.status !== "blocked") return;
           leavingRef.current = true;
@@ -212,7 +216,7 @@ export function UnsavedChangesBar({
           if (state.status === "blocked") state.stay();
         }}
       >
-        You have changes that are not saved. Leave this page and lose them?
+        {t("shared.unsavedChangesBar.youHaveChangesThatAre")}
       </UnsavedChangesAlert>
     </>
   );

@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent } from "react";
 import type { BarcodeType } from "@prisma/client";
 import { changeDpiDataUrl } from "changedpi";
 import { toPng } from "html-to-image";
+import { useTranslation } from "react-i18next";
 import { useReactToPrint } from "react-to-print";
 import { BarcodeDisplay } from "~/components/barcode/barcode-display";
 import { Button } from "~/components/shared/button";
@@ -135,6 +136,7 @@ export const CodePreview = ({
   sequentialId,
   showShelfBranding,
 }: CodePreviewProps) => {
+  const { t } = useTranslation();
   const captureDivRef = useRef<HTMLImageElement>(null);
   const downloadBtnRef = useRef<HTMLAnchorElement>(null);
   const { canUseBarcodes } = useBarcodePermissions();
@@ -163,7 +165,7 @@ export const CodePreview = ({
       codes.push({
         id: qrObj.qr.id,
         type: "qr",
-        label: "Shelf QR Code",
+        label: t("shared.codePreview.shelfQrCode"),
         qrData: {
           size: qrObj.qr.size,
           src: qrObj.qr.src,
@@ -192,7 +194,7 @@ export const CodePreview = ({
     }
 
     return codes;
-  }, [qrObj, barcodes, canUseBarcodes]);
+  }, [qrObj, barcodes, canUseBarcodes, t]);
 
   // Default to selected barcode, then QR code if available, otherwise first barcode
   const [selectedCodeId, setSelectedCodeId] = useState<string>(() => {
@@ -321,7 +323,7 @@ export const CodePreview = ({
         <div className="flex items-center justify-center gap-2">
           <select
             id="code-selector"
-            aria-label="Select code to display"
+            aria-label={t("shared.codePreview.selectCodeToDisplay")}
             value={selectedCodeId}
             onChange={(e) => {
               setSelectedCodeId(e.target.value);
@@ -348,33 +350,35 @@ export const CodePreview = ({
               variant="secondary"
               size="sm"
               onClick={() => setIsAddBarcodeDialogOpen(true)}
-              aria-label="Add code to asset"
+              aria-label={t("shared.codePreview.addCodeToAsset")}
               disabled={
                 !canUseBarcodes
                   ? {
                       reason: isOwner ? (
                         <>
-                          Shelf QR codes are included in every plan. Adding
-                          other barcodes, like Code128 or a QR code from another
-                          system, needs the Alternative Barcodes add-on.{" "}
+                          {t("shared.codePreview.shelfQrCodesAreIncluded")}{" "}
                           <UnlockBarcodesModal
                             triggerVariant="link"
-                            triggerLabel="Learn more"
+                            triggerLabel={t("shared.codePreview.learnMore")}
                           />
                         </>
                       ) : (
                         <>
-                          Shelf QR codes are included in every plan. Adding
-                          other barcodes needs the Alternative Barcodes add-on:
-                          contact your workspace owner to enable it, or get in
-                          touch with{" "}
-                          <CrispButton variant="link">sales</CrispButton>.
+                          {t("shared.codePreview.shelfQrCodesAreIncluded2")}{" "}
+                          <CrispButton variant="link">
+                            {t("shared.codePreview.sales")}
+                          </CrispButton>
+                          .
                         </>
                       ),
                     }
                   : false
               }
-              tooltip={canUseBarcodes ? "Add code to asset" : undefined}
+              tooltip={
+                canUseBarcodes
+                  ? t("shared.codePreview.addCodeToAsset")
+                  : undefined
+              }
               className="shrink-0"
             />
           </When>
@@ -416,7 +420,7 @@ export const CodePreview = ({
             variant="secondary"
             className="w-full"
           >
-            Download
+            {t("shared.codePreview.download")}
           </Button>
           <Button
             type="button"
@@ -425,7 +429,7 @@ export const CodePreview = ({
             className="w-full"
             onClick={printCode}
           >
-            Print
+            {t("shared.codePreview.print")}
           </Button>
         </div>
       </When>
@@ -463,6 +467,7 @@ interface QrLabelProps {
 
 export const QrLabel = React.forwardRef<HTMLDivElement, QrLabelProps>(
   function QrLabel(props, ref) {
+    const { t } = useTranslation();
     const {
       data,
       title,
@@ -488,7 +493,7 @@ export const QrLabel = React.forwardRef<HTMLDivElement, QrLabelProps>(
           </div>
           {showShelfBranding ? (
             <div>
-              Powered by{" "}
+              {t("shared.codePreview.poweredBy")}{" "}
               <span className="font-semibold text-black">{appHost}</span>
             </div>
           ) : null}
@@ -512,6 +517,7 @@ interface BarcodeLabelProps {
 
 export const BarcodeLabel = React.forwardRef<HTMLDivElement, BarcodeLabelProps>(
   function BarcodeLabel(props, ref) {
+    const { t } = useTranslation();
     const {
       data,
       title,
@@ -548,7 +554,7 @@ export const BarcodeLabel = React.forwardRef<HTMLDivElement, BarcodeLabelProps>(
           </div>
           {showShelfBranding ? (
             <div>
-              Powered by{" "}
+              {t("shared.codePreview.poweredBy")}{" "}
               <span className="font-semibold text-black">{appHost}</span>
             </div>
           ) : null}

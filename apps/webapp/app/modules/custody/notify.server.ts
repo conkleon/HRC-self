@@ -30,6 +30,7 @@ import {
 } from "~/emails/custody-notice";
 import type { CustodyNoticeItem } from "~/emails/custody-notice";
 import { sendEmail } from "~/emails/mail.server";
+import { getLocalesForEmails } from "~/i18n/i18n.server";
 import { USER_NAME_SELECT } from "~/modules/user/fields";
 import { SERVER_URL } from "~/utils/env";
 import { ShelfError } from "~/utils/error";
@@ -120,6 +121,13 @@ export async function sendCustodyNotices({
       "A staff member";
     const workspaceName = organization?.name ?? "your workspace";
 
+    const localeFor = await getLocalesForEmails(
+      custodians.flatMap((c) => {
+        const address = c.user ? c.user.email : c.email;
+        return address ? [address] : [];
+      })
+    );
+
     for (const custodian of custodians) {
       // Assigning to or releasing from yourself is not news to you.
       if (custodian.user?.id === actorUserId) continue;
@@ -139,6 +147,7 @@ export async function sendCustodyNotices({
       }));
 
       const props = {
+        locale: localeFor(to),
         greetingName: custodian.user
           ? resolveUserGreetingName(custodian.user)
           : custodian.name,

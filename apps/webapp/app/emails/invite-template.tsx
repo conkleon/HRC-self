@@ -3,20 +3,24 @@ import {
   Html,
   Text,
   Head,
-  render,
   Container,
   Section,
 } from "@react-email/components";
+import { Trans, useTranslation } from "react-i18next";
 import { config } from "~/config/shelf.config";
+import type { AppLocale } from "~/i18n/config";
 import { getAppName } from "~/modules/branding/instance-branding";
 import type { InviteWithInviterAndOrg } from "~/modules/invite/types";
 import { SERVER_URL, SUPPORT_EMAIL } from "~/utils/env";
 import { resolveUserDisplayName } from "~/utils/user";
 import { CustomEmailFooter } from "./components/custom-footer";
 import { LogoForEmail } from "./logo";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
 
 interface Props {
+  /** The invitee's language; English when omitted. */
+  locale?: AppLocale;
   invite: InviteWithInviterAndOrg;
   token: string;
   extraMessage?: string | null;
@@ -27,11 +31,13 @@ export function InvitationEmailTemplate({
   token,
   extraMessage,
 }: Props) {
+  const { t } = useTranslation();
   const { emailPrimaryColor } = config;
+  const inviterName = resolveUserDisplayName(invite.inviter);
   return (
     <Html>
       <Head>
-        <title>{`Invitation to join ${getAppName()}`}</title>
+        <title>{t("emails.invite.title", { appName: getAppName() })}</title>
       </Head>
 
       <Container
@@ -41,12 +47,14 @@ export function InvitationEmailTemplate({
 
         <div style={{ paddingTop: "8px" }}>
           <Text style={{ marginBottom: "24px", ...styles.p }}>
-            Howdy,
+            {t("emails.common.howdy")}
             <br />
-            {resolveUserDisplayName(invite.inviter)} invites you to join{" "}
-            {getAppName()}
-            as a member of {invite.organization.name}
-            's workspace. Click the link to accept the invite:
+            {t("emails.invite.body", {
+              inviterName,
+              appName: getAppName(),
+              workspace: invite.organization.name,
+            })}{" "}
+            {t("emails.invite.clickToAccept")}
           </Text>
 
           {extraMessage ? (
@@ -67,7 +75,7 @@ export function InvitationEmailTemplate({
                   margin: "0 0 8px 0",
                 }}
               >
-                Message from {resolveUserDisplayName(invite.inviter)}:
+                {t("emails.invite.messageFrom", { inviterName })}
               </Text>
 
               <Text
@@ -88,19 +96,16 @@ export function InvitationEmailTemplate({
             href={`${SERVER_URL}/accept-invite/${invite.id}?token=${token}`}
             style={{ ...styles.button, textAlign: "center" }}
           >
-            Accept the invite
+            {t("emails.invite.accept")}
           </Button>
           <Text style={{ ...styles.p, marginBottom: "24px" }}>
-            Once you’re done setting up your account, you'll be able to access
-            the workspace and start exploring features like Asset Explorer,
-            Location Tracking, Collaboration, Custom fields and more. If you
-            have any questions or need assistance, please don't hesitate to
-            contact our support team at {SUPPORT_EMAIL}.
+            {t("emails.invite.afterSetup")}{" "}
+            {t("emails.common.contactSupport", { supportEmail: SUPPORT_EMAIL })}
           </Text>
 
           <Text style={{ marginBottom: "32px", ...styles.p }}>
-            Thanks, <br />
-            {`The ${getAppName()} team`}
+            {t("emails.common.thanks")} <br />
+            {t("emails.common.team", { appName: getAppName() })}
           </Text>
 
           <CustomEmailFooter
@@ -108,11 +113,14 @@ export function InvitationEmailTemplate({
           />
 
           <Text style={{ fontSize: "14px", color: "#344054" }}>
-            This is an automatic email sent from {getAppName()} to{" "}
-            <span style={{ color: emailPrimaryColor }}>
-              {invite.inviteeEmail}
-            </span>
-            .
+            <Trans
+              t={t}
+              i18nKey="emails.common.automaticEmail"
+              values={{ appName: getAppName(), email: invite.inviteeEmail }}
+              components={[
+                <span key="slot0" style={{ color: emailPrimaryColor }} />,
+              ]}
+            />
           </Text>
         </div>
       </Container>
@@ -120,19 +128,21 @@ export function InvitationEmailTemplate({
   );
 }
 
-/*
- *The HTML content of an email will be accessed by a server file to send email,
-  we cannot import a TSX component in a server file so we are exporting TSX converted to HTML string using render function by react-email.
+/**
+ * Renders the invitation email to an HTML string in the invitee's `locale`,
+ * for server code that cannot import a TSX component.
  */
 export const invitationTemplateString = ({
+  locale,
   token,
   invite,
   extraMessage,
 }: Props) =>
-  render(
+  renderEmail(
     <InvitationEmailTemplate
       token={token}
       invite={invite}
       extraMessage={extraMessage}
-    />
+    />,
+    locale
   );

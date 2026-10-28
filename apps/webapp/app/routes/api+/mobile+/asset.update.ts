@@ -100,10 +100,10 @@ export async function action({ request }: ActionFunctionArgs) {
       customFields,
     } = await parseMobileBody(
       z.object({
-        assetId: z.string().min(1, "Asset ID is required"),
+        assetId: z.string().min(1, "validation.assetUpdate.assetIdIsRequired"),
         title: z
           .string()
-          .min(2, "Title must be at least 2 characters")
+          .min(2, "validation.assetUpdate.titleMustBeAtLeast")
           .optional(),
         description: assetDescriptionSchema.optional(),
         categoryId: z.string().optional(),

@@ -105,12 +105,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Models reserved",
-      message: `Reserved units of ${requests.length} model${
-        requests.length === 1 ? "" : "s"
-      } on ${booking.name}.`,
+      title: "toasts.bookingsModelRequestsBulk.modelsReserved",
+      message: "toasts.bookingsModelRequestsBulk.reservedUnitsOfModelOn",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { count: requests.length, booking: booking.name },
     });
 
     return data(payload({ success: true, bookingId: booking.id }));

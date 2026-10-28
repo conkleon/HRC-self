@@ -1,4 +1,5 @@
 import { TagUseFor } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, redirect, useActionData, useLoaderData } from "react-router";
 import { useZorm } from "react-zorm";
@@ -30,7 +31,7 @@ import { requirePermission } from "~/utils/roles.server";
 import { zodFieldIsRequired } from "~/utils/zod";
 
 export const UpdateTagFormSchema = z.object({
-  name: z.string().min(3, "Name is required"),
+  name: z.string().min(3, "validation.tagsTagidEdit.nameIsRequired"),
   description: z.string(),
   color: z
     .string()
@@ -110,8 +111,8 @@ export async function action({ context, request, params }: LoaderFunctionArgs) {
     });
 
     sendNotification({
-      title: "Tag Updated",
-      message: "Your tag has been updated successfully",
+      title: "toasts.tagsTagidEdit.tagUpdated",
+      message: "toasts.tagsTagidEdit.yourTagHasBeenUpdated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });
@@ -124,6 +125,7 @@ export async function action({ context, request, params }: LoaderFunctionArgs) {
 }
 
 export default function EditTag() {
+  const { t } = useTranslation();
   // Focus the Name input on mount of the edit page.
   const nameInputRef = useAutoFocus<HTMLInputElement>();
   const zo = useZorm("NewQuestionWizardScreen", UpdateTagFormSchema);
@@ -142,8 +144,8 @@ export default function EditTag() {
           <div className="gap-3 lg:flex lg:items-end">
             <Input
               ref={nameInputRef}
-              label="Name"
-              placeholder="Tag name"
+              label={t("catalog.tagsTagidEdit.name")}
+              placeholder={t("catalog.tagsTagidEdit.tagName")}
               className="mb-4 lg:mb-0 lg:max-w-[180px]"
               name={zo.fields.name()}
               disabled={disabled}
@@ -153,8 +155,8 @@ export default function EditTag() {
               defaultValue={tag.name}
             />
             <Input
-              label="Description"
-              placeholder="Description (optional)"
+              label={t("catalog.tagsTagidEdit.description")}
+              placeholder={t("catalog.tagsTagidEdit.descriptionOptional")}
               name={zo.fields.description()}
               disabled={disabled}
               data-test-id="tagDescription"
@@ -181,10 +183,10 @@ export default function EditTag() {
               items={tagUseFor}
               labelKey="label"
               valueKey="value"
-              label="Use for"
-              placeholder="Select use for"
+              label={t("catalog.tagsTagidEdit.useFor")}
+              placeholder={t("catalog.tagsTagidEdit.selectUseFor")}
               tooltip={{
-                title: "Use for",
+                title: t("catalog.tagsTagidEdit.useFor"),
                 content:
                   "When no specific entry is selected, this tag will be available for all entries.",
               }}
@@ -198,10 +200,10 @@ export default function EditTag() {
               size="sm"
               disabled={disabled}
             >
-              Cancel
+              {t("catalog.tagsTagidEdit.cancel")}
             </Button>
             <Button type="submit" size="sm" disabled={disabled}>
-              Update
+              {t("catalog.tagsTagidEdit.update")}
             </Button>
           </div>
         </div>

@@ -71,7 +71,7 @@ export async function action({ request }: ActionFunctionArgs) {
         content: z
           .string()
           .trim()
-          .min(1, "Note content is required")
+          .min(1, "validation.auditsNote.noteContentIsRequired")
           .max(NOTE_MAX_CONTENT_LENGTH),
       })
       // An unreadable body parses as `null`, which fails the schema and takes

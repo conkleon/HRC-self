@@ -22,6 +22,7 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { Trans, useTranslation } from "react-i18next";
 import { ReportEmptyState } from "~/components/reports/report-empty-state";
 import {
   AssetCell,
@@ -62,6 +63,7 @@ export function CustodySnapshotContent({
   totalRows,
   onRowClick,
 }: Props) {
+  const { t } = useTranslation();
   const currentOrganization = useCurrentOrganization();
   const { locale } = useHints();
 
@@ -78,7 +80,7 @@ export function CustodySnapshotContent({
     () => [
       {
         accessorKey: "assetName",
-        header: "Asset",
+        header: () => <Trans i18nKey="reports.custodySnapshotContent.asset" />,
         cell: ({ row }) => (
           <AssetCell
             name={row.original.assetName}
@@ -91,12 +93,16 @@ export function CustodySnapshotContent({
       },
       {
         accessorKey: "custodianName",
-        header: "Assigned to",
+        header: () => (
+          <Trans i18nKey="reports.custodySnapshotContent.assignedTo" />
+        ),
         cell: ({ row }) => row.original.custodianName,
       },
       {
         accessorKey: "daysInCustody",
-        header: "Days Held",
+        header: () => (
+          <Trans i18nKey="reports.custodySnapshotContent.daysHeld" />
+        ),
         cell: ({ row }) => {
           const days = row.original.daysInCustody;
           const percentage = Math.min((days / maxDays) * 100, 100);
@@ -111,7 +117,10 @@ export function CustodySnapshotContent({
               </div>
               {/* Days value */}
               <span className="min-w-16 text-sm font-medium tabular-nums text-gray-900">
-                {days} <span className="font-normal text-gray-500">days</span>
+                {days}{" "}
+                <span className="font-normal text-gray-500">
+                  {t("reports.custodySnapshotContent.days")}
+                </span>
               </span>
             </div>
           );
@@ -119,24 +128,30 @@ export function CustodySnapshotContent({
       },
       {
         accessorKey: "assignedAt",
-        header: "Assigned",
+        header: () => (
+          <Trans i18nKey="reports.custodySnapshotContent.assigned" />
+        ),
         cell: ({ row }) => <DateCell date={row.original.assignedAt} />,
       },
       {
         accessorKey: "category",
-        header: "Category",
+        header: () => (
+          <Trans i18nKey="reports.custodySnapshotContent.category" />
+        ),
         cell: ({ row }) =>
           row.original.category || <span className="text-gray-400">—</span>,
       },
       {
         accessorKey: "location",
-        header: "Location",
+        header: () => (
+          <Trans i18nKey="reports.custodySnapshotContent.location" />
+        ),
         cell: ({ row }) =>
           row.original.location || <span className="text-gray-400">—</span>,
       },
       {
         accessorKey: "valuation",
-        header: "Value",
+        header: () => <Trans i18nKey="reports.custodySnapshotContent.value" />,
         // Asset-aware: shows TOTAL (valuation × quantity) for QT assets,
         // with a "<unit price> × N <unit>" subtext. See {@link CurrencyCell}.
         cell: ({ row }) => (
@@ -144,7 +159,7 @@ export function CustodySnapshotContent({
         ),
       },
     ],
-    [maxDays]
+    [maxDays, t]
   );
 
   // Extract KPI values
@@ -171,11 +186,13 @@ export function CustodySnapshotContent({
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-medium text-gray-700">
-                Assets Currently Assigned
+                {t("reports.custodySnapshotContent.assetsCurrentlyAssigned")}
               </span>
               <span className="text-xs text-gray-500">
-                Across {totalCustodians} team member
-                {totalCustodians !== 1 ? "s" : ""}
+                {t("reports.custodySnapshotContent.acrossTeamMember", {
+                  totalCustodians,
+                  count: totalCustodians,
+                })}
               </span>
             </div>
           </div>
@@ -183,7 +200,9 @@ export function CustodySnapshotContent({
           {/* Supporting stats */}
           <div className="flex gap-6 border-t border-gray-100 pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Total Value</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.custodySnapshotContent.totalValue")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {totalCustodyValue > 0
                   ? formatCurrency({
@@ -195,7 +214,9 @@ export function CustodySnapshotContent({
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Avg. Tenure</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.custodySnapshotContent.avgTenure")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {avgDaysInCustody > 0
                   ? `${Math.round(avgDaysInCustody)} days`
@@ -210,7 +231,7 @@ export function CustodySnapshotContent({
       <div className="overflow-hidden rounded border border-gray-200 bg-white">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 md:px-6">
           <h3 className="text-sm font-semibold text-gray-900">
-            Current Assignments
+            {t("reports.custodySnapshotContent.currentAssignments")}
           </h3>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
             {totalRows}
@@ -223,8 +244,10 @@ export function CustodySnapshotContent({
           emptyContent={
             <ReportEmptyState
               reason="no_data"
-              title="No assets assigned"
-              description="No assets are currently assigned to team members."
+              title={t("reports.custodySnapshotContent.noAssetsAssigned")}
+              description={t(
+                "reports.custodySnapshotContent.noAssetsAreCurrentlyAssigned"
+              )}
             />
           }
         />

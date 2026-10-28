@@ -43,8 +43,7 @@ const reminder24h = async ({ data }: PgBoss.Job<AuditSchedulerData>) => {
       audit,
       assignees: audit.assignments,
       hints: data.hints,
-      timeframe: "24 hours",
-      heading: "🔔 Audit due in 24 hours",
+      hoursLeft: 24,
     });
 
     // Schedule 4h reminder
@@ -89,8 +88,7 @@ const reminder4h = async ({ data }: PgBoss.Job<AuditSchedulerData>) => {
       audit,
       assignees: audit.assignments,
       hints: data.hints,
-      timeframe: "4 hours",
-      heading: "🔔 Audit due in 4 hours",
+      hoursLeft: 4,
     });
 
     // Schedule 1h reminder
@@ -135,8 +133,7 @@ const reminder1h = async ({ data }: PgBoss.Job<AuditSchedulerData>) => {
       audit,
       assignees: audit.assignments,
       hints: data.hints,
-      timeframe: "1 hour",
-      heading: "🔔 Audit due in 1 hour",
+      hoursLeft: 1,
     });
 
     // Schedule overdue notice at due date time

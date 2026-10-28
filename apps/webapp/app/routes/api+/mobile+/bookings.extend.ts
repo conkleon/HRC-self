@@ -59,11 +59,11 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
 
 const BodySchema = z.object({
   bookingId: z.string().min(1),
-  endDate: z.string().min(1, "End date is required"),
+  endDate: z.string().min(1, "validation.bookingsExtend.endDateIsRequired"),
   timeZone: z
     .string()
-    .min(1, "Time zone is required")
-    .refine(isValidTimeZone, "Time zone must be a valid IANA zone"),
+    .min(1, "validation.bookingsExtend.timeZoneIsRequired")
+    .refine(isValidTimeZone, "validation.bookingsExtend.timeZoneMustBeA"),
 });
 
 export async function action({ request }: ActionFunctionArgs) {

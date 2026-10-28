@@ -2,6 +2,7 @@ import type React from "react";
 import { useReducer } from "react";
 import type { Currency } from "@prisma/client";
 import { CheckIcon, UserIcon, UsersIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useNavigation } from "react-router";
 import { Form } from "~/components/custom-form";
 import type { PriceWithProduct } from "~/components/subscription/prices";
@@ -152,6 +153,7 @@ export function ChoosePurpose({
   defaultSelectedPlan?: SignupPlan | null;
   teamIntent?: { teamSize: string } | null;
 }) {
+  const { t } = useTranslation();
   const [state, dispatch] = useReducer(choosePurposeReducer, {
     ...INITIAL_CHOOSE_PURPOSE_STATE,
     selectedPlan: defaultSelectedPlan,
@@ -217,20 +219,21 @@ export function ChoosePurpose({
         <ShelfSymbolLogo className="mb-4 size-8" />
         <div className="mb-4 max-w-2xl text-center">
           <h3 className="text-2xl font-semibold text-gray-900">
-            How would you like to get started with {getAppName()}?
+            {t("onboarding.choosePurpose.howWouldYouLikeTo", {
+              appName: getAppName(),
+            })}
           </h3>
           <p className="mt-3 text-base text-gray-600">
-            Your choice determines which features we prepare for you. You can
-            upgrade to Team later from your workspace settings.
+            {t("onboarding.choosePurpose.yourChoiceDeterminesWhichFeatures")}
           </p>
           <p className="mt-4 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-600">
-            If your organization already uses {getAppName()}, you don't need to
-            create a new workspace. Look for your email invite or sign in
-            instead.
+            {t("onboarding.choosePurpose.ifYourOrganizationAlreadyUses", {
+              appName: getAppName(),
+            })}
           </p>
         </div>
         <h4 className=" w-full text-left  font-semibold text-gray-700">
-          Select a plan
+          {t("onboarding.choosePurpose.selectAPlan")}
         </h4>
         <div className="grid w-full grid-cols-2 gap-4">
           {(Object.keys(PLAN_DETAILS) as Array<SignupPlan>).map((planKey) => {
@@ -263,8 +266,9 @@ export function ChoosePurpose({
         {teamIntent && selectedPlan === "personal" ? (
           <div className="mt-3 flex w-full flex-col gap-2 rounded-lg border border-orange-200 bg-orange-50 p-3 text-left sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-orange-800">
-              You told us your team has {teamIntent.teamSize}. Personal
-              workspaces are for one person and can't invite anyone.
+              {t("onboarding.choosePurpose.youToldUsYourTeam", {
+                teamSize: teamIntent.teamSize,
+              })}
             </p>
             <Button
               type="button"
@@ -273,7 +277,7 @@ export function ChoosePurpose({
               className="whitespace-nowrap"
               onClick={() => dispatch({ type: "select_plan", plan: "team" })}
             >
-              Switch to Team
+              {t("onboarding.choosePurpose.switchToTeam")}
             </Button>
           </div>
         ) : null}
@@ -281,7 +285,7 @@ export function ChoosePurpose({
         {showAddonsSection ? (
           <>
             <h4 className="mt-6 w-full text-left font-semibold text-gray-700">
-              Choose optional add-ons
+              {t("onboarding.choosePurpose.chooseOptionalAddOns")}
             </h4>
             {showAuditOption ? (
               <AddonToggle
@@ -375,6 +379,7 @@ function AddonToggle({
   onBillingIntervalChange: (interval: AuditBillingInterval) => void;
   showBillingToggle: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-2 w-full">
       <Card
@@ -406,7 +411,9 @@ function AddonToggle({
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h4 className="text-base font-semibold text-gray-900">{label}</h4>
-              <Tag className="bg-primary-50 text-primary-700">7-day trial</Tag>
+              <Tag className="bg-primary-50 text-primary-700">
+                {t("onboarding.choosePurpose.text7DayTrial")}
+              </Tag>
             </div>
             <p className="mt-1 text-sm text-gray-600">{description}</p>
           </div>
@@ -434,6 +441,7 @@ function AddonBillingCards({
   billingInterval: AuditBillingInterval;
   onBillingIntervalChange: (interval: AuditBillingInterval) => void;
 }) {
+  const { t } = useTranslation();
   const { month: monthlyPrice, year: yearlyPrice } = prices;
 
   const yearlyDiscount =
@@ -466,14 +474,18 @@ function AddonBillingCards({
               billingInterval === "month" ? "text-primary-600" : "text-gray-500"
             )}
           >
-            Monthly
+            {t("onboarding.choosePurpose.monthly")}
           </p>
           <p className="text-2xl font-semibold">
             {fmtPrice(monthlyPrice.unit_amount || 0, monthlyPrice.currency)}
             <span className="text-sm font-normal text-gray-500">/mo</span>
           </p>
-          <p className="text-xs text-gray-500">Billed monthly</p>
-          <p className="mt-1 text-xs text-gray-500">per workspace</p>
+          <p className="text-xs text-gray-500">
+            {t("onboarding.choosePurpose.billedMonthly")}
+          </p>
+          <p className="mt-1 text-xs text-gray-500">
+            {t("onboarding.choosePurpose.perWorkspace")}
+          </p>
         </button>
       )}
       {yearlyPrice && (
@@ -489,7 +501,7 @@ function AddonBillingCards({
         >
           {yearlyDiscount != null && yearlyDiscount > 0 && (
             <span className="absolute -top-2.5 rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-semibold text-white">
-              Save {yearlyDiscount}%
+              {t("onboarding.choosePurpose.save", { yearlyDiscount })}
             </span>
           )}
           <p
@@ -498,7 +510,7 @@ function AddonBillingCards({
               billingInterval === "year" ? "text-primary-600" : "text-gray-500"
             )}
           >
-            Yearly
+            {t("onboarding.choosePurpose.yearly")}
           </p>
           <p className="text-2xl font-semibold">
             {fmtPrice(
@@ -508,10 +520,12 @@ function AddonBillingCards({
             <span className="text-sm font-normal text-gray-500">/mo</span>
           </p>
           <p className="text-xs text-gray-500">
-            Billed annually{" "}
+            {t("onboarding.choosePurpose.billedAnnually")}{" "}
             {fmtPrice(yearlyPrice.unit_amount || 0, yearlyPrice.currency)}
           </p>
-          <p className="mt-1 text-xs text-gray-500">per workspace</p>
+          <p className="mt-1 text-xs text-gray-500">
+            {t("onboarding.choosePurpose.perWorkspace")}
+          </p>
         </button>
       )}
     </div>

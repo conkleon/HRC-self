@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useSetAtom, useAtomValue, useStore } from "jotai";
+import { useTranslation } from "react-i18next";
 import type {
   LoaderFunctionArgs,
   ActionFunctionArgs,
@@ -236,6 +237,7 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
 export const ErrorBoundary = () => <ErrorContent />;
 
 export default function AuditSessionRoute() {
+  const { t } = useTranslation();
   const { session, expectedAssets, existingScans } =
     useLoaderData<typeof loader>();
   const scanPersistFetcher = useFetcher({ key: "audit-scan-persist" });
@@ -362,10 +364,11 @@ export default function AuditSessionRoute() {
     ) {
       lastHandledDuplicateTimestampRef.current = duplicate.timestamp;
       showNotification({
-        title: "Already scanned",
-        message: `Asset "${duplicate.assetTitle}" has already been scanned`,
+        title: t("audits.auditsAuditidScan.alreadyScanned"),
+        message: "toasts.auditsAuditidScan.assetHasAlreadyBeenScanned",
         icon: { name: "scan", variant: "gray" },
         senderId: null,
+        values: { assetTitle: duplicate.assetTitle },
       });
     }
   }

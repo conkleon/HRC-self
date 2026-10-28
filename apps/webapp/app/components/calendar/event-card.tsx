@@ -2,6 +2,7 @@ import type { EventContentArg } from "@fullcalendar/core";
 import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import { ArrowRightIcon, Boxes, CheckIcon } from "lucide-react";
 
+import { Trans, useTranslation } from "react-i18next";
 import { type CalendarExtendedProps } from "~/routes/_layout+/calendar";
 import { bookingStatusColorMap } from "~/utils/bookings";
 import { calendarDisplayStatus, isOneDayEvent } from "~/utils/calendar";
@@ -222,7 +223,7 @@ export default function renderEventCard({ event }: EventCardProps) {
                 when it came back instead of when the booking started. */}
             {booking.returnedAt ? (
               <span data-testid="event-card-returned-prefix">
-                Returned{" "}
+                <Trans i18nKey="shared.eventCard.returned" />{" "}
                 <DateS
                   date={booking.returnedAt}
                   options={{ timeStyle: "short" }}
@@ -273,6 +274,7 @@ export function EventCardContent({
 }: {
   booking: CalendarExtendedProps;
 }) {
+  const { t } = useTranslation();
   const slices = booking.slices ?? [];
   const showBreakdown =
     slices.length >= 2 || slices.some((s) => s.assetKitId !== null);
@@ -318,20 +320,24 @@ export function EventCardContent({
           data-testid="event-card-returned"
         >
           <CheckIcon className="size-3" aria-hidden="true" />
-          <span>Returned</span>
+          <span>{t("shared.eventCard.returned")}</span>
           <DateS date={booking.returnedAt} options={DATE_FORMAT_OPTIONS} />
         </div>
       ) : null}
 
       <div className="flex items-center gap-5">
         <div>
-          <p className="mb-1 text-sm font-normal">Custodian:</p>
+          <p className="mb-1 text-sm font-normal">
+            {t("shared.eventCard.custodian")}
+          </p>
           <div className="mb-3 flex items-center gap-2">
             <TeamMemberBadge teamMember={booking.custodian} hidePrivate />
           </div>
         </div>
         <div>
-          <p className="mb-1 text-sm font-normal">Created by:</p>
+          <p className="mb-1 text-sm font-normal">
+            {t("shared.eventCard.createdBy")}
+          </p>
           <div className="mb-3 flex items-center gap-2">
             <TeamMemberBadge teamMember={booking.creator} />
           </div>
@@ -339,7 +345,9 @@ export function EventCardContent({
       </div>
       {booking.tags && booking.tags.length ? (
         <>
-          <p className="mb-1 text-sm font-normal">Tags:</p>
+          <p className="mb-1 text-sm font-normal">
+            {t("shared.eventCard.tags")}
+          </p>
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {booking.tags.map((tag) => (
               <GrayBadge key={tag.id}>{tag.name}</GrayBadge>
@@ -350,7 +358,9 @@ export function EventCardContent({
 
       {showBreakdown ? (
         <>
-          <p className="mb-1 text-sm font-normal">Reserved on this booking:</p>
+          <p className="mb-1 text-sm font-normal">
+            {t("shared.eventCard.reservedOnThisBooking")}
+          </p>
           <ul className="mb-3 flex flex-col gap-1">
             {orderedSlices.map((slice, index) => (
               <li
@@ -359,20 +369,25 @@ export function EventCardContent({
               >
                 <span>
                   {slice.assetKitId === null
-                    ? "Standalone"
+                    ? t("shared.eventCard.standalone")
                     : slice.kitName
                     ? `via "${slice.kitName}"`
-                    : "via a kit"}
+                    : t("shared.eventCard.viaAKit")}
                 </span>
                 {showQuantities ? (
-                  <span className="tabular-nums">Qty {slice.quantity}</span>
+                  <span className="tabular-nums">
+                    {t("shared.eventCard.qty", { quantity: slice.quantity })}
+                  </span>
                 ) : null}
               </li>
             ))}
           </ul>
           {showQuantities ? (
             <p className="mb-3 text-sm font-medium text-gray-700">
-              Total reserved {bookedTotal} unit{bookedTotal === 1 ? "" : "s"}
+              {t("shared.eventCard.totalReservedUnit", {
+                bookedTotal,
+                count: bookedTotal,
+              })}
             </p>
           ) : null}
         </>

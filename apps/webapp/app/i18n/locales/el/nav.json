@@ -78,5 +78,30 @@
     "updates": "Ενημερώσεις",
     "questionsFeedback": "Ερωτήσεις/Σχόλια",
     "invitingUsersTeamOnly": "Οι προσκλήσεις χρηστών είναι διαθέσιμες σε ομαδικούς χώρους εργασίας"
+  },
+  "commandPaletteButton": {
+    "quickFind": "Γρήγορη εύρεση",
+    "quickFind2": "Γρήγορη εύρεση...",
+    "openCommandPalette": "Άνοιγμα παλέτας εντολών"
+  },
+  "commandPalette": {
+    "assets": "{{status}} • {{assetCount}} αντικείμενα",
+    "assets2": "{{assetCount}} αντικείμενα",
+    "toNavigateToSelectEsc": "↑↓ για πλοήγηση • ↵ για επιλογή • esc για κλείσιμο",
+    "keyboardTips": "Συμβουλές πληκτρολογίου:",
+    "searchAssetsAuditsKitsBookings": "Αναζήτηση αντικειμένων, απογραφών, σετ, κρατήσεων, τοποθεσιών, μελών ομάδας...",
+    "assets3": "Αντικείμενα",
+    "audits": "Απογραφές",
+    "kits": "Σετ",
+    "bookings": "Κρατήσεις",
+    "locations": "Τοποθεσίες",
+    "teamMembers": "Μέλη ομάδας",
+    "navigation": "Πλοήγηση",
+    "quickActions": "Γρήγορες ενέργειες",
+    "somethingWentWrong": "Κάτι πήγε στραβά",
+    "noResultsFound": "Δεν βρέθηκαν αποτελέσματα",
+    "searchAcrossAllAssetsAudits": "Αναζήτηση σε όλα τα αντικείμενα, απογραφές, σετ και τοποθεσίες",
+    "searchAcrossAllAssetsAudits2": "Αναζήτηση σε όλα τα αντικείμενα, απογραφές, σετ, κρατήσεις, τοποθεσίες και μέλη ομάδας",
+    "text00Searching": "<0></0> Αναζήτηση..."
   }
 }

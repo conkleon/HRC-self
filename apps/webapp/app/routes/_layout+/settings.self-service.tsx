@@ -75,7 +75,7 @@ export const SetPinSchema = z
     } else if (pin !== confirmPin) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "The two PINs do not match",
+        message: "validation.settingsSelfService.theTwoPinsDoNot",
         path: ["confirmPin"],
       });
     }
@@ -160,10 +160,12 @@ export async function action({ context, request }: ActionFunctionArgs) {
       const enabled = parseData(formData, ToggleSchema).enabled === "on";
       await setSelfCustodyEnabled({ organizationId, enabled });
       sendNotification({
-        title: enabled ? "Self-service turned on" : "Self-service turned off",
+        title: enabled
+          ? "toasts.settingsSelfService.selfServiceTurnedOn"
+          : "toasts.settingsSelfService.selfServiceTurnedOff",
         message: enabled
-          ? "Volunteers can now take and return items by scanning their QR code."
-          : "Scanning a QR code without logging in no longer offers self-service.",
+          ? "toasts.settingsSelfService.volunteersCanNowTakeAnd"
+          : "toasts.settingsSelfService.scanningAQrCodeWithout",
         icon: { name: "success", variant: "success" },
         senderId: userId,
       });
@@ -177,11 +179,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
       );
       await setSelfCustodyOffer({ organizationId, tagId, locationIds });
       sendNotification({
-        title: "Browse list updated",
+        title: "toasts.settingsSelfService.browseListUpdated",
         message:
           tagId || locationIds.length > 0
-            ? "Volunteers see the available items with the tag or in the chosen locations."
-            : "The browse list offers no items until you choose a tag or a location.",
+            ? "toasts.settingsSelfService.volunteersSeeTheAvailableItems"
+            : "toasts.settingsSelfService.theBrowseListOffersNo",
         icon: { name: "success", variant: "success" },
         senderId: userId,
       });
@@ -191,8 +193,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     if (intent === "rotate-link") {
       await rotateSelfCustodyBrowseToken(organizationId);
       sendNotification({
-        title: "New link created",
-        message: "Old links and posters no longer work. Print the new QR code.",
+        title: "toasts.settingsSelfService.newLinkCreated",
+        message: "toasts.settingsSelfService.oldLinksAndPostersNo",
         icon: { name: "success", variant: "success" },
         senderId: userId,
       });
@@ -205,8 +207,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
     await setSelfCustodyPin({ organizationId, pin });
     sendNotification({
-      title: "PIN saved",
-      message: "Volunteers need the new PIN the next time they scan an item.",
+      title: "toasts.settingsSelfService.pinSaved",
+      message: "toasts.settingsSelfService.volunteersNeedTheNewPin",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });

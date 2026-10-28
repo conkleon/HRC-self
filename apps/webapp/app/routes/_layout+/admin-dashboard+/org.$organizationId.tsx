@@ -1,4 +1,5 @@
 import { ChevronLeft } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import {
   data,
   type LoaderFunctionArgs,
@@ -251,8 +252,7 @@ export const action = async ({
             // Any one mapped role is enough for SSO to assign access; a setup
             // with none gives SSO no role to assign.
             .refine((groups) => hasSsoGroupMappings(groups), {
-              message:
-                "Map at least one group to a role. Only the roles you use need a group.",
+              message: "validation.orgOrganizationid.mapAtLeastOneGroup",
               path: ["adminGroupId"],
             })
         );
@@ -326,6 +326,7 @@ export const action = async ({
 };
 
 export default function OrgPage() {
+  const { t } = useTranslation();
   const { organization } = useLoaderData<typeof loader>();
   const fetcher = useFetcher();
   const actionData = useActionData<typeof action>();
@@ -344,7 +345,8 @@ export default function OrgPage() {
         </Button>
         <h3>
           {" "}
-          Owner: {resolveUserDisplayName(organization.owner)} -{" "}
+          {t("admin.orgOrganizationid.owner")}{" "}
+          {resolveUserDisplayName(organization.owner)} -{" "}
           {organization.owner.email}
         </h3>
       </div>
@@ -364,7 +366,7 @@ export default function OrgPage() {
       ) : null}
       <div className="my-5 flex gap-3">
         <div className="flex w-[400px] flex-col gap-2 bg-gray-200 p-4">
-          <h4>Organization details</h4>
+          <h4>{t("admin.orgOrganizationid.organizationDetails")}</h4>
           <ol className="">
             {Object.entries(organization).map(
               ([key, value]) =>
@@ -381,8 +383,8 @@ export default function OrgPage() {
             )}
           </ol>
           <hr className="border-1 border-gray-700" />
-          <h4>Enable SSO</h4>
-          <p>Enable or disable SSO functionality for a workspace</p>
+          <h4>{t("admin.orgOrganizationid.enableSso")}</h4>
+          <p>{t("admin.orgOrganizationid.enableOrDisableSsoFunctionality")}</p>
           <fetcher.Form
             method="post"
             onChange={(e) => fetcher.submit(e.currentTarget)}
@@ -390,7 +392,7 @@ export default function OrgPage() {
             <div className="flex justify-between gap-3">
               <div>
                 <p className="text-[14px] font-medium text-gray-700">
-                  Toggle SSO
+                  {t("admin.orgOrganizationid.toggleSso")}
                 </p>
               </div>
               <Switch
@@ -398,14 +400,16 @@ export default function OrgPage() {
                 disabled={isFormProcessing(fetcher.state)} // Disable for self service users
                 defaultChecked={organization?.enabledSso}
                 required
-                title={"Toggle SSO"}
+                title={t("admin.orgOrganizationid.toggleSso")}
               />
               <input type="hidden" value="toggleSso" name="intent" />
             </div>
           </fetcher.Form>
           <hr className="border-1 border-gray-700" />
-          <h4>Enable/Disable Barcodes</h4>
-          <p>Enable or disable barcode functionality for this workspace</p>
+          <h4>{t("admin.orgOrganizationid.enableDisableBarcodes")}</h4>
+          <p>
+            {t("admin.orgOrganizationid.enableOrDisableBarcodeFunctionality")}
+          </p>
           <fetcher.Form
             method="post"
             onChange={(e) => fetcher.submit(e.currentTarget)}
@@ -413,7 +417,7 @@ export default function OrgPage() {
             <div className="flex justify-between gap-3">
               <div>
                 <p className="text-[14px] font-medium text-gray-700">
-                  Enable Barcodes
+                  {t("admin.orgOrganizationid.enableBarcodes")}
                 </p>
               </div>
               <Switch
@@ -421,14 +425,16 @@ export default function OrgPage() {
                 disabled={isFormProcessing(fetcher.state)}
                 defaultChecked={organization.barcodesEnabled}
                 required
-                title={"Toggle Barcodes"}
+                title={t("admin.orgOrganizationid.toggleBarcodes")}
               />
               <input type="hidden" value="toggleBarcodes" name="intent" />
             </div>
           </fetcher.Form>
           <hr className="border-1 border-gray-700" />
-          <h4>Enable/Disable Audits</h4>
-          <p>Enable or disable audit functionality for this workspace</p>
+          <h4>{t("admin.orgOrganizationid.enableDisableAudits")}</h4>
+          <p>
+            {t("admin.orgOrganizationid.enableOrDisableAuditFunctionality")}
+          </p>
           <fetcher.Form
             method="post"
             onChange={(e) => fetcher.submit(e.currentTarget)}
@@ -436,7 +442,7 @@ export default function OrgPage() {
             <div className="flex justify-between gap-3">
               <div>
                 <p className="text-[14px] font-medium text-gray-700">
-                  Enable Audits
+                  {t("admin.orgOrganizationid.enableAudits")}
                 </p>
               </div>
               <Switch
@@ -444,13 +450,13 @@ export default function OrgPage() {
                 disabled={isFormProcessing(fetcher.state)}
                 defaultChecked={organization.auditsEnabled}
                 required
-                title={"Toggle Audits"}
+                title={t("admin.orgOrganizationid.toggleAudits")}
               />
               <input type="hidden" value="toggleAudits" name="intent" />
             </div>
           </fetcher.Form>
           <hr className="border-1 border-gray-700" />
-          <h4>Enable/Disabled Workspace</h4>
+          <h4>{t("admin.orgOrganizationid.enableDisabledWorkspace")}</h4>
           <fetcher.Form
             method="post"
             onChange={(e) => fetcher.submit(e.currentTarget)}
@@ -458,7 +464,7 @@ export default function OrgPage() {
             <div className="flex justify-between gap-3">
               <div>
                 <p className="text-[14px] font-medium text-gray-700">
-                  Disabled Workspace
+                  {t("admin.orgOrganizationid.disabledWorkspace")}
                 </p>
               </div>
               <Switch
@@ -466,7 +472,7 @@ export default function OrgPage() {
                 disabled={isFormProcessing(fetcher.state)} // Disable for self service users
                 defaultChecked={organization.workspaceDisabled}
                 required
-                title={"Disabled workspace"}
+                title={t("admin.orgOrganizationid.disabledWorkspace2")}
               />
               <input type="hidden" value="disableWorkspace" name="intent" />
             </div>
@@ -477,24 +483,25 @@ export default function OrgPage() {
             <Form method="post">
               <div>
                 <div className=" border-b pb-5">
-                  <h2 className=" text-[18px] font-semibold">SSO details</h2>
+                  <h2 className=" text-[18px] font-semibold">
+                    {t("admin.orgOrganizationid.ssoDetails")}
+                  </h2>
                   <p>
-                    This workspace has SSO enabled so you can see your SSO
-                    settings.
+                    {t("admin.orgOrganizationid.thisWorkspaceHasSsoEnabled")}
                   </p>
                 </div>
 
                 <div className="flex flex-col">
                   <FormRow
-                    rowLabel={"SSO Domain"}
+                    rowLabel={t("admin.orgOrganizationid.ssoDomain")}
                     className="block border-b-0 pb-0 [&>div]:lg:basis-auto"
-                    subHeading={
-                      "The domain that this workspace is linked to. If you want it changed, please contact support."
-                    }
+                    subHeading={t(
+                      "admin.orgOrganizationid.theDomainThatThisWorkspace"
+                    )}
                     required
                   >
                     <Input
-                      label="SSO Domain"
+                      label={t("admin.orgOrganizationid.ssoDomain")}
                       name="domain"
                       hideLabel
                       className="disabled w-full"
@@ -504,19 +511,24 @@ export default function OrgPage() {
                   </FormRow>
 
                   <FormRow
-                    rowLabel={`Administrator role group id`}
+                    rowLabel={t(
+                      "admin.orgOrganizationid.administratorRoleGroupId"
+                    )}
                     subHeading={
                       <div>
-                        Place the Id of the group that should be mapped to the{" "}
-                        <b>Administrator</b> role. Accepts one or more group
-                        IDs, separated by commas. Leave blank if the role is not
-                        mapped.
+                        <Trans
+                          t={t}
+                          i18nKey="admin.orgOrganizationid.placeTheIdOfThe"
+                          components={[<b key="slot0" />]}
+                        />
                       </div>
                     }
                     className="block border-b-0 pb-0 [&>div]:lg:basis-auto"
                   >
                     <Input
-                      label={"Administrator role group id"}
+                      label={t(
+                        "admin.orgOrganizationid.administratorRoleGroupId"
+                      )}
                       hideLabel
                       className="w-full"
                       name={"adminGroupId"}
@@ -527,19 +539,20 @@ export default function OrgPage() {
                   </FormRow>
 
                   <FormRow
-                    rowLabel={`Manager role group id`}
+                    rowLabel={t("admin.orgOrganizationid.managerRoleGroupId")}
                     subHeading={
                       <div>
-                        Place the Id of the group that should be mapped to the{" "}
-                        <b>Manager</b> role. Accepts one or more group IDs,
-                        separated by commas. Leave blank if the role is not
-                        mapped.
+                        <Trans
+                          t={t}
+                          i18nKey="admin.orgOrganizationid.placeTheIdOfThe2"
+                          components={[<b key="slot0" />]}
+                        />
                       </div>
                     }
                     className="block border-b-0 pb-0 [&>div]:lg:basis-auto"
                   >
                     <Input
-                      label={"Manager role group id"}
+                      label={t("admin.orgOrganizationid.managerRoleGroupId")}
                       hideLabel
                       name={"managerGroupId"}
                       defaultValue={
@@ -550,19 +563,24 @@ export default function OrgPage() {
                   </FormRow>
 
                   <FormRow
-                    rowLabel={`Self service role group id`}
+                    rowLabel={t(
+                      "admin.orgOrganizationid.selfServiceRoleGroupId"
+                    )}
                     subHeading={
                       <div>
-                        Place the Id of the group that should be mapped to the{" "}
-                        <b>Self service</b> role. Accepts one or more group IDs,
-                        separated by commas. Leave blank if the role is not
-                        mapped.
+                        <Trans
+                          t={t}
+                          i18nKey="admin.orgOrganizationid.placeTheIdOfThe3"
+                          components={[<b key="slot0" />]}
+                        />
                       </div>
                     }
                     className="block border-b-0 pb-0 [&>div]:lg:basis-auto"
                   >
                     <Input
-                      label={"Self service role group id"}
+                      label={t(
+                        "admin.orgOrganizationid.selfServiceRoleGroupId"
+                      )}
                       hideLabel
                       name={"selfServiceGroupId"}
                       defaultValue={
@@ -574,19 +592,20 @@ export default function OrgPage() {
                   </FormRow>
 
                   <FormRow
-                    rowLabel={`Base user role group id`}
+                    rowLabel={t("admin.orgOrganizationid.baseUserRoleGroupId")}
                     subHeading={
                       <div>
-                        Place the Id of the group that should be mapped to the{" "}
-                        <b>Base</b> role. Accepts one or more group IDs,
-                        separated by commas. Leave blank if the role is not
-                        mapped.
+                        <Trans
+                          t={t}
+                          i18nKey="admin.orgOrganizationid.placeTheIdOfThe4"
+                          components={[<b key="slot0" />]}
+                        />
                       </div>
                     }
                     className="block border-b-0 pb-0 [&>div]:lg:basis-auto"
                   >
                     <Input
-                      label={"Base user role group id"}
+                      label={t("admin.orgOrganizationid.baseUserRoleGroupId")}
                       hideLabel
                       name={"baseUserGroupId"}
                       defaultValue={
@@ -603,7 +622,7 @@ export default function OrgPage() {
                     className="mt-2"
                     disabled={disabled}
                   >
-                    Save
+                    {t("admin.orgOrganizationid.save")}
                   </Button>
                 </div>
               </div>
@@ -611,11 +630,9 @@ export default function OrgPage() {
             {organization.ssoDetails ? (
               <>
                 <hr className="border-1 my-4 border-gray-700" />
-                <h4>Require SSO login</h4>
+                <h4>{t("admin.orgOrganizationid.requireSsoLogin")}</h4>
                 <p id="require-sso-login-description">
-                  When on, everyone on this workspace's SSO domain must sign in
-                  with SSO, except the workspace owner until converted. Turn off
-                  only while setting up and testing SSO.
+                  {t("admin.orgOrganizationid.whenOnEveryoneOnThis")}
                 </p>
                 <fetcher.Form
                   method="post"
@@ -624,15 +641,15 @@ export default function OrgPage() {
                   <div className="flex justify-between gap-3">
                     <div>
                       <p className="text-[14px] font-medium text-gray-700">
-                        Require SSO login
+                        {t("admin.orgOrganizationid.requireSsoLogin")}
                       </p>
                     </div>
                     <Switch
                       name={"requireSsoLogin"}
                       disabled={isFormProcessing(fetcher.state)}
                       defaultChecked={organization.ssoDetails.requireSsoLogin}
-                      title={"Toggle Require SSO login"}
-                      aria-label="Require SSO login"
+                      title={t("admin.orgOrganizationid.toggleRequireSsoLogin")}
+                      aria-label={t("admin.orgOrganizationid.requireSsoLogin")}
                       aria-describedby="require-sso-login-description"
                     />
                     <input
@@ -649,7 +666,7 @@ export default function OrgPage() {
         <div className="w-[400px] bg-gray-200 p-4">
           <div className="flex flex-col gap-8">
             <div>
-              <h3>Import content</h3>
+              <h3>{t("admin.orgOrganizationid.importContent")}</h3>
               <FileForm intent={"content"} />
             </div>
           </div>

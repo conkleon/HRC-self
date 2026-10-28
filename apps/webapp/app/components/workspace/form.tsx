@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import type { Organization, Currency } from "@prisma/client";
 import { useAtom, useAtomValue } from "jotai";
+import { useTranslation } from "react-i18next";
 import { useActionData, useNavigation } from "react-router";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
@@ -28,7 +29,7 @@ import { Card } from "../shared/card";
 import { Spinner } from "../shared/spinner";
 
 export const NewWorkspaceFormSchema = z.object({
-  name: z.string().min(2, "Name is required"),
+  name: z.string().min(2, "validation.form.nameIsRequired"),
   currency: z.custom<Currency>(),
 });
 
@@ -46,6 +47,7 @@ interface Props {
  * decide whether the currency row keeps its bottom border.
  */
 export const WorkspaceForm = ({ name, currency, children }: Props) => {
+  const { t } = useTranslation();
   const actionData = useActionData<{ error?: any }>();
   const [searchParams] = useSearchParams();
   const navigation = useNavigation();
@@ -76,15 +78,13 @@ export const WorkspaceForm = ({ name, currency, children }: Props) => {
         encType="multipart/form-data"
       >
         <FormRow
-          rowLabel={"Name"}
-          subHeading={
-            "Choose a name that represents your Organization. Make it easily recognizable for your team members."
-          }
+          rowLabel={t("settings.form.name")}
+          subHeading={t("settings.form.chooseANameThatRepresents")}
           className="border-b-0 pb-[10px] pt-0"
           required={zodFieldIsRequired(NewWorkspaceFormSchema.shape.name)}
         >
           <Input
-            label="Name"
+            label={t("settings.form.name")}
             hideLabel
             name={zo.fields.name()}
             disabled={disabled}
@@ -99,22 +99,20 @@ export const WorkspaceForm = ({ name, currency, children }: Props) => {
         </FormRow>
 
         <FormRow
-          rowLabel={"Main image"}
+          rowLabel={t("settings.form.mainImage")}
           className="border-b-0"
-          subHeading={
-            "Used to place your organization's logo or symbol. For best results, use a square image."
-          }
+          subHeading={t("settings.form.usedToPlaceYourOrganizations")}
         >
           <WorkspaceLogoField error={imageError} />
         </FormRow>
 
         <div>
           <FormRow
-            rowLabel={"Currency"}
+            rowLabel={t("settings.form.currency")}
             className={children ? "border-b-0" : ""}
-            subHeading="Choose the currency for your workspace. All ISO 4217 currencies are supported."
+            subHeading={t("settings.form.chooseTheCurrencyForYour")}
           >
-            <InnerLabel hideLg>Currency</InnerLabel>
+            <InnerLabel hideLg>{t("settings.form.currency")}</InnerLabel>
 
             <Select
               defaultValue={currency || "USD"}
@@ -122,7 +120,7 @@ export const WorkspaceForm = ({ name, currency, children }: Props) => {
               name={zo.fields.currency()}
             >
               <SelectTrigger className="px-3.5 py-3">
-                <SelectValue placeholder="Choose a currency" />
+                <SelectValue placeholder={t("settings.form.chooseACurrency")} />
               </SelectTrigger>
               <SelectContent
                 position="popper"
@@ -145,7 +143,7 @@ export const WorkspaceForm = ({ name, currency, children }: Props) => {
         </div>
         <div className="text-right">
           <Button type="submit" disabled={disabled}>
-            {disabled ? <Spinner /> : "Save"}
+            {disabled ? <Spinner /> : t("settings.form.save")}
           </Button>
         </div>
       </Form>

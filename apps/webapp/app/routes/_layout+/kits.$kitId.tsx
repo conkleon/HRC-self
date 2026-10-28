@@ -344,8 +344,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         await deleteKit({ id: kitId, organizationId, actorUserId: userId });
 
         sendNotification({
-          title: "Kit deleted",
-          message: "Your kit has been deleted successfully",
+          title: "toasts.kitsKitid.kitDeleted",
+          message: "toasts.kitsKitid.yourKitHasBeenDeleted",
           icon: { name: "trash", variant: "error" },
           senderId: authSession.userId,
         });
@@ -506,8 +506,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Asset removed",
-          message: "Your asset has been removed from the kit",
+          title: "toasts.kitsKitid.assetRemoved",
+          message: "toasts.kitsKitid.yourAssetHasBeenRemoved",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -520,7 +520,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
           formData,
           z.object({
             barcodeType: z.nativeEnum(BarcodeType),
-            barcodeValue: z.string().min(1, "Barcode value is required"),
+            barcodeValue: z
+              .string()
+              .min(1, "validation.kitsKitid.barcodeValueIsRequired"),
           })
         );
 
@@ -548,8 +550,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
           });
 
           sendNotification({
-            title: "Barcode added",
-            message: "Barcode has been added to your kit successfully",
+            title: "toasts.kitsKitid.barcodeAdded",
+            message: "toasts.kitsKitid.barcodeHasBeenAddedTo",
             icon: { name: "success", variant: "success" },
             senderId: authSession.userId,
           });
@@ -591,8 +593,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "QR Relinked",
-          message: "A new qr code has been linked to your kit.",
+          title: "toasts.kitsKitid.qrRelinked",
+          message: "toasts.kitsKitid.aNewQrCodeHas",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });

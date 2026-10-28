@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCanTransferOwnership } from "~/hooks/use-can-transfer-ownership";
 import { useCurrentOrganization } from "~/hooks/use-current-organization";
 import { Button } from "../shared/button";
@@ -21,6 +22,7 @@ import { Button } from "../shared/button";
  * @see {@link file://./transfer-ownership-card.tsx}
  */
 export default function TransferOwnershipButton() {
+  const { t } = useTranslation();
   const canTransferOwnership = useCanTransferOwnership();
   const currentOrganization = useCurrentOrganization();
 
@@ -32,7 +34,9 @@ export default function TransferOwnershipButton() {
   if (canTransferOwnership) {
     return (
       <Button to="/settings/general#transfer-ownership" variant="secondary">
-        <span className="whitespace-nowrap">Transfer ownership</span>
+        <span className="whitespace-nowrap">
+          {t("settings.transferOwnershipButton.transferOwnership")}
+        </span>
       </Button>
     );
   }
@@ -47,7 +51,9 @@ export default function TransferOwnershipButton() {
         } can transfer ownership of this workspace.`,
       }}
     >
-      <span className="whitespace-nowrap">Transfer ownership</span>
+      <span className="whitespace-nowrap">
+        {t("settings.transferOwnershipButton.transferOwnership")}
+      </span>
     </Button>
   );
 }

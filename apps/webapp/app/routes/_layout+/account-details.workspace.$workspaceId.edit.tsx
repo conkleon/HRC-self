@@ -1,6 +1,7 @@
 import { Currency, OrganizationType } from "@prisma/client";
 import { parseFormData } from "@remix-run/form-data-parser";
 import { useAtomValue } from "jotai";
+import { Trans } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -172,7 +173,11 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export const handle = {
-  breadcrumb: () => <span>Edit</span>,
+  breadcrumb: () => (
+    <span>
+      <Trans i18nKey="settings.accountDetailsWorkspaceWorkspaceidEdit.edit" />
+    </span>
+  ),
 };
 
 export async function action({ context, request, params }: ActionFunctionArgs) {
@@ -329,8 +334,10 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Workspace updated",
-          message: "Your workspace  has been updated successfully",
+          title:
+            "toasts.accountDetailsWorkspaceWorkspaceidEdit.workspaceUpdated",
+          message:
+            "toasts.accountDetailsWorkspaceWorkspaceidEdit.yourWorkspaceHasBeenUpdated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -362,8 +369,10 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Workspace updated",
-          message: "Your workspace  has been updated successfully",
+          title:
+            "toasts.accountDetailsWorkspaceWorkspaceidEdit.workspaceUpdated",
+          message:
+            "toasts.accountDetailsWorkspaceWorkspaceidEdit.yourWorkspaceHasBeenUpdated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -436,8 +445,10 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Workspace updated",
-          message: "Your workspace has been updated successfully",
+          title:
+            "toasts.accountDetailsWorkspaceWorkspaceidEdit.workspaceUpdated",
+          message:
+            "toasts.accountDetailsWorkspaceWorkspaceidEdit.yourWorkspaceHasBeenUpdated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });

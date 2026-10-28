@@ -7,6 +7,7 @@ import { selectedBulkItemsAtom } from "~/atoms/list";
 import { toCustodyAssignmentItem } from "~/components/team-member/custody-assignment-item";
 import { InlineTeamMemberCreation } from "~/components/team-member/inline-team-member-creation";
 import { useRoleAccess } from "~/hooks/use-role-access";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { isQuantityTracked } from "~/modules/asset/utils";
 import { createCustodianSchema } from "~/modules/custody/schema";
 import { type loader } from "~/routes/_layout+/assets._index";
@@ -40,6 +41,7 @@ export const BulkAssignCustodySchema = z.object({
 });
 
 export default function BulkAssignCustodyDialog() {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   const zo = useZorm("BulkAssignCustody", BulkAssignCustodySchema);
 
@@ -118,7 +120,7 @@ export default function BulkAssignCustodyDialog() {
             )}
             {zo.errors.custodian()?.message ? (
               <p className="text-sm text-error-500">
-                {zo.errors.custodian()?.message}
+                {translateError(zo.errors.custodian()?.message)}
               </p>
             ) : null}
             {fetcherError ? (

@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { useEffect, useState } from "react";
 import type { TimeFormatPreference } from "@prisma/client";
 import { format, parse } from "date-fns";
+import { useTranslation } from "react-i18next";
 import {
   Select,
   SelectContent,
@@ -9,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/forms/select";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 
 /**
  * Represents a time option for the select dropdown
@@ -198,6 +200,8 @@ export const TimeSelect: FC<TimeSelectProps> = ({
   "aria-label": ariaLabel,
   timeFormat = "H12",
 }) => {
+  const { t } = useTranslation();
+  const translateError = useTranslateMessage();
   // Determine if we're in controlled mode
   const isControlled = value !== undefined;
 
@@ -239,7 +243,7 @@ export const TimeSelect: FC<TimeSelectProps> = ({
         required={required}
       >
         <SelectTrigger
-          aria-label={ariaLabel || "Select time"}
+          aria-label={ariaLabel || t("shared.timeSelect.selectTime")}
           className={`mt-2 w-[110px] px-3.5 py-2 text-left text-sm text-gray-500 md:mt-0 ${
             className || ""
           } ${error ? "border-error-500 focus:border-error-500" : ""}`}
@@ -268,7 +272,11 @@ export const TimeSelect: FC<TimeSelectProps> = ({
           </div>
         </SelectContent>
       </Select>
-      {error && <div className="mt-1 text-sm text-error-500">{error}</div>}
+      {error && (
+        <div className="mt-1 text-sm text-error-500">
+          {translateError(error)}
+        </div>
+      )}
     </div>
   );
 };

@@ -21,6 +21,7 @@ import type {
   Location,
   Tag,
 } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -279,8 +280,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Asset removed",
-          message: "Asset has been removed from this location",
+          title: "toasts.locationsLocationidAssets.assetRemoved",
+          message: "toasts.locationsLocationidAssets.assetHasBeenRemovedFrom",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -327,10 +328,11 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Assets removed",
-          message: `${resolvedAssetIds.length} asset(s) removed from this location`,
+          title: "toasts.locationsLocationidAssets.assetsRemoved",
+          message: "toasts.locationsLocationidAssets.assetSRemovedFromThis",
           icon: { name: "success", variant: "success" },
           senderId: userId,
+          values: { resolvedAssetIdsCount: resolvedAssetIds.length },
         });
 
         return payload({ success: true });
@@ -346,6 +348,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
 }
 
 export default function LocationAssets() {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
   const canViewArchivedAssets = useCanViewArchivedAssets();
   const archivedView = useArchivedView(canViewArchivedAssets);
@@ -376,7 +379,10 @@ export default function LocationAssets() {
       <ContextualSidebar />
       <ContextualModal />
 
-      <TextualDivider text="Assets" className="mb-4 lg:hidden" />
+      <TextualDivider
+        text={t("locations.locationsLocationidAssets.assets")}
+        className="mb-4 lg:hidden"
+      />
       <div className="flex flex-col md:gap-2">
         <Filters
           className="responsive-filters mb-2 lg:mb-0"
@@ -391,7 +397,7 @@ export default function LocationAssets() {
                   <DynamicDropdown
                     trigger={
                       <div className="flex items-center gap-2">
-                        Custodian
+                        {t("locations.locationsLocationidAssets.custodian")}
                         <ChevronRight className="rotate-90" />
                       </div>
                     }
@@ -403,8 +409,12 @@ export default function LocationAssets() {
                       // A read FILTER — the workspace custody override governs.
                       custodyPurpose: "custody-filter",
                     }}
-                    label="Filter by custodian"
-                    placeholder="Search team members"
+                    label={t(
+                      "locations.locationsLocationidAssets.filterByCustodian"
+                    )}
+                    placeholder={t(
+                      "locations.locationsLocationidAssets.searchTeamMembers"
+                    )}
                     initialDataKey="teamMembers"
                     countKey="totalTeamMembers"
                     withoutValueItem={{
@@ -426,7 +436,7 @@ export default function LocationAssets() {
                 to={`/locations/${location.id}/scan-assets-kits`}
                 width="full"
               >
-                Scan
+                {t("locations.locationsLocationidAssets.scan")}
               </Button>
               <Button
                 to="manage-assets"
@@ -434,7 +444,7 @@ export default function LocationAssets() {
                 width="full"
                 className="whitespace-nowrap"
               >
-                Add assets
+                {t("locations.locationsLocationidAssets.addAssets")}
               </Button>
             </When>
           </div>
@@ -451,21 +461,23 @@ export default function LocationAssets() {
           }
           headerChildren={
             <>
-              <Th>Category</Th>
-              <Th>Tags</Th>
+              <Th>{t("locations.locationsLocationidAssets.category")}</Th>
+              <Th>{t("locations.locationsLocationidAssets.tags")}</Th>
               <Th className="flex items-center gap-1 whitespace-nowrap md:border-b-0">
-                Custodian{" "}
+                {t("locations.locationsLocationidAssets.custodian")}{" "}
                 <InfoTooltip
                   iconClassName="size-4"
                   content={
                     <>
-                      <h6>Asset custody</h6>
+                      <h6>
+                        {t("locations.locationsLocationidAssets.assetCustody")}
+                      </h6>
                       <p>
-                        This column shows if a user has custody of the asset
-                        either via direct assignment or via a booking. If you
-                        see <GrayBadge>private</GrayBadge> that means you don't
-                        have the permissions to see who has custody of the
-                        asset.
+                        <Trans
+                          t={t}
+                          i18nKey="locations.locationsLocationidAssets.thisColumnShowsIfA"
+                          components={[<GrayBadge key="slot0" />]}
+                        />
                       </p>
                     </>
                   }
@@ -483,7 +495,12 @@ export default function LocationAssets() {
           }
           customEmptyStateContent={
             archivedView === "archived"
-              ? { title: "No archived assets at this location", text: "" }
+              ? {
+                  title: t(
+                    "locations.locationsLocationidAssets.noArchivedAssetsAtThis"
+                  ),
+                  text: "",
+                }
               : userRoleCanManageAssets
               ? {
                   title:
@@ -575,6 +592,7 @@ const ListAssetContent = ({
   };
   extraProps: { canReadCustody: boolean; userRoleCanManageAssets: boolean };
 }) => {
+  const { t } = useTranslation();
   const { category, tags, custody } = item;
   // The list column shows one badge, so it shows the primary holder — the
   // same choice `getPrimaryCustody` makes everywhere else custody is
@@ -606,7 +624,9 @@ const ListAssetContent = ({
                   mainImageExpiration: item.mainImageExpiration,
                   assetModel: item.assetModel ?? null,
                 }}
-                alt={`Image of ${item.title}`}
+                alt={t("locations.locationsLocationidAssets.imageOf", {
+                  title: item.title,
+                })}
                 className="size-full rounded-[4px] border object-cover"
                 withPreview
               />
@@ -671,7 +691,10 @@ const ListAssetContent = ({
                       const kitEntries = Array.from(kitRowsByKitId.values());
                       return (
                         <span className="ml-2 inline-flex items-center gap-2 text-xs font-normal text-gray-500">
-                          · {atLocation} {unit} at this location
+                          {t(
+                            "locations.locationsLocationidAssets.atThisLocation",
+                            { atLocation, unit }
+                          )}
                           {item.inCustodyHere
                             ? ` · ${item.inCustodyHere} in custody`
                             : null}
@@ -703,7 +726,9 @@ const ListAssetContent = ({
                                     }
                                   >
                                     {kitEntries.length === 1
-                                      ? "via kit"
+                                      ? t(
+                                          "locations.locationsLocationidAssets.viaKit"
+                                        )
                                       : `via ${kitEntries.length} kits`}
                                   </Button>
                                 </TooltipTrigger>
@@ -711,7 +736,9 @@ const ListAssetContent = ({
                                   <p className="text-xs font-semibold text-gray-700">
                                     {kitEntries.length === 1
                                       ? kitEntries[0].kit.name
-                                      : "Placed via multiple kits"}
+                                      : t(
+                                          "locations.locationsLocationidAssets.placedViaMultipleKits"
+                                        )}
                                   </p>
                                   <ul className="mt-1 flex flex-col gap-0.5 text-xs text-gray-500">
                                     {kitEntries.map((e) => (
@@ -726,13 +753,10 @@ const ListAssetContent = ({
                                     ))}
                                   </ul>
                                   <p className="mt-1 text-xs text-gray-500">
-                                    These units are at this location because the
-                                    asset is in {""}
-                                    {kitEntries.length === 1
-                                      ? "this kit"
-                                      : "these kits"}
-                                    . Change the kit&apos;s location to move
-                                    them.
+                                    {t(
+                                      "locations.locationsLocationidAssets.unitsHereViaKits",
+                                      { count: kitEntries.length }
+                                    )}
                                   </p>
                                 </TooltipContent>
                               </Tooltip>

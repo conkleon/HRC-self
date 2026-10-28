@@ -2,6 +2,8 @@ import type { Prisma, User } from "@prisma/client";
 import type PgBoss from "pg-boss";
 import { db } from "~/database/db.server";
 import { sendEmail } from "~/emails/mail.server";
+import { getLocalesForEmails } from "~/i18n/i18n.server";
+import { tForLocale } from "~/i18n/instance";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { ShelfError } from "~/utils/error";
 import { Logger } from "~/utils/logger";
@@ -141,10 +143,16 @@ const ASSET_SCHEDULER_EVENT_HANDLERS: Record<
       });
     }
 
+    const localeFor = await getLocalesForEmails(
+      usersToSendEmail.map((u) => u.email)
+    );
+
     /** Sending alert mails to all associated users. */
     await Promise.all([
       ...usersToSendEmail.map(async (user) => {
+        const locale = localeFor(user.email);
         const html = await assetAlertEmailHtmlString({
+          locale,
           asset: reminder.asset,
           user,
           reminder,
@@ -154,9 +162,12 @@ const ASSET_SCHEDULER_EVENT_HANDLERS: Record<
         });
 
         sendEmail({
-          subject: `⏰ Asset Reminder Notice - ${getAppName()}`,
+          subject: tForLocale(locale)("emails.reminder.subject", {
+            appName: getAppName(),
+          }),
           to: user.email,
           text: assetAlertEmailText({
+            locale,
             asset: reminder.asset,
             user,
             reminder,

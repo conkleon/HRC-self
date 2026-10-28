@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Currency, Prisma } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { data, type LoaderFunctionArgs, type MetaFunction } from "react-router";
 import { useLoaderData } from "react-router";
 import { Form } from "~/components/custom-form";
@@ -100,6 +101,7 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
 
 // react-doctor:no-giant-component — deferred for follow-up refactor
 export default function SelectPlan() {
+  const { t } = useTranslation();
   const { prices, auditPrices, barcodePrices, planIntent } =
     useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
@@ -221,7 +223,7 @@ export default function SelectPlan() {
       <ShelfSymbolLogo className="my-4 size-8 md:mt-0" />
       <div className="mb-8 text-center">
         <h3 className="text-2xl font-semibold text-gray-900">
-          Select your payment plan
+          {t("onboarding.selectPlan.selectYourPaymentPlan")}
         </h3>
         <p className="mt-3 text-base text-gray-600">{trialCopy.subheading}</p>
       </div>
@@ -233,9 +235,11 @@ export default function SelectPlan() {
       >
         <fieldset
           className="flex items-center justify-between gap-2"
-          aria-label="Billing interval"
+          aria-label={t("onboarding.selectPlan.billingInterval")}
         >
-          <legend className="sr-only">Choose billing interval</legend>
+          <legend className="sr-only">
+            {t("onboarding.selectPlan.chooseBillingInterval")}
+          </legend>
           {(Object.keys(planPrices) as BillingInterval[]).map((interval) => {
             const price = planPrices[interval];
             if (!price) return null;
@@ -272,7 +276,7 @@ export default function SelectPlan() {
                         " absolute right-2 top-2 bg-orange-100 text-orange-700"
                       )}
                     >
-                      Save 54%
+                      {t("onboarding.selectPlan.save54")}
                     </Tag>
                   ) : null}
                   <span className="text-sm font-semibold text-primary-700">
@@ -295,10 +299,10 @@ export default function SelectPlan() {
         <section className="space-y-4">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Optional add-ons
+              {t("onboarding.selectPlan.optionalAddOns")}
             </h3>
             <p className="mt-1 text-sm text-gray-600">
-              Advanced capabilities for migrations & IT environments.
+              {t("onboarding.selectPlan.advancedCapabilitiesForMigrationsIt")}
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -371,11 +375,19 @@ export default function SelectPlan() {
                             activeAuditPrice.unit_amount || 0,
                             activeAuditPrice.currency
                           )}
-                          /{isYearly ? "yr" : "mo"}
+                          /
+                          {isYearly
+                            ? t("onboarding.selectPlan.yr")
+                            : t("onboarding.selectPlan.mo")}
                         </span>
                         <p className="text-xs text-gray-500">
-                          Billed {isYearly ? "annually" : "monthly"} per
-                          workspace
+                          {isYearly
+                            ? t(
+                                "onboarding.selectPlan.billedAnnuallyPerWorkspace"
+                              )
+                            : t(
+                                "onboarding.selectPlan.billedMonthlyPerWorkspace"
+                              )}
                         </p>
                       </div>
                     ) : null}
@@ -453,11 +465,19 @@ export default function SelectPlan() {
                             activeBarcodePrice.unit_amount || 0,
                             activeBarcodePrice.currency
                           )}
-                          /{isYearly ? "yr" : "mo"}
+                          /
+                          {isYearly
+                            ? t("onboarding.selectPlan.yr")
+                            : t("onboarding.selectPlan.mo")}
                         </span>
                         <p className="text-xs text-gray-500">
-                          Billed {isYearly ? "annually" : "monthly"} per
-                          workspace
+                          {isYearly
+                            ? t(
+                                "onboarding.selectPlan.billedAnnuallyPerWorkspace"
+                              )
+                            : t(
+                                "onboarding.selectPlan.billedMonthlyPerWorkspace"
+                              )}
                         </p>
                       </div>
                     ) : null}
@@ -472,24 +492,25 @@ export default function SelectPlan() {
         <section className="space-y-4">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Enterprise integrations
+              {t("onboarding.selectPlan.enterpriseIntegrations")}
             </h3>
           </div>
           <Card className="flex flex-col gap-3">
             <div>
               <h4 className="text-base font-semibold text-gray-900">
-                SSO Integration (Team only)
+                {t("onboarding.selectPlan.ssoIntegrationTeamOnly")}
               </h4>
               <div className="mt-1">
-                <GrayBadge className="whitespace-nowrap">Paid add-on</GrayBadge>
+                <GrayBadge className="whitespace-nowrap">
+                  {t("onboarding.selectPlan.paidAddOn")}
+                </GrayBadge>
               </div>
             </div>
             <p className="text-sm text-gray-600">
-              Single sign-on for your organization; centralized identity &
-              access.
+              {t("onboarding.selectPlan.singleSignOnForYour")}
             </p>
             <p className="text-xs text-gray-500">
-              Available for Team workspaces. Pricing provided during evaluation.
+              {t("onboarding.selectPlan.availableForTeamWorkspacesPricing")}
             </p>
           </Card>
         </section>
@@ -498,7 +519,7 @@ export default function SelectPlan() {
         {activePrice && (
           <section className="rounded-xl border border-gray-200 bg-gray-50 p-5">
             <h3 className="mb-3 text-sm font-semibold text-gray-700">
-              Cost summary{" "}
+              {t("onboarding.selectPlan.costSummary")}{" "}
               <span className="font-normal text-gray-600">
                 {trialCopy.costSummaryNote}
               </span>
@@ -506,7 +527,11 @@ export default function SelectPlan() {
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">
-                  Team ({isYearly ? "yearly" : "monthly"})
+                  {t("onboarding.selectPlan.team")}
+                  {isYearly
+                    ? t("onboarding.selectPlan.yearly")
+                    : t("onboarding.selectPlan.monthly")}
+                  )
                 </span>
                 <span className="font-medium text-gray-900">
                   {fmtPrice(teamPriceAmount, teamPriceCurrency)}/{billingLabel}
@@ -515,7 +540,11 @@ export default function SelectPlan() {
               {auditPriceToBill ? (
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">
-                    Audits ({isYearly ? "yearly" : "monthly"})
+                    {t("onboarding.selectPlan.audits")}
+                    {isYearly
+                      ? t("onboarding.selectPlan.yearly")
+                      : t("onboarding.selectPlan.monthly")}
+                    )
                   </span>
                   <span className="font-medium text-gray-900">
                     {fmtPrice(auditPriceAmount, auditPriceToBill.currency)}/
@@ -526,7 +555,11 @@ export default function SelectPlan() {
               {barcodePriceToBill ? (
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">
-                    Barcodes ({isYearly ? "yearly" : "monthly"})
+                    {t("onboarding.selectPlan.barcodes")}
+                    {isYearly
+                      ? t("onboarding.selectPlan.yearly")
+                      : t("onboarding.selectPlan.monthly")}
+                    )
                   </span>
                   <span className="font-medium text-gray-900">
                     {fmtPrice(barcodePriceAmount, barcodePriceToBill.currency)}/
@@ -536,7 +569,9 @@ export default function SelectPlan() {
               ) : null}
               <div className="border-t border-gray-200 pt-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-gray-900">Total</span>
+                  <span className="font-semibold text-gray-900">
+                    {t("onboarding.selectPlan.total")}
+                  </span>
                   <span className="font-semibold text-gray-900">
                     {fmtPrice(totalAmount, teamPriceCurrency)}/{billingLabel}
                   </span>
@@ -585,7 +620,7 @@ export default function SelectPlan() {
       </Form>
 
       <Button variant="link" to="/welcome" className="mt-4">
-        Back
+        {t("onboarding.selectPlan.back")}
       </Button>
     </div>
   );

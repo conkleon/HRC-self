@@ -5,19 +5,24 @@ import {
   Container,
   Head,
   Html,
-  render,
   Row,
   Text,
 } from "@react-email/components";
+import type { TFunction } from "i18next";
 import colors from "tailwindcss/colors";
 import { CustomEmailFooter } from "~/emails/components/custom-footer";
 import { LogoForEmail } from "~/emails/logo";
+import { renderEmail } from "~/emails/render-email";
 import { styles } from "~/emails/styles";
+import type { AppLocale } from "~/i18n/config";
+import { tForLocale } from "~/i18n/instance";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { SERVER_URL } from "~/utils/env";
 import { resolveUserDisplayName } from "~/utils/user";
 
 type AssetAlertEmailProps = {
+  /** The recipient's language; English when omitted. */
+  locale?: AppLocale;
   user: Pick<User, "email" | "firstName" | "lastName" | "displayName">;
   asset: Pick<Asset, "id" | "title" | "mainImage" | "mainImageExpiration">;
   reminder: AssetReminder;
@@ -26,7 +31,28 @@ type AssetAlertEmailProps = {
   customEmailFooter?: string | null;
 };
 
+/** Why the recipient gets this reminder, as the closing note. */
+function reasonNote(
+  t: TFunction,
+  { user, workspaceName, isOwner }: AssetAlertEmailProps
+) {
+  return isOwner
+    ? t("emails.reminder.ownerNote", { workspaceName })
+    : t("emails.reminder.memberNote", {
+        email: user.email,
+        appName: getAppName(),
+        workspaceName,
+      });
+}
+
+/**
+ * The plain-text asset reminder, in the recipient's language.
+ *
+ * @param props - The reminder, asset and recipient
+ * @returns The text body
+ */
 export function assetAlertEmailText({
+  locale,
   user,
   asset,
   reminder,
@@ -34,24 +60,18 @@ export function assetAlertEmailText({
   isOwner,
   customEmailFooter,
 }: AssetAlertEmailProps) {
+  const t = tForLocale(locale);
   const userName = resolveUserDisplayName(user);
+  const note = reasonNote(t, { user, asset, reminder, workspaceName, isOwner });
 
-  const note = isOwner
-    ? `You are receiving this email because the original person was removed from workspace ${workspaceName}.`
-    : `This email was sent to ${
-        user.email
-      } because it is part of the ${getAppName()} workspace ${workspaceName}.
-If you think you weren't supposed to have received this email please contact the owner of the workspace.`;
+  return `${t("emails.reminder.title")}
 
-  return `Asset reminder notice
-
-Hi ${userName}, your asset reminder date has been reached. Please
-perform the required action for alert.
+${t("emails.reminder.intro", { userName })}
 
 ${asset.title}
 ${asset.id}
 
-Reminder - ${reminder.name}
+${t("emails.reminder.reminderLabel")} - ${reminder.name}
 
 ${reminder.message}
 
@@ -59,8 +79,8 @@ ${SERVER_URL}/assets/${asset.id}
 
 ${note}
 ${customEmailFooter ? `\n---\n${customEmailFooter}` : ""}
-Thanks,
-The ${getAppName()} Team
+${t("emails.common.thanks")}
+${t("emails.common.team", { appName: getAppName() })}
 `;
 }
 
@@ -76,6 +96,7 @@ function isAssetImageExpired(expiry: Asset["mainImageExpiration"]) {
 }
 
 function AssetAlertEmailTemplate({
+  locale,
   asset,
   reminder,
   user,
@@ -83,14 +104,16 @@ function AssetAlertEmailTemplate({
   isOwner,
   customEmailFooter,
 }: AssetAlertEmailProps) {
+  const t = tForLocale(locale);
   const userName = resolveUserDisplayName(user);
+  const note = reasonNote(t, { user, asset, reminder, workspaceName, isOwner });
 
   const isEmailExpired = isAssetImageExpired(asset.mainImageExpiration);
 
   return (
     <Html>
       <Head>
-        <title>Asset Reminder Notice</title>
+        <title>{t("emails.reminder.title")}</title>
       </Head>
 
       <Container
@@ -111,11 +134,10 @@ function AssetAlertEmailTemplate({
         </div>
 
         <div style={{ paddingTop: "8px" }}>
-          <Text style={styles.h1}>Asset Reminder Notice</Text>
+          <Text style={styles.h1}>{t("emails.reminder.title")}</Text>
 
           <Text style={{ marginBottom: "20px", ...styles.p }}>
-            Hi {userName}, your asset reminder date has been reached. Please
-            perform the required actions for this alert.
+            {t("emails.reminder.intro", { userName })}
           </Text>
 
           <Row
@@ -177,29 +199,18 @@ function AssetAlertEmailTemplate({
               marginBottom: "30px",
             }}
           >
-            Open asset page
+            {t("emails.reminder.openAsset")}
           </Button>
 
-          {isOwner ? (
-            <Text style={{ ...styles.p, marginBottom: "48px" }}>
-              You are receiving this email because the original person was
-              removed from workspace{" "}
-              <span style={{ fontWeight: "bold" }}>{workspaceName}</span>.
-            </Text>
-          ) : (
-            <>
-              <Text style={{ ...styles.p, marginBottom: "10px" }}>
-                This email was sent to{" "}
-                <span style={{ fontWeight: "bold" }}>{user.email}</span> because
-                it is part of the {getAppName()} workspace{" "}
-                <span style={{ fontWeight: "bold" }}>{workspaceName}</span>.
-              </Text>
-              <Text style={{ ...styles.p, marginBottom: "48px" }}>
-                If you think you weren't supposed to have received this email
-                please contact the owner of the workspace.
-              </Text>
-            </>
-          )}
+          <Text
+            style={{
+              ...styles.p,
+              marginBottom: "48px",
+              whiteSpace: "pre-line",
+            }}
+          >
+            {note}
+          </Text>
 
           <CustomEmailFooter footerText={customEmailFooter} />
 
@@ -218,6 +229,12 @@ function AssetAlertEmailTemplate({
   );
 }
 
+/**
+ * Renders the asset reminder to an HTML string in the recipient's `locale`.
+ *
+ * @param props - The reminder, asset and recipient
+ * @returns The rendered HTML
+ */
 export function assetAlertEmailHtmlString(props: AssetAlertEmailProps) {
-  return render(<AssetAlertEmailTemplate {...props} />);
+  return renderEmail(<AssetAlertEmailTemplate {...props} />, props.locale);
 }

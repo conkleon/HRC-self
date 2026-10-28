@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Barcode } from "@prisma/client";
 import { SearchIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { tw } from "~/utils/tw";
 import { BarcodeDisplay } from "./barcode-display";
 
@@ -50,13 +51,14 @@ export function Ean13LookupLink({
   /** Replaces default icon */
   content?: ReactNode | string;
 }) {
+  const { t } = useTranslation();
   return (
     <a
       href={`https://www.google.com/search?q=${encodeURIComponent(value)}`}
       target="_blank"
       rel="noopener noreferrer"
       className={tw("inline-flex items-center gap-1 text-sm", className)}
-      title={`Search for product ${value} on Google`}
+      title={t("shared.barcodeCard.searchForProductOnGoogle", { value })}
     >
       {content || <SearchIcon className="size-4" />}
     </a>

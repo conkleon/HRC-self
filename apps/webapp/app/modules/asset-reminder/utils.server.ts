@@ -104,8 +104,8 @@ export async function resolveRemindersActions({
       });
 
       sendNotification({
-        title: "Reminder updated",
-        message: "Your asset reminder has been updated successfully",
+        title: "toasts.utilsServer.reminderUpdated",
+        message: "toasts.utilsServer.yourAssetReminderHasBeen",
         icon: { name: "success", variant: "success" },
         senderId: userId,
       });
@@ -119,8 +119,8 @@ export async function resolveRemindersActions({
       await deleteAssetReminder({ id, organizationId });
 
       sendNotification({
-        title: "Reminder deleted",
-        message: "Your asset reminder has been deleted successfully",
+        title: "toasts.utilsServer.reminderDeleted",
+        message: "toasts.utilsServer.yourAssetReminderHasBeen2",
         icon: { name: "trash", variant: "error" },
         senderId: userId,
       });

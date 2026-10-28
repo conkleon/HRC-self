@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   LinksFunction,
   LoaderFunctionArgs,
@@ -146,7 +146,11 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/scanner">QR code scanner</Link>,
+  breadcrumb: () => (
+    <Link to="/scanner">
+      <Trans i18nKey="scanner.scanner.qrCodeScanner" />
+    </Link>
+  ),
 };
 
 export const meta: MetaFunction<typeof loader> = () => [

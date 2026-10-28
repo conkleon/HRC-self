@@ -77,8 +77,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         );
 
         sendNotification({
-          title: "Note created",
-          message: "Your note has been created successfully",
+          title: "toasts.assetsAssetidNote.noteCreated",
+          message: "toasts.assetsAssetidNote.yourNoteHasBeenCreated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -113,8 +113,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         // a refused cross-org attempt, so announcing success first would tell
         // the user it worked while the response says otherwise.
         sendNotification({
-          title: "Note deleted",
-          message: "Your note has been deleted successfully",
+          title: "toasts.assetsAssetidNote.noteDeleted",
+          message: "toasts.assetsAssetidNote.yourNoteHasBeenDeleted",
           icon: { name: "trash", variant: "error" },
           senderId: authSession.userId,
         });

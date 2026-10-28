@@ -49,7 +49,9 @@ export async function action({ request }: ActionFunctionArgs) {
 
     const { assetId } = await parseMobileBody(
       z.object({
-        assetId: z.string().min(1, "Asset ID is required"),
+        assetId: z
+          .string()
+          .min(1, "validation.assetReinstate.assetIdIsRequired"),
       }),
       request,
       "Assets"

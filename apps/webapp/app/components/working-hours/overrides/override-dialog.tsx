@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { useZorm } from "react-zorm";
 import FormRow from "~/components/forms/form-row";
@@ -13,11 +14,13 @@ import { Spinner } from "~/components/shared/spinner";
 import When from "~/components/when/when";
 import { useDateFormatter } from "~/hooks/use-date-formatter";
 import { useDisabled } from "~/hooks/use-disabled";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { CreateOverrideFormSchema } from "~/modules/working-hours/zod-utils";
 import type { BookingSettingsActionData } from "~/routes/_layout+/settings.bookings";
 import { parseDateOnlyString } from "~/utils/client-hints";
 
 export function NewOverrideDialog() {
+  const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const disabled = useDisabled();
 
@@ -42,7 +45,7 @@ export function NewOverrideDialog() {
         disabled={disabled}
         icon="plus"
       >
-        Add override
+        {t("settings.overrideDialog.addOverride")}
       </Button>
       <DialogPortal>
         <Dialog
@@ -51,9 +54,9 @@ export function NewOverrideDialog() {
           headerClassName="border-b"
           title={
             <div className="-mb-3 w-full pb-6">
-              <h3>Create new override</h3>
+              <h3>{t("settings.overrideDialog.createNewOverride")}</h3>
               <p className="text-gray-600">
-                Create a new date override for your working hours.
+                {t("settings.overrideDialog.createANewDateOverride")}
               </p>
             </div>
           }
@@ -79,6 +82,8 @@ export const WorkingHoursOverrideForm = ({
   onSuccess,
   onCancel,
 }: WorkingHoursOverrideFormProps) => {
+  const { t } = useTranslation();
+  const translateError = useTranslateMessage();
   const fetcher = useFetcher<BookingSettingsActionData>({
     key: "workingHoursOverride",
   });
@@ -114,8 +119,8 @@ export const WorkingHoursOverrideForm = ({
 
         {/* Override Open/Closed Toggle */}
         <FormRow
-          rowLabel="Override Status"
-          subHeading="Choose whether this date should be open or closed"
+          rowLabel={t("settings.overrideDialog.overrideStatus")}
+          subHeading={t("settings.overrideDialog.chooseWhetherThisDateShould")}
           className="border-b pb-4"
         >
           <div className="flex items-center gap-3">
@@ -125,28 +130,28 @@ export const WorkingHoursOverrideForm = ({
               disabled={disabled}
               defaultChecked={isOpen}
               onCheckedChange={handleIsOpenChange}
-              title="Toggle override status"
+              title={t("settings.overrideDialog.toggleOverrideStatus")}
             />
             <label htmlFor="override-is-open" className="text-sm font-medium">
-              Open
+              {t("settings.overrideDialog.open")}
             </label>
           </div>
           {zo.errors.isOpen()?.message && (
             <div className="mt-1 text-sm text-error-500">
-              {zo.errors.isOpen()?.message}
+              {translateError(zo.errors.isOpen()?.message)}
             </div>
           )}
         </FormRow>
 
         {/* Date Field */}
         <FormRow
-          rowLabel="Date"
-          subHeading="Select the date for this override"
+          rowLabel={t("settings.overrideDialog.date")}
+          subHeading={t("settings.overrideDialog.selectTheDateForThis")}
           className="border-b pb-4"
           required
         >
           <DateTimePicker
-            label="Override Date"
+            label={t("settings.overrideDialog.overrideDate")}
             hideLabel
             mode="date"
             name={zo.fields.date()}
@@ -161,8 +166,8 @@ export const WorkingHoursOverrideForm = ({
         {/* Time Fields - Only show when isOpen is true */}
         {isOpen && (
           <FormRow
-            rowLabel="Operating Hours"
-            subHeading="Set the open and close times for this date"
+            rowLabel={t("settings.overrideDialog.operatingHours")}
+            subHeading={t("settings.overrideDialog.setTheOpenAndClose")}
             className="border-b pb-4"
             required
           >
@@ -171,8 +176,8 @@ export const WorkingHoursOverrideForm = ({
                 <TimeSelect
                   name="openTime"
                   disabled={disabled}
-                  placeholder="Select opening time"
-                  aria-label="Override opening time"
+                  placeholder={t("settings.overrideDialog.selectOpeningTime")}
+                  aria-label={t("settings.overrideDialog.overrideOpeningTime")}
                   required={isOpen}
                   defaultValue="09:00"
                   timeFormat={prefs.timeFormat}
@@ -181,8 +186,8 @@ export const WorkingHoursOverrideForm = ({
                 <TimeSelect
                   name="closeTime"
                   disabled={disabled}
-                  placeholder="Select closing time"
-                  aria-label="Override closing time"
+                  placeholder={t("settings.overrideDialog.selectClosingTime")}
+                  aria-label={t("settings.overrideDialog.overrideClosingTime")}
                   required={isOpen}
                   defaultValue="17:00"
                   timeFormat={prefs.timeFormat}
@@ -201,19 +206,19 @@ export const WorkingHoursOverrideForm = ({
 
         {/* Reason Field */}
         <FormRow
-          rowLabel="Reason"
-          subHeading="Provide a reason for this override (e.g., Holiday, Maintenance, etc.)"
+          rowLabel={t("settings.overrideDialog.reason")}
+          subHeading={t("settings.overrideDialog.provideAReasonForThis")}
           className="border-b pb-4"
           required
         >
           <Input
-            label="Reason for Override"
+            label={t("settings.overrideDialog.reasonForOverride")}
             hideLabel
             type="text"
             name={zo.fields.reason()}
             disabled={disabled}
             required
-            placeholder="e.g., Public Holiday, Staff Training, etc."
+            placeholder={t("settings.overrideDialog.eGPublicHolidayStaff")}
             maxLength={500}
             error={zo.errors.reason()?.message}
             className="w-full"
@@ -235,7 +240,7 @@ export const WorkingHoursOverrideForm = ({
                 onClick={onCancel}
                 disabled={disabled}
               >
-                Cancel
+                {t("settings.overrideDialog.cancel")}
               </Button>
             )}
             <Button
@@ -243,7 +248,11 @@ export const WorkingHoursOverrideForm = ({
               disabled={disabled}
               className={"whitespace-nowrap"}
             >
-              {disabled ? <Spinner /> : "Create Override"}
+              {disabled ? (
+                <Spinner />
+              ) : (
+                t("settings.overrideDialog.createOverride")
+              )}
             </Button>
           </div>
         </div>

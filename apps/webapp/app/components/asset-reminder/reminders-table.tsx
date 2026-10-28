@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import type { Prisma } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import colors from "tailwindcss/colors";
 import type { ASSET_REMINDER_INCLUDE_FIELDS } from "~/modules/asset-reminder/fields";
@@ -44,6 +45,7 @@ const REMINDER_STATUS_COLORS: Record<ReminderStatus, string> = {
 export default function RemindersTable({
   isAssetReminderPage,
 }: RemindersTableProps) {
+  const { t } = useTranslation();
   const [isReminderDialogOpen, setIsReminderDialogOpen] = useState(false);
   const { assetId } = useParams<{ assetId: string }>();
 
@@ -83,33 +85,36 @@ export default function RemindersTable({
           title: emptyStateTitle,
           text: (
             <p>
-              What are you waiting for? Create your first{" "}
               {isAssetReminderPage ? (
-                <Button
-                  type="button"
-                  variant="link"
-                  onClick={() => {
-                    setIsReminderDialogOpen(true);
-                  }}
-                >
-                  reminder
-                </Button>
+                <Trans
+                  t={t}
+                  i18nKey="catalog.remindersTable.createFirstLink"
+                  components={[
+                    <Button
+                      key="slot0"
+                      type="button"
+                      variant="link"
+                      onClick={() => {
+                        setIsReminderDialogOpen(true);
+                      }}
+                    />,
+                  ]}
+                />
               ) : (
-                "reminder"
-              )}{" "}
-              now!
+                t("catalog.remindersTable.createFirst")
+              )}
             </p>
           ),
         }}
         headerChildren={
           <>
-            <Th>Message</Th>
+            <Th>{t("catalog.remindersTable.message")}</Th>
             <When truthy={!isAssetReminderPage}>
-              <Td>Asset</Td>
+              <Td>{t("catalog.remindersTable.asset")}</Td>
             </When>
-            <Th>Alert Date</Th>
-            <Th>Status</Th>
-            <Th>Users</Th>
+            <Th>{t("catalog.remindersTable.alertDate")}</Th>
+            <Th>{t("catalog.remindersTable.status")}</Th>
+            <Th>{t("catalog.remindersTable.users")}</Th>
           </>
         }
         extraItemComponentProps={{ isAssetReminderPage }}

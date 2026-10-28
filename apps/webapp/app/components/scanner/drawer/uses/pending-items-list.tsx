@@ -19,7 +19,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronDownIcon } from "lucide-react";
 
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import type { BookingExpectedAsset } from "~/atoms/qr-scanner";
 import { AvailabilityBadge } from "~/components/booking/availability-label";
 import ImageWithPreview from "~/components/image-with-preview/image-with-preview";
@@ -58,18 +58,18 @@ const assetTypePillClass = tw(
  */
 type ModeCopy = {
   /** Label on the secondary action button next to a pending qty row. */
-  quickActionButton: string;
+  quickActionButton: ReactNode;
   /** Tooltip for the "needs N" chip on pending qty rows. */
-  needsTooltipTitle: string;
+  needsTooltipTitle: ReactNode;
   /**
-   * Body of the "needs N" tooltip — function so we can interpolate the
-   * remaining-unit count + pluralise correctly.
+   * Body of the "needs N" tooltip: a function of the remaining-unit count,
+   * which picks the singular or plural sentence.
    */
-  needsTooltipBody: (remaining: number) => string;
+  needsTooltipBody: (remaining: number) => ReactNode;
   /** Tooltip body shown on the gray "Pending" pill of a qty row. */
-  pendingQtyTooltipBody: string;
+  pendingQtyTooltipBody: ReactNode;
   /** Tooltip body shown on the kit-header's "Pending" pill. */
-  pendingKitTooltipBody: string;
+  pendingKitTooltipBody: ReactNode;
   /**
    * Prefix used to namespace `Tr` `key`s so two modes can't collide in
    * the same test tree.
@@ -79,29 +79,45 @@ type ModeCopy = {
 
 const COPY_BY_MODE: Record<PendingItemsListMode, ModeCopy> = {
   checkin: {
-    quickActionButton: "Check in without scanning",
-    needsTooltipTitle: "Remaining units",
-    needsTooltipBody: (remaining) =>
-      `${remaining} unit${
-        remaining === 1 ? "" : "s"
-      } still to be reconciled on this booking.`,
-    pendingQtyTooltipBody:
-      "This quantity-tracked asset still has units to reconcile on this booking.",
-    pendingKitTooltipBody:
-      "This kit's assets are still outstanding. Scan the kit QR (or check in individual quantity-tracked members below).",
+    quickActionButton: (
+      <Trans i18nKey="scanner.pendingItemsList.checkinQuickAction" />
+    ),
+    needsTooltipTitle: (
+      <Trans i18nKey="scanner.pendingItemsList.remainingUnits" />
+    ),
+    needsTooltipBody: (remaining) => (
+      <Trans
+        i18nKey="scanner.pendingItemsList.checkinRemaining"
+        count={remaining}
+      />
+    ),
+    pendingQtyTooltipBody: (
+      <Trans i18nKey="scanner.pendingItemsList.checkinPendingQty" />
+    ),
+    pendingKitTooltipBody: (
+      <Trans i18nKey="scanner.pendingItemsList.checkinPendingKit" />
+    ),
     keyPrefix: "pending-checkin",
   },
   checkout: {
-    quickActionButton: "Check out without scanning",
-    needsTooltipTitle: "Remaining units",
-    needsTooltipBody: (remaining) =>
-      `${remaining} unit${
-        remaining === 1 ? "" : "s"
-      } still to check out on this booking.`,
-    pendingQtyTooltipBody:
-      "This quantity-tracked asset still has units to check out on this booking.",
-    pendingKitTooltipBody:
-      "This kit's assets are still outstanding. Scan the kit QR (or check out individual quantity-tracked members below).",
+    quickActionButton: (
+      <Trans i18nKey="scanner.pendingItemsList.checkoutQuickAction" />
+    ),
+    needsTooltipTitle: (
+      <Trans i18nKey="scanner.pendingItemsList.remainingUnits" />
+    ),
+    needsTooltipBody: (remaining) => (
+      <Trans
+        i18nKey="scanner.pendingItemsList.checkoutRemaining"
+        count={remaining}
+      />
+    ),
+    pendingQtyTooltipBody: (
+      <Trans i18nKey="scanner.pendingItemsList.checkoutPendingQty" />
+    ),
+    pendingKitTooltipBody: (
+      <Trans i18nKey="scanner.pendingItemsList.checkoutPendingKit" />
+    ),
     keyPrefix: "pending-checkout",
   },
 };
@@ -373,15 +389,26 @@ function renderPendingIndividualAsset(
               </span>
               {kit ? (
                 <span className="text-xs text-gray-500">
-                  Part of kit: {kit.name}
+                  <Trans
+                    i18nKey="scanner.pendingItemsList.partOfKit"
+                    values={{ name: kit.name }}
+                  />
                 </span>
               ) : null}
               <div className="flex flex-wrap items-center gap-1">
-                <span className={assetTypePillClass}>asset</span>
+                <span className={assetTypePillClass}>
+                  <Trans i18nKey="scanner.pendingItemsList.asset" />
+                </span>
                 <AvailabilityBadge
-                  badgeText="Pending"
-                  tooltipTitle="Pending scan"
-                  tooltipContent="This asset is part of the booking but has not been scanned yet."
+                  badgeText={
+                    <Trans i18nKey="scanner.pendingItemsList.pending" />
+                  }
+                  tooltipTitle={
+                    <Trans i18nKey="scanner.pendingItemsList.pendingScan" />
+                  }
+                  tooltipContent={
+                    <Trans i18nKey="scanner.pendingItemsList.thisAssetIsPartOf" />
+                  }
                   className="border-gray-200 bg-gray-50 text-gray-600"
                 />
               </div>
@@ -439,30 +466,53 @@ function renderPendingQtyAsset(
               </span>
               {kit ? (
                 <span className="text-xs text-gray-500">
-                  Part of kit: {kit.name}
+                  <Trans
+                    i18nKey="scanner.pendingItemsList.partOfKit"
+                    values={{ name: kit.name }}
+                  />
                 </span>
               ) : null}
               <div className="flex flex-wrap items-center gap-1">
-                <span className={assetTypePillClass}>asset</span>
+                <span className={assetTypePillClass}>
+                  <Trans i18nKey="scanner.pendingItemsList.asset" />
+                </span>
 
                 {isPartial ? (
                   <AvailabilityBadge
-                    badgeText={`${reconciled}/${asset.booked} reconciled`}
-                    tooltipTitle="Partially reconciled"
-                    tooltipContent="Some units were already reconciled in a previous check-in. The remainder can still be checked in below."
+                    badgeText={
+                      <Trans
+                        i18nKey="scanner.pendingItemsList.reconciled"
+                        values={{ reconciled, booked: asset.booked }}
+                      />
+                    }
+                    tooltipTitle={
+                      <Trans i18nKey="scanner.pendingItemsList.partiallyReconciled" />
+                    }
+                    tooltipContent={
+                      <Trans i18nKey="scanner.pendingItemsList.someUnitsWereAlreadyReconciled" />
+                    }
                     className="border-amber-200 bg-amber-50 text-amber-700"
                   />
                 ) : (
                   <AvailabilityBadge
-                    badgeText="Pending"
-                    tooltipTitle="Pending check-in"
+                    badgeText={
+                      <Trans i18nKey="scanner.pendingItemsList.pending" />
+                    }
+                    tooltipTitle={
+                      <Trans i18nKey="scanner.pendingItemsList.pendingCheckIn" />
+                    }
                     tooltipContent={copy.pendingQtyTooltipBody}
                     className="border-gray-200 bg-gray-50 text-gray-600"
                   />
                 )}
 
                 <AvailabilityBadge
-                  badgeText={`needs ${asset.remaining}`}
+                  badgeText={
+                    <Trans
+                      i18nKey="scanner.pendingItemsList.needs"
+                      values={{ remaining: asset.remaining }}
+                    />
+                  }
                   tooltipTitle={copy.needsTooltipTitle}
                   tooltipContent={copy.needsTooltipBody(asset.remaining)}
                   className="border-blue-200 bg-blue-50 text-blue-700"
@@ -476,7 +526,9 @@ function renderPendingQtyAsset(
             variant="secondary"
             size="xs"
             onClick={onQuickAction}
-            title="Skip scan — enter disposition inline below."
+            title={
+              <Trans i18nKey="scanner.pendingItemsList.skipScanEnterDispositionInline2" />
+            }
             className="w-full sm:w-auto sm:shrink-0"
           >
             {copy.quickActionButton}

@@ -1,12 +1,14 @@
 import { useReducer, useState } from "react";
 import { CustomFieldType, type CustomField } from "@prisma/client";
 import { useAtom } from "jotai";
+import { useTranslation } from "react-i18next";
 import { Link, useActionData, useNavigation } from "react-router";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
 import { updateDynamicTitleAtom } from "~/atoms/dynamic-title-atom";
 import { useAutoFocus } from "~/hooks/use-auto-focus";
 import { useOrganizationId } from "~/hooks/use-organization-id";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import {
   createOptionListState,
   optionListReducer,
@@ -74,7 +76,7 @@ export function optionFieldIsMissingOptions(
 }
 
 export const NewCustomFieldFormSchema = z.object({
-  name: z.string().min(2, "Name is required"),
+  name: z.string().min(2, "validation.form.nameIsRequired"),
   helpText: z
     .string()
     .optional()
@@ -101,7 +103,7 @@ export const NewCustomFieldFormSchema = z.object({
     .array(z.object({ from: z.string(), to: z.string() }))
     .optional(),
   categories: z
-    .array(z.string().min(1, "Please select a category"))
+    .array(z.string().min(1, "validation.form.pleaseSelectACategory"))
     .optional()
     .default([]),
 });
@@ -175,6 +177,8 @@ export const CustomFieldForm = ({
   isEdit = false,
   categories = EMPTY_CATEGORIES,
 }: Props) => {
+  const { t } = useTranslation();
+  const translateError = useTranslateMessage();
   const navigation = useNavigation();
   const zo = useZorm("NewQuestionWizardScreen", NewCustomFieldFormSchema);
   const disabled = isFormProcessing(navigation.state);
@@ -213,13 +217,13 @@ export const CustomFieldForm = ({
         encType="multipart/form-data"
       >
         <FormRow
-          rowLabel={"Name"}
+          rowLabel={t("catalog.form.name")}
           className="border-b-0 pb-[10px] pt-0"
           required={zodFieldIsRequired(NewCustomFieldFormSchema.shape.name)}
         >
           <Input
             ref={nameInputRef}
-            label="Name"
+            label={t("catalog.form.name")}
             hideLabel
             name={zo.fields.name()}
             disabled={disabled}
@@ -227,17 +231,17 @@ export const CustomFieldForm = ({
             onChange={updateTitle}
             className="w-full"
             defaultValue={name || ""}
-            placeholder="Choose a field name"
+            placeholder={t("catalog.form.chooseAFieldName")}
             required={zodFieldIsRequired(NewCustomFieldFormSchema.shape.name)}
           />
         </FormRow>
 
         <div>
           <label className="lg:hidden" htmlFor="custom-field-type">
-            Type
+            {t("catalog.form.type")}
           </label>
           <FormRow
-            rowLabel={"Type"}
+            rowLabel={t("catalog.form.type")}
             className="border-b-0 pb-[10px] pt-[6px]"
             required={zodFieldIsRequired(NewCustomFieldFormSchema.shape.type)}
           >
@@ -252,7 +256,7 @@ export const CustomFieldForm = ({
                 className="px-3.5 py-3"
                 id="custom-field-type"
               >
-                <SelectValue placeholder="Choose a field type" />
+                <SelectValue placeholder={t("catalog.form.chooseAFieldType")} />
               </SelectTrigger>
               <SelectContent
                 position="popper"
@@ -289,7 +293,7 @@ export const CustomFieldForm = ({
                     arrives here as a server error. */}
                 {validationErrors?.options ? (
                   <div className="text-sm text-error-500">
-                    {validationErrors.options.message}
+                    {translateError(validationErrors.options.message)}
                   </div>
                 ) : null}
               </FormRow>
@@ -308,7 +312,7 @@ export const CustomFieldForm = ({
               htmlFor="custom-field-required"
               className="text-base font-medium text-gray-700"
             >
-              Required
+              {t("catalog.form.required")}
             </label>
           </div>
         </FormRow>
@@ -322,30 +326,30 @@ export const CustomFieldForm = ({
               defaultChecked={active === undefined || active}
             />
             <label htmlFor="custom-field-active">
-              <div className="text-base font-medium text-gray-700">Active</div>
+              <div className="text-base font-medium text-gray-700">
+                {t("catalog.form.active")}
+              </div>
               <p className="text-[14px] text-gray-600">
-                Deactivating a field will no longer show it on the asset form
-                and page
+                {t("catalog.form.deactivatingAFieldWillNo")}
               </p>
             </label>
           </div>
           {validationErrors?.active ? (
             <div className="text-sm text-error-500">
-              {validationErrors?.active.message}
+              {translateError(validationErrors?.active.message)}
             </div>
           ) : null}
         </FormRow>
 
         <div>
           <FormRow
-            rowLabel="Category"
+            rowLabel={t("catalog.form.category")}
             subHeading={
               <p>
-                Select asset categories for which you want to use this custom
-                field.{" "}
+                {t("catalog.form.selectAssetCategoriesForWhich")}{" "}
                 {LINKING_CUSTOM_FIELDS_KB_URL ? (
                   <Link to={LINKING_CUSTOM_FIELDS_KB_URL} target="_blank">
-                    Read more
+                    {t("catalog.form.readMore")}
                   </Link>
                 ) : null}
               </p>
@@ -360,11 +364,10 @@ export const CustomFieldForm = ({
               />
               <label htmlFor="custom-field-use-categories">
                 <div className="text-base font-medium text-gray-700">
-                  Use for select categories
+                  {t("catalog.form.useForSelectCategories")}
                 </div>
                 <p className="text-[14px] text-gray-600">
-                  In case you only want to use this custom field for asset with
-                  certain categories.
+                  {t("catalog.form.inCaseYouOnlyWant")}
                 </p>
               </label>
             </div>
@@ -381,23 +384,18 @@ export const CustomFieldForm = ({
 
         <div>
           <FormRow
-            rowLabel="Help Text"
-            subHeading={
-              <p>
-                This text will function as a help text that is visible when
-                filling the field
-              </p>
-            }
+            rowLabel={t("catalog.form.helpText")}
+            subHeading={<p>{t("catalog.form.thisTextWillFunctionAs")}</p>}
             required={zodFieldIsRequired(
               NewCustomFieldFormSchema.shape.helpText
             )}
           >
             <Input
               inputType="textarea"
-              label="Help Text"
+              label={t("catalog.form.helpText")}
               name={zo.fields.helpText()}
               defaultValue={helpText || ""}
-              placeholder="Add a help text for your custom field."
+              placeholder={t("catalog.form.addAHelpTextFor")}
               disabled={disabled}
               data-test-id="fieldHelpText"
               className="w-full"
@@ -423,10 +421,10 @@ export const CustomFieldForm = ({
             disabled={disabled}
             className={"mr-2"}
           >
-            Cancel
+            {t("catalog.form.cancel")}
           </Button>
           <Button type="submit" disabled={disabled}>
-            {disabled ? <Spinner /> : "Save"}
+            {disabled ? <Spinner /> : t("catalog.form.save")}
           </Button>
         </div>
       </Form>

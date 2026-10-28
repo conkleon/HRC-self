@@ -25,6 +25,7 @@ import type { AppLoadContext, LoaderFunctionArgs } from "react-router";
 import { db } from "~/database/db.server";
 import { invitationTemplateString } from "~/emails/invite-template";
 import { sendEmail } from "~/emails/mail.server";
+import { getLocaleForEmail, getTForLocale } from "~/i18n/i18n.server";
 import { INVITE_EXPIRY_TTL_DAYS } from "~/utils/constants";
 import { updateCookieWithPerPage } from "~/utils/cookies.server";
 import type { DetectedFormatPrefs } from "~/utils/date-format";
@@ -305,11 +306,11 @@ export async function createInvite(
     if (existingUser) {
       //if email is already part of organization, we dont allow new invite
       sendNotification({
-        title: `Cannot invite user ${inviteeEmail}`,
-        message:
-          "There is a user with same email already part of the organization",
+        title: "toasts.serviceServer.cannotInviteUser",
+        message: "toasts.serviceServer.thereIsAUserWith",
         icon: { name: "x", variant: "error" },
         senderId: userId,
+        values: { inviteeEmail },
       });
 
       return null;
@@ -355,11 +356,11 @@ export async function createInvite(
       ) {
         //there is already an active invite for different team member, so dont allow new invite
         sendNotification({
-          title: `Cannot invite user ${inviteeEmail}`,
-          message:
-            "There is an active invite for this user linked to different NRM",
+          title: "toasts.serviceServer.cannotInviteUser",
+          message: "toasts.serviceServer.thereIsAnActiveInvite",
           icon: { name: "x", variant: "error" },
           senderId: userId,
+          values: { inviteeEmail },
         });
 
         return null;
@@ -430,11 +431,21 @@ export async function createInvite(
       expiresIn: `${INVITE_EXPIRY_TTL_DAYS}d`,
     }); //keep only needed data in token to maintain the size
 
+    const inviteeLocale = await getLocaleForEmail(inviteeEmail);
+    const inviteeT = getTForLocale(inviteeLocale);
     sendEmail({
       to: inviteeEmail,
-      subject: `✉️ You have been invited to ${invite.organization.name}`,
-      text: inviteEmailText({ invite, token, extraMessage: sanitizedMessage }),
+      subject: inviteeT("emails.invite.subject", {
+        workspace: invite.organization.name,
+      }),
+      text: inviteEmailText({
+        t: inviteeT,
+        invite,
+        token,
+        extraMessage: sanitizedMessage,
+      }),
       html: await invitationTemplateString({
+        locale: inviteeLocale,
         invite,
         token,
         extraMessage: sanitizedMessage,
@@ -833,7 +844,7 @@ export async function bulkInviteUsers({
     const messageResult = processInvitationMessage(extraMessage);
     if (!messageResult.success) {
       sendNotification({
-        title: "Invalid invitation message",
+        title: "toasts.serviceServer.invalidInvitationMessage",
         message: messageResult.error || "The invitation message is invalid",
         icon: { name: "x", variant: "error" },
         senderId: userId,
@@ -975,9 +986,8 @@ export async function bulkInviteUsers({
     /* All emails are already invited */
     if (emails.every((email) => existingInviteEmails.has(email))) {
       sendNotification({
-        title: "Users already invited",
-        message:
-          "All users in csv file are already invited to the organization.",
+        title: "toasts.serviceServer.usersAlreadyInvited",
+        message: "toasts.serviceServer.allUsersInCsvFile",
         icon: { name: "success", variant: "error" },
         senderId: userId,
       });
@@ -993,8 +1003,8 @@ export async function bulkInviteUsers({
     /* All emails are already in organization */
     if (emails.every((email) => existingEmailsInOrg.has(email))) {
       sendNotification({
-        title: "Users already member of organization",
-        message: "All user in csv file are already part of your organization.",
+        title: "toasts.serviceServer.usersAlreadyMemberOfOrganization",
+        message: "toasts.serviceServer.allUserInCsvFile",
         icon: { name: "success", variant: "error" },
         senderId: userId,
       });
@@ -1015,9 +1025,8 @@ export async function bulkInviteUsers({
       )
     ) {
       sendNotification({
-        title: "0 users invited",
-        message:
-          "All users in file are either in organization or already invited.",
+        title: "toasts.serviceServer.text0UsersInvited",
+        message: "toasts.serviceServer.allUsersInFileAre",
         icon: { name: "success", variant: "error" },
         senderId: userId,
       });
@@ -1082,7 +1091,10 @@ export async function bulkInviteUsers({
             expiresIn: `${INVITE_EXPIRY_TTL_DAYS}d`,
           });
 
+          const inviteeLocale = await getLocaleForEmail(invite.inviteeEmail);
+          const inviteeT = getTForLocale(inviteeLocale);
           const html = await invitationTemplateString({
+            locale: inviteeLocale,
             invite,
             token,
             extraMessage: extraInviteMessage,
@@ -1090,8 +1102,11 @@ export async function bulkInviteUsers({
 
           sendEmail({
             to: invite.inviteeEmail,
-            subject: `✉️ You have been invited to ${invite.organization.name}`,
+            subject: inviteeT("emails.invite.subject", {
+              workspace: invite.organization.name,
+            }),
             text: inviteEmailText({
+              t: inviteeT,
               invite,
               token,
               extraMessage: extraInviteMessage,
@@ -1150,10 +1165,11 @@ export async function bulkInviteUsers({
     }
 
     sendNotification({
-      title: "Successfully invited users",
-      message: `${createdInvites.length} user(s) have been invited successfully. They will receive an email in which they can complete their registration.`,
+      title: "toasts.serviceServer.successfullyInvitedUsers",
+      message: "toasts.serviceServer.userSHaveBeenInvited",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { createdInvitesCount: createdInvites.length },
     });
 
     const skippedUsers = users.filter((user) => {

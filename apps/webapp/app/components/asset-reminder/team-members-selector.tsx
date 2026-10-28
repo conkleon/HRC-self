@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useCallback, useMemo, useState } from "react";
 import { CheckIcon, UserIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Separator } from "~/components/shared/separator";
 import When from "~/components/when/when";
 import useApiQuery from "~/hooks/use-api-query";
@@ -22,6 +23,7 @@ export default function TeamMembersSelector({
   error,
   defaultValues,
 }: TeamMembersSelectorProps) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTeamMembers, setSelectedTeamMembers] = useState<string[]>(
     defaultValues?.length ? defaultValues : []
@@ -76,7 +78,7 @@ export default function TeamMembersSelector({
         <UserIcon className="size-4 text-gray-500" />
         <input
           type="text"
-          placeholder="Find team members"
+          placeholder={t("catalog.teamMembersSelector.findTeamMembers")}
           className="flex-1 border-none p-0 focus:border-none focus:ring-0"
           value={searchQuery}
           onChange={(event) => {
@@ -128,7 +130,9 @@ export default function TeamMembersSelector({
               <div className="flex items-center gap-2">
                 <img
                   className="size-6 rounded-sm"
-                  alt={`${teamMember.name}'s img`}
+                  alt={t("catalog.teamMembersSelector.sImg", {
+                    name: teamMember.name,
+                  })}
                   src={
                     teamMember.user?.profilePicture ??
                     "/static/images/default_pfp.jpg"

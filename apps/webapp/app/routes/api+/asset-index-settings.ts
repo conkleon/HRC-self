@@ -103,9 +103,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Successfully updated columns",
-          message:
-            "The columns have been successfully updated. The changes will be reflected in the asset index.",
+          title: "toasts.assetIndexSettings.successfullyUpdatedColumns",
+          message: "toasts.assetIndexSettings.theColumnsHaveBeenSuccessfully",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });

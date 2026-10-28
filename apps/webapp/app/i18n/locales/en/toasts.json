@@ -1,0 +1,578 @@
+{
+  "serviceServer": {
+    "cannotInviteUser": "Cannot invite user {{inviteeEmail}}",
+    "thereIsAUserWith": "There is a user with same email already part of the organization",
+    "thereIsAnActiveInvite": "There is an active invite for this user linked to different NRM",
+    "invalidInvitationMessage": "Invalid invitation message",
+    "usersAlreadyInvited": "Users already invited",
+    "allUsersInCsvFile": "All users in csv file are already invited to the organization.",
+    "usersAlreadyMemberOfOrganization": "Users already member of organization",
+    "allUserInCsvFile": "All user in csv file are already part of your organization.",
+    "text0UsersInvited": "0 users invited",
+    "allUsersInFileAre": "All users in file are either in organization or already invited.",
+    "successfullyInvitedUsers": "Successfully invited users",
+    "userSHaveBeenInvited": "{{createdInvitesCount}} user(s) have been invited successfully. They will receive an email in which they can complete their registration.",
+    "bookingCompleted": "Booking completed",
+    "assetsCheckedIn": "Assets checked in",
+    "bookingCheckedOut": "Booking checked out",
+    "assetsCheckedOut": "Assets checked out",
+    "checkedInAndCompleted_one": "Successfully checked in {{count}} asset and completed the booking.",
+    "checkedInAndCompleted_other": "Successfully checked in {{count}} assets and completed the booking.",
+    "checkedInFromBooking_one": "Successfully checked in {{count}} asset from booking.",
+    "checkedInFromBooking_other": "Successfully checked in {{count}} assets from booking.",
+    "checkedOutWholeBooking_one": "Successfully checked out {{count}} asset and checked out the booking.",
+    "checkedOutWholeBooking_other": "Successfully checked out {{count}} assets and checked out the booking.",
+    "checkedOutFromBooking_one": "Successfully checked out {{count}} asset from booking.",
+    "checkedOutFromBooking_other": "Successfully checked out {{count}} assets from booking."
+  },
+  "lowStockServer": {
+    "lowStockAlert": "Low stock alert",
+    "hasAvailableThreshold": "{{title}} has {{available}} {{unitLabel}} available (threshold: {{minQuantity}})",
+    "backInStock": "Back in stock",
+    "isBackAboveItsThreshold": "{{title}} is back above its threshold: {{available}} {{unitLabel}} available (threshold: {{minQuantity}})"
+  },
+  "utilsServer": {
+    "accessRevoked": "Access revoked",
+    "userWithEmailNoLonger": "User with email {{email}} no longer has access to this organization",
+    "invitationCancelled": "Invitation cancelled",
+    "theInvitationHasSuccessfullyBeen": "The invitation has successfully been cancelled.",
+    "successfullyInvitedUser": "Successfully invited user",
+    "theyWillReceiveAnEmail": "They will receive an email in which they can complete their registration.",
+    "roleUpdated": "Role updated",
+    "userRoleHasBeenChanged": "User role has been changed to {{roleName}}",
+    "reminderUpdated": "Reminder updated",
+    "yourAssetReminderHasBeen": "Your asset reminder has been updated successfully",
+    "reminderDeleted": "Reminder deleted",
+    "yourAssetReminderHasBeen2": "Your asset reminder has been deleted successfully"
+  },
+  "settingsSelfService": {
+    "browseListUpdated": "Browse list updated",
+    "newLinkCreated": "New link created",
+    "oldLinksAndPostersNo": "Old links and posters no longer work. Print the new QR code.",
+    "pinSaved": "PIN saved",
+    "volunteersNeedTheNewPin": "Volunteers need the new PIN the next time they scan an item.",
+    "selfServiceTurnedOn": "Self-service turned on",
+    "selfServiceTurnedOff": "Self-service turned off",
+    "volunteersCanNowTakeAnd": "Volunteers can now take and return items by scanning their QR code.",
+    "scanningAQrCodeWithout": "Scanning a QR code without logging in no longer offers self-service.",
+    "volunteersSeeTheAvailableItems": "Volunteers see the available items with the tag or in the chosen locations.",
+    "theBrowseListOffersNo": "The browse list offers no items until you choose a tag or a location."
+  },
+  "accountDetailsGeneral": {
+    "userUpdated": "User updated",
+    "yourSettingsHaveBeenUpdated": "Your settings have been updated successfully",
+    "displayNameUpdated": "Display name updated",
+    "yourDisplayNameHasBeen": "Your display name has been updated successfully",
+    "preferencesUpdated": "Preferences updated",
+    "yourLanguageRegionSettingsHave": "Your language & region settings have been updated successfully",
+    "contactDetailsUpdated": "Contact details updated",
+    "yourContactInformationHasBeen": "Your contact information has been updated successfully",
+    "accountDeletionRequest": "Account deletion request",
+    "yourRequestHasBeenSent": "Your request has been sent to the admin and will be processed within 24 hours. You will receive an email confirmation.",
+    "emailUpdateInitiated": "Email update initiated",
+    "pleaseCheckYourEmailFor": "Please check your email for a confirmation code",
+    "emailUpdated": "Email updated",
+    "yourEmailHasBeenSuccessfully": "Your email has been successfully updated"
+  },
+  "settingsTeamNrmAddMember": {
+    "successfullyAddedANewTeam": "Successfully added a new team member",
+    "youAreNowAbleTo": "You are now able to give this team member custody over assets."
+  },
+  "locationsNew": {
+    "locationCreated": "Location created",
+    "yourLocationHasBeenCreated": "Your location has been created successfully"
+  },
+  "kitsKitidEdit": {
+    "kitUpdated": "Kit updated",
+    "yourKitHasBeenUpdated": "Your kit has been updated successfully"
+  },
+  "categoriesNew": {
+    "categoryCreated": "Category created",
+    "yourCategoryHasBeenCreated": "Your category has been created successfully"
+  },
+  "locationsLocationidKits": {
+    "kitRemoved": "Kit removed",
+    "kitAndItsAssetsHave": "Kit and its assets have been removed from this location",
+    "kitsRemoved": "Kits removed",
+    "kitSAndTheirAssets": "{{resolvedKitIdsCount}} kit(s) and their assets removed from this location"
+  },
+  "categoriesCategoryidEdit": {
+    "categoryUpdated": "Category Updated",
+    "yourCategoryHasBeenUpdated": "Your category has been updated successfully"
+  },
+  "settingsAssetModelsNew": {
+    "assetModelCreated": "Asset model created",
+    "yourAssetModelHasBeen": "Your asset model has been created successfully"
+  },
+  "settingsAssetModels": {
+    "assetModelsDeleted": "Asset models deleted",
+    "selectedAssetModelsHaveBeen": "Selected asset models have been deleted successfully",
+    "assetModelDeleted": "Asset model deleted",
+    "yourAssetModelHasBeen": "Your asset model has been deleted successfully"
+  },
+  "bookingsBookingidOverviewScanAssets": {
+    "assetsAdded": "Assets added",
+    "text": "{{booking}}{{leftOutNote}}",
+    "reservationUpdated": "Reservation updated",
+    "nothingToAdd": "Nothing to add",
+    "everyScannedItemIsAlready": "Every scanned item is already on this booking.",
+    "thatAssetWasAlreadyOn": "That asset was already on the booking. It now counts toward a reservation.",
+    "thoseAssetsWereAlreadyOn": "Those assets were already on the booking. They now count toward reservations."
+  },
+  "useCsvExport": {
+    "exportComplete": "Export complete",
+    "downloaded": "Downloaded {{fileName}}",
+    "exportFailed": "Export failed",
+    "unableToDownloadTheReport": "Unable to download the report. Please try again."
+  },
+  "assetsIndex": {
+    "assetsDeleted": "Assets deleted",
+    "yourAssetsHasBeenDeleted": "Your assets has been deleted successfully"
+  },
+  "settingsTeamNrmNrmidEdit": {
+    "success": "Success",
+    "teamMemberUpdatedSuccessfully": "Team member updated successfully"
+  },
+  "kitsKitidAssetsUpdateLocation": {
+    "locationUpdated": "Location updated",
+    "yourKitsLocationHasBeen": "Your kit's location has been updated successfully"
+  },
+  "orgOrganizationidTransferOwnership": {
+    "ownershipTransferred": "Ownership transferred",
+    "youHaveSuccessfullyTransferredOwnership": "You have successfully transferred ownership of {{currentOrganization}} to {{newOwner}}"
+  },
+  "accountDetailsWorkspaceWorkspaceidEdit": {
+    "workspaceUpdated": "Workspace updated",
+    "yourWorkspaceHasBeenUpdated": "Your workspace has been updated successfully"
+  },
+  "bookingsBookingidOverviewManageKits": {
+    "kitsAdded": "Kits added"
+  },
+  "userid": {
+    "tierUpdated": "Tier updated",
+    "theUsersTierHasBeen": "The user's tier has been updated successfully to {{tierId}}",
+    "userDeleted": "User deleted",
+    "theUserHasBeenDeleted": "The user has been deleted successfully",
+    "subscriptionCheckUpdated": "Subscription check updated",
+    "theUsersSubscriptionCheckHas": "The user's subscription check has been {{enabled}} successfully",
+    "fieldUpdated": "Field updated",
+    "hasBeenSetTo": "{{fieldName}} has been set to {{fieldValue}}"
+  },
+  "settingsCustomFieldsFieldidEdit": {
+    "customFieldUpdated": "Custom field updated",
+    "yourCustomFieldHasBeen": "Your custom field has been updated successfully"
+  },
+  "auditsAuditidDuplicate": {
+    "auditDuplicated": "Audit duplicated",
+    "auditHasBeenCreated": "Audit \"{{newSession}}\" has been created."
+  },
+  "assetsAssetidOverviewAssignCustody": {
+    "cannotTakeCustody": "Cannot take custody",
+    "youDontHaveATeam": "You don't have a team member profile in this workspace, so custody can't be assigned to you. Please contact your workspace admin.",
+    "isNowInCustodyOf": "‘{{title}}’ is now in custody of {{custodianDisplayName}}",
+    "rememberThisAssetWillBe": "Remember, this asset will be unavailable until custody is manually released."
+  },
+  "tagsBulkActions": {
+    "tagsDeleted_one": "Tag deleted",
+    "tagsDeleted_other": "Tags deleted",
+    "deletedSuccessfully_one": "{{count}} tag has been deleted successfully",
+    "deletedSuccessfully_other": "{{count}} tags have been deleted successfully"
+  },
+  "assetsBulkMarkAvailability": {
+    "markedAs": "Marked as {{type}}.",
+    "allTheAssetsAreMarked": "All the assets are marked as {{type}} now."
+  },
+  "assetsAssetidEdit": {
+    "assetIsArchived": "Asset is archived",
+    "assetUpdated": "Asset updated",
+    "yourAssetHasBeenUpdated": "Your asset has been updated successfully"
+  },
+  "assetsAssetidOverview": {
+    "assetAvailabilityStatusUpdatedSuccessful": "Asset availability status updated successfully",
+    "yourAssetsAvailabilityForBooking": "Your asset's availability for booking has been updated",
+    "assetUpdated": "Asset updated",
+    "yourAssetHasBeenUpdated": "Your asset has been updated successfully"
+  },
+  "tagsTagidEdit": {
+    "tagUpdated": "Tag Updated",
+    "yourTagHasBeenUpdated": "Your tag has been updated successfully"
+  },
+  "bookingsBookingidOverviewFulfilAndCheckout": {
+    "checkedOut": "Checked out",
+    "yourBookingHasBeenChecked": "Your booking has been checked out successfully",
+    "theScannedUnitsAreChecked_one": "The scanned units are checked out. {{count}} more asset is still to check out.",
+    "theScannedUnitsAreChecked_other": "The scanned units are checked out. {{count}} more assets are still to check out."
+  },
+  "assetsAddToBooking": {
+    "bookingUpdated": "Booking Updated",
+    "yourBookingHasBeenUpdated": "Your booking has been updated successfully"
+  },
+  "bookingsBulkActions": {
+    "bookingsDeleted": "Bookings deleted",
+    "yourBookingsHasBeenDeleted": "Your bookings has been deleted successfully",
+    "bookingsArchived": "Bookings archived",
+    "yourBookingsHasBeenArchived": "Your bookings has been archived successfully",
+    "bookingsCancelled": "Bookings cancelled",
+    "yourBookingsHasBeenCancelled": "Your bookings has been cancelled successfully"
+  },
+  "assetsAssetid": {
+    "assetDeleted": "Asset deleted",
+    "yourAssetHasBeenDeleted": "Your asset has been deleted successfully",
+    "assetArchived": "Asset archived",
+    "theAssetIsHiddenFrom": "The asset is hidden from your lists and can't be booked. You can reinstate it any time.{{draftBookings}}",
+    "assetReinstated": "Asset reinstated",
+    "qrRelinked": "QR Relinked",
+    "aNewQrCodeHas": "A new qr code has been linked to your asset.",
+    "reminderCreated": "Reminder created",
+    "aReminderForYouAsset": "A reminder for you asset has been created successfully.",
+    "barcodeAdded": "Barcode added",
+    "barcodeHasBeenAddedTo": "Barcode has been added to your asset successfully",
+    "theAssetIsActiveAgain": "The asset is active again and available to book.",
+    "theAssetIsActiveAgain2": "The asset is active again. It is still marked as unavailable for bookings."
+  },
+  "assetsAssetidOverviewManagePlacements": {
+    "placementsUpdated": "Placements updated",
+    "theAssetsPlacementsHaveBeen": "The asset's placements have been updated."
+  },
+  "settingsInviteUser": {
+    "successfullyInvitedUser": "Successfully invited user",
+    "theyWillReceiveAnEmail": "They will receive an email in which they can complete their registration."
+  },
+  "settingsCustomFields": {
+    "customFieldDeleted": "Custom field deleted",
+    "theCustomFieldHasBeen": "The custom field \"{{customField}}\" has been deleted. You can now create a new field with the same name if needed."
+  },
+  "kitsNew": {
+    "kitCreated": "Kit created",
+    "yourKitHasBeenCreated": "Your kit has been created successfully!"
+  },
+  "auditsAuditidUploadImage": {
+    "imageUploaded": "Image uploaded",
+    "yourAuditImageHasBeen": "Your audit image has been uploaded"
+  },
+  "locationsLocationidNote": {
+    "noteCreated": "Note created",
+    "yourLocationNoteHasBeen": "Your location note has been created successfully",
+    "noteDeleted": "Note deleted",
+    "yourLocationNoteHasBeen2": "Your location note has been deleted successfully"
+  },
+  "kitsKitidAssetsAssignCustody": {
+    "cannotAssignCustodyAtThis": "Cannot assign custody at this time.",
+    "oneOfTheAssetIn": "One of the asset in kit is not available",
+    "cannotTakeCustody": "Cannot take custody",
+    "youDontHaveATeam": "You don't have a team member profile in this workspace, so custody can't be assigned to you. Please contact your workspace admin.",
+    "isNowInCustodyOf": "‘{{kit}}’ is now in custody of {{custodianName}}",
+    "rememberThisKitWillBe": "Remember, this kit will be unavailable until it is manually checked in."
+  },
+  "kitsKitidAssetsAddToExistingBooking": {
+    "bookingUpdated": "Booking Updated",
+    "yourBookingHasBeenUpdated": "Your booking has been updated successfully.{{archivedMembersLeftOut}}"
+  },
+  "assetsBulkReleaseCustody": {
+    "assetsAreNoLongerIn": "Assets are no longer in custody",
+    "theseAssetsAreAvailableAgain": "These assets are available again.{{skippedNote}}"
+  },
+  "settingsCustomFieldsNew": {
+    "customFieldCreated": "Custom Field created",
+    "yourCustomFieldHasBeen": "Your Custom Field has been created successfully"
+  },
+  "bookingsBookingidModelRequests": {
+    "modelReservationSaved": "Model reservation saved",
+    "modelReservationCancelled": "Model reservation cancelled",
+    "theModelLevelReservationWas": "The model-level reservation was removed from the booking.",
+    "reservedUnitOfThisModel_one": "Reserved {{count}} unit of this model on the booking.",
+    "reservedUnitOfThisModel_other": "Reserved {{count}} units of this model on the booking."
+  },
+  "accountDetailsWorkspaceNew": {
+    "workspaceCreated": "Workspace created",
+    "yourWorkspaceWasCreatedBut": "Your workspace was created, but we couldn't activate some add-ons. An admin will contact you shortly to resolve this.",
+    "yourWorkspaceHasBeenCreated": "Your workspace has been created successfully"
+  },
+  "settingsEmails": {
+    "settingsUpdated": "Settings updated",
+    "emailFooterHasBeenUpdated": "Email footer has been updated successfully"
+  },
+  "assetsBulkUpdateCategory": {
+    "assetsUpdated": "Assets updated",
+    "yourAssetsCategoriesHaveBeen": "Your asset's categories have been successfully updated"
+  },
+  "settingsTeamUsersUseridNote": {
+    "noteCreated": "Note created",
+    "yourNoteHasBeenCreated": "Your note has been created successfully",
+    "noteDeleted": "Note deleted",
+    "yourNoteHasBeenDeleted": "Your note has been deleted successfully"
+  },
+  "bookingsNew": {
+    "bookingSaved": "Booking saved",
+    "yourBookingHasBeenSaved": "Your booking has been saved successfully.{{archivedMembersLeftOut}}"
+  },
+  "auditsAuditidScan": {
+    "assetHasAlreadyBeenScanned": "Asset \"{{assetTitle}}\" has already been scanned"
+  },
+  "tags": {
+    "tagDeleted": "Tag deleted",
+    "yourTagHasBeenDeleted": "Your tag has been deleted successfully"
+  },
+  "assetsAssetidOverviewDuplicate": {
+    "assetSuccessfullyDuplicated": "Asset successfully duplicated",
+    "hasBeenDuplicated": "{{title}} has been duplicated."
+  },
+  "assetsNew": {
+    "assetsCreated": "Assets created",
+    "assetsCreated2": "{{createdAssetIdsCount}} assets created.",
+    "assetCreated": "Asset created",
+    "yourAssetHasBeenCreated": "Your asset has been created successfully"
+  },
+  "settingsGeneral": {
+    "workspaceUpdated": "Workspace updated",
+    "yourWorkspaceHasBeenUpdated": "Your workspace has been updated successfully",
+    "ownershipTransferred": "Ownership transferred",
+    "youHaveSuccessfullyTransferredOwnership": "You have successfully transferred ownership of {{currentOrganization}} to {{newOwner}}",
+    "scimTokenDeleted": "SCIM token deleted",
+    "theScimTokenHasBeen": "The SCIM token has been deleted successfully"
+  },
+  "kitsKitidAssetsReleaseCustody": {
+    "isNoLongerInCustody": "‘{{kit}}’ is no longer in custody of ‘{{custodianName}}’",
+    "thisKitIsAvailableAgain": "This kit is available again."
+  },
+  "categories": {
+    "categoryDeleted": "Category deleted",
+    "yourCategoryHasBeenDeleted": "Your category has been deleted successfully"
+  },
+  "meNote": {
+    "noteCreated": "Note created",
+    "yourNoteHasBeenCreated": "Your note has been created successfully",
+    "noteDeleted": "Note deleted",
+    "yourNoteHasBeenDeleted": "Your note has been deleted successfully"
+  },
+  "bookingsBookingidOverviewDuplicate": {
+    "bookingDuplicated": "Booking duplicated",
+    "bookingHasBeenDuplicated": "Booking \"{{newBooking}}\" has been duplicated.",
+    "bookingHasBeenDuplicatedArchived_one": "Booking \"{{newBooking}}\" has been duplicated. {{count}} archived asset was left out.",
+    "bookingHasBeenDuplicatedArchived_other": "Booking \"{{newBooking}}\" has been duplicated. {{count}} archived assets were left out."
+  },
+  "generateLocations": {
+    "locationsCreated": "Locations created",
+    "yourLocationsHaveBeenCreated": "Your locations have been created successfully"
+  },
+  "bookingsBookingidOverview": {
+    "bookingDeleted": "Booking deleted",
+    "yourBookingHasBeenDeleted": "Your booking has been deleted successfully",
+    "bookingSaved": "Booking saved",
+    "yourBookingHasBeenSaved": "Your booking has been saved successfully",
+    "bookingReserved": "Booking reserved",
+    "yourBookingHasBeenReserved": "Your booking has been reserved successfully",
+    "bookingCheckedOut": "Booking checked-out",
+    "yourBookingHasBeenChecked": "Your booking has been checked-out successfully",
+    "bookingCheckedIn": "Booking checked-in",
+    "yourBookingHasBeenChecked2": "Your booking has been checked-in successfully",
+    "assetRemoved": "Asset removed",
+    "yourAssetHasBeenRemoved": "Your asset has been removed from the booking",
+    "bookingArchived": "Booking archived",
+    "yourBookingHasBeenArchived": "Your booking has been archived successfully",
+    "bookingCanceled": "Booking canceled",
+    "yourBookingHasBeenCanceled": "Your booking has been canceled successfully",
+    "kitRemoved": "Kit removed",
+    "yourKitHasBeenRemoved": "Your kit has been removed from the booking",
+    "bookingReverted": "Booking reverted",
+    "yourBookingHasBeenReverted": "Your booking has been reverted back to draft successfully",
+    "bookingExtended": "Booking extended",
+    "yourBookingHasBeenExtended": "Your booking has been extended to new end date.",
+    "notificationsUpdated": "Notifications updated",
+    "bookingNotificationRecipientsHaveBeen": "Booking notification recipients have been updated.",
+    "itemRemoved": "Item removed",
+    "itemsRemoved": "Items removed",
+    "theSelectedItemHasBeen": "The selected item has been removed from the booking",
+    "itemsHaveBeenRemovedFrom": "{{removedCount}} items have been removed from the booking"
+  },
+  "locationsLocationidAssets": {
+    "assetRemoved": "Asset removed",
+    "assetHasBeenRemovedFrom": "Asset has been removed from this location",
+    "assetsRemoved": "Assets removed",
+    "assetSRemovedFromThis": "{{resolvedAssetIdsCount}} asset(s) removed from this location"
+  },
+  "assetsAssetidNote": {
+    "noteCreated": "Note created",
+    "yourNoteHasBeenCreated": "Your note has been created successfully",
+    "noteDeleted": "Note deleted",
+    "yourNoteHasBeenDeleted": "Your note has been deleted successfully"
+  },
+  "assetsAssetidOverviewAddToExistingBooking": {
+    "bookingUpdated": "Booking Updated",
+    "yourBookingHasBeenUpdated": "Your booking has been updated successfully"
+  },
+  "locationsLocationidEdit": {
+    "locationUpdated": "Location updated",
+    "yourLocationHasBeenUpdated": "Your location has been updated successfully"
+  },
+  "kitsKitid": {
+    "kitDeleted": "Kit deleted",
+    "yourKitHasBeenDeleted": "Your kit has been deleted successfully",
+    "assetRemoved": "Asset removed",
+    "yourAssetHasBeenRemoved": "Your asset has been removed from the kit",
+    "barcodeAdded": "Barcode added",
+    "barcodeHasBeenAddedTo": "Barcode has been added to your kit successfully",
+    "qrRelinked": "QR Relinked",
+    "aNewQrCodeHas": "A new qr code has been linked to your kit."
+  },
+  "assetsBulkAssignTags": {
+    "assetsUpdated": "Assets updated",
+    "yourAssetsTagsHaveBeen": "Your asset's tags have been successfully updated"
+  },
+  "settingsAssetModelsAssetmodelidEdit": {
+    "assetModelUpdated": "Asset model updated",
+    "yourAssetModelHasBeen": "Your asset model has been updated successfully"
+  },
+  "assetsBulkAddToKit": {
+    "bulkAssetsAddedToKit": "Bulk assets added to kit",
+    "successfullyAddedAssetsToKit": "Successfully added {{individualAssetIdsCount}} assets to kit \"{{updatedKit}}\".{{skippedNote}}"
+  },
+  "tagsNew": {
+    "tagCreated": "Tag created",
+    "yourTagHasBeenCreated": "Your tag has been created successfully"
+  },
+  "moveLocationImages": {
+    "locationImagesMigrationCompleted": "Location images migration completed"
+  },
+  "assetsBulkRemoveFromKits": {
+    "bulkAssetsRemovedFromKits": "Bulk assets removed from kits",
+    "successfullyRemovedFromKits": "Successfully removed {{removedFromKitCount}} {{assets}} from kits."
+  },
+  "locationsLocationid": {
+    "locationDeleted": "Location deleted",
+    "yourLocationHasBeenDeleted": "Your location has been deleted successfully"
+  },
+  "assetsAssetidOverviewReleaseCustody": {
+    "isNoLongerInCustody": "'{{title}}' is no longer in custody of '{{custodianDisplayName}}'",
+    "thisAssetIsAvailableAgain": "This asset is available again."
+  },
+  "assetsAssetidOverviewUpdateLocation": {
+    "locationUpdated": "Location updated",
+    "yourAssetsLocationHasBeen": "Your asset's location has been updated successfully"
+  },
+  "auditsAuditidNote": {
+    "noteCreated": "Note created",
+    "yourAuditNoteHasBeen": "Your audit note has been created successfully",
+    "noteDeleted": "Note deleted",
+    "yourAuditNoteHasBeen2": "Your audit note has been deleted successfully"
+  },
+  "settingsBookings": {
+    "settingsUpdated": "Settings updated",
+    "bookingTimeRestrictionsHaveBeen": "Booking time restrictions have been updated successfully",
+    "tagsRequirementSettingHasBeen": "Tags requirement setting has been updated successfully",
+    "autoArchiveSettingHasBeen": "Auto-archive setting has been updated successfully",
+    "autoArchiveDaysSettingHas": "Auto-archive days setting has been updated successfully",
+    "workspaceUpdated": "Workspace updated",
+    "yourWorkspaceHasBeenUpdated": "Your workspace has been updated successfully",
+    "scheduleUpdated": "Schedule updated",
+    "yourWeeklyScheduleHasBeen": "Your weekly schedule has been updated successfully",
+    "overrideCreated": "Override created",
+    "workingHoursOverrideHasBeen": "Working hours override has been created successfully",
+    "overrideDeleted": "Override deleted",
+    "yourWorkingHoursOverrideHas": "Your working hours override has been deleted successfully",
+    "bookingCreatorNotificationSettingHas": "Booking creator notification setting has been updated successfully",
+    "adminNotificationSettingHasBeen": "Admin notification setting has been updated successfully",
+    "alwaysNotifyUsersHaveBeen": "Always-notify users have been updated successfully",
+    "explicitCheckInSettingsHave": "Explicit check-in settings have been updated successfully",
+    "explicitCheckOutSettingsHave": "Explicit check-out settings have been updated successfully",
+    "progressiveCheckInCountingSetting": "Progressive check-in counting setting has been updated successfully"
+  },
+  "orgOrganizationidAssets": {
+    "assetsDeleted": "Assets deleted",
+    "yourAssetsHasBeenDeleted": "Your assets has been deleted successfully"
+  },
+  "assetsAdjustQuantity": {
+    "quantityAdjusted": "Quantity adjusted: {{add}}{{quantity}}",
+    "theAssetQuantityHasBeen": "The asset quantity has been updated successfully."
+  },
+  "bookingsBookingidActivity": {
+    "noteCreated": "Note created",
+    "yourNoteHasBeenCreated": "Your note has been created successfully",
+    "noteDeleted": "Note deleted",
+    "yourNoteHasBeenDeleted": "Your note has been deleted successfully"
+  },
+  "assetsBulkUpdateAssetModel": {
+    "noAssetsUpdated": "No assets updated",
+    "text": "{{reason}}{{skippedSuffix}}",
+    "assetsGrouped": "Assets grouped",
+    "assetSWereGroupedInto": "{{updated}} asset(s) were grouped into {{model}}.{{movedSuffix}}{{skippedSuffix}}",
+    "assetsUpdated": "Assets updated",
+    "assetSWereRemovedFrom": "{{updated}} asset(s) were removed from their asset model."
+  },
+  "bookingsModelRequestsBulk": {
+    "modelsReserved": "Models reserved",
+    "reservedUnitsOfModelOn_one": "Reserved units of {{count}} model on {{booking}}.",
+    "reservedUnitsOfModelOn_other": "Reserved units of {{count}} models on {{booking}}."
+  },
+  "assetIndexSettings": {
+    "successfullyUpdatedColumns": "Successfully updated columns",
+    "theColumnsHaveBeenSuccessfully": "The columns have been successfully updated. The changes will be reflected in the asset index."
+  },
+  "customFieldsBulkActions": {
+    "customFieldsActivated": "Custom fields activated",
+    "yourCustomFieldsHaveBeen": "Your custom fields have been activated successfully",
+    "customFieldsDeactivated": "Custom fields deactivated",
+    "yourCustomFieldsHaveBeen2": "Your custom fields have been deactivated successfully"
+  },
+  "assetsBulkAssignCustody": {
+    "assetsAreNowInCustody": "Assets are now in custody of {{custodian}}",
+    "rememberTheseAssetsWillBe": "Remember, these assets will be unavailable until custody is manually released.{{skippedNote}}"
+  },
+  "bookingsBookingidAdjustAssetQuantity": {
+    "quantityUpdated": "Quantity updated",
+    "bookedQuantityForSetTo": "Booked quantity for \"{{title}}\" set to {{quantity}}."
+  },
+  "categoriesBulkActions": {
+    "categoriesDeleted": "Categories deleted",
+    "yourCategoriesHasBeenDeleted": "Your categories has been deleted successfully"
+  },
+  "bookingsCreateForModels": {
+    "bookingSaved": "Booking saved",
+    "yourBookingHasBeenSaved": "Your booking has been saved successfully"
+  },
+  "kitsBulkActions": {
+    "kitsDeleted": "Kits deleted",
+    "yourKitsHasBeenDeleted": "Your kits has been deleted successfully",
+    "kitsAreNowInCustody": "Kits are now in custody of {{custodian}}",
+    "rememberTheseKitsWillBe": "Remember, these kits will be unavailable until it is manually checked in.",
+    "kitsAreNoLongerIn": "Kits are no longer in custody",
+    "theseKitsAreAvailableAgain": "These kits are available again.",
+    "kitsLocationUpdated": "Kits location updated",
+    "theseKitsLocationHasBeen": "These kits location has been updated successfully."
+  },
+  "auditsBulkActions": {
+    "auditsArchived": "Audits archived",
+    "yourAuditsHaveBeenArchived": "Your audits have been archived successfully",
+    "permanentlyDeleted": "Permanently deleted {{count}} {{audits}}."
+  },
+  "assetsAssignQuantityCustody": {
+    "unitSAssignedTo": "{{quantity}} unit(s) assigned to {{teamMember}}",
+    "theQuantityHasBeenChecked": "The quantity has been checked out successfully."
+  },
+  "nrmBulkActions": {
+    "nonRegisteredMembersDeleted": "Non-registered members deleted",
+    "yourNonRegisteredMembersHas": "Your non-registered members has been deleted successfully"
+  },
+  "locationsBulkActions": {
+    "locationsDeleted": "Locations deleted",
+    "yourLocationsHasBeenDeleted": "Your locations has been deleted successfully"
+  },
+  "assetsBulkUpdateLocation": {
+    "assetsUpdated": "Assets updated",
+    "yourAssetsLocationsHaveBeen": "Your assets' locations have been successfully updated"
+  },
+  "ssoConversion": {
+    "requireSsoLoginIsOn": "Require SSO login is on",
+    "requireSsoLoginIsOff": "Require SSO login is off",
+    "unconvertedAccountsOnMustSign": "Unconverted accounts on {{domain}} must sign in with SSO, except owners of the linked workspace.",
+    "unconvertedAccountsOnCanSign": "Unconverted accounts on {{domain}} can sign in with a password while every linked workspace has it off."
+  },
+  "assetsReleaseQuantityCustody": {
+    "consumedReturned": "{{consumedUnits}} consumed, {{returnedUnits}} returned",
+    "unitSMarkedAsConsumed": "{{consumedUnits}} unit(s) marked as consumed",
+    "unitSReleasedSuccessfully": "{{returnedUnits}} unit(s) released successfully",
+    "theConsumedUnitsWereRemoved": "The consumed units were removed from stock; the rest are back in the available pool.",
+    "theUnitsWereUsedUp": "The units were used up and have been removed from stock.",
+    "theQuantityHasBeenReturned": "The quantity has been returned to the available pool."
+  }
+}

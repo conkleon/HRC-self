@@ -1,0 +1,578 @@
+{
+  "serviceServer": {
+    "cannotInviteUser": "Δεν είναι δυνατή η πρόσκληση του χρήστη {{inviteeEmail}}",
+    "thereIsAUserWith": "Υπάρχει ήδη χρήστης με το ίδιο email στον οργανισμό",
+    "thereIsAnActiveInvite": "Υπάρχει ενεργή πρόσκληση για αυτόν τον χρήστη συνδεδεμένη με άλλο μη εγγεγραμμένο μέλος",
+    "invalidInvitationMessage": "Μη έγκυρο μήνυμα πρόσκλησης",
+    "usersAlreadyInvited": "Οι χρήστες έχουν ήδη προσκληθεί",
+    "allUsersInCsvFile": "Όλοι οι χρήστες του αρχείου csv έχουν ήδη προσκληθεί στον οργανισμό.",
+    "usersAlreadyMemberOfOrganization": "Οι χρήστες είναι ήδη μέλη του οργανισμού",
+    "allUserInCsvFile": "Όλοι οι χρήστες του αρχείου csv είναι ήδη μέλη του οργανισμού σας.",
+    "text0UsersInvited": "Δεν προσκλήθηκε κανένας χρήστης",
+    "allUsersInFileAre": "Όλοι οι χρήστες του αρχείου είναι ήδη μέλη ή έχουν ήδη προσκληθεί.",
+    "successfullyInvitedUsers": "Οι χρήστες προσκλήθηκαν",
+    "userSHaveBeenInvited": "{{createdInvitesCount}} χρήστες προσκλήθηκαν. Θα λάβουν email για να ολοκληρώσουν την εγγραφή τους.",
+    "bookingCompleted": "Η κράτηση ολοκληρώθηκε",
+    "assetsCheckedIn": "Τα αντικείμενα επιστράφηκαν",
+    "bookingCheckedOut": "Η κράτηση παραδόθηκε",
+    "assetsCheckedOut": "Τα αντικείμενα παραδόθηκαν",
+    "checkedInAndCompleted_one": "Επιστράφηκε {{count}} αντικείμενο και η κράτηση ολοκληρώθηκε.",
+    "checkedInAndCompleted_other": "Επιστράφηκαν {{count}} αντικείμενα και η κράτηση ολοκληρώθηκε.",
+    "checkedInFromBooking_one": "Επιστράφηκε {{count}} αντικείμενο της κράτησης.",
+    "checkedInFromBooking_other": "Επιστράφηκαν {{count}} αντικείμενα της κράτησης.",
+    "checkedOutWholeBooking_one": "Παραδόθηκε {{count}} αντικείμενο και η κράτηση είναι σε παράδοση.",
+    "checkedOutWholeBooking_other": "Παραδόθηκαν {{count}} αντικείμενα και η κράτηση είναι σε παράδοση.",
+    "checkedOutFromBooking_one": "Παραδόθηκε {{count}} αντικείμενο της κράτησης.",
+    "checkedOutFromBooking_other": "Παραδόθηκαν {{count}} αντικείμενα της κράτησης."
+  },
+  "lowStockServer": {
+    "lowStockAlert": "Ειδοποίηση χαμηλού αποθέματος",
+    "hasAvailableThreshold": "Το {{title}} έχει {{available}} {{unitLabel}} διαθέσιμες (όριο: {{minQuantity}})",
+    "backInStock": "Ξανά σε απόθεμα",
+    "isBackAboveItsThreshold": "Το {{title}} είναι ξανά πάνω από το όριο: {{available}} {{unitLabel}} διαθέσιμες (όριο: {{minQuantity}})"
+  },
+  "utilsServer": {
+    "accessRevoked": "Η πρόσβαση ανακλήθηκε",
+    "userWithEmailNoLonger": "Ο χρήστης με email {{email}} δεν έχει πλέον πρόσβαση σε αυτόν τον οργανισμό",
+    "invitationCancelled": "Η πρόσκληση ακυρώθηκε",
+    "theInvitationHasSuccessfullyBeen": "Η πρόσκληση ακυρώθηκε.",
+    "successfullyInvitedUser": "Ο χρήστης προσκλήθηκε",
+    "theyWillReceiveAnEmail": "Θα λάβει email για να ολοκληρώσει την εγγραφή του.",
+    "roleUpdated": "Ο ρόλος ενημερώθηκε",
+    "userRoleHasBeenChanged": "Ο ρόλος του χρήστη άλλαξε σε {{roleName}}",
+    "reminderUpdated": "Η υπενθύμιση ενημερώθηκε",
+    "yourAssetReminderHasBeen": "Η υπενθύμιση του αντικειμένου ενημερώθηκε",
+    "reminderDeleted": "Η υπενθύμιση διαγράφηκε",
+    "yourAssetReminderHasBeen2": "Η υπενθύμιση του αντικειμένου διαγράφηκε"
+  },
+  "settingsSelfService": {
+    "browseListUpdated": "Η λίστα περιήγησης ενημερώθηκε",
+    "newLinkCreated": "Δημιουργήθηκε νέος σύνδεσμος",
+    "oldLinksAndPostersNo": "Οι παλιοί σύνδεσμοι και οι αφίσες δεν λειτουργούν πια. Τυπώστε τον νέο κωδικό QR.",
+    "pinSaved": "Το PIN αποθηκεύτηκε",
+    "volunteersNeedTheNewPin": "Οι εθελοντές θα χρειαστούν το νέο PIN στην επόμενη σάρωση.",
+    "selfServiceTurnedOn": "Η αυτοεξυπηρέτηση ενεργοποιήθηκε",
+    "selfServiceTurnedOff": "Η αυτοεξυπηρέτηση απενεργοποιήθηκε",
+    "volunteersCanNowTakeAnd": "Οι εθελοντές μπορούν πλέον να παραλαμβάνουν και να επιστρέφουν υλικό σαρώνοντας τον κωδικό QR.",
+    "scanningAQrCodeWithout": "Η σάρωση κωδικού QR χωρίς σύνδεση δεν προσφέρει πια αυτοεξυπηρέτηση.",
+    "volunteersSeeTheAvailableItems": "Οι εθελοντές βλέπουν το διαθέσιμο υλικό με την ετικέτα ή στις επιλεγμένες τοποθεσίες.",
+    "theBrowseListOffersNo": "Η λίστα περιήγησης δεν προσφέρει υλικό μέχρι να επιλέξετε ετικέτα ή τοποθεσία."
+  },
+  "accountDetailsGeneral": {
+    "userUpdated": "Ο χρήστης ενημερώθηκε",
+    "yourSettingsHaveBeenUpdated": "Οι ρυθμίσεις σας ενημερώθηκαν",
+    "displayNameUpdated": "Το εμφανιζόμενο όνομα ενημερώθηκε",
+    "yourDisplayNameHasBeen": "Το εμφανιζόμενο όνομά σας ενημερώθηκε",
+    "preferencesUpdated": "Οι προτιμήσεις ενημερώθηκαν",
+    "yourLanguageRegionSettingsHave": "Οι ρυθμίσεις γλώσσας και περιοχής ενημερώθηκαν",
+    "contactDetailsUpdated": "Τα στοιχεία επικοινωνίας ενημερώθηκαν",
+    "yourContactInformationHasBeen": "Τα στοιχεία επικοινωνίας σας ενημερώθηκαν",
+    "accountDeletionRequest": "Αίτημα διαγραφής λογαριασμού",
+    "yourRequestHasBeenSent": "Το αίτημά σας στάλθηκε στον διαχειριστή και θα διεκπεραιωθεί μέσα σε 24 ώρες. Θα λάβετε επιβεβαίωση με email.",
+    "emailUpdateInitiated": "Ξεκίνησε η αλλαγή email",
+    "pleaseCheckYourEmailFor": "Ελέγξτε το email σας για τον κωδικό επιβεβαίωσης",
+    "emailUpdated": "Το email ενημερώθηκε",
+    "yourEmailHasBeenSuccessfully": "Η διεύθυνση email σας ενημερώθηκε"
+  },
+  "settingsTeamNrmAddMember": {
+    "successfullyAddedANewTeam": "Προστέθηκε νέο μέλος ομάδας",
+    "youAreNowAbleTo": "Μπορείτε πλέον να χρεώνετε αντικείμενα σε αυτό το μέλος."
+  },
+  "locationsNew": {
+    "locationCreated": "Η τοποθεσία δημιουργήθηκε",
+    "yourLocationHasBeenCreated": "Η τοποθεσία σας δημιουργήθηκε"
+  },
+  "kitsKitidEdit": {
+    "kitUpdated": "Το σετ ενημερώθηκε",
+    "yourKitHasBeenUpdated": "Το σετ σας ενημερώθηκε"
+  },
+  "categoriesNew": {
+    "categoryCreated": "Η κατηγορία δημιουργήθηκε",
+    "yourCategoryHasBeenCreated": "Η κατηγορία σας δημιουργήθηκε"
+  },
+  "locationsLocationidKits": {
+    "kitRemoved": "Το σετ αφαιρέθηκε",
+    "kitAndItsAssetsHave": "Το σετ και τα αντικείμενά του αφαιρέθηκαν από αυτή την τοποθεσία",
+    "kitsRemoved": "Τα σετ αφαιρέθηκαν",
+    "kitSAndTheirAssets": "{{resolvedKitIdsCount}} σετ και τα αντικείμενά τους αφαιρέθηκαν από αυτή την τοποθεσία"
+  },
+  "categoriesCategoryidEdit": {
+    "categoryUpdated": "Η κατηγορία ενημερώθηκε",
+    "yourCategoryHasBeenUpdated": "Η κατηγορία σας ενημερώθηκε"
+  },
+  "settingsAssetModelsNew": {
+    "assetModelCreated": "Το μοντέλο αντικειμένου δημιουργήθηκε",
+    "yourAssetModelHasBeen": "Το μοντέλο αντικειμένου δημιουργήθηκε"
+  },
+  "settingsAssetModels": {
+    "assetModelsDeleted": "Τα μοντέλα αντικειμένων διαγράφηκαν",
+    "selectedAssetModelsHaveBeen": "Τα επιλεγμένα μοντέλα αντικειμένων διαγράφηκαν",
+    "assetModelDeleted": "Το μοντέλο αντικειμένου διαγράφηκε",
+    "yourAssetModelHasBeen": "Το μοντέλο αντικειμένου διαγράφηκε"
+  },
+  "bookingsBookingidOverviewScanAssets": {
+    "assetsAdded": "Τα αντικείμενα προστέθηκαν",
+    "text": "{{booking}}{{leftOutNote}}",
+    "reservationUpdated": "Η δέσμευση ενημερώθηκε",
+    "nothingToAdd": "Δεν υπάρχει κάτι για προσθήκη",
+    "everyScannedItemIsAlready": "Κάθε σαρωμένο στοιχείο είναι ήδη σε αυτή την κράτηση.",
+    "thatAssetWasAlreadyOn": "Το αντικείμενο ήταν ήδη στην κράτηση. Τώρα μετρά σε μια δέσμευση.",
+    "thoseAssetsWereAlreadyOn": "Τα αντικείμενα ήταν ήδη στην κράτηση. Τώρα μετρούν σε δεσμεύσεις."
+  },
+  "useCsvExport": {
+    "exportComplete": "Η εξαγωγή ολοκληρώθηκε",
+    "downloaded": "Λήφθηκε το {{fileName}}",
+    "exportFailed": "Η εξαγωγή απέτυχε",
+    "unableToDownloadTheReport": "Δεν ήταν δυνατή η λήψη της αναφοράς. Δοκιμάστε ξανά."
+  },
+  "assetsIndex": {
+    "assetsDeleted": "Τα αντικείμενα διαγράφηκαν",
+    "yourAssetsHasBeenDeleted": "Τα αντικείμενά σας διαγράφηκαν"
+  },
+  "settingsTeamNrmNrmidEdit": {
+    "success": "Επιτυχία",
+    "teamMemberUpdatedSuccessfully": "Το μέλος ομάδας ενημερώθηκε"
+  },
+  "kitsKitidAssetsUpdateLocation": {
+    "locationUpdated": "Η τοποθεσία ενημερώθηκε",
+    "yourKitsLocationHasBeen": "Η τοποθεσία του σετ σας ενημερώθηκε"
+  },
+  "orgOrganizationidTransferOwnership": {
+    "ownershipTransferred": "Η ιδιοκτησία μεταβιβάστηκε",
+    "youHaveSuccessfullyTransferredOwnership": "Μεταβιβάσατε την ιδιοκτησία του {{currentOrganization}} στον/στην {{newOwner}}"
+  },
+  "accountDetailsWorkspaceWorkspaceidEdit": {
+    "workspaceUpdated": "Ο χώρος εργασίας ενημερώθηκε",
+    "yourWorkspaceHasBeenUpdated": "Ο χώρος εργασίας σας ενημερώθηκε"
+  },
+  "bookingsBookingidOverviewManageKits": {
+    "kitsAdded": "Τα σετ προστέθηκαν"
+  },
+  "userid": {
+    "tierUpdated": "Το πρόγραμμα ενημερώθηκε",
+    "theUsersTierHasBeen": "Το πρόγραμμα του χρήστη ενημερώθηκε σε {{tierId}}",
+    "userDeleted": "Ο χρήστης διαγράφηκε",
+    "theUserHasBeenDeleted": "Ο χρήστης διαγράφηκε",
+    "subscriptionCheckUpdated": "Ο έλεγχος συνδρομής ενημερώθηκε",
+    "theUsersSubscriptionCheckHas": "Ο έλεγχος συνδρομής του χρήστη ορίστηκε σε: {{enabled}}",
+    "fieldUpdated": "Το πεδίο ενημερώθηκε",
+    "hasBeenSetTo": "Το {{fieldName}} ορίστηκε σε {{fieldValue}}"
+  },
+  "settingsCustomFieldsFieldidEdit": {
+    "customFieldUpdated": "Το προσαρμοσμένο πεδίο ενημερώθηκε",
+    "yourCustomFieldHasBeen": "Το προσαρμοσμένο πεδίο σας ενημερώθηκε"
+  },
+  "auditsAuditidDuplicate": {
+    "auditDuplicated": "Η απογραφή αντιγράφηκε",
+    "auditHasBeenCreated": "Δημιουργήθηκε η απογραφή \"{{newSession}}\"."
+  },
+  "assetsAssetidOverviewAssignCustody": {
+    "cannotTakeCustody": "Δεν είναι δυνατή η ανάληψη χρέωσης",
+    "youDontHaveATeam": "Δεν έχετε προφίλ μέλους ομάδας σε αυτόν τον χώρο εργασίας, οπότε δεν μπορούν να σας χρεωθούν αντικείμενα. Επικοινωνήστε με τον διαχειριστή του χώρου εργασίας.",
+    "isNowInCustodyOf": "Το ‘{{title}}’ είναι πλέον σε χρέωση του/της {{custodianDisplayName}}",
+    "rememberThisAssetWillBe": "Θυμηθείτε, το αντικείμενο θα είναι μη διαθέσιμο μέχρι να αποχρεωθεί."
+  },
+  "tagsBulkActions": {
+    "tagsDeleted_one": "Η ετικέτα διαγράφηκε",
+    "tagsDeleted_other": "Οι ετικέτες διαγράφηκαν",
+    "deletedSuccessfully_one": "Διαγράφηκε {{count}} ετικέτα",
+    "deletedSuccessfully_other": "Διαγράφηκαν {{count}} ετικέτες"
+  },
+  "assetsBulkMarkAvailability": {
+    "markedAs": "Σημειώθηκαν ως {{type}}.",
+    "allTheAssetsAreMarked": "Όλα τα αντικείμενα σημειώθηκαν ως {{type}}."
+  },
+  "assetsAssetidEdit": {
+    "assetIsArchived": "Το αντικείμενο είναι αρχειοθετημένο",
+    "assetUpdated": "Το αντικείμενο ενημερώθηκε",
+    "yourAssetHasBeenUpdated": "Το αντικείμενό σας ενημερώθηκε"
+  },
+  "assetsAssetidOverview": {
+    "assetAvailabilityStatusUpdatedSuccessful": "Η διαθεσιμότητα του αντικειμένου ενημερώθηκε",
+    "yourAssetsAvailabilityForBooking": "Η διαθεσιμότητα του αντικειμένου για κρατήσεις ενημερώθηκε",
+    "assetUpdated": "Το αντικείμενο ενημερώθηκε",
+    "yourAssetHasBeenUpdated": "Το αντικείμενό σας ενημερώθηκε"
+  },
+  "tagsTagidEdit": {
+    "tagUpdated": "Η ετικέτα ενημερώθηκε",
+    "yourTagHasBeenUpdated": "Η ετικέτα σας ενημερώθηκε"
+  },
+  "bookingsBookingidOverviewFulfilAndCheckout": {
+    "checkedOut": "Σε παράδοση",
+    "yourBookingHasBeenChecked": "Η κράτησή σας παραδόθηκε",
+    "theScannedUnitsAreChecked_one": "Οι σαρωμένες μονάδες παραδόθηκαν. Απομένει ακόμη {{count}} αντικείμενο για παράδοση.",
+    "theScannedUnitsAreChecked_other": "Οι σαρωμένες μονάδες παραδόθηκαν. Απομένουν ακόμη {{count}} αντικείμενα για παράδοση."
+  },
+  "assetsAddToBooking": {
+    "bookingUpdated": "Η κράτηση ενημερώθηκε",
+    "yourBookingHasBeenUpdated": "Η κράτησή σας ενημερώθηκε"
+  },
+  "bookingsBulkActions": {
+    "bookingsDeleted": "Οι κρατήσεις διαγράφηκαν",
+    "yourBookingsHasBeenDeleted": "Οι κρατήσεις σας διαγράφηκαν",
+    "bookingsArchived": "Οι κρατήσεις αρχειοθετήθηκαν",
+    "yourBookingsHasBeenArchived": "Οι κρατήσεις σας αρχειοθετήθηκαν",
+    "bookingsCancelled": "Οι κρατήσεις ακυρώθηκαν",
+    "yourBookingsHasBeenCancelled": "Οι κρατήσεις σας ακυρώθηκαν"
+  },
+  "assetsAssetid": {
+    "assetDeleted": "Το αντικείμενο διαγράφηκε",
+    "yourAssetHasBeenDeleted": "Το αντικείμενό σας διαγράφηκε",
+    "assetArchived": "Το αντικείμενο αρχειοθετήθηκε",
+    "theAssetIsHiddenFrom": "Το αντικείμενο κρύφτηκε από τις λίστες σας και δεν μπορεί να κρατηθεί. Μπορείτε να το επαναφέρετε οποιαδήποτε στιγμή.{{draftBookings}}",
+    "assetReinstated": "Το αντικείμενο επαναφέρθηκε",
+    "qrRelinked": "Ο κωδικός QR άλλαξε",
+    "aNewQrCodeHas": "Ένας νέος κωδικός QR συνδέθηκε με το αντικείμενό σας.",
+    "reminderCreated": "Η υπενθύμιση δημιουργήθηκε",
+    "aReminderForYouAsset": "Δημιουργήθηκε υπενθύμιση για το αντικείμενό σας.",
+    "barcodeAdded": "Ο γραμμωτός κώδικας προστέθηκε",
+    "barcodeHasBeenAddedTo": "Ο γραμμωτός κώδικας προστέθηκε στο αντικείμενό σας",
+    "theAssetIsActiveAgain": "Το αντικείμενο είναι ξανά ενεργό και διαθέσιμο για κράτηση.",
+    "theAssetIsActiveAgain2": "Το αντικείμενο είναι ξανά ενεργό. Παραμένει σημειωμένο ως μη διαθέσιμο για κρατήσεις."
+  },
+  "assetsAssetidOverviewManagePlacements": {
+    "placementsUpdated": "Οι τοποθετήσεις ενημερώθηκαν",
+    "theAssetsPlacementsHaveBeen": "Οι τοποθετήσεις του αντικειμένου ενημερώθηκαν."
+  },
+  "settingsInviteUser": {
+    "successfullyInvitedUser": "Ο χρήστης προσκλήθηκε",
+    "theyWillReceiveAnEmail": "Θα λάβει email για να ολοκληρώσει την εγγραφή του."
+  },
+  "settingsCustomFields": {
+    "customFieldDeleted": "Το προσαρμοσμένο πεδίο διαγράφηκε",
+    "theCustomFieldHasBeen": "Το προσαρμοσμένο πεδίο \"{{customField}}\" διαγράφηκε. Μπορείτε πλέον να δημιουργήσετε νέο πεδίο με το ίδιο όνομα αν χρειάζεται."
+  },
+  "kitsNew": {
+    "kitCreated": "Το σετ δημιουργήθηκε",
+    "yourKitHasBeenCreated": "Το σετ σας δημιουργήθηκε!"
+  },
+  "auditsAuditidUploadImage": {
+    "imageUploaded": "Η εικόνα ανέβηκε",
+    "yourAuditImageHasBeen": "Η εικόνα της απογραφής ανέβηκε"
+  },
+  "locationsLocationidNote": {
+    "noteCreated": "Η σημείωση δημιουργήθηκε",
+    "yourLocationNoteHasBeen": "Η σημείωση τοποθεσίας δημιουργήθηκε",
+    "noteDeleted": "Η σημείωση διαγράφηκε",
+    "yourLocationNoteHasBeen2": "Η σημείωση τοποθεσίας διαγράφηκε"
+  },
+  "kitsKitidAssetsAssignCustody": {
+    "cannotAssignCustodyAtThis": "Η χρέωση δεν είναι δυνατή αυτή τη στιγμή.",
+    "oneOfTheAssetIn": "Κάποιο αντικείμενο του σετ δεν είναι διαθέσιμο",
+    "cannotTakeCustody": "Δεν είναι δυνατή η ανάληψη χρέωσης",
+    "youDontHaveATeam": "Δεν έχετε προφίλ μέλους ομάδας σε αυτόν τον χώρο εργασίας, οπότε δεν μπορούν να σας χρεωθούν αντικείμενα. Επικοινωνήστε με τον διαχειριστή του χώρου εργασίας.",
+    "isNowInCustodyOf": "Το ‘{{kit}}’ είναι πλέον σε χρέωση του/της {{custodianName}}",
+    "rememberThisKitWillBe": "Θυμηθείτε, το σετ θα είναι μη διαθέσιμο μέχρι να επιστραφεί."
+  },
+  "kitsKitidAssetsAddToExistingBooking": {
+    "bookingUpdated": "Η κράτηση ενημερώθηκε",
+    "yourBookingHasBeenUpdated": "Η κράτησή σας ενημερώθηκε.{{archivedMembersLeftOut}}"
+  },
+  "assetsBulkReleaseCustody": {
+    "assetsAreNoLongerIn": "Τα αντικείμενα αποχρεώθηκαν",
+    "theseAssetsAreAvailableAgain": "Αυτά τα αντικείμενα είναι ξανά διαθέσιμα.{{skippedNote}}"
+  },
+  "settingsCustomFieldsNew": {
+    "customFieldCreated": "Το προσαρμοσμένο πεδίο δημιουργήθηκε",
+    "yourCustomFieldHasBeen": "Το προσαρμοσμένο πεδίο σας δημιουργήθηκε"
+  },
+  "bookingsBookingidModelRequests": {
+    "modelReservationSaved": "Η δέσμευση μοντέλου αποθηκεύτηκε",
+    "modelReservationCancelled": "Η δέσμευση μοντέλου ακυρώθηκε",
+    "theModelLevelReservationWas": "Η δέσμευση μοντέλου αφαιρέθηκε από την κράτηση.",
+    "reservedUnitOfThisModel_one": "Δεσμεύτηκε {{count}} μονάδα αυτού του μοντέλου στην κράτηση.",
+    "reservedUnitOfThisModel_other": "Δεσμεύτηκαν {{count}} μονάδες αυτού του μοντέλου στην κράτηση."
+  },
+  "accountDetailsWorkspaceNew": {
+    "workspaceCreated": "Ο χώρος εργασίας δημιουργήθηκε",
+    "yourWorkspaceWasCreatedBut": "Ο χώρος εργασίας δημιουργήθηκε, αλλά δεν ήταν δυνατή η ενεργοποίηση ορισμένων πρόσθετων. Ένας διαχειριστής θα επικοινωνήσει σύντομα μαζί σας.",
+    "yourWorkspaceHasBeenCreated": "Ο χώρος εργασίας σας δημιουργήθηκε"
+  },
+  "settingsEmails": {
+    "settingsUpdated": "Οι ρυθμίσεις ενημερώθηκαν",
+    "emailFooterHasBeenUpdated": "Το υποσέλιδο email ενημερώθηκε"
+  },
+  "assetsBulkUpdateCategory": {
+    "assetsUpdated": "Τα αντικείμενα ενημερώθηκαν",
+    "yourAssetsCategoriesHaveBeen": "Οι κατηγορίες των αντικειμένων ενημερώθηκαν"
+  },
+  "settingsTeamUsersUseridNote": {
+    "noteCreated": "Η σημείωση δημιουργήθηκε",
+    "yourNoteHasBeenCreated": "Η σημείωσή σας δημιουργήθηκε",
+    "noteDeleted": "Η σημείωση διαγράφηκε",
+    "yourNoteHasBeenDeleted": "Η σημείωσή σας διαγράφηκε"
+  },
+  "bookingsNew": {
+    "bookingSaved": "Η κράτηση αποθηκεύτηκε",
+    "yourBookingHasBeenSaved": "Η κράτησή σας αποθηκεύτηκε.{{archivedMembersLeftOut}}"
+  },
+  "auditsAuditidScan": {
+    "assetHasAlreadyBeenScanned": "Το αντικείμενο \"{{assetTitle}}\" έχει ήδη σαρωθεί"
+  },
+  "tags": {
+    "tagDeleted": "Η ετικέτα διαγράφηκε",
+    "yourTagHasBeenDeleted": "Η ετικέτα σας διαγράφηκε"
+  },
+  "assetsAssetidOverviewDuplicate": {
+    "assetSuccessfullyDuplicated": "Το αντικείμενο αντιγράφηκε",
+    "hasBeenDuplicated": "Το {{title}} αντιγράφηκε."
+  },
+  "assetsNew": {
+    "assetsCreated": "Τα αντικείμενα δημιουργήθηκαν",
+    "assetsCreated2": "Δημιουργήθηκαν {{createdAssetIdsCount}} αντικείμενα.",
+    "assetCreated": "Δημιουργία αντικειμένου",
+    "yourAssetHasBeenCreated": "Το αντικείμενό σας δημιουργήθηκε"
+  },
+  "settingsGeneral": {
+    "workspaceUpdated": "Ο χώρος εργασίας ενημερώθηκε",
+    "yourWorkspaceHasBeenUpdated": "Ο χώρος εργασίας σας ενημερώθηκε",
+    "ownershipTransferred": "Η ιδιοκτησία μεταβιβάστηκε",
+    "youHaveSuccessfullyTransferredOwnership": "Μεταβιβάσατε την ιδιοκτησία του {{currentOrganization}} στον/στην {{newOwner}}",
+    "scimTokenDeleted": "Το διακριτικό SCIM διαγράφηκε",
+    "theScimTokenHasBeen": "Το διακριτικό SCIM διαγράφηκε"
+  },
+  "kitsKitidAssetsReleaseCustody": {
+    "isNoLongerInCustody": "Το ‘{{kit}}’ δεν είναι πλέον σε χρέωση του/της ‘{{custodianName}}’",
+    "thisKitIsAvailableAgain": "Αυτό το σετ είναι ξανά διαθέσιμο."
+  },
+  "categories": {
+    "categoryDeleted": "Η κατηγορία διαγράφηκε",
+    "yourCategoryHasBeenDeleted": "Η κατηγορία σας διαγράφηκε"
+  },
+  "meNote": {
+    "noteCreated": "Η σημείωση δημιουργήθηκε",
+    "yourNoteHasBeenCreated": "Η σημείωσή σας δημιουργήθηκε",
+    "noteDeleted": "Η σημείωση διαγράφηκε",
+    "yourNoteHasBeenDeleted": "Η σημείωσή σας διαγράφηκε"
+  },
+  "bookingsBookingidOverviewDuplicate": {
+    "bookingDuplicated": "Η κράτηση αντιγράφηκε",
+    "bookingHasBeenDuplicated": "Η κράτηση \"{{newBooking}}\" αντιγράφηκε.",
+    "bookingHasBeenDuplicatedArchived_one": "Η κράτηση \"{{newBooking}}\" αντιγράφηκε. {{count}} αρχειοθετημένο αντικείμενο παραλείφθηκε.",
+    "bookingHasBeenDuplicatedArchived_other": "Η κράτηση \"{{newBooking}}\" αντιγράφηκε. {{count}} αρχειοθετημένα αντικείμενα παραλείφθηκαν."
+  },
+  "generateLocations": {
+    "locationsCreated": "Οι τοποθεσίες δημιουργήθηκαν",
+    "yourLocationsHaveBeenCreated": "Οι τοποθεσίες σας δημιουργήθηκαν"
+  },
+  "bookingsBookingidOverview": {
+    "bookingDeleted": "Η κράτηση διαγράφηκε",
+    "yourBookingHasBeenDeleted": "Η κράτησή σας διαγράφηκε",
+    "bookingSaved": "Η κράτηση αποθηκεύτηκε",
+    "yourBookingHasBeenSaved": "Η κράτησή σας αποθηκεύτηκε",
+    "bookingReserved": "Η κράτηση δεσμεύτηκε",
+    "yourBookingHasBeenReserved": "Η κράτησή σας δεσμεύτηκε",
+    "bookingCheckedOut": "Η κράτηση παραδόθηκε",
+    "yourBookingHasBeenChecked": "Η κράτησή σας παραδόθηκε",
+    "bookingCheckedIn": "Η κράτηση επιστράφηκε",
+    "yourBookingHasBeenChecked2": "Η κράτησή σας επιστράφηκε",
+    "assetRemoved": "Το αντικείμενο αφαιρέθηκε",
+    "yourAssetHasBeenRemoved": "Το αντικείμενο αφαιρέθηκε από την κράτηση",
+    "bookingArchived": "Η κράτηση αρχειοθετήθηκε",
+    "yourBookingHasBeenArchived": "Η κράτησή σας αρχειοθετήθηκε",
+    "bookingCanceled": "Η κράτηση ακυρώθηκε",
+    "yourBookingHasBeenCanceled": "Η κράτησή σας ακυρώθηκε",
+    "kitRemoved": "Το σετ αφαιρέθηκε",
+    "yourKitHasBeenRemoved": "Το σετ αφαιρέθηκε από την κράτηση",
+    "bookingReverted": "Η κράτηση επαναφέρθηκε",
+    "yourBookingHasBeenReverted": "Η κράτησή σας επαναφέρθηκε σε πρόχειρη",
+    "bookingExtended": "Η κράτηση παρατάθηκε",
+    "yourBookingHasBeenExtended": "Η κράτησή σας παρατάθηκε στη νέα ημερομηνία λήξης.",
+    "notificationsUpdated": "Οι ειδοποιήσεις ενημερώθηκαν",
+    "bookingNotificationRecipientsHaveBeen": "Οι παραλήπτες ειδοποιήσεων της κράτησης ενημερώθηκαν.",
+    "itemRemoved": "Το στοιχείο αφαιρέθηκε",
+    "itemsRemoved": "Τα στοιχεία αφαιρέθηκαν",
+    "theSelectedItemHasBeen": "Το επιλεγμένο στοιχείο αφαιρέθηκε από την κράτηση",
+    "itemsHaveBeenRemovedFrom": "{{removedCount}} στοιχεία αφαιρέθηκαν από την κράτηση"
+  },
+  "locationsLocationidAssets": {
+    "assetRemoved": "Το αντικείμενο αφαιρέθηκε",
+    "assetHasBeenRemovedFrom": "Το αντικείμενο αφαιρέθηκε από αυτή την τοποθεσία",
+    "assetsRemoved": "Τα αντικείμενα αφαιρέθηκαν",
+    "assetSRemovedFromThis": "{{resolvedAssetIdsCount}} αντικείμενα αφαιρέθηκαν από αυτή την τοποθεσία"
+  },
+  "assetsAssetidNote": {
+    "noteCreated": "Η σημείωση δημιουργήθηκε",
+    "yourNoteHasBeenCreated": "Η σημείωσή σας δημιουργήθηκε",
+    "noteDeleted": "Η σημείωση διαγράφηκε",
+    "yourNoteHasBeenDeleted": "Η σημείωσή σας διαγράφηκε"
+  },
+  "assetsAssetidOverviewAddToExistingBooking": {
+    "bookingUpdated": "Η κράτηση ενημερώθηκε",
+    "yourBookingHasBeenUpdated": "Η κράτησή σας ενημερώθηκε"
+  },
+  "locationsLocationidEdit": {
+    "locationUpdated": "Η τοποθεσία ενημερώθηκε",
+    "yourLocationHasBeenUpdated": "Η τοποθεσία σας ενημερώθηκε"
+  },
+  "kitsKitid": {
+    "kitDeleted": "Το σετ διαγράφηκε",
+    "yourKitHasBeenDeleted": "Το σετ σας διαγράφηκε",
+    "assetRemoved": "Το αντικείμενο αφαιρέθηκε",
+    "yourAssetHasBeenRemoved": "Το αντικείμενο αφαιρέθηκε από το σετ",
+    "barcodeAdded": "Ο γραμμωτός κώδικας προστέθηκε",
+    "barcodeHasBeenAddedTo": "Ο γραμμωτός κώδικας προστέθηκε στο σετ σας",
+    "qrRelinked": "Ο κωδικός QR άλλαξε",
+    "aNewQrCodeHas": "Ένας νέος κωδικός QR συνδέθηκε με το σετ σας."
+  },
+  "assetsBulkAssignTags": {
+    "assetsUpdated": "Τα αντικείμενα ενημερώθηκαν",
+    "yourAssetsTagsHaveBeen": "Οι ετικέτες του αντικειμένου ενημερώθηκαν"
+  },
+  "settingsAssetModelsAssetmodelidEdit": {
+    "assetModelUpdated": "Το μοντέλο αντικειμένου ενημερώθηκε",
+    "yourAssetModelHasBeen": "Το μοντέλο αντικειμένου ενημερώθηκε"
+  },
+  "assetsBulkAddToKit": {
+    "bulkAssetsAddedToKit": "Τα αντικείμενα προστέθηκαν στο σετ",
+    "successfullyAddedAssetsToKit": "Προστέθηκαν {{individualAssetIdsCount}} αντικείμενα στο σετ \"{{updatedKit}}\".{{skippedNote}}"
+  },
+  "tagsNew": {
+    "tagCreated": "Η ετικέτα δημιουργήθηκε",
+    "yourTagHasBeenCreated": "Η ετικέτα σας δημιουργήθηκε"
+  },
+  "moveLocationImages": {
+    "locationImagesMigrationCompleted": "Η μεταφορά εικόνων τοποθεσιών ολοκληρώθηκε"
+  },
+  "assetsBulkRemoveFromKits": {
+    "bulkAssetsRemovedFromKits": "Τα αντικείμενα αφαιρέθηκαν από τα σετ",
+    "successfullyRemovedFromKits": "Αφαιρέθηκαν {{removedFromKitCount}} {{assets}} από τα σετ."
+  },
+  "locationsLocationid": {
+    "locationDeleted": "Η τοποθεσία διαγράφηκε",
+    "yourLocationHasBeenDeleted": "Η τοποθεσία σας διαγράφηκε"
+  },
+  "assetsAssetidOverviewReleaseCustody": {
+    "isNoLongerInCustody": "Το ‘{{title}}’ δεν είναι πλέον σε χρέωση του/της ‘{{custodianDisplayName}}’",
+    "thisAssetIsAvailableAgain": "Αυτό το αντικείμενο είναι ξανά διαθέσιμο."
+  },
+  "assetsAssetidOverviewUpdateLocation": {
+    "locationUpdated": "Η τοποθεσία ενημερώθηκε",
+    "yourAssetsLocationHasBeen": "Η τοποθεσία του αντικειμένου ενημερώθηκε"
+  },
+  "auditsAuditidNote": {
+    "noteCreated": "Η σημείωση δημιουργήθηκε",
+    "yourAuditNoteHasBeen": "Η σημείωση απογραφής δημιουργήθηκε",
+    "noteDeleted": "Η σημείωση διαγράφηκε",
+    "yourAuditNoteHasBeen2": "Η σημείωση απογραφής διαγράφηκε"
+  },
+  "settingsBookings": {
+    "settingsUpdated": "Οι ρυθμίσεις ενημερώθηκαν",
+    "bookingTimeRestrictionsHaveBeen": "Οι χρονικοί περιορισμοί κρατήσεων ενημερώθηκαν",
+    "tagsRequirementSettingHasBeen": "Η ρύθμιση υποχρεωτικών ετικετών ενημερώθηκε",
+    "autoArchiveSettingHasBeen": "Η ρύθμιση αυτόματης αρχειοθέτησης ενημερώθηκε",
+    "autoArchiveDaysSettingHas": "Οι ημέρες αυτόματης αρχειοθέτησης ενημερώθηκαν",
+    "workspaceUpdated": "Ο χώρος εργασίας ενημερώθηκε",
+    "yourWorkspaceHasBeenUpdated": "Ο χώρος εργασίας σας ενημερώθηκε",
+    "scheduleUpdated": "Το πρόγραμμα ενημερώθηκε",
+    "yourWeeklyScheduleHasBeen": "Το εβδομαδιαίο πρόγραμμα ενημερώθηκε",
+    "overrideCreated": "Η εξαίρεση δημιουργήθηκε",
+    "workingHoursOverrideHasBeen": "Η εξαίρεση ωραρίου δημιουργήθηκε",
+    "overrideDeleted": "Η εξαίρεση διαγράφηκε",
+    "yourWorkingHoursOverrideHas": "Η εξαίρεση ωραρίου διαγράφηκε",
+    "bookingCreatorNotificationSettingHas": "Η ρύθμιση ειδοποίησης δημιουργού κράτησης ενημερώθηκε",
+    "adminNotificationSettingHasBeen": "Η ρύθμιση ειδοποίησης διαχειριστών ενημερώθηκε",
+    "alwaysNotifyUsersHaveBeen": "Οι χρήστες που ειδοποιούνται πάντα ενημερώθηκαν",
+    "explicitCheckInSettingsHave": "Οι ρυθμίσεις ρητής επιστροφής ενημερώθηκαν",
+    "explicitCheckOutSettingsHave": "Οι ρυθμίσεις ρητής παράδοσης ενημερώθηκαν",
+    "progressiveCheckInCountingSetting": "Η ρύθμιση σταδιακής καταμέτρησης επιστροφών ενημερώθηκε"
+  },
+  "orgOrganizationidAssets": {
+    "assetsDeleted": "Τα αντικείμενα διαγράφηκαν",
+    "yourAssetsHasBeenDeleted": "Τα αντικείμενά σας διαγράφηκαν"
+  },
+  "assetsAdjustQuantity": {
+    "quantityAdjusted": "Η ποσότητα προσαρμόστηκε: {{add}}{{quantity}}",
+    "theAssetQuantityHasBeen": "Η ποσότητα του αντικειμένου ενημερώθηκε."
+  },
+  "bookingsBookingidActivity": {
+    "noteCreated": "Η σημείωση δημιουργήθηκε",
+    "yourNoteHasBeenCreated": "Η σημείωσή σας δημιουργήθηκε",
+    "noteDeleted": "Η σημείωση διαγράφηκε",
+    "yourNoteHasBeenDeleted": "Η σημείωσή σας διαγράφηκε"
+  },
+  "assetsBulkUpdateAssetModel": {
+    "noAssetsUpdated": "Δεν ενημερώθηκε κανένα αντικείμενο",
+    "text": "{{reason}}{{skippedSuffix}}",
+    "assetsGrouped": "Τα αντικείμενα ομαδοποιήθηκαν",
+    "assetSWereGroupedInto": "{{updated}} αντικείμενα ομαδοποιήθηκαν στο {{model}}.{{movedSuffix}}{{skippedSuffix}}",
+    "assetsUpdated": "Τα αντικείμενα ενημερώθηκαν",
+    "assetSWereRemovedFrom": "{{updated}} αντικείμενα αφαιρέθηκαν από το μοντέλο τους."
+  },
+  "bookingsModelRequestsBulk": {
+    "modelsReserved": "Τα μοντέλα δεσμεύτηκαν",
+    "reservedUnitsOfModelOn_one": "Δεσμεύτηκαν μονάδες {{count}} μοντέλου στην κράτηση {{booking}}.",
+    "reservedUnitsOfModelOn_other": "Δεσμεύτηκαν μονάδες {{count}} μοντέλων στην κράτηση {{booking}}."
+  },
+  "assetIndexSettings": {
+    "successfullyUpdatedColumns": "Οι στήλες ενημερώθηκαν",
+    "theColumnsHaveBeenSuccessfully": "Οι στήλες ενημερώθηκαν. Οι αλλαγές θα εμφανιστούν στη λίστα αντικειμένων."
+  },
+  "customFieldsBulkActions": {
+    "customFieldsActivated": "Τα προσαρμοσμένα πεδία ενεργοποιήθηκαν",
+    "yourCustomFieldsHaveBeen": "Τα προσαρμοσμένα πεδία σας ενεργοποιήθηκαν",
+    "customFieldsDeactivated": "Τα προσαρμοσμένα πεδία απενεργοποιήθηκαν",
+    "yourCustomFieldsHaveBeen2": "Τα προσαρμοσμένα πεδία σας απενεργοποιήθηκαν"
+  },
+  "assetsBulkAssignCustody": {
+    "assetsAreNowInCustody": "Τα αντικείμενα είναι πλέον σε χρέωση του/της {{custodian}}",
+    "rememberTheseAssetsWillBe": "Θυμηθείτε, αυτά τα αντικείμενα θα είναι μη διαθέσιμα μέχρι να αποχρεωθούν.{{skippedNote}}"
+  },
+  "bookingsBookingidAdjustAssetQuantity": {
+    "quantityUpdated": "Η ποσότητα ενημερώθηκε",
+    "bookedQuantityForSetTo": "Η ποσότητα κράτησης για το \"{{title}}\" ορίστηκε σε {{quantity}}."
+  },
+  "categoriesBulkActions": {
+    "categoriesDeleted": "Οι κατηγορίες διαγράφηκαν",
+    "yourCategoriesHasBeenDeleted": "Οι κατηγορίες σας διαγράφηκαν"
+  },
+  "bookingsCreateForModels": {
+    "bookingSaved": "Η κράτηση αποθηκεύτηκε",
+    "yourBookingHasBeenSaved": "Η κράτησή σας αποθηκεύτηκε"
+  },
+  "kitsBulkActions": {
+    "kitsDeleted": "Τα σετ διαγράφηκαν",
+    "yourKitsHasBeenDeleted": "Τα σετ σας διαγράφηκαν",
+    "kitsAreNowInCustody": "Τα σετ είναι πλέον σε χρέωση του/της {{custodian}}",
+    "rememberTheseKitsWillBe": "Θυμηθείτε, αυτά τα σετ θα είναι μη διαθέσιμα μέχρι να επιστραφούν.",
+    "kitsAreNoLongerIn": "Τα σετ δεν είναι πλέον σε χρέωση",
+    "theseKitsAreAvailableAgain": "Αυτά τα σετ είναι ξανά διαθέσιμα.",
+    "kitsLocationUpdated": "Η τοποθεσία των σετ ενημερώθηκε",
+    "theseKitsLocationHasBeen": "Η τοποθεσία αυτών των σετ ενημερώθηκε."
+  },
+  "auditsBulkActions": {
+    "auditsArchived": "Οι απογραφές αρχειοθετήθηκαν",
+    "yourAuditsHaveBeenArchived": "Οι απογραφές σας αρχειοθετήθηκαν",
+    "permanentlyDeleted": "Διαγράφηκαν οριστικά {{count}} {{audits}}."
+  },
+  "assetsAssignQuantityCustody": {
+    "unitSAssignedTo": "{{quantity}} μονάδες χρεώθηκαν στον/στην {{teamMember}}",
+    "theQuantityHasBeenChecked": "Η ποσότητα χρεώθηκε."
+  },
+  "nrmBulkActions": {
+    "nonRegisteredMembersDeleted": "Τα μη εγγεγραμμένα μέλη διαγράφηκαν",
+    "yourNonRegisteredMembersHas": "Τα μη εγγεγραμμένα μέλη σας διαγράφηκαν"
+  },
+  "locationsBulkActions": {
+    "locationsDeleted": "Οι τοποθεσίες διαγράφηκαν",
+    "yourLocationsHasBeenDeleted": "Οι τοποθεσίες σας διαγράφηκαν"
+  },
+  "assetsBulkUpdateLocation": {
+    "assetsUpdated": "Τα αντικείμενα ενημερώθηκαν",
+    "yourAssetsLocationsHaveBeen": "Οι τοποθεσίες των αντικειμένων ενημερώθηκαν"
+  },
+  "ssoConversion": {
+    "requireSsoLoginIsOn": "Η υποχρεωτική σύνδεση SSO είναι ενεργή",
+    "requireSsoLoginIsOff": "Η υποχρεωτική σύνδεση SSO είναι ανενεργή",
+    "unconvertedAccountsOnMustSign": "Οι μη μετατρεπμένοι λογαριασμοί στο {{domain}} πρέπει να συνδέονται με SSO, εκτός από τους ιδιοκτήτες του συνδεδεμένου χώρου εργασίας.",
+    "unconvertedAccountsOnCanSign": "Οι μη μετατρεπμένοι λογαριασμοί στο {{domain}} μπορούν να συνδέονται με κωδικό όσο κάθε συνδεδεμένος χώρος εργασίας το έχει ανενεργό."
+  },
+  "assetsReleaseQuantityCustody": {
+    "consumedReturned": "{{consumedUnits}} αναλώθηκαν, {{returnedUnits}} επιστράφηκαν",
+    "unitSMarkedAsConsumed": "{{consumedUnits}} μονάδες σημειώθηκαν ως αναλωμένες",
+    "unitSReleasedSuccessfully": "{{returnedUnits}} μονάδες αποδεσμεύτηκαν",
+    "theConsumedUnitsWereRemoved": "Οι αναλωμένες μονάδες αφαιρέθηκαν από το απόθεμα· οι υπόλοιπες επέστρεψαν στο διαθέσιμο απόθεμα.",
+    "theUnitsWereUsedUp": "Οι μονάδες αναλώθηκαν και αφαιρέθηκαν από το απόθεμα.",
+    "theQuantityHasBeenReturned": "Η ποσότητα επέστρεψε στο διαθέσιμο απόθεμα."
+  }
+}

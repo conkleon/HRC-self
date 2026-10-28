@@ -1,5 +1,6 @@
 import { parseFormData } from "@remix-run/form-data-parser";
 import { useAtom } from "jotai";
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, Form } from "react-router";
 import { useZorm } from "react-zorm";
@@ -24,7 +25,9 @@ import { requireAdmin, requirePermission } from "~/utils/roles.server";
 
 const GenerateLocationSchema = z.object({
   numberOfLocations: z.coerce.number().min(1).max(500).default(100),
-  image: z.instanceof(File, { message: "Image is required" }),
+  image: z.instanceof(File, {
+    message: "validation.generateLocations.imageIsRequired",
+  }),
 });
 export const meta = () => [{ title: appendToMetaTitle("Generate locations") }];
 
@@ -111,8 +114,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Locations created",
-      message: "Your locations have been created successfully",
+      title: "toasts.generateLocations.locationsCreated",
+      message: "toasts.generateLocations.yourLocationsHaveBeenCreated",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });
@@ -125,16 +128,16 @@ export async function action({ context, request }: ActionFunctionArgs) {
 }
 
 export default function GenerateLocations() {
+  const { t } = useTranslation();
   const zo = useZorm("GenerateLocations", GenerateLocationSchema);
   const disabled = useDisabled();
   const [, validateFile] = useAtom(defaultValidateFileAtom);
 
   return (
     <div className="rounded-md border bg-white p-4">
-      <h2>Generate locations</h2>
+      <h2>{t("admin.generateLocations.generateLocations")}</h2>
       <p className="mb-4">
-        Generate locations for the given number of locations. This is useful for
-        testing purposes.
+        {t("admin.generateLocations.generateLocationsForTheGiven")}
       </p>
 
       <Form
@@ -145,19 +148,19 @@ export default function GenerateLocations() {
       >
         <Input
           className="mb-4"
-          label="Number of location"
+          label={t("admin.generateLocations.numberOfLocation")}
           type="number"
           min={1}
           max={500}
           required
-          placeholder="Enter the number of locations you want to create"
+          placeholder={t("admin.generateLocations.enterTheNumberOfLocations")}
           name={zo.fields.numberOfLocations()}
           error={zo.errors.numberOfLocations()?.message}
         />
 
         <Input
           className="mb-4"
-          label="Image"
+          label={t("admin.generateLocations.image")}
           type="file"
           required
           name={zo.fields.image()}
@@ -167,7 +170,7 @@ export default function GenerateLocations() {
         />
 
         <Button type="submit" disabled={disabled}>
-          Create
+          {t("admin.generateLocations.create")}
         </Button>
       </Form>
     </div>

@@ -97,8 +97,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Kits deleted",
-          message: "Your kits has been deleted successfully",
+          title: "toasts.kitsBulkActions.kitsDeleted",
+          message: "toasts.kitsBulkActions.yourKitsHasBeenDeleted",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -157,11 +157,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: `Kits are now in custody of ${custodian.name}`,
-          message:
-            "Remember, these kits will be unavailable until it is manually checked in.",
+          title: "toasts.kitsBulkActions.kitsAreNowInCustody",
+          message: "toasts.kitsBulkActions.rememberTheseKitsWillBe",
           icon: { name: "success", variant: "success" },
           senderId: userId,
+          values: { custodian: custodian.name },
         });
 
         return data(payload({ success: true }));
@@ -183,8 +183,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Kits are no longer in custody",
-          message: "These kits are available again.",
+          title: "toasts.kitsBulkActions.kitsAreNoLongerIn",
+          message: "toasts.kitsBulkActions.theseKitsAreAvailableAgain",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -207,8 +207,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Kits location updated",
-          message: "These kits location has been updated successfully.",
+          title: "toasts.kitsBulkActions.kitsLocationUpdated",
+          message: "toasts.kitsBulkActions.theseKitsLocationHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });

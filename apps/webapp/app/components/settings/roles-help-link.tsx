@@ -10,6 +10,7 @@
  * @see {@link file://./../workspace/change-role-dialog.tsx}
  */
 
+import { useTranslation } from "react-i18next";
 import { helpSiteUrl } from "~/utils/help-site";
 
 /**
@@ -25,6 +26,7 @@ export const ROLES_HELP_URL = helpSiteUrl(
  * new tab, since nothing else on the link says so.
  */
 export function RolesHelpLink() {
+  const { t } = useTranslation();
   if (!ROLES_HELP_URL) return null;
   return (
     <a
@@ -33,8 +35,11 @@ export function RolesHelpLink() {
       rel="noopener noreferrer"
       className="mt-1 inline-block text-sm font-semibold text-primary-700 hover:text-primary-800"
     >
-      Learn more about roles
-      <span className="sr-only"> (opens in a new tab)</span>
+      {t("settings.rolesHelpLink.learnMoreAboutRoles")}
+      <span className="sr-only">
+        {" "}
+        {t("settings.rolesHelpLink.opensInANewTab")}
+      </span>
     </a>
   );
 }

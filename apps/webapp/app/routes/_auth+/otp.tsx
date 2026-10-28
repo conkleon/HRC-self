@@ -73,7 +73,7 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
 }
 
 const OtpSchema = z.object({
-  otp: z.string().min(2, "Please enter the code sent to your email"),
+  otp: z.string().min(2, "validation.otp.pleaseEnterTheCodeSent"),
   email: z
     .string()
     .transform((email) => email.toLowerCase())

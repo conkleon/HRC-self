@@ -5,6 +5,7 @@ import {
   ClipboardCheckIcon,
   SparklesIcon,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { CustomerPortalForm } from "~/components/subscription/customer-portal-form";
 import type { PriceWithProduct } from "~/components/subscription/prices";
@@ -42,6 +43,7 @@ export function UnlockAuditsPage({
   auditSubInfo?: AuditSubInfo;
   hasPaymentMethod?: boolean;
 }) {
+  const { t } = useTranslation();
   const [selectedInterval, setSelectedInterval] = useState<"month" | "year">(
     "year"
   );
@@ -74,7 +76,7 @@ export function UnlockAuditsPage({
             <ClipboardCheckIcon className="size-6" />
           </div>
           <h2 className="mb-2 text-display-xs font-semibold">
-            Unlock {AUDIT_ADDON.label}
+            {t("audits.unlockAuditsPage.unlock", { label: AUDIT_ADDON.label })}
           </h2>
           <p className="text-gray-600">{AUDIT_ADDON.subtitle}</p>
         </div>
@@ -82,7 +84,7 @@ export function UnlockAuditsPage({
         {/* Feature list */}
         <div className="mb-8 rounded-xl border border-gray-200 bg-white p-6">
           <h3 className="mb-4 text-lg font-semibold">
-            What you get with Audits
+            {t("audits.unlockAuditsPage.whatYouGetWithAudits")}
           </h3>
           <ul className="space-y-3">
             {features.map((feature) => (
@@ -142,13 +144,16 @@ function PricingSection({
   onIntervalChange: (interval: "month" | "year") => void;
   yearlyDiscount: number | null;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="mb-8 rounded-xl border border-gray-200 bg-white p-6">
-      <h3 className="mb-4 text-lg font-semibold">Select your pricing plan</h3>
+      <h3 className="mb-4 text-lg font-semibold">
+        {t("audits.unlockAuditsPage.selectYourPricingPlan")}
+      </h3>
       <div className="flex flex-wrap items-stretch gap-4">
         {monthlyPrice && (
           <IntervalCard
-            label="Monthly"
+            label={t("audits.unlockAuditsPage.monthly")}
             isSelected={selectedInterval === "month"}
             onSelect={() => onIntervalChange("month")}
             mainPrice={fmtPrice(
@@ -160,7 +165,7 @@ function PricingSection({
         )}
         {yearlyPrice && (
           <IntervalCard
-            label="Yearly"
+            label={t("audits.unlockAuditsPage.yearly")}
             isSelected={selectedInterval === "year"}
             onSelect={() => onIntervalChange("year")}
             mainPrice={fmtPrice(
@@ -199,6 +204,7 @@ function IntervalCard({
   footnote: string;
   discountBadge?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -228,24 +234,27 @@ function IntervalCard({
         <span className="text-sm font-normal text-gray-500">/mo</span>
       </p>
       <p className="text-xs text-gray-500">{footnote}</p>
-      <p className="mt-1 text-xs text-gray-500">per workspace</p>
+      <p className="mt-1 text-xs text-gray-500">
+        {t("audits.unlockAuditsPage.perWorkspace")}
+      </p>
     </button>
   );
 }
 
 /** Shown when the user's audit trial has expired and subscription is paused */
 function TrialExpiredCTA({ auditSubInfo }: { auditSubInfo?: AuditSubInfo }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-6 text-center">
       <p className="mb-1 font-semibold text-gray-900">
-        Your Audits trial has ended
+        {t("audits.unlockAuditsPage.yourAuditsTrialHasEnded")}
       </p>
       <p className="mb-2 text-sm text-gray-600">
-        Add a payment method to continue using Audits.
+        {t("audits.unlockAuditsPage.addAPaymentMethodTo")}
       </p>
       {auditSubInfo && (
         <p className="mb-4 text-sm text-gray-500">
-          Your plan:{" "}
+          {t("audits.unlockAuditsPage.yourPlan")}{" "}
           <span className="font-medium text-gray-700">
             {fmtPrice(
               auditSubInfo.interval === "year"
@@ -262,12 +271,14 @@ function TrialExpiredCTA({ auditSubInfo }: { auditSubInfo?: AuditSubInfo }) {
               {fmtPrice(auditSubInfo.amount, auditSubInfo.currency)}/yr)
             </span>
           )}
-          {auditSubInfo.interval === "month" && <span> (billed monthly)</span>}
+          {auditSubInfo.interval === "month" && (
+            <span> {t("audits.unlockAuditsPage.billedMonthly")}</span>
+          )}
         </p>
       )}
       {!auditSubInfo && <div className="mb-4" />}
       <CustomerPortalForm
-        buttonText="Add payment method to continue"
+        buttonText={t("audits.unlockAuditsPage.addPaymentMethodToContinue")}
         buttonProps={{ variant: "primary", width: "full" }}
       />
     </div>
@@ -288,6 +299,7 @@ function OwnerCTAs({
   selectedInterval: "month" | "year";
   hasPaymentMethod: boolean;
 }) {
+  const { t } = useTranslation();
   const trialFetcher = useFetcher();
   const subscribeFetcher = useFetcher();
   const isStartingTrial = trialFetcher.state !== "idle";
@@ -308,10 +320,7 @@ function OwnerCTAs({
               className="mt-0.5 shrink-0"
             />
             <span className="text-[13px] text-gray-600">
-              I understand that after the 7-day free trial, my payment method on
-              file will be automatically charged at the regular subscription
-              rate. I can cancel anytime before the trial ends to avoid being
-              charged.
+              {t("audits.unlockAuditsPage.iUnderstandThatAfterThe")}
             </span>
           </label>
         </div>
@@ -332,7 +341,9 @@ function OwnerCTAs({
           >
             <span className="item flex gap-2">
               <SparklesIcon className="size-4" />
-              {isStartingTrial ? "Enabling..." : "Enable for free for 7 days"}
+              {isStartingTrial
+                ? "Enabling..."
+                : t("audits.unlockAuditsPage.enableForFreeFor7")}
             </span>
           </Button>
         </trialFetcher.Form>

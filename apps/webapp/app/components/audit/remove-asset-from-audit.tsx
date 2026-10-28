@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 import {
   AlertDialog,
@@ -23,6 +24,7 @@ export const RemoveAssetFromAudit = ({
   auditAssetId,
   assetTitle,
 }: RemoveAssetFromAuditProps) => {
+  const { t } = useTranslation();
   const disabled = useDisabled();
 
   return (
@@ -38,7 +40,7 @@ export const RemoveAssetFromAudit = ({
           width="full"
           disabled={disabled}
         >
-          Remove from audit
+          {t("audits.removeAssetFromAudit.removeFromAudit")}
         </Button>
       </AlertDialogTrigger>
 
@@ -49,17 +51,18 @@ export const RemoveAssetFromAudit = ({
               <TrashIcon />
             </span>
           </div>
-          <AlertDialogTitle>Remove {assetTitle} from audit</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("audits.removeAssetFromAudit.removeFromAudit2", { assetTitle })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to remove this asset from the audit? This
-            action cannot be undone.
+            {t("audits.removeAssetFromAudit.areYouSureYouWant")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <div className="flex justify-center gap-2">
             <AlertDialogCancel asChild>
               <Button type="button" variant="secondary" disabled={disabled}>
-                Cancel
+                {t("audits.removeAssetFromAudit.cancel")}
               </Button>
             </AlertDialogCancel>
 
@@ -71,7 +74,7 @@ export const RemoveAssetFromAudit = ({
                 type="submit"
                 disabled={disabled}
               >
-                Remove
+                {t("audits.removeAssetFromAudit.remove")}
               </Button>
             </Form>
           </div>

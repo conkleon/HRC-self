@@ -190,8 +190,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     }
 
     sendNotification({
-      title: "Kit updated",
-      message: "Your kit has been updated successfully",
+      title: "toasts.kitsKitidEdit.kitUpdated",
+      message: "toasts.kitsKitidEdit.yourKitHasBeenUpdated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

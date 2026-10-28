@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 import {
   clearSelectedBulkItemsAtom,
@@ -99,6 +100,7 @@ export default function ListTitle({
   countLabelIsTotal = false,
   titleContent,
 }: ListTitleProps) {
+  const { t } = useTranslation();
   const loaderData = useLoaderData<LoaderData>();
   const {
     totalItems,
@@ -163,11 +165,12 @@ export default function ListTitle({
               onClick={clearSelectedItems}
               variant="secondary"
               className="p-[2px] text-[14px]"
-              aria-label="Clear selected items"
+              aria-label={t("shared.listTitle.clearSelectedItems")}
             >
               <X size={12} strokeWidth={3} className="text-gray-600" />
             </Button>
-            {hasSelectedAllItems ? totalItems : selectedBulkItemsCount} selected
+            {hasSelectedAllItems ? totalItems : selectedBulkItemsCount}{" "}
+            {t("shared.listTitle.selected")}
             {!disableSelectAllItems &&
               !hasSelectedAllItems &&
               selectedBulkItemsCount < totalItems && (
@@ -176,7 +179,7 @@ export default function ListTitle({
                   onClick={handleSelectAllItems}
                   variant="block-link"
                 >
-                  Select all {totalItems} entries
+                  {t("shared.listTitle.selectAllEntries", { totalItems })}
                 </Button>
               )}
           </div>
@@ -191,7 +194,9 @@ export default function ListTitle({
                 {countLabel
                   ? countLabel()
                   : `${rowCount} ${rowCount === 1 ? singular : plural}`}{" "}
-                <span className="text-gray-400">out of {totalItems}</span>
+                <span className="text-gray-400">
+                  {t("shared.listTitle.outOf", { totalItems })}
+                </span>
               </p>
             ) : (
               <span>

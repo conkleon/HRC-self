@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 
 import { useDateFormatter } from "~/hooks/use-date-formatter";
@@ -22,6 +23,7 @@ export function useFilterPreview(options?: {
   query?: string;
   columns?: Column[];
 }) {
+  const { t } = useTranslation();
   const loaderData = useLoaderData<AssetIndexLoaderData>();
   const {
     locations = [],
@@ -114,7 +116,7 @@ export function useFilterPreview(options?: {
     if (!options.query) {
       return (
         <div className="text-sm text-gray-700">
-          No active filters or sorting
+          {t("shared.useFilterPreview.noActiveFiltersOrSorting")}
         </div>
       );
     }
@@ -124,7 +126,7 @@ export function useFilterPreview(options?: {
       options.columns,
       "text-sm text-gray-700"
     );
-  }, [options?.query, options?.columns, formatSummaryComponent]);
+  }, [options?.query, options?.columns, formatSummaryComponent, t]);
 
   /**
    * Function to format a filter preview for list items.

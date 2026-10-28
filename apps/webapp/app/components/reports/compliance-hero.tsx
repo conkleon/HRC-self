@@ -7,6 +7,7 @@
 
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 import { useDateFormatter } from "~/hooks/use-date-formatter";
 import type { DateFormatOptions } from "~/utils/date-format";
 import { tw } from "~/utils/tw";
@@ -69,6 +70,7 @@ export function ComplianceHero({
   timeframeLabel,
   className,
 }: ComplianceHeroProps) {
+  const { t } = useTranslation();
   const { formatDate } = useDateFormatter();
   const total = onTime + late;
   const priorLabel = priorPeriod
@@ -93,7 +95,7 @@ export function ComplianceHero({
 
           <div className="flex flex-col">
             <span className="text-sm font-medium text-gray-700">
-              On-Time Return Rate
+              {t("reports.complianceHero.onTimeReturnRate")}
             </span>
 
             {/* Period comparison */}
@@ -114,14 +116,18 @@ export function ComplianceHero({
                     </span>
                   </>
                 )}
-                <span className="text-gray-500">vs {priorLabel}</span>
+                <span className="text-gray-500">
+                  {t("reports.complianceHero.vs", { priorLabel })}
+                </span>
               </span>
             )}
 
             {priorPeriod && priorPeriod.delta === 0 && (
               <span className="flex items-center gap-1 text-xs text-gray-500">
                 <Minus className="size-3" />
-                <span>Same as {priorLabel}</span>
+                <span>
+                  {t("reports.complianceHero.sameAs", { priorLabel })}
+                </span>
               </span>
             )}
 
@@ -131,13 +137,16 @@ export function ComplianceHero({
 
             {total === 0 && (
               <span className="text-xs text-gray-400">
-                No completed bookings in period
+                {t("reports.complianceHero.noCompletedBookingsInPeriod")}
               </span>
             )}
 
             {total > 0 && late > 0 && (
               <span className="text-xs text-gray-500">
-                {late} of {total} bookings returned late
+                {t("reports.complianceHero.ofBookingsReturnedLate", {
+                  late,
+                  total,
+                })}
               </span>
             )}
           </div>
@@ -146,7 +155,9 @@ export function ComplianceHero({
         {/* Supporting stats */}
         <div className="flex gap-6 border-t border-gray-100 pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
           <div className="flex flex-col">
-            <span className="text-xs text-gray-500">On-time</span>
+            <span className="text-xs text-gray-500">
+              {t("reports.complianceHero.onTime")}
+            </span>
             <span className="flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-green-500" />
               <span className="text-lg font-medium text-gray-900">
@@ -156,7 +167,9 @@ export function ComplianceHero({
           </div>
 
           <div className="flex flex-col">
-            <span className="text-xs text-gray-500">Late</span>
+            <span className="text-xs text-gray-500">
+              {t("reports.complianceHero.late")}
+            </span>
             <span className="flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-orange-500" />
               <span className="text-lg font-medium text-gray-900">{late}</span>
@@ -164,7 +177,9 @@ export function ComplianceHero({
           </div>
 
           <div className="flex flex-col">
-            <span className="text-xs text-gray-500">Total</span>
+            <span className="text-xs text-gray-500">
+              {t("reports.complianceHero.total")}
+            </span>
             <span className="text-lg font-medium text-gray-900">{total}</span>
           </div>
         </div>
@@ -175,12 +190,13 @@ export function ComplianceHero({
         <div className="border-t border-gray-100 px-4 py-2 md:px-6">
           <p className="text-xs text-gray-400">
             <span className="font-medium text-gray-500">
-              How it's calculated:
+              {t("reports.complianceHero.howItsCalculated")}
             </span>{" "}
-            {onTime} on-time ÷ {total} total = {rate}% (rounded to nearest whole
-            number). Bookings with a due date in this period are counted:
-            completed and archived bookings are "on-time" if returned within 15
-            minutes of the scheduled end; overdue bookings always count as late.
+            {t("reports.complianceHero.onTimeTotalRoundedTo", {
+              onTime,
+              total,
+              rate,
+            })}
           </p>
         </div>
       )}

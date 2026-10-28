@@ -14,6 +14,7 @@
  * @see {@link file://../code-preview/scan-barcode-tab.tsx} the same scanner for saved items
  */
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BarcodeDisplay } from "~/components/barcode/barcode-display";
 import { Dialog, DialogPortal } from "~/components/layout/dialog";
 import { CodeScanner } from "~/components/scanner/code-scanner";
@@ -47,12 +48,13 @@ export function ScanBarcodeDialog({
   existingBarcodes,
   onUse,
 }: ScanBarcodeDialogProps) {
+  const { t } = useTranslation();
   return (
     <DialogPortal>
       <Dialog
         open={open}
         onClose={onClose}
-        title={<h3>Scan barcode</h3>}
+        title={<h3>{t("shared.scanBarcodeDialog.scanBarcode")}</h3>}
         className="sm:max-w-xl"
       >
         {open ? (
@@ -83,6 +85,7 @@ function ScanBarcodeBody({
   onCancel: () => void;
   onUse: (barcode: BarcodeRow) => void;
 }) {
+  const { t } = useTranslation();
   const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<ScannedBarcodeResult | null>(null);
   const savedCameraId = useScannerCameraId();
@@ -132,7 +135,7 @@ function ScanBarcodeBody({
       />
       <div className="mt-4 flex justify-end">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {t("shared.scanBarcodeDialog.cancel")}
         </Button>
       </div>
     </div>
@@ -149,6 +152,7 @@ function DetectedBarcode({
   onScanAgain: () => void;
   onUse: () => void;
 }) {
+  const { t } = useTranslation();
   const typeLabel =
     BARCODE_TYPE_OPTIONS.find((option) => option.value === barcode.type)
       ?.label ?? barcode.type;
@@ -174,10 +178,10 @@ function DetectedBarcode({
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onScanAgain}>
-          Scan again
+          {t("shared.scanBarcodeDialog.scanAgain")}
         </Button>
         <Button type="button" onClick={onUse}>
-          Use barcode
+          {t("shared.scanBarcodeDialog.useBarcode")}
         </Button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Dialog, DialogPortal } from "~/components/layout/dialog";
 import {
   Tabs,
@@ -26,6 +27,7 @@ export function AddBarcodeDialog({
   item,
   onRefetchData,
 }: AddBarcodeDialogProps) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("input");
 
   const handleSuccess = () => {
@@ -43,7 +45,9 @@ export function AddBarcodeDialog({
         onClose={onClose}
         title={
           <div className="">
-            <h3>Add barcode to {item.type}</h3>
+            <h3>
+              {t("shared.addBarcodeDialog.addBarcodeTo", { type: item.type })}
+            </h3>
           </div>
         }
         className={activeTab === "scan" ? "sm:max-w-full" : "sm:max-w-md"}
@@ -61,8 +65,12 @@ export function AddBarcodeDialog({
               className={activeTab === "scan" ? "flex h-full flex-col" : ""}
             >
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="input">Input code</TabsTrigger>
-                <TabsTrigger value="scan">Scan code</TabsTrigger>
+                <TabsTrigger value="input">
+                  {t("shared.addBarcodeDialog.inputCode")}
+                </TabsTrigger>
+                <TabsTrigger value="scan">
+                  {t("shared.addBarcodeDialog.scanCode")}
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="input">

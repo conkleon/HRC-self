@@ -231,10 +231,12 @@ export const action = async ({
       });
 
       sendNotification({
-        title: `'${asset.title}' is no longer in custody of '${custodianDisplayName}'`,
-        message: "This asset is available again.",
+        title: "toasts.assetsAssetidOverviewReleaseCustody.isNoLongerInCustody",
+        message:
+          "toasts.assetsAssetidOverviewReleaseCustody.thisAssetIsAvailableAgain",
         icon: { name: "success", variant: "success" },
         senderId: userId,
+        values: { title: asset.title, custodianDisplayName },
       });
     }
 

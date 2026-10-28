@@ -17,6 +17,8 @@ import { z } from "zod";
 import { db } from "~/database/db.server";
 import { sendEmail } from "~/emails/mail.server";
 import { roleChangeTemplateString } from "~/emails/role-change-template";
+import { getLocaleForEmail, getTForLocale } from "~/i18n/i18n.server";
+import { translateLabel } from "~/i18n/use-label";
 import { sendNotification } from "~/utils/emitter/send-notification.server";
 import { ShelfError } from "~/utils/error";
 import { payload, parseData } from "~/utils/http.server";
@@ -197,20 +199,25 @@ export async function resolveUserAction(
           });
         });
 
+      const revokedT = getTForLocale(await getLocaleForEmail(user.email));
       sendEmail({
         to: user.email,
-        subject: `Access to ${org.name} has been revoked`,
+        subject: revokedT("emails.access.subjectRevoked", {
+          orgName: org.name,
+        }),
         text: revokeAccessEmailText({
+          t: revokedT,
           orgName: org.name,
           customEmailFooter: org.customEmailFooter,
         }),
       });
 
       sendNotification({
-        title: `Access revoked`,
-        message: `User with email ${user.email} no longer has access to this organization`,
+        title: "toasts.utilsServer.accessRevoked",
+        message: "toasts.utilsServer.userWithEmailNoLonger",
         icon: { name: "success", variant: "success" },
         senderId: userId,
+        values: { email: user.email },
       });
 
       return redirect("/settings/team/users");
@@ -250,8 +257,8 @@ export async function resolveUserAction(
         });
 
       sendNotification({
-        title: "Invitation cancelled",
-        message: "The invitation has successfully been cancelled.",
+        title: "toasts.utilsServer.invitationCancelled",
+        message: "toasts.utilsServer.theInvitationHasSuccessfullyBeen",
         icon: { name: "success", variant: "success" },
         senderId: userId,
       });
@@ -348,9 +355,8 @@ export async function resolveUserAction(
 
       if (invite) {
         sendNotification({
-          title: "Successfully invited user",
-          message:
-            "They will receive an email in which they can complete their registration.",
+          title: "toasts.utilsServer.successfullyInvitedUser",
+          message: "toasts.utilsServer.theyWillReceiveAnEmail",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -482,29 +488,46 @@ export async function resolveUserAction(
       const roleName = ROLE_LABELS[newRole];
       const previousRoleName = ROLE_LABELS[currentRole];
 
+      // The email speaks the affected user's language, role names included.
+      const recipientLocale = await getLocaleForEmail(targetUser.email);
+      const recipientT = getTForLocale(recipientLocale);
+      const emailRoles = {
+        previousRole: translateLabel(
+          recipientT as (key: string) => string,
+          previousRoleName
+        ),
+        newRole: translateLabel(
+          recipientT as (key: string) => string,
+          roleName
+        ),
+      };
+
       sendEmail({
         to: targetUser.email,
-        subject: `Your role in ${org.name} has been changed`,
-        text: roleChangeEmailText({
+        subject: recipientT("emails.access.subjectRoleChanged", {
           orgName: org.name,
-          previousRole: previousRoleName,
-          newRole: roleName,
+        }),
+        text: roleChangeEmailText({
+          t: recipientT,
+          orgName: org.name,
+          ...emailRoles,
           customEmailFooter: org.customEmailFooter,
         }),
         html: await roleChangeTemplateString({
+          locale: recipientLocale,
           orgName: org.name,
-          previousRole: previousRoleName,
-          newRole: roleName,
+          ...emailRoles,
           recipientEmail: targetUser.email,
           customEmailFooter: org.customEmailFooter,
         }),
       });
 
       sendNotification({
-        title: "Role updated",
-        message: `User role has been changed to ${roleName}`,
+        title: "toasts.utilsServer.roleUpdated",
+        message: "toasts.utilsServer.userRoleHasBeenChanged",
         icon: { name: "success", variant: "success" },
         senderId: userId,
+        values: { roleName },
       });
 
       return payload(null);

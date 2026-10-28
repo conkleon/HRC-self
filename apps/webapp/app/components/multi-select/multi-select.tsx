@@ -3,6 +3,7 @@ import omit from "lodash/omit";
 import { InfoIcon } from "lucide-react";
 import { ReactTags } from "react-tag-autocomplete";
 import type { Tag } from "react-tag-autocomplete";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { tw } from "~/utils/tw";
 import { InnerLabel } from "../forms/inner-label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../shared/tooltip";
@@ -39,6 +40,7 @@ export default function MultiSelect<T>({
   hideLabel = false,
   required = false,
 }: MultiSelectProps<T>) {
+  const translateError = useTranslateMessage();
   /* This is a workaround for the SSR issue with react-tag-autocomplete */
   if (typeof document === "undefined") {
     React.useLayoutEffect = React.useEffect;
@@ -137,7 +139,7 @@ export default function MultiSelect<T>({
         />
 
         <When truthy={!!error}>
-          <p className="text-sm text-error-500">{error}</p>
+          <p className="text-sm text-error-500">{translateError(error)}</p>
         </When>
       </div>
     </>

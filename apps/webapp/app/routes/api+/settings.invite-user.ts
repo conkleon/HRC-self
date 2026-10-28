@@ -109,9 +109,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     }
 
     sendNotification({
-      title: "Successfully invited user",
-      message:
-        "They will receive an email in which they can complete their registration.",
+      title: "toasts.settingsInviteUser.successfullyInvitedUser",
+      message: "toasts.settingsInviteUser.theyWillReceiveAnEmail",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });

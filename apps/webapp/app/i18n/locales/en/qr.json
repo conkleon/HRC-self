@@ -1,0 +1,102 @@
+{
+  "relinkQrCodeDialog": {
+    "changeQrCode": "Change QR Code",
+    "currentCode": "Current code",
+    "newCode": "New code",
+    "rescan": "Rescan",
+    "link": "Link",
+    "changeQrCode2": "Change QR code",
+    "confirm": "Confirm",
+    "notLinkedYet": "Not linked yet",
+    "scanAQrCodeTo": "Scan a QR code to link...",
+    "areYouSureYouWant": "Are you sure you want to relink the code for <0>{{itemName}}</0>? The current code will become unlinked."
+  },
+  "scanHistorySheet": {
+    "viewAllScans": "View all scans",
+    "scanHistory": "Scan history",
+    "notScannedYet": "Not scanned yet",
+    "loading": "Loading",
+    "tryAgain": "Try again",
+    "loadMore": "Load more",
+    "scannedBy": "Scanned by",
+    "location": "Location",
+    "noLocation": "No location",
+    "device": "Device"
+  },
+  "qridClaim": {
+    "unclaimedQrCode": "Unclaimed QR Code",
+    "selectTheWorkspaceForWhich": "Select the workspace for which you want to claim the QR code.",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
+  "qridLinkAsset": {
+    "clearAllFilters": "Clear all filters",
+    "categories": "Categories",
+    "tags": "Tags",
+    "locations": "Locations",
+    "close": "Close",
+    "linkQrCodeWith": "Link QR code with ‘{{title}}’",
+    "areYouSureThatYou": "Are you sure that you want to do this? The current QR code that is linked to this asset will be unlinked. You can always re-link it with the old QR code.",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "filterByCategory": "Filter by category",
+    "filterByTags": "Filter by tags",
+    "filterByLocation": "Filter by Location",
+    "imageOf": "Image of {{title}}",
+    "youHaventAddedAnyAssets": "You haven't added any assets yet.",
+    "whatAreYouWaitingFor": "What are you waiting for? Create your first asset now!"
+  },
+  "qridLinkKit": {
+    "custodian": "Custodian",
+    "close": "Close",
+    "linkQrCodeWith": "Link QR code with ‘{{name}}’",
+    "areYouSureThatYou": "Are you sure that you want to do this? The current QR code that is linked to this kit will be unlinked. You can always re-link it with the old QR code.",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "filterByCustodian": "Filter by custodian",
+    "searchTeamMembers": "Search team members",
+    "youHaventAddedAnyKits": "You haven't added any kits yet.",
+    "whatAreYouWaitingFor": "What are you waiting for? Create your first kit now!"
+  },
+  "qridLink": {
+    "unlinkedQrCode": "Unlinked QR Code",
+    "createANewAssetAnd": "Create a new Asset and link",
+    "createANewKitAnd": "Create a new Kit and link",
+    "linkToExistingAssetKit": "Link to existing asset/kit",
+    "cancel": "Cancel",
+    "thanksForClaimingTheCode": "Thanks for claiming the code. Now its time to link it to a kit or asset.",
+    "thisCodeIsPartOf": "This code is part of your Shelf environment but is not linked with an asset. Would you like to link it?"
+  },
+  "qridSuccessfulLink": {
+    "succesfullyLinked": "Succesfully linked",
+    "view": "View {{type}}",
+    "goToScanner": "Go to scanner",
+    "your00HasBeen": "Your {{type}} <0>{{normalizedName}}</0> has been linked with this QR code."
+  },
+  "qridContactOwner": {
+    "contactOwner": "Contact Owner",
+    "assistTheOwnerBySharing": "Assist the owner by sharing your contact information.",
+    "byLeavingYourContactInformation": "By leaving your contact information you agree that the owner of the asset can contact you.",
+    "send": "Send",
+    "yourMessageHasBeenSent": "Your message has been sent",
+    "email": "Email",
+    "message": "Message"
+  },
+  "qridNotLoggedIn": {
+    "thankYouForScanning": "Thank you for scanning",
+    "logIn": "Log In",
+    "contactOwner": "Contact Owner",
+    "dontHaveAnAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "logInIfYouOwn": "Log in if you own this item. Contact the owner to report it found if it's lost.",
+    "logInIfYouOwn2": "Log in if you own this item. This code hasn't been claimed yet."
+  },
+  "qridSelfCustody": {
+    "takeOrReturnAnItem": "Take or return an item",
+    "staffMember": "Staff member?",
+    "logIn": "Log in"
+  },
+  "route": {
+    "home": "Home"
+  }
+}

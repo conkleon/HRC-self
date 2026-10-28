@@ -122,10 +122,11 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     );
 
     sendNotification({
-      title: `‘${kit.name}’ is no longer in custody of ‘${custodianName}’`,
-      message: "This kit is available again.",
+      title: "toasts.kitsKitidAssetsReleaseCustody.isNoLongerInCustody",
+      message: "toasts.kitsKitidAssetsReleaseCustody.thisKitIsAvailableAgain",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { kit: kit.name, custodianName },
     });
 
     return redirect(`/kits/${kitId}/assets`);

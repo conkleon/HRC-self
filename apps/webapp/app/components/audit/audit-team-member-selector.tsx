@@ -1,11 +1,13 @@
 import type { CSSProperties } from "react";
 import { useCallback, useMemo, useState } from "react";
 import { CheckIcon, UserIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 import { Separator } from "~/components/shared/separator";
 import When from "~/components/when/when";
 import useApiQuery from "~/hooks/use-api-query";
 import { useUserData } from "~/hooks/use-user-data";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import type { AuditTeamMember } from "~/routes/api+/audits.team-members";
 import { handleActivationKeyPress } from "~/utils/keyboard";
 import { tw } from "~/utils/tw";
@@ -29,6 +31,8 @@ export default function AuditTeamMemberSelector({
   error,
   defaultValue,
 }: AuditTeamMemberSelectorProps) {
+  const translateError = useTranslateMessage();
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   // Lazy initializer avoids a false-positive derived-state lint: after mount this
   // state is user-controlled via the selector, so it must NOT re-sync with the prop.
@@ -96,7 +100,7 @@ export default function AuditTeamMemberSelector({
         <UserIcon className="size-4 text-gray-500" />
         <input
           type="text"
-          placeholder="Find team members"
+          placeholder={t("audits.auditTeamMemberSelector.findTeamMembers")}
           className="flex-1 border-none p-0 focus:border-none focus:ring-0"
           value={searchQuery}
           onChange={(event) => {
@@ -116,14 +120,14 @@ export default function AuditTeamMemberSelector({
             disabled={selectedTeamMember === currentUserTeamMember.id}
           >
             {selectedTeamMember === currentUserTeamMember.id
-              ? "Assigned to self"
-              : "Assign to self"}
+              ? t("audits.auditTeamMemberSelector.assignedToSelf")
+              : t("audits.auditTeamMemberSelector.assignToSelf")}
           </Button>
         </div>
       )}
 
       <When truthy={!!error}>
-        <p className="px-3 pb-2 text-error-500">{error}</p>
+        <p className="px-3 pb-2 text-error-500">{translateError(error)}</p>
       </When>
 
       <Separator />
@@ -154,7 +158,7 @@ export default function AuditTeamMemberSelector({
       <When truthy={!isLoading}>
         {teamMembers.length === 0 ? (
           <div className="p-6 text-center text-sm text-gray-500">
-            No team members available
+            {t("audits.auditTeamMemberSelector.noTeamMembersAvailable")}
           </div>
         ) : (
           teamMembers.map((teamMember) => {
@@ -177,7 +181,9 @@ export default function AuditTeamMemberSelector({
                 <div className="flex items-center gap-2">
                   <img
                     className="size-6 rounded-sm"
-                    alt={`${teamMember.name}'s img`}
+                    alt={t("audits.auditTeamMemberSelector.sImg", {
+                      name: teamMember.name,
+                    })}
                     src={
                       teamMember.user?.profilePicture ??
                       "/static/images/default_pfp.jpg"

@@ -1,5 +1,6 @@
 import { UpdateStatus } from "@prisma/client";
 import type { OrganizationRoles } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { Form } from "~/components/custom-form";
 import Input from "~/components/forms/input";
 import { MarkdownEditor } from "~/components/markdown/markdown-editor";
@@ -35,6 +36,7 @@ export function UpdateForm({
   status = UpdateStatus.DRAFT,
   targetRoles = EMPTY_TARGET_ROLES,
 }: UpdateFormProps) {
+  const { t } = useTranslation();
   // Default publish date to now if not provided. Seed the datetime-local input
   // with the wall-clock in the user's RESOLVED timezone preference — the same
   // zone the action parses the submitted value in — so an existing publishDate
@@ -52,10 +54,10 @@ export function UpdateForm({
   return (
     <Form method="post" className="flex flex-col gap-6">
       <Input
-        label="Title"
+        label={t("settings.updateForm.title")}
         name="title"
         defaultValue={title}
-        placeholder="Enter update title"
+        placeholder={t("settings.updateForm.enterUpdateTitle")}
         required
       />
 
@@ -64,14 +66,14 @@ export function UpdateForm({
           className="mb-[6px] block text-sm font-medium text-gray-700"
           htmlFor="update-content-editor"
         >
-          Content
+          {t("settings.updateForm.content")}
         </label>
         <MarkdownEditor
           id="update-content-editor"
           defaultValue={content}
-          label="content"
+          label={t("settings.updateForm.content2")}
           name="content"
-          placeholder="Enter update content in Markdown format..."
+          placeholder={t("settings.updateForm.enterUpdateContentInMarkdown")}
           rows={6}
           className="rounded-b-none"
           required
@@ -79,7 +81,7 @@ export function UpdateForm({
       </div>
 
       <Input
-        label="URL (optional)"
+        label={t("settings.updateForm.urlOptional")}
         name="url"
         type="url"
         defaultValue={url || ""}
@@ -88,14 +90,14 @@ export function UpdateForm({
 
       <div>
         <Input
-          label="Featured Image URL (optional)"
+          label={t("settings.updateForm.featuredImageUrlOptional")}
           name="imageUrl"
           type="url"
           defaultValue={imageUrl || ""}
           placeholder="https://example.com/image.jpg (external image URL)"
         />
         <p className="mt-1 text-xs text-gray-500">
-          Add a featured image to make your update more visual
+          {t("settings.updateForm.addAFeaturedImageTo")}
         </p>
       </div>
 
@@ -104,7 +106,7 @@ export function UpdateForm({
           className="mb-[6px] block text-sm font-medium text-gray-700"
           htmlFor="publishDate"
         >
-          Publish Date & Time
+          {t("settings.updateForm.publishDateTime")}
         </label>
         <DateTimePicker
           mode="datetime"
@@ -116,7 +118,7 @@ export function UpdateForm({
 
       <fieldset>
         <legend className="mb-3 block text-sm font-medium text-gray-700">
-          Target Roles
+          {t("settings.updateForm.targetRoles")}
         </legend>
         <div className="space-y-2">
           {ROLES_BY_RANK.map((role) => (
@@ -131,7 +133,7 @@ export function UpdateForm({
             </label>
           ))}
           <p className="text-xs text-gray-500">
-            Leave all unchecked to make the update visible to all users
+            {t("settings.updateForm.leaveAllUncheckedToMake")}
           </p>
         </div>
       </fieldset>
@@ -141,7 +143,7 @@ export function UpdateForm({
           className="mb-3 block text-sm font-medium text-gray-700"
           htmlFor="status"
         >
-          Status
+          {t("settings.updateForm.status")}
         </label>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2">
@@ -152,7 +154,7 @@ export function UpdateForm({
               defaultChecked={status === UpdateStatus.DRAFT}
               className="rounded"
             />
-            <span className="text-sm">Draft</span>
+            <span className="text-sm">{t("settings.updateForm.draft")}</span>
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -162,20 +164,24 @@ export function UpdateForm({
               defaultChecked={status === UpdateStatus.PUBLISHED}
               className="rounded"
             />
-            <span className="text-sm">Published</span>
+            <span className="text-sm">
+              {t("settings.updateForm.published")}
+            </span>
           </label>
         </div>
         <p className="mt-1 text-xs text-gray-500">
-          Draft updates are not visible to users until published
+          {t("settings.updateForm.draftUpdatesAreNotVisible")}
         </p>
       </div>
 
       <div className="flex gap-3">
         <Button type="submit" variant="primary" disabled={disabled}>
-          {isEdit ? "Update" : "Create Update"}
+          {isEdit
+            ? t("settings.updateForm.update")
+            : t("settings.updateForm.createUpdate")}
         </Button>
         <Button to=".." variant="secondary" disabled={disabled}>
-          Cancel
+          {t("settings.updateForm.cancel")}
         </Button>
       </div>
     </Form>

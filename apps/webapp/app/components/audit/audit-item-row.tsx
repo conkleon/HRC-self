@@ -27,6 +27,7 @@
  */
 
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type AuditAssetMeta,
   type AuditScannedItem,
@@ -104,6 +105,7 @@ export function AuditItemRow({
   auditAssetMeta,
   showLocation,
 }: AuditItemRowProps) {
+  const { t } = useTranslation();
   const itemType = item?.type;
 
   return (
@@ -197,7 +199,7 @@ export function AuditItemRow({
           <div className="flex items-center gap-2">
             <ImageWithPreview
               thumbnailUrl={data.thumbnailImage || data.mainImage}
-              alt={data.title || "Asset"}
+              alt={data.title || t("audits.auditItemRow.asset2")}
               className="size-[54px] rounded-[2px]"
             />
             <div className="flex flex-col gap-1">
@@ -227,7 +229,9 @@ export function AuditItemRow({
               )}
               <div className="flex flex-wrap items-center gap-1">
                 <span className={assetTypeBadgeClass}>
-                  {itemType === "asset" ? "asset" : "kit"}
+                  {itemType === "asset"
+                    ? t("audits.auditItemRow.asset")
+                    : t("audits.auditItemRow.kit")}
                 </span>
                 <AuditLabels />
                 {/* Action buttons for notes and images */}
@@ -278,6 +282,7 @@ export function AuditPendingRow({
   auditAssetMeta,
   showLocation,
 }: AuditPendingRowProps) {
+  const { t } = useTranslation();
   return (
     <Tr skipEntrance>
       <td className="w-full p-0 md:p-0">
@@ -285,7 +290,7 @@ export function AuditPendingRow({
           <div className="flex items-center gap-2">
             <ImageWithPreview
               thumbnailUrl={asset.thumbnailImage || asset.mainImage}
-              alt={asset.name || "Asset"}
+              alt={asset.name || t("audits.auditItemRow.asset2")}
               className="size-[54px] rounded-[2px]"
             />
 
@@ -314,11 +319,15 @@ export function AuditPendingRow({
                 </span>
               )}
               <div className="flex flex-wrap items-center gap-1">
-                <span className={assetTypeBadgeClass}>asset</span>
+                <span className={assetTypeBadgeClass}>
+                  {t("audits.auditItemRow.asset")}
+                </span>
                 <AvailabilityBadge
-                  badgeText="Pending"
-                  tooltipTitle="Pending scan"
-                  tooltipContent="This asset is expected but has not been scanned yet."
+                  badgeText={t("audits.auditItemRow.pending")}
+                  tooltipTitle={t("audits.auditItemRow.pendingScan")}
+                  tooltipContent={t(
+                    "audits.auditItemRow.thisAssetIsExpectedBut"
+                  )}
                   className="border-gray-200 bg-gray-50 text-gray-600"
                 />
                 {/* Action buttons for notes and images on pending assets */}

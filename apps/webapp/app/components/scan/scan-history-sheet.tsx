@@ -10,6 +10,7 @@
  * @see {@link file://./scan-history-state.ts} The page state
  */
 import { useEffect, useReducer, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { Badge } from "~/components/shared/badge";
 import { Button } from "~/components/shared/button";
@@ -63,6 +64,7 @@ export function ScanHistoryButton({
   target: ScanTarget;
   itemName: string;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [state, dispatch] = useReducer(
     scanHistoryReducer,
@@ -125,18 +127,18 @@ export function ScanHistoryButton({
           `onOpenChange`, which requests the first page. */}
       <SheetTrigger asChild>
         <Button type="button" variant="secondary" className="w-full">
-          View all scans
+          {t("qr.scanHistorySheet.viewAllScans")}
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full overflow-y-auto bg-white sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Scan history</SheetTitle>
+          <SheetTitle>{t("qr.scanHistorySheet.scanHistory")}</SheetTitle>
           <SheetDescription>{itemName}</SheetDescription>
         </SheetHeader>
 
         {state.phase === "loaded" && state.rows.length === 0 ? (
           <p className="py-6 text-center text-sm text-gray-600">
-            Not scanned yet
+            {t("qr.scanHistorySheet.notScannedYet")}
           </p>
         ) : null}
         {/* Only a list with rows: an empty one is announced as "list, 0
@@ -153,7 +155,9 @@ export function ScanHistoryButton({
           {state.phase === "loading" ? (
             <div role="status">
               <Spinner />
-              <span className="sr-only">Loading</span>
+              <span className="sr-only">
+                {t("qr.scanHistorySheet.loading")}
+              </span>
             </div>
           ) : null}
           {state.phase === "failed" ? (
@@ -166,7 +170,7 @@ export function ScanHistoryButton({
                 variant="secondary"
                 onClick={() => requestPage(state.pendingCursor)}
               >
-                Try again
+                {t("qr.scanHistorySheet.tryAgain")}
               </Button>
             </>
           ) : null}
@@ -176,7 +180,7 @@ export function ScanHistoryButton({
               variant="secondary"
               onClick={() => requestPage(state.nextCursor)}
             >
-              Load more
+              {t("qr.scanHistorySheet.loadMore")}
             </Button>
           ) : null}
         </div>
@@ -191,6 +195,7 @@ export function ScanHistoryButton({
  * a lighter label and value block.
  */
 function ScanHistoryItem({ row }: { row: ScanHistoryRow }) {
+  const { t } = useTranslation();
   return (
     <li className="flex flex-col gap-2 py-4">
       <div className="flex items-start justify-between gap-3">
@@ -212,14 +217,14 @@ function ScanHistoryItem({ row }: { row: ScanHistoryRow }) {
       </div>
 
       <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
-        <dt className="text-gray-500">Scanned by</dt>
+        <dt className="text-gray-500">{t("qr.scanHistorySheet.scannedBy")}</dt>
         <dd className="truncate text-gray-700">
           {row.scannedBy}
           {row.scannedByEmail ? (
             <span className="text-gray-500"> · {row.scannedByEmail}</span>
           ) : null}
         </dd>
-        <dt className="text-gray-500">Location</dt>
+        <dt className="text-gray-500">{t("qr.scanHistorySheet.location")}</dt>
         <dd className="text-gray-700">
           {row.coordinates ? (
             <a
@@ -234,10 +239,12 @@ function ScanHistoryItem({ row }: { row: ScanHistoryRow }) {
               {row.coordinates.latitude}, {row.coordinates.longitude}
             </a>
           ) : (
-            <span className="text-gray-400">No location</span>
+            <span className="text-gray-400">
+              {t("qr.scanHistorySheet.noLocation")}
+            </span>
           )}
         </dd>
-        <dt className="text-gray-500">Device</dt>
+        <dt className="text-gray-500">{t("qr.scanHistorySheet.device")}</dt>
         <dd className="truncate text-gray-700">{row.device}</dd>
       </dl>
     </li>

@@ -1,4 +1,5 @@
 import { useAtomValue } from "jotai";
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, redirect } from "react-router";
 
@@ -112,8 +113,8 @@ export async function action({ context, request }: LoaderFunctionArgs) {
     });
 
     sendNotification({
-      title: "Custom Field created",
-      message: "Your Custom Field has been created successfully",
+      title: "toasts.settingsCustomFieldsNew.customFieldCreated",
+      message: "toasts.settingsCustomFieldsNew.yourCustomFieldHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });
@@ -126,13 +127,18 @@ export async function action({ context, request }: LoaderFunctionArgs) {
 }
 
 export default function NewCustomFieldPage() {
+  const { t } = useTranslation();
   const title = useAtomValue(dynamicTitleAtom);
 
   return (
     <>
       <Header
         hideBreadcrumbs
-        title={title ? title : "Untitled custom field"}
+        title={
+          title
+            ? title
+            : t("settings.settingsCustomFieldsNew.untitledCustomField")
+        }
         classNames="-mt-5"
       />
       <div>

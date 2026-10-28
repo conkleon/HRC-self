@@ -66,8 +66,8 @@ export const FormatPrefsFormSchema = z.object({
   weekStart: z.nativeEnum(WeekStartPreferenceEnum),
   timeZone: z
     .string()
-    .min(1, "Time zone is required")
-    .refine(isValidTimeZone, "Invalid time zone"),
+    .min(1, "validation.languageRegionForm.timeZoneIsRequired")
+    .refine(isValidTimeZone, "validation.languageRegionForm.invalidTimeZone"),
 });
 
 /** Maps the WeekStartPreference enum to react-day-picker's weekStartsOn. */

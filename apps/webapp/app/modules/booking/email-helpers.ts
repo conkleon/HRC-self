@@ -1,5 +1,7 @@
+import type { TFunction } from "i18next";
 import { db } from "~/database/db.server";
 import {
+  BOOKING_EMAIL_ACTOR_LABEL_KEYS,
   bookingUpdatesTemplateString,
   formatBookingEmailActorDetail,
 } from "~/emails/bookings-updates-template";
@@ -9,9 +11,11 @@ import type {
   BookingEmailActorLabel,
   BookingForEmail,
 } from "~/emails/types";
+import type { AppLocale } from "~/i18n/config";
+import { getLocalesForEmails, getTForLocale } from "~/i18n/i18n.server";
 import { getAppName } from "~/modules/branding/instance-branding";
 import type { ClientHint } from "~/utils/client-hints";
-import { getTimeRemainingMessage } from "~/utils/date-fns";
+import { calcTimeDifference } from "~/utils/date-fns";
 import type { ResolvedFormatPrefs } from "~/utils/date-format";
 import { formatDate, resolveFormatPrefs } from "~/utils/date-format";
 import { SERVER_URL } from "~/utils/env";
@@ -24,6 +28,8 @@ import { getBookingNotificationRecipients } from "./notification-recipients.serv
 import { USER_NAME_SELECT } from "../user/fields";
 
 type BasicEmailContentArgs = {
+  /** Translates into the recipient's language. */
+  t: TFunction;
   bookingName: string;
   assetsCount: number;
   custodian: string;
@@ -53,6 +59,7 @@ type BasicEmailContentArgs = {
  * @param emailDetails - Blocks that follow the actor line, e.g. a cancellation reason
  */
 export const baseBookingTextEmailContent = ({
+  t,
   bookingName,
   custodian,
   from,
@@ -69,26 +76,60 @@ export const baseBookingTextEmailContent = ({
   const fromDate = formatDate(from, prefs, { includeTime: true });
   const toDate = formatDate(to, prefs, { includeTime: true });
   const actorLine = actor
-    ? `\n${actor.label}: ${formatBookingEmailActorDetail(actor, prefs)}`
+    ? `\n${t(
+        BOOKING_EMAIL_ACTOR_LABEL_KEYS[actor.label]
+      )}: ${formatBookingEmailActorDetail(t, actor, prefs)}`
     : "";
   const details = emailDetails ? `\n\n${emailDetails}` : "";
   const bookingLink = showBookingLink
-    ? `\nTo view the booking, follow the link below:\n${SERVER_URL}/bookings/${bookingId}\n`
+    ? `\n${t(
+        "emails.booking.viewLinkIntro"
+      )}\n${SERVER_URL}/bookings/${bookingId}\n`
     : "";
-  return `Howdy,
+  return `${t("emails.common.howdy")}
 
 ${emailContent}${actorLine}${details}
 
-${bookingName} | ${assetsCount} assets
+${t("emails.booking.summary", { bookingName, count: assetsCount })}
 
-Custodian: ${custodian}
-From: ${fromDate}
-To: ${toDate}
+${t("emails.booking.custodian")}: ${custodian}
+${t("emails.booking.from")}: ${fromDate}
+${t("emails.booking.to")}: ${toDate}
 ${bookingLink}${customEmailFooter ? `\n---\n${customEmailFooter}` : ""}
-Thanks,
-The ${getAppName()} Team
+${t("emails.common.thanks")}
+${t("emails.common.team", { appName: getAppName() })}
 `;
 };
+
+/**
+ * How long until `date`, in whole hours or minutes, in the recipient's
+ * language: "3 hours", "45 minutes".
+ *
+ * @param t - Translates into the recipient's language
+ * @param date - The moment the booking is due
+ */
+export function bookingTimeRemaining(t: TFunction, date: Date): string {
+  const { hours, minutes } = calcTimeDifference(new Date(date), new Date());
+  if (hours > 0) return t("emails.booking.hours", { count: hours });
+  return t("emails.booking.minutes", { count: Math.max(minutes, 0) });
+}
+
+/**
+ * One translator per recipient of a booking email fan-out, resolved from each
+ * address's saved language in a single query.
+ *
+ * @param emails - Every recipient's address
+ * @returns A lookup from address to that recipient's `t`
+ */
+export async function getBookingEmailTranslators(
+  emails: string[]
+): Promise<(email: string) => { t: TFunction; locale: AppLocale }> {
+  const localeFor = await getLocalesForEmails(emails);
+  return (email) => {
+    const locale = localeFor(email);
+    return { t: getTForLocale(locale), locale };
+  };
+}
 
 /**
  * Looks up the person behind a booking action, for the actor line of the
@@ -158,14 +199,16 @@ export const assetReservedEmailContent = ({
 }) => {
   const modelRequestsBlock =
     modelRequests && modelRequests.length > 0
-      ? `Requested models:\n${modelRequests
+      ? `${args.t("emails.booking.requestedModels")}\n${modelRequests
           .map((req) => `- ${req.quantity} × ${req.modelName}`)
           .join("\n")}`
       : undefined;
 
   return baseBookingTextEmailContent({
     ...args,
-    emailContent: `Booking reservation for ${args.custodian}.`,
+    emailContent: args.t("emails.booking.reserved", {
+      custodian: args.custodian,
+    }),
     emailDetails: modelRequestsBlock,
   });
 };
@@ -176,10 +219,9 @@ export const assetReservedEmailContent = ({
 export const checkoutReminderEmailContent = (args: BasicEmailContentArgs) =>
   baseBookingTextEmailContent({
     ...args,
-    emailContent: `Your booking is due for checkout in ${getTimeRemainingMessage(
-      new Date(args.from),
-      new Date()
-    )}.`,
+    emailContent: args.t("emails.booking.checkoutDue", {
+      time: bookingTimeRemaining(args.t, args.from),
+    }),
   });
 
 /**
@@ -189,10 +231,9 @@ export const checkoutReminderEmailContent = (args: BasicEmailContentArgs) =>
 export const checkinReminderEmailContent = (args: BasicEmailContentArgs) =>
   baseBookingTextEmailContent({
     ...args,
-    emailContent: `Your booking is due for checkin in ${getTimeRemainingMessage(
-      new Date(args.to),
-      new Date()
-    )}.`,
+    emailContent: args.t("emails.booking.checkinDue", {
+      time: bookingTimeRemaining(args.t, args.to),
+    }),
   });
 
 /**
@@ -230,9 +271,12 @@ export async function sendCheckinReminder(
     resolveUserDisplayName(booking.custodianUser) ||
     (booking.custodianTeamMember?.name as string);
 
-  const subject = `🔔 Checkin reminder (${booking.name}) - ${getAppName()}`;
+  const translatorFor = await getBookingEmailTranslators(
+    recipients.map((r) => r.email)
+  );
 
   for (const recipient of recipients) {
+    const { t, locale } = translatorFor(recipient.email);
     // Recipient prefs resolved from the ALREADY-LOADED row (raw pref fields on
     // NotificationRecipient); hints is the null-field fallback only. Pure —
     // no per-recipient DB fetch (avoids an N+1 in the fan-out).
@@ -240,6 +284,7 @@ export async function sendCheckinReminder(
     const canOpenBooking = recipientCanOpenBooking(recipient);
 
     const text = checkinReminderEmailContent({
+      t,
       prefs: recipientPrefs,
       showBookingLink: canOpenBooking,
       bookingName: booking.name,
@@ -252,11 +297,11 @@ export async function sendCheckinReminder(
     });
 
     const html = await bookingUpdatesTemplateString({
+      locale,
       booking,
-      heading: `Your booking is due for checkin in ${getTimeRemainingMessage(
-        new Date(booking.to!),
-        new Date()
-      )}.`,
+      heading: t("emails.booking.checkinDue", {
+        time: bookingTimeRemaining(t, booking.to!),
+      }),
       assetCount,
       prefs: recipientPrefs,
       recipientReason: recipient.reason,
@@ -266,7 +311,10 @@ export async function sendCheckinReminder(
 
     sendEmail({
       to: recipient.email,
-      subject,
+      subject: t("emails.booking.subjectCheckinReminder", {
+        bookingName: booking.name,
+        appName: getAppName(),
+      }),
       text,
       html,
     });
@@ -281,7 +329,9 @@ export async function sendCheckinReminder(
 export const overdueBookingEmailContent = (args: BasicEmailContentArgs) =>
   baseBookingTextEmailContent({
     ...args,
-    emailContent: `You have passed the deadline for checking in your booking "${args.bookingName}".`,
+    emailContent: args.t("emails.booking.overdue", {
+      bookingName: args.bookingName,
+    }),
   });
 
 /**
@@ -292,7 +342,9 @@ export const overdueBookingEmailContent = (args: BasicEmailContentArgs) =>
 export const completedBookingEmailContent = (args: BasicEmailContentArgs) =>
   baseBookingTextEmailContent({
     ...args,
-    emailContent: `Your booking has been completed: "${args.bookingName}".`,
+    emailContent: args.t("emails.booking.completed", {
+      bookingName: args.bookingName,
+    }),
   });
 
 /**
@@ -303,7 +355,9 @@ export const completedBookingEmailContent = (args: BasicEmailContentArgs) =>
 export const deletedBookingEmailContent = (args: BasicEmailContentArgs) =>
   baseBookingTextEmailContent({
     ...args,
-    emailContent: `Your booking has been deleted: "${args.bookingName}".`,
+    emailContent: args.t("emails.booking.deleted", {
+      bookingName: args.bookingName,
+    }),
   });
 
 /**
@@ -316,9 +370,11 @@ export const cancelledBookingEmailContent = (
 ) =>
   baseBookingTextEmailContent({
     ...args,
-    emailContent: `Your booking has been cancelled: "${args.bookingName}".`,
+    emailContent: args.t("emails.booking.cancelled", {
+      bookingName: args.bookingName,
+    }),
     emailDetails: args.cancellationReason
-      ? `Reason: ${args.cancellationReason}`
+      ? args.t("emails.booking.reason", { reason: args.cancellationReason })
       : undefined,
   });
 
@@ -331,7 +387,9 @@ export const cancelledBookingEmailContent = (
 export const revertedToDraftEmailContent = (args: BasicEmailContentArgs) =>
   baseBookingTextEmailContent({
     ...args,
-    emailContent: `Your booking reservation has been reverted to draft: "${args.bookingName}". You can review the booking, make changes and submit it again.`,
+    emailContent: args.t("emails.booking.revertedToDraft", {
+      bookingName: args.bookingName,
+    }),
   });
 
 /**
@@ -348,9 +406,10 @@ export function extendBookingEmailContent({
 
   return baseBookingTextEmailContent({
     ...args,
-    emailContent: `You booking has been extended from ${format(
-      oldToDate
-    )} to ${format(args.to)}`,
+    emailContent: args.t("emails.booking.extended", {
+      from: format(oldToDate),
+      to: format(args.to),
+    }),
   });
 }
 
@@ -364,8 +423,12 @@ export const bookingUpdatedEmailContent = (
 ) =>
   baseBookingTextEmailContent({
     ...args,
-    emailContent: `Your booking "${args.bookingName}" has been updated.`,
-    emailDetails: `Changes:\n${args.changes.map((c) => `- ${c}`).join("\n")}`,
+    emailContent: args.t("emails.booking.updated", {
+      bookingName: args.bookingName,
+    }),
+    emailDetails: `${args.t("emails.booking.changes")}\n${args.changes
+      .map((c) => `- ${c}`)
+      .join("\n")}`,
   });
 
 /**
@@ -423,11 +486,15 @@ export async function sendBookingUpdatedEmail({
         booking.custodianTeamMember?.name) ??
       "";
 
-    const subject = `📝 Booking updated (${booking.name}) - ${getAppName()}`;
+    const subjectIn = (t: TFunction) =>
+      t("emails.booking.subjectUpdated", {
+        bookingName: booking.name,
+        appName: getAppName(),
+      });
 
-    // Shared args for every recipient's plain-text body. `prefs` is supplied
-    // per recipient inside the loop, so it is omitted here.
-    const emailArgs: Omit<BasicEmailContentArgs, "prefs"> = {
+    // Shared args for every recipient's plain-text body. `prefs` and `t` are
+    // supplied per recipient inside the loop, so they are omitted here.
+    const emailArgs: Omit<BasicEmailContentArgs, "prefs" | "t"> = {
       bookingName: booking.name,
       assetsCount: booking._count.bookingAssets,
       custodian,
@@ -455,7 +522,13 @@ export async function sendBookingUpdatedEmail({
     // formatted with each recipient's own resolved prefs. The `changes[]`
     // strings themselves were built once by the editor upstream (acting-user
     // compromise), so only the base template dates vary per recipient.
+    const translatorFor = await getBookingEmailTranslators([
+      ...recipients.map((r) => r.email),
+      ...(oldCustodianEmail ? [oldCustodianEmail] : []),
+    ]);
+
     for (const recipient of recipients) {
+      const { t, locale } = translatorFor(recipient.email);
       // Pure resolve from the loaded recipient row; hints as null-field
       // fallback only. No per-recipient DB fetch (avoids an N+1).
       const recipientPrefs = resolveFormatPrefs(recipient, hints);
@@ -463,6 +536,7 @@ export async function sendBookingUpdatedEmail({
 
       const text = bookingUpdatedEmailContent({
         ...emailArgs,
+        t,
         prefs: recipientPrefs,
         changes,
         actor,
@@ -470,8 +544,9 @@ export async function sendBookingUpdatedEmail({
       });
 
       const html = await bookingUpdatesTemplateString({
+        locale,
         booking,
-        heading: `Your booking "${booking.name}" has been updated`,
+        heading: t("emails.booking.updated", { bookingName: booking.name }),
         actor,
         assetCount: booking._count.bookingAssets,
         prefs: recipientPrefs,
@@ -483,7 +558,7 @@ export async function sendBookingUpdatedEmail({
 
       sendEmail({
         to: recipient.email,
-        subject,
+        subject: subjectIn(t),
         text,
         html,
       });
@@ -516,9 +591,11 @@ export async function sendBookingUpdatedEmail({
           // An old custodian with no account is a non-registered member
           // reached at their own email: they cannot open the booking.
           const canOpenBooking = Boolean(oldCustodianUser);
+          const { t, locale } = translatorFor(oldCustodianEmail);
 
           const text = bookingUpdatedEmailContent({
             ...emailArgs,
+            t,
             prefs: oldCustodianPrefs,
             changes,
             actor,
@@ -526,8 +603,11 @@ export async function sendBookingUpdatedEmail({
           });
 
           const html = await bookingUpdatesTemplateString({
+            locale,
             booking,
-            heading: `Your booking "${booking.name}" has been updated`,
+            heading: t("emails.booking.updated", {
+              bookingName: booking.name,
+            }),
             actor,
             assetCount: booking._count.bookingAssets,
             prefs: oldCustodianPrefs,
@@ -539,7 +619,7 @@ export async function sendBookingUpdatedEmail({
 
           sendEmail({
             to: oldCustodianEmail,
-            subject,
+            subject: subjectIn(t),
             text,
             html,
           });

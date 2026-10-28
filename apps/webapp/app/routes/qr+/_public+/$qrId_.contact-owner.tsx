@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   data,
   redirect,
@@ -35,9 +36,9 @@ export const meta = () => [{ title: appendToMetaTitle("Contact owner") }];
 export const NewReportSchema = z.object({
   email: z
     .string()
-    .email("Please enter a valid Email address")
+    .email("validation.qridContactOwner.pleaseEnterAValidEmail")
     .transform((email) => email.toLowerCase()),
-  content: z.string().min(3, "Content is required"),
+  content: z.string().min(3, "validation.qridContactOwner.contentIsRequired"),
 });
 
 export const QR_SELECT_FOR_REPORT = {
@@ -165,7 +166,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
      * 2. To the person who reported the asset as found
      */
     if (ownerEmail) {
-      sendReportEmails({
+      void sendReportEmails({
         ownerEmail,
         qr,
         message: report.content,
@@ -181,6 +182,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function ContactOwner() {
+  const { t } = useTranslation();
   const zo = useZorm("NewQuestionWizardScreen", NewReportSchema);
   const data = useActionData<typeof action>();
   const navigation = useNavigation();
@@ -192,9 +194,11 @@ export default function ContactOwner() {
     <>
       <div className="flex-1 py-8">
         <div className="mb-8">
-          <h1 className="mb-2 text-[24px] font-semibold">Contact Owner</h1>
+          <h1 className="mb-2 text-[24px] font-semibold">
+            {t("qr.qridContactOwner.contactOwner")}
+          </h1>
           <p className="text-gray-600">
-            Assist the owner by sharing your contact information.
+            {t("qr.qridContactOwner.assistTheOwnerBySharing")}
           </p>
         </div>
         <Form
@@ -203,7 +207,7 @@ export default function ContactOwner() {
           className={tw("text-left", isReported ? "hidden" : "")}
         >
           <Input
-            label="Email"
+            label={t("qr.qridContactOwner.email")}
             className="mb-3"
             type="email"
             autoComplete="email"
@@ -214,19 +218,18 @@ export default function ContactOwner() {
           />
           <div className="mb-8">
             <Input
-              label="Message"
+              label={t("qr.qridContactOwner.message")}
               inputType="textarea"
               name={zo.fields.content()}
               error={zo.errors.content()?.message}
               disabled={disabled}
             />
             <p className="mt-2.5 text-center text-gray-600">
-              By leaving your contact information you agree that the owner of
-              the asset can contact you.
+              {t("qr.qridContactOwner.byLeavingYourContactInformation")}
             </p>
           </div>
           <Button type="submit" width="full" disabled={disabled}>
-            Send
+            {t("qr.qridContactOwner.send")}
           </Button>
         </Form>
         <div
@@ -237,7 +240,7 @@ export default function ContactOwner() {
         >
           <p className="inline-flex items-center gap-2 font-semibold leading-none text-success-700">
             <SuccessIcon />
-            Your message has been sent
+            {t("qr.qridContactOwner.yourMessageHasBeenSent")}
           </p>
         </div>
       </div>

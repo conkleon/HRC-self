@@ -71,7 +71,7 @@ export type AssetModelWindowAvailabilityResponse = {
 const WindowAvailabilityQuerySchema = z.object({
   assetModelIds: z
     .array(z.string().min(1))
-    .min(1, "Select at least one asset model.")
+    .min(1, "validation.assetModelsAvailability.selectAtLeastOneAsset")
     .max(
       MAX_MODELS_PER_WINDOW_AVAILABILITY_REQUEST,
       `Ask about at most ${MAX_MODELS_PER_WINDOW_AVAILABILITY_REQUEST} models at a time.`

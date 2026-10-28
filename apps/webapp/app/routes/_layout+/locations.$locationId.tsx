@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   data,
   redirect,
@@ -184,8 +185,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     await deleteLocation({ id, organizationId });
 
     sendNotification({
-      title: "Location deleted",
-      message: "Your location has been deleted successfully",
+      title: "toasts.locationsLocationid.locationDeleted",
+      message: "toasts.locationsLocationid.yourLocationHasBeenDeleted",
       icon: { name: "trash", variant: "error" },
       senderId: authSession.userId,
     });
@@ -203,6 +204,7 @@ type LocationBreadcrumb = {
 };
 
 export default function LocationPage() {
+  const { t } = useTranslation();
   const {
     location,
     mapData,
@@ -275,7 +277,7 @@ export default function LocationPage() {
           {childLocations?.length ? (
             <Card>
               <div className="text-sm font-semibold text-gray-900">
-                Child locations
+                {t("locations.locationsLocationid.childLocations")}
               </div>
               <div className="mt-3 text-sm text-gray-700">
                 <LocationTree nodes={childLocations} />
@@ -289,10 +291,15 @@ export default function LocationPage() {
             </Card>
           ) : null}
 
-          <TextualDivider text="Details" className="my-8 lg:hidden" />
+          <TextualDivider
+            text={t("locations.locationsLocationid.details")}
+            className="my-8 lg:hidden"
+          />
 
           <div className="flex items-start justify-between gap-10 rounded border border-gray-200 bg-white px-4 py-5">
-            <span className=" text-xs font-medium text-gray-600">Address</span>
+            <span className=" text-xs font-medium text-gray-600">
+              {t("locations.locationsLocationid.address")}
+            </span>
             <span className="font-medium">{location.address ?? "-"}</span>
           </div>
 
@@ -307,18 +314,18 @@ export default function LocationPage() {
                     target="_blank"
                     rel="nofollow noopener noreferrer"
                   >
-                    See in Google Maps
+                    {t("locations.locationsLocationid.seeInGoogleMaps")}
                   </Button>
                 </p>
                 <p className="mt-2 text-xs">
-                  Geocoding by{" "}
+                  {t("locations.locationsLocationid.geocodingBy")}{" "}
                   <a
                     href="https://nominatim.openstreetmap.org/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary-600 underline"
                   >
-                    OpenStreetMap Nominatim
+                    {t("locations.locationsLocationid.openstreetmapNominatim")}
                   </a>
                 </p>
               </div>
@@ -328,8 +335,10 @@ export default function LocationPage() {
               <MapPlaceholder
                 description={
                   location.address
-                    ? "We couldn't geolocate your address. Please try formatting it differently."
-                    : "Add an address to see it on the map."
+                    ? t(
+                        "locations.locationsLocationid.weCouldntGeolocateYourAddress"
+                      )
+                    : t("locations.locationsLocationid.addAnAddressToSee")
                 }
               />
             </div>

@@ -11,7 +11,7 @@
  */
 import type { Booking } from "@prisma/client";
 import { Zap } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useDisabled } from "~/hooks/use-disabled";
 import { isBookingEarlyCheckin } from "~/modules/booking/helpers";
 import { tw } from "~/utils/tw";
@@ -100,8 +100,8 @@ export default function CheckinDialog({
   const assetCount = specificAssetIds?.length ?? 0;
   const scopeLabel =
     assetCount > 0
-      ? `${assetCount} asset${assetCount !== 1 ? "s" : ""}`
-      : "every asset";
+      ? t("bookings.checkinDialog.assetCount", { count: assetCount })
+      : t("bookings.checkinDialog.everyAsset");
 
   return (
     <AlertDialog>
@@ -135,35 +135,48 @@ export default function CheckinDialog({
           </AlertDialogTitle>
         </AlertDialogHeader>
         <AlertDialogDescription>
-          This checks in {scopeLabel} of{" "}
-          <span className="font-bold text-gray-700">{booking.name}</span> and
-          completes the booking.
+          <Trans
+            t={t}
+            i18nKey="bookings.checkinDialog.checksInAndCompletes"
+            values={{ scope: scopeLabel, name: booking.name }}
+            components={{ bold: <span className="font-bold text-gray-700" /> }}
+          />
           {isEarlyCheckin ? (
             <>
               <br />
               <br />
               {currentTimeIsBeforeFrom ? (
                 <>
-                  You are checking in the booking more than 15 minutes before
-                  the end date, however you are not allowed to adjust the end
-                  date because the current time(
-                  <span className="font-bold text-gray-700">
-                    <DateS date={new Date()} includeTime />
-                  </span>
-                  ) is before the start date(
-                  <span className="font-bold text-gray-700">
-                    <DateS date={booking.from} includeTime />
-                  </span>
-                  ) of the booking.
+                  <Trans
+                    t={t}
+                    i18nKey="bookings.checkinDialog.earlyCannotAdjust"
+                    components={{
+                      now: (
+                        <span className="font-bold text-gray-700">
+                          <DateS date={new Date()} includeTime />
+                        </span>
+                      ),
+                      start: (
+                        <span className="font-bold text-gray-700">
+                          <DateS date={booking.from} includeTime />
+                        </span>
+                      ),
+                    }}
+                  />
                 </>
               ) : (
                 <>
-                  You are checking in the booking more than 15 minutes before
-                  the end date. Adjust Date moves the end date to now (
-                  <span className="font-bold text-gray-700">
-                    <DateS date={new Date()} includeTime />
-                  </span>
-                  ). Don't Adjust Date keeps the original end date.
+                  <Trans
+                    t={t}
+                    i18nKey="bookings.checkinDialog.earlyCanAdjust"
+                    components={{
+                      now: (
+                        <span className="font-bold text-gray-700">
+                          <DateS date={new Date()} includeTime />
+                        </span>
+                      ),
+                    }}
+                  />
                 </>
               )}
             </>

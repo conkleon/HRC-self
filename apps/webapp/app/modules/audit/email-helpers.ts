@@ -1,6 +1,8 @@
+import type { TFunction } from "i18next";
 import type { AuditForEmail } from "~/emails/audit-updates-template";
 import { auditUpdatesTemplateString } from "~/emails/audit-updates-template";
 import { sendEmail } from "~/emails/mail.server";
+import { getLocaleForEmail, getTForLocale } from "~/i18n/i18n.server";
 import { getAppName } from "~/modules/branding/instance-branding";
 import type { ClientHint } from "~/utils/client-hints";
 import {
@@ -17,6 +19,8 @@ import type { UserNameFields } from "~/utils/user";
 import { resolveUserDisplayName } from "~/utils/user";
 
 type BasicAuditEmailContentArgs = {
+  /** Translates into the recipient's language. */
+  t: TFunction;
   auditName: string;
   assetsCount: number;
   creatorName: string;
@@ -37,6 +41,7 @@ type BasicAuditEmailContentArgs = {
  * Provides general info in a standardized format.
  */
 export const baseAuditTextEmailContent = ({
+  t,
   auditName,
   creatorName,
   assetsCount,
@@ -49,23 +54,28 @@ export const baseAuditTextEmailContent = ({
   emailContent,
 }: BasicAuditEmailContentArgs & { emailContent: string }) => {
   const dueDateText = dueDate
-    ? `Due date: ${formatDate(dueDate, prefs, { includeTime: true })}\n`
+    ? `${t("emails.audit.dueDate")}: ${formatDate(dueDate, prefs, {
+        includeTime: true,
+      })}\n`
+    : "";
+  const descriptionText = description
+    ? `${t("emails.audit.description")}: ${description}\n`
     : "";
   const orgQuery = organizationId ? `?orgId=${organizationId}` : "";
 
-  return `Howdy,
+  return `${t("emails.common.howdy")}
 
 ${emailContent}
 
-${auditName} | ${assetsCount} ${assetsCount === 1 ? "asset" : "assets"}
+${t("emails.audit.summary", { auditName, count: assetsCount })}
 
-Created by: ${creatorName}
-${dueDateText}${description ? `Description: ${description}\n` : ""}
-To view the audit, follow the link below:
+${t("emails.audit.createdBy")}: ${creatorName}
+${dueDateText}${descriptionText}
+${t("emails.audit.viewLinkIntro")}
 ${SERVER_URL}/audits/${auditId}/overview${orgQuery}
 ${customEmailFooter ? `\n---\n${customEmailFooter}\n` : ""}
-Thanks,
-The ${getAppName()} Team
+${t("emails.common.thanks")}
+${t("emails.common.team", { appName: getAppName() })}
 `;
 };
 
@@ -75,7 +85,9 @@ The ${getAppName()} Team
 export const auditAssignedEmailContent = (args: BasicAuditEmailContentArgs) =>
   baseAuditTextEmailContent({
     ...args,
-    emailContent: `You've been assigned to audit: "${args.auditName}".`,
+    emailContent: args.t("emails.audit.assigned", {
+      auditName: args.auditName,
+    }),
   });
 
 /**
@@ -96,7 +108,10 @@ export const auditCancelledEmailContent = (
 ) =>
   baseAuditTextEmailContent({
     ...args,
-    emailContent: `The audit "${args.auditName}" has been cancelled by ${args.cancelledByName}. This audit is no longer active.`,
+    emailContent: args.t("emails.audit.cancelled", {
+      auditName: args.auditName,
+      cancelledByName: args.cancelledByName,
+    }),
   });
 
 /**
@@ -118,18 +133,24 @@ export const auditCompletedEmailContent = (
     ? formatDate(args.dueDate, args.prefs, { includeTime: true })
     : null;
 
-  let statusMessage = `The audit "${args.auditName}" has been completed on ${completedDateText}.`;
+  let statusMessage = args.t("emails.audit.completed", {
+    auditName: args.auditName,
+    date: completedDateText,
+  });
 
   if (dueDateText) {
-    if (args.wasOverdue) {
-      statusMessage += `\n\nThis audit was completed after the due date (${dueDateText}). ⚠️`;
-    } else {
-      statusMessage += `\n\nThis audit was completed before the due date (${dueDateText}). ✅`;
-    }
+    statusMessage += `\n\n${args.t(
+      args.wasOverdue
+        ? "emails.audit.completedLate"
+        : "emails.audit.completedOnTime",
+      { dueDate: dueDateText }
+    )}`;
   }
 
   // Include a direct receipt link for the completion email.
-  statusMessage += `\n\nDownload receipt:\n${SERVER_URL}/audits/${args.auditId}/overview${receiptQuery}`;
+  statusMessage += `\n\n${args.t(
+    "emails.audit.downloadReceipt"
+  )}:\n${SERVER_URL}/audits/${args.auditId}/overview${receiptQuery}`;
 
   return baseAuditTextEmailContent({
     ...args,
@@ -139,14 +160,17 @@ export const auditCompletedEmailContent = (
 
 /**
  * Generic email content for audit reminders
- * @param timeframe - Human-readable timeframe (e.g., "24 hours", "4 hours", "1 hour")
+ * @param hoursLeft - Hours until the audit is due (24, 4 or 1)
  */
 export const auditReminderEmailContent = (
-  args: BasicAuditEmailContentArgs & { timeframe: string }
+  args: BasicAuditEmailContentArgs & { hoursLeft: number }
 ) =>
   baseAuditTextEmailContent({
     ...args,
-    emailContent: `Reminder: The audit "${args.auditName}" is due in ${args.timeframe}.`,
+    emailContent: args.t("emails.audit.reminder", {
+      auditName: args.auditName,
+      count: args.hoursLeft,
+    }),
   });
 
 /**
@@ -155,7 +179,9 @@ export const auditReminderEmailContent = (
 export const auditOverdueEmailContent = (args: BasicAuditEmailContentArgs) =>
   baseAuditTextEmailContent({
     ...args,
-    emailContent: `The audit "${args.auditName}" is now overdue. Please complete it as soon as possible.`,
+    emailContent: args.t("emails.audit.overdue", {
+      auditName: args.auditName,
+    }),
   });
 
 /**
@@ -185,20 +211,25 @@ export async function sendAuditAssignedEmail({
     // try so a DB rejection is caught and logged here rather than surfacing as
     // an unhandled rejection in the fire-and-forget caller.
     const prefs = await resolveUserFormatPrefsById(assigneeUserId, hints);
+    const locale = await getLocaleForEmail(assigneeEmail);
+    const t = getTForLocale(locale);
 
     const html = await auditUpdatesTemplateString({
+      locale,
       audit,
-      heading: `🔍 You've been assigned to audit: "${audit.name}"`,
+      heading: t("emails.audit.assignedHeading", { auditName: audit.name }),
       prefs,
       assetCount,
     });
 
     sendEmail({
       to: assigneeEmail,
-      subject: `🔍 You've been assigned to audit: "${
-        audit.name
-      }" - ${getAppName()}`,
+      subject: t("emails.audit.subjectAssigned", {
+        auditName: audit.name,
+        appName: getAppName(),
+      }),
       text: auditAssignedEmailContent({
+        t,
         auditName: audit.name,
         assetsCount: assetCount,
         creatorName,
@@ -287,18 +318,25 @@ export function sendAuditCancelledEmails({
       // null-field fallback only. resolveFormatPrefs reads the four raw pref
       // fields off user.
       const prefs = resolveFormatPrefs(assignment.user, hints);
+      const locale = await getLocaleForEmail(assignment.user.email);
+      const t = getTForLocale(locale);
 
       const html = await auditUpdatesTemplateString({
+        locale,
         audit,
-        heading: `❌ Audit cancelled: "${audit.name}"`,
+        heading: t("emails.audit.cancelledHeading", { auditName: audit.name }),
         prefs,
         assetCount,
       });
 
       sendEmail({
         to: assignment.user.email,
-        subject: `❌ Audit cancelled: "${audit.name}" - ${getAppName()}`,
+        subject: t("emails.audit.subjectCancelled", {
+          auditName: audit.name,
+          appName: getAppName(),
+        }),
         text: auditCancelledEmailContent({
+          t,
           auditName: audit.name,
           assetsCount: assetCount,
           creatorName,
@@ -367,10 +405,13 @@ export function sendAuditCompletedEmail({
       // Pure resolve from the already-loaded assignee row; hints is the
       // null-field fallback only.
       const prefs = resolveFormatPrefs(assignment.user, hints);
+      const locale = await getLocaleForEmail(assignment.user.email);
+      const t = getTForLocale(locale);
 
       const html = await auditUpdatesTemplateString({
+        locale,
         audit,
-        heading: `✅ Audit completed: "${audit.name}"`,
+        heading: t("emails.audit.completedHeading", { auditName: audit.name }),
         prefs,
         assetCount,
         completedAt,
@@ -379,8 +420,12 @@ export function sendAuditCompletedEmail({
 
       sendEmail({
         to: assignment.user.email,
-        subject: `✅ Audit completed: "${audit.name}" - ${getAppName()}`,
+        subject: t("emails.audit.subjectCompleted", {
+          auditName: audit.name,
+          appName: getAppName(),
+        }),
         text: auditCompletedEmailContent({
+          t,
           auditName: audit.name,
           assetsCount: assetCount,
           creatorName,
@@ -420,15 +465,14 @@ export function sendAuditCompletedEmail({
 
 /**
  * Send audit reminder email to assignees
- * @param timeframe - Human-readable timeframe (e.g., "24 hours", "4 hours", "1 hour")
- * @param heading - Email heading/subject prefix (e.g., "🔔 Audit due in 24 hours")
+ * @param hoursLeft - Hours until the audit is due (24, 4 or 1); each
+ *   recipient's heading and subject say it in their language
  */
 export function sendAuditReminderEmail({
   audit,
   assignees,
   hints,
-  timeframe,
-  heading,
+  hoursLeft,
 }: {
   audit: AuditForEmail;
   assignees: Array<{
@@ -436,8 +480,7 @@ export function sendAuditReminderEmail({
     user: UserNameFields & { email: string } & RawFormatPrefs;
   }>;
   hints: ClientHint;
-  timeframe: string;
-  heading: string;
+  hoursLeft: number;
 }): void {
   const creatorName = resolveUserDisplayName(audit.createdBy) || "Unknown User";
   const assetCount = audit._count.assets;
@@ -451,18 +494,26 @@ export function sendAuditReminderEmail({
       // columns on each assignee, so we resolve from the loaded row (no
       // per-recipient DB fetch); `hints` is the null-field fallback only.
       const prefs = resolveFormatPrefs(assignment.user, hints);
+      const locale = await getLocaleForEmail(assignment.user.email);
+      const t = getTForLocale(locale);
 
       const html = await auditUpdatesTemplateString({
+        locale,
         audit,
-        heading,
+        heading: t("emails.audit.reminderHeading", { count: hoursLeft }),
         prefs,
         assetCount,
       });
 
       sendEmail({
         to: assignment.user.email,
-        subject: `${heading}: "${audit.name}" - ${getAppName()}`,
+        subject: t("emails.audit.subjectReminder", {
+          count: hoursLeft,
+          auditName: audit.name,
+          appName: getAppName(),
+        }),
         text: auditReminderEmailContent({
+          t,
           auditName: audit.name,
           assetsCount: assetCount,
           creatorName,
@@ -471,7 +522,7 @@ export function sendAuditReminderEmail({
           prefs,
           auditId: audit.id,
           customEmailFooter: audit.organization.customEmailFooter,
-          timeframe,
+          hoursLeft,
         }),
         html,
       });
@@ -479,13 +530,13 @@ export function sendAuditReminderEmail({
       const assigneeName =
         resolveUserDisplayName(assignment.user) || "Unknown User";
       Logger.info(
-        `${timeframe} reminder email sent to ${assigneeName} (${assignment.user.email})`
+        `${hoursLeft}h reminder email sent to ${assigneeName} (${assignment.user.email})`
       );
     } catch (emailError) {
       Logger.error(
         new ShelfError({
           cause: emailError,
-          message: `Failed to send ${timeframe} reminder email`,
+          message: `Failed to send ${hoursLeft}h reminder email`,
           additionalData: {
             auditId: audit.id,
             userId: assignment.userId,
@@ -532,18 +583,25 @@ export function sendAuditOverdueEmail({
       // scheduler-captured creator hints — no per-recipient DB fetch. `hints` is
       // the null-field fallback.
       const prefs = resolveFormatPrefs(recipient, hints);
+      const locale = await getLocaleForEmail(recipient.email);
+      const t = getTForLocale(locale);
 
       const html = await auditUpdatesTemplateString({
+        locale,
         audit,
-        heading: `⚠️ Audit overdue: "${audit.name}"`,
+        heading: t("emails.audit.overdueHeading", { auditName: audit.name }),
         prefs,
         assetCount,
       });
 
       sendEmail({
         to: recipient.email,
-        subject: `⚠️ Audit overdue: "${audit.name}" - ${getAppName()}`,
+        subject: t("emails.audit.subjectOverdue", {
+          auditName: audit.name,
+          appName: getAppName(),
+        }),
         text: auditOverdueEmailContent({
+          t,
           auditName: audit.name,
           assetsCount: assetCount,
           creatorName,

@@ -9,6 +9,7 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { useZorm } from "react-zorm";
 import { useDisabled } from "~/hooks/use-disabled";
@@ -77,9 +78,12 @@ function TypeToggle({
   value: "issue" | "idea";
   onChange: (value: "issue" | "idea") => void;
 }) {
+  const { t } = useTranslation();
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-medium text-gray-700">Type</legend>
+      <legend className="mb-2 text-sm font-medium text-gray-700">
+        {t("shared.feedbackModal.type")}
+      </legend>
       <div className="flex gap-2">
         {TYPE_OPTIONS.map(({ value: option, label, Icon }) => (
           <button
@@ -119,24 +123,28 @@ function ScreenshotField({
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div>
       <p className="mb-2 text-sm font-medium text-gray-700">
-        Screenshot <span className="font-normal text-gray-500">(optional)</span>
+        {t("shared.feedbackModal.screenshot")}{" "}
+        <span className="font-normal text-gray-500">
+          {t("shared.feedbackModal.optional")}
+        </span>
       </p>
 
       {previewUrl && screenshot ? (
         <div className="relative inline-block">
           <img
             src={previewUrl}
-            alt="Screenshot preview"
+            alt={t("shared.feedbackModal.screenshotPreview")}
             className="h-24 rounded-lg border border-gray-200 object-cover"
           />
           <button
             type="button"
             onClick={onRemove}
             className="absolute -right-2 -top-2 rounded-full border border-gray-200 bg-white p-0.5 shadow-sm hover:bg-gray-50"
-            aria-label="Remove screenshot"
+            aria-label={t("shared.feedbackModal.removeScreenshot")}
           >
             <XIcon className="size-3.5 text-gray-500" />
           </button>
@@ -148,7 +156,7 @@ function ScreenshotField({
           className="flex items-center gap-2 rounded-lg border border-dashed border-gray-300 px-4 py-3 text-sm text-gray-600 transition-colors hover:border-gray-400 hover:bg-gray-50"
         >
           <ImageIcon className="size-4" />
-          Attach a screenshot
+          {t("shared.feedbackModal.attachAScreenshot")}
         </button>
       )}
 
@@ -159,7 +167,7 @@ function ScreenshotField({
         accept="image/png,image/jpeg,image/webp"
         onChange={onFileChange}
         className="hidden"
-        aria-label="Upload screenshot"
+        aria-label={t("shared.feedbackModal.uploadScreenshot")}
       />
 
       {fileError ? (
@@ -224,6 +232,7 @@ export default function FeedbackModal({
   onClose,
   errorContext,
 }: FeedbackModalProps) {
+  const { t } = useTranslation();
   const fetcher = useFetcher<DataOrErrorResponse>();
   const disabled = useDisabled(fetcher);
   const zo = useZorm("Feedback", feedbackSchema);
@@ -357,12 +366,14 @@ export default function FeedbackModal({
         title={
           <div className="-mb-3 w-full pb-4">
             <h3 className="text-lg font-semibold text-gray-900">
-              {errorContext ? "Report this issue" : "Share feedback"}
+              {errorContext
+                ? t("shared.feedbackModal.reportThisIssue")
+                : t("shared.feedbackModal.shareFeedback")}
             </h3>
             <p className="text-sm text-gray-600">
               {errorContext
-                ? "Tell us what happened. The technical details are included automatically."
-                : "What would you like to share?"}
+                ? t("shared.feedbackModal.tellUsWhatHappenedThe")
+                : t("shared.feedbackModal.whatWouldYouLikeTo")}
             </p>
           </div>
         }
@@ -384,9 +395,11 @@ export default function FeedbackModal({
                 />
               </svg>
             </div>
-            <p className="text-lg font-semibold text-gray-900">Thank you!</p>
+            <p className="text-lg font-semibold text-gray-900">
+              {t("shared.feedbackModal.thankYou")}
+            </p>
             <p className="text-sm text-gray-600">
-              Your feedback has been submitted.
+              {t("shared.feedbackModal.yourFeedbackHasBeenSubmitted")}
             </p>
           </div>
         ) : (
@@ -464,14 +477,14 @@ export default function FeedbackModal({
               {/* Message textarea */}
               <Input
                 inputType="textarea"
-                label="Message"
+                label={t("shared.feedbackModal.message")}
                 name={zo.fields.message()}
                 placeholder={
                   errorContext
-                    ? "What were you trying to do when this error happened?"
+                    ? t("shared.feedbackModal.whatWereYouTryingTo")
                     : feedbackType === "issue"
-                    ? "Tell us about the issue you're experiencing..."
-                    : "Share your idea for improving Shelf..."
+                    ? t("shared.feedbackModal.tellUsAboutTheIssue")
+                    : t("shared.feedbackModal.shareYourIdeaForImproving")
                 }
                 rows={5}
                 maxLength={5000}
@@ -495,8 +508,7 @@ export default function FeedbackModal({
               {/* The error variant discloses this in its banner instead */}
               {!errorContext ? (
                 <p className="text-xs text-gray-500">
-                  Your current page and browser details are included
-                  automatically to help us debug.
+                  {t("shared.feedbackModal.yourCurrentPageAndBrowser")}
                 </p>
               ) : null}
             </div>
@@ -512,11 +524,13 @@ export default function FeedbackModal({
                 className="flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-gray-700"
               >
                 <MessageCircleIcon className="size-4" />
-                Chat with us
+                {t("shared.feedbackModal.chatWithUs")}
               </button>
 
               <Button type="submit" disabled={disabled}>
-                {disabled ? "Sending..." : "Send feedback"}
+                {disabled
+                  ? "Sending..."
+                  : t("shared.feedbackModal.sendFeedback")}
               </Button>
             </div>
           </fetcher.Form>

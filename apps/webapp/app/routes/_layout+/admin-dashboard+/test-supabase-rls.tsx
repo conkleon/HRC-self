@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { data, type LoaderFunctionArgs } from "react-router";
 import { Button } from "~/components/shared/button";
 import { supabaseClient } from "~/integrations/supabase/client";
@@ -24,6 +25,7 @@ export const loader = async ({ context }: LoaderFunctionArgs) => {
   }
 };
 export default function SecurityTest() {
+  const { t } = useTranslation();
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -87,8 +89,8 @@ export default function SecurityTest() {
 
   return (
     <div style={{ padding: "20px", fontFamily: "monospace" }}>
-      <h2>🔒 Supabase Security Test</h2>
-      <p>Testing anonymous access to 'User' table...</p>
+      <h2>{t("admin.testSupabaseRls.supabaseSecurityTest")}</h2>
+      <p>{t("admin.testSupabaseRls.testingAnonymousAccessToUser")}</p>
 
       <Button
         type="button"
@@ -97,42 +99,37 @@ export default function SecurityTest() {
         className={"my-4 font-mono"}
         variant={"secondary"}
       >
-        {loading ? "Testing..." : "Run Security Test"}
+        {loading ? "Testing..." : t("admin.testSupabaseRls.runSecurityTest")}
       </Button>
 
       <div className="whitespace-pre-wrap rounded border border-gray-300 bg-gray-50 p-4">
-        <strong>Result:</strong>
+        <strong>{t("admin.testSupabaseRls.result")}</strong>
         <br />
-        {result || "Click button to test"}
+        {result || t("admin.testSupabaseRls.clickButtonToTest")}
       </div>
 
       <div className="mt-5 text-[14px] text-gray-600">
-        <h3>Understanding the Results:</h3>
+        <h3>{t("admin.testSupabaseRls.understandingTheResults")}</h3>
         <ul>
           <li>
-            <strong>✅ Secure:</strong> Errors like "permission denied", "JWT
-            expired", or "insufficient privilege"
+            <strong>{t("admin.testSupabaseRls.secure")}</strong>{" "}
+            {t("admin.testSupabaseRls.errorsLikePermissionDeniedJwt")}
           </li>
           <li>
-            <strong>🤔 Likely Secure:</strong> No error but 0 records returned
-            (RLS probably working)
+            <strong>{t("admin.testSupabaseRls.likelySecure")}</strong>{" "}
+            {t("admin.testSupabaseRls.noErrorBut0Records")}
           </li>
           <li>
-            <strong>🚨 Insecure:</strong> Actual data returned without
-            authentication
+            <strong>{t("admin.testSupabaseRls.insecure")}</strong>{" "}
+            {t("admin.testSupabaseRls.actualDataReturnedWithoutAuthentication")}
           </li>
         </ul>
 
-        <h3 className="mt-2">Next Steps if you see 0 records:</h3>
+        <h3 className="mt-2">{t("admin.testSupabaseRls.nextStepsIfYouSee")}</h3>
         <ol>
-          <li>
-            Check your Supabase dashboard - is RLS enabled on the User table?
-          </li>
-          <li>Verify records exist by querying as an authenticated user</li>
-          <li>
-            If count shows records exist but SELECT returns 0, RLS is working!
-            ✅
-          </li>
+          <li>{t("admin.testSupabaseRls.checkYourSupabaseDashboardIs")}</li>
+          <li>{t("admin.testSupabaseRls.verifyRecordsExistByQuerying")}</li>
+          <li>{t("admin.testSupabaseRls.ifCountShowsRecordsExist")}</li>
         </ol>
       </div>
     </div>

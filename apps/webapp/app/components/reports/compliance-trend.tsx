@@ -9,6 +9,7 @@
 
 import { AreaChart } from "@tremor/react";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { ClientOnly } from "remix-utils/client-only";
 
 import type { ComplianceTrendPoint } from "~/modules/reports/types";
@@ -35,6 +36,7 @@ export function ComplianceTrend({
   timeframeLabel,
   className,
 }: ComplianceTrendProps) {
+  const { t } = useTranslation();
   // Filter to only points with actual data for trend calculation
   const pointsWithData = data.filter((d) => d.total > 0);
 
@@ -63,7 +65,7 @@ export function ComplianceTrend({
         )}
       >
         <p className="text-sm text-gray-500">
-          No completed bookings in this period.
+          {t("reports.complianceTrend.noCompletedBookingsInThis")}
         </p>
       </div>
     );
@@ -79,7 +81,7 @@ export function ComplianceTrend({
         )}
       >
         <p className="text-sm text-gray-500">
-          Not enough periods with data to show trend.
+          {t("reports.complianceTrend.notEnoughPeriodsWithData")}
         </p>
       </div>
     );
@@ -96,7 +98,7 @@ export function ComplianceTrend({
       <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 md:px-6">
         <div className="flex flex-col gap-0.5">
           <h3 className="text-sm font-semibold text-gray-900">
-            Compliance Trend
+            {t("reports.complianceTrend.complianceTrend")}
           </h3>
           {timeframeLabel && (
             <span className="text-xs text-gray-400">{timeframeLabel}</span>
@@ -144,7 +146,9 @@ export function ComplianceTrend({
                       <p className="text-xs font-medium text-gray-600">
                         {periodData.label}
                       </p>
-                      <p className="text-sm text-gray-400">No completions</p>
+                      <p className="text-sm text-gray-400">
+                        {t("reports.complianceTrend.noCompletions")}
+                      </p>
                     </div>
                   );
                 }
@@ -160,11 +164,15 @@ export function ComplianceTrend({
                     <div className="mt-1 flex gap-3 text-xs text-gray-500">
                       <span className="flex items-center gap-1">
                         <span className="size-2 rounded-full bg-green-500" />
-                        {periodData.onTime} on-time
+                        {t("reports.complianceTrend.onTime", {
+                          onTime: periodData.onTime,
+                        })}
                       </span>
                       <span className="flex items-center gap-1">
                         <span className="size-2 rounded-full bg-orange-500" />
-                        {periodData.late} late
+                        {t("reports.complianceTrend.late", {
+                          late: periodData.late,
+                        })}
                       </span>
                     </div>
                   </div>
@@ -176,7 +184,9 @@ export function ComplianceTrend({
 
         {/* Mini legend */}
         <div className="mt-3 flex items-center justify-center gap-4 text-xs text-gray-500">
-          <span>{totalCompletions} completions</span>
+          <span>
+            {t("reports.complianceTrend.completions", { totalCompletions })}
+          </span>
         </div>
       </div>
     </div>
@@ -224,20 +234,21 @@ function calculateTrend(
  * Trend indicator badge.
  */
 function TrendIndicator({ trend }: { trend: "up" | "down" | "stable" }) {
+  const { t } = useTranslation();
   const config = {
     up: {
       icon: TrendingUp,
-      label: "Improving",
+      label: t("reports.complianceTrend.improving"),
       className: "bg-green-50 text-green-700",
     },
     down: {
       icon: TrendingDown,
-      label: "Declining",
+      label: t("reports.complianceTrend.declining"),
       className: "bg-red-50 text-red-700",
     },
     stable: {
       icon: Minus,
-      label: "Stable",
+      label: t("reports.complianceTrend.stable"),
       className: "bg-gray-50 text-gray-600",
     },
   };

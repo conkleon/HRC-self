@@ -12,6 +12,7 @@
  * `models[i].quantity`, alongside the booking's own fields).
  */
 
+import { toEnglish } from "~/i18n/translate-message";
 import { permissionContext } from "@helpers/role-access";
 import { OrganizationRoles } from "@prisma/client";
 import type { ActionFunctionArgs } from "react-router";
@@ -311,8 +312,10 @@ describe("api/bookings/create-for-models", () => {
     // The dialog reads exactly this path to put the message next to the
     // quantity rows. A refusal that arrives under any other key leaves it with
     // nothing to render, and the submission looks accepted.
-    expect(body.error.additionalData?.validationErrors?.models?.message).toBe(
-      "Quantity must be a positive integer"
-    );
+    expect(
+      toEnglish(
+        body.error.additionalData?.validationErrors?.models?.message ?? ""
+      )
+    ).toBe("Quantity must be a positive integer");
   });
 });

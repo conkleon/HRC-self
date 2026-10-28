@@ -1,5 +1,6 @@
 import { CustomFieldType } from "@prisma/client";
 import { useAtomValue } from "jotai";
+import { Trans } from "react-i18next";
 import type {
   ActionFunctionArgs,
   MetaFunction,
@@ -39,7 +40,11 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export const handle = {
-  breadcrumb: () => <span>Edit</span>,
+  breadcrumb: () => (
+    <span>
+      <Trans i18nKey="settings.settingsCustomFieldsFieldidEdit.edit" />
+    </span>
+  ),
 };
 
 export async function loader({ context, request, params }: LoaderFunctionArgs) {
@@ -172,8 +177,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Custom field updated",
-      message: "Your custom field  has been updated successfully",
+      title: "toasts.settingsCustomFieldsFieldidEdit.customFieldUpdated",
+      message: "toasts.settingsCustomFieldsFieldidEdit.yourCustomFieldHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

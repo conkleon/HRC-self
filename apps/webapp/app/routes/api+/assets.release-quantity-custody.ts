@@ -54,12 +54,18 @@ const ReleaseSourceLineSchema = z.object({
 
 /** Zod schema for validating the release-quantity-custody form data */
 export const ReleaseQuantityCustodySchema = z.object({
-  assetId: z.string().min(1, "Asset ID is required"),
-  teamMemberId: z.string().min(1, "Team member is required"),
+  assetId: z
+    .string()
+    .min(1, "validation.assetsReleaseQuantityCustody.assetIdIsRequired"),
+  teamMemberId: z
+    .string()
+    .min(1, "validation.assetsReleaseQuantityCustody.teamMemberIsRequired"),
   quantity: z.coerce
     .number()
     .int()
-    .positive("Quantity must be a positive integer"),
+    .positive(
+      "validation.assetsReleaseQuantityCustody.quantityMustBeAPositive"
+    ),
   /**
    * How many of the released units were used up. Optional: when absent the
    * server derives it from the asset's consumptionType. Only a consumable
@@ -92,7 +98,8 @@ export const ReleaseQuantityCustodySchema = z.object({
       } catch {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "The quantities per location could not be read.",
+          message:
+            "validation.assetsReleaseQuantityCustody.theQuantitiesPerLocationCould",
         });
         return z.NEVER;
       }
@@ -167,18 +174,19 @@ export async function action({ context, request }: ActionFunctionArgs) {
     sendNotification({
       title:
         consumedUnits > 0 && returnedUnits > 0
-          ? `${consumedUnits} consumed, ${returnedUnits} returned`
+          ? "toasts.assetsReleaseQuantityCustody.consumedReturned"
           : consumedUnits > 0
-          ? `${consumedUnits} unit(s) marked as consumed`
-          : `${returnedUnits} unit(s) released successfully`,
+          ? "toasts.assetsReleaseQuantityCustody.unitSMarkedAsConsumed"
+          : "toasts.assetsReleaseQuantityCustody.unitSReleasedSuccessfully",
       message:
         consumedUnits > 0 && returnedUnits > 0
-          ? "The consumed units were removed from stock; the rest are back in the available pool."
+          ? "toasts.assetsReleaseQuantityCustody.theConsumedUnitsWereRemoved"
           : consumedUnits > 0
-          ? "The units were used up and have been removed from stock."
-          : "The quantity has been returned to the available pool.",
+          ? "toasts.assetsReleaseQuantityCustody.theUnitsWereUsedUp"
+          : "toasts.assetsReleaseQuantityCustody.theQuantityHasBeenReturned",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { consumedUnits, returnedUnits },
     });
 
     return data(payload({ success: true }));

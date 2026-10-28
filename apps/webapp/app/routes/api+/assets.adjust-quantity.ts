@@ -48,7 +48,10 @@ import { requirePermission } from "~/utils/roles.server";
 export const AdjustQuantitySchema = z
   .object({
     assetId: z.string(),
-    quantity: z.coerce.number().int().positive("Quantity must be at least 1"),
+    quantity: z.coerce
+      .number()
+      .int()
+      .positive("validation.assetsAdjustQuantity.quantityMustBeAtLeast"),
     category: z.enum(["RESTOCK", "ADJUSTMENT", "LOSS"]),
     direction: z.enum(["add", "subtract"]),
     note: z
@@ -69,7 +72,7 @@ export const AdjustQuantitySchema = z
       (category === "LOSS" && direction === "subtract"),
     {
       message:
-        "Invalid category/direction combination — RESTOCK must add, LOSS must subtract.",
+        "validation.assetsAdjustQuantity.invalidCategoryDirectionCombinationResto",
       path: ["direction"],
     }
   );
@@ -144,10 +147,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
     }
 
     sendNotification({
-      title: `Quantity adjusted: ${direction === "add" ? "+" : "-"}${quantity}`,
-      message: "The asset quantity has been updated successfully.",
+      title: "toasts.assetsAdjustQuantity.quantityAdjusted",
+      message: "toasts.assetsAdjustQuantity.theAssetQuantityHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { add: direction === "add" ? "+" : "-", quantity },
     });
 
     /** Check low-stock threshold and notify if breached */

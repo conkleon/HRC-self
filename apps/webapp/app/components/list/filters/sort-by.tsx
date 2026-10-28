@@ -6,6 +6,7 @@ import {
   PopoverPortal,
   PopoverTrigger,
 } from "@radix-ui/react-popover";
+import { useTranslation } from "react-i18next";
 import { useNavigation } from "react-router";
 
 import { InfoTooltip } from "~/components/shared/info-tooltip";
@@ -34,6 +35,7 @@ export function SortBy<T extends Record<string, string>>({
   defaultSortingDirection = "desc",
   hint,
 }: SortByProps<T>) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawOrderBy = searchParams.get("orderBy") || String(defaultSortingBy);
   const rawOrderDirection =
@@ -79,7 +81,7 @@ export function SortBy<T extends Record<string, string>>({
           disabled={disabled}
         >
           <span className="truncate whitespace-nowrap text-[14px]">
-            Sorted by: {sortingOptions[orderBy as keyof T]}
+            {t("shared.sortBy.sortedBy")} {sortingOptions[orderBy as keyof T]}
           </span>
           <CaretSortIcon />
         </button>
@@ -91,7 +93,7 @@ export function SortBy<T extends Record<string, string>>({
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
           <div className="flex items-center gap-1.5">
-            <h5>Sort by:</h5>
+            <h5>{t("shared.sortBy.sortBy")}</h5>
             {hint ? (
               <InfoTooltip
                 content={hint}
@@ -129,8 +131,8 @@ export function SortBy<T extends Record<string, string>>({
                 updateSearchParam("orderDirection", event.currentTarget.value)
               }
             >
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
+              <option value="asc">{t("shared.sortBy.ascending")}</option>
+              <option value="desc">{t("shared.sortBy.descending")}</option>
             </select>
           </div>
         </PopoverContent>

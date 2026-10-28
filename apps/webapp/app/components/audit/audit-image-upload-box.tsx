@@ -2,6 +2,7 @@ import type React from "react";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useAtom } from "jotai";
 import { Plus, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { fileErrorAtom } from "~/atoms/file";
 import ImageWithPreview from "~/components/image-with-preview/image-with-preview";
 import { Spinner } from "~/components/shared/spinner";
@@ -59,9 +60,14 @@ function UploadedImageBox({
   onRemove,
   disabled,
 }: UploadedImageBoxProps) {
+  const { t } = useTranslation();
   return (
     <div className="group relative size-24 shrink-0 overflow-hidden rounded-lg border-2 border-gray-200">
-      <img src={previewUrl} alt="Audit" className="size-full object-cover" />
+      <img
+        src={previewUrl}
+        alt={t("audits.auditImageUploadBox.audit")}
+        className="size-full object-cover"
+      />
       {!disabled && (
         <button
           type="button"
@@ -87,6 +93,7 @@ export function AuditImageUploadBox({
   onExposeFilePicker,
   totalCountFromParent,
 }: AuditImageUploadBoxProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [, setFileError] = useAtom(fileErrorAtom);
 
@@ -139,9 +146,9 @@ export function AuditImageUploadBox({
 
     if (filesArray.length > remainingSlots) {
       setFileError(
-        `You can only upload ${remainingSlots} more image${
-          remainingSlots === 1 ? "" : "s"
-        }`
+        t("audits.auditImageUploadBox.onlyMoreImages", {
+          count: remainingSlots,
+        })
       );
       e.target.value = "";
       return;
@@ -253,6 +260,7 @@ export function AuditImageUploadSection({
   currentSelectedInDialog,
   onExposeImageRemoval,
 }: AuditImageUploadSectionProps) {
+  const { t } = useTranslation();
   const [images, setImages] = useState<
     Array<{ file: File; previewUrl: string; id: string }>
   >([]);
@@ -370,19 +378,19 @@ export function AuditImageUploadSection({
           htmlFor="audit-images"
           className="text-sm font-medium text-gray-700"
         >
-          Add Photos (Optional)
+          {t("audits.auditImageUploadBox.addPhotosOptional")}
         </label>
         <span className="text-xs text-gray-500">
-          {totalCount}/{maxCount} images
+          {t("audits.auditImageUploadBox.images", { totalCount, maxCount })}
         </span>
       </div>
       <p className="text-sm text-gray-500">
-        Add up to {maxCount} photos to document this audit completion.
+        {t("audits.auditImageUploadBox.addUpToPhotosTo", { maxCount })}
       </p>
       {isUploading && (
         <div className="flex items-center gap-2 text-sm text-gray-600">
           <Spinner className="size-4" />
-          Uploading images...
+          {t("audits.auditImageUploadBox.uploadingImages")}
         </div>
       )}
 
@@ -393,7 +401,7 @@ export function AuditImageUploadSection({
             <ImageWithPreview
               imageUrl={image.imageUrl}
               thumbnailUrl={image.thumbnailUrl || image.imageUrl}
-              alt="Audit image"
+              alt={t("audits.auditImageUploadBox.auditImage")}
               withPreview
               disablePortal
               className="size-24 rounded-lg border-2 border-gray-200"

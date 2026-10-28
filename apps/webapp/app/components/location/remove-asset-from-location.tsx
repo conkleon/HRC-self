@@ -1,4 +1,5 @@
 import type { Asset } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useNavigation } from "react-router";
 import { isFormProcessing } from "~/utils/form";
 import { Form } from "../custom-form";
@@ -20,6 +21,7 @@ export default function RemoveAssetFromLocation({
 }: {
   asset: Pick<Asset, "id" | "title">;
 }) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const disabled = isFormProcessing(navigation.state);
 
@@ -33,7 +35,7 @@ export default function RemoveAssetFromLocation({
           width="full"
           icon="trash"
         >
-          Remove
+          {t("locations.removeAssetFromLocation.remove")}
         </Button>
       </AlertDialogTrigger>
 
@@ -45,10 +47,12 @@ export default function RemoveAssetFromLocation({
             </span>
           </div>
           <AlertDialogTitle>
-            Remove "{asset.title}" from location
+            {t("locations.removeAssetFromLocation.removeFromLocation", {
+              title: asset.title,
+            })}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to remove this asset from the location?
+            {t("locations.removeAssetFromLocation.areYouSureYouWant")}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -56,7 +60,7 @@ export default function RemoveAssetFromLocation({
           <div className="flex justify-center gap-2">
             <AlertDialogCancel asChild>
               <Button type="button" variant="secondary">
-                Cancel
+                {t("locations.removeAssetFromLocation.cancel")}
               </Button>
             </AlertDialogCancel>
 
@@ -68,7 +72,7 @@ export default function RemoveAssetFromLocation({
                 value="removeAsset"
                 disabled={disabled}
               >
-                Remove
+                {t("locations.removeAssetFromLocation.remove")}
               </Button>
             </Form>
           </div>

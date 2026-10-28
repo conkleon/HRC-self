@@ -30,7 +30,7 @@ import { Button } from "../shared/button";
 export const BulkPartialCheckinSchema = z.object({
   assetIds: z
     .array(z.string())
-    .min(1, "Please select at least one asset to check in."),
+    .min(1, "validation.bulkPartialCheckinDialog.pleaseSelectAtLeastOne"),
 });
 // react-doctor:no-giant-component — deferred for follow-up refactor
 export default function BulkPartialCheckinDialog({
@@ -387,7 +387,9 @@ export default function BulkPartialCheckinDialog({
                   to: booking.to,
                   from: booking.from,
                 }}
-                label={`Check in  item${totalSelectedItems !== 1 ? "s" : ""}`}
+                label={t("bookings.bulkPartialCheckinDialog.checkInItems", {
+                  count: totalSelectedItems,
+                })}
                 variant="primary"
                 disabled={disabled}
                 portalContainer={formElement || undefined}

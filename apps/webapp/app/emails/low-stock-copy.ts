@@ -13,11 +13,19 @@
  * Links are never inside a sentence: a row's link sits under its value, which
  * reads the same in HTML and in plain text.
  *
+ * Every function that words something takes the recipient's `t` as its last
+ * argument and words it in English without one. The pieces are translated
+ * whole where the grammar allows; the movement sentence is assembled from
+ * translated parts (what, by whom, during which booking, when) whose order
+ * reads naturally in every supported language.
+ *
  * @see {@link file://../modules/consumption-log/low-stock.server.ts} - loads the facts and sends
  * @see {@link file://./components/stock-level-email.tsx} - renders them
  */
 
 import type { ConsumptionCategory } from "@prisma/client";
+import type { TFunction } from "i18next";
+import { tForLocale } from "~/i18n/instance";
 import { ASSET_EDIT_ADJUSTMENT_NOTE } from "~/modules/consumption-log/constants";
 import { formatDate, type ResolvedFormatPrefs } from "~/utils/date-format";
 import {
@@ -44,17 +52,37 @@ export const MOVEMENT_FRESHNESS_MS = 5 * 60 * 1000;
  */
 export const MOVEMENT_GROUP_WINDOW_MS = 15 * 1000;
 
-/** The "Where it is" value when the asset has no `AssetLocation` rows. */
-export const NOT_PLACED = "Not placed at a location";
+/** English, for callers that word nothing in a recipient's language. */
+const EN: TFunction = tForLocale("en");
 
 /** Relative link to the asset index filtered to low-stock items. */
 export const LOW_STOCK_LIST_PATH = "/assets?lowStockOnly=true";
 
-/** Heading of the back-in-stock mail. */
-export const RECOVERED_HEADING = "Back in stock";
+/**
+ * Heading of the back-in-stock mail.
+ *
+ * @param t - The recipient's translator
+ */
+export function recoveredHeading(t: TFunction = EN) {
+  return t("emails.lowStock.recoveredHeading");
+}
 
-/** The yellow box of the back-in-stock mail. */
-export const RECOVERED_NOTICE = "No action needed.";
+/**
+ * The yellow box of the back-in-stock mail.
+ *
+ * @param t - The recipient's translator
+ */
+export function recoveredNotice(t: TFunction = EN) {
+  return t("emails.lowStock.recoveredNotice");
+}
+
+/** The translation key of each fact row's label. */
+export const FACT_LABEL_KEYS: Record<FactRow["label"], string> = {
+  "What happened": "emails.lowStock.labelWhatHappened",
+  "Where it is": "emails.lowStock.labelWhereItIs",
+  "Out with people": "emails.lowStock.labelOutWithPeople",
+  "Also low": "emails.lowStock.labelAlsoLow",
+};
 
 /** A run of copy. Bold runs render as `<strong>` in HTML. */
 export type CopySegment = { text: string; bold?: boolean };
@@ -198,30 +226,33 @@ export function segmentsToText(segments: CopySegment[]) {
 }
 
 /** `" on {date} at {time}"` in the recipient's format preferences. */
-function onDateAtTime(d: Date, prefs: ResolvedFormatPrefs) {
+function onDateAtTime(d: Date, prefs: ResolvedFormatPrefs, t: TFunction) {
   const date = formatDate(d, prefs);
   const time = formatDate(d, prefs, { onlyTime: true });
-  return ` on ${date} at ${time}`;
+  return ` ${t("emails.lowStock.onDateAtTime", { date, time })}`;
 }
 
 /** `" by Dana Reyes"`, or `""` when there is no name to print. */
-function byName(name: string | null | undefined) {
+function byName(name: string | null | undefined, t: TFunction) {
   const trimmed = name?.trim();
-  return trimmed ? ` by ${trimmed}` : "";
+  return trimmed ? ` ${t("emails.lowStock.byName", { name: trimmed })}` : "";
 }
 
 /** `" to Dana Reyes"`, or `""` when there is no name to print. */
-function toName(name: string | null | undefined) {
+function toName(name: string | null | undefined, t: TFunction) {
   const trimmed = name?.trim();
-  return trimmed ? ` to ${trimmed}` : "";
+  return trimmed ? ` ${t("emails.lowStock.toName", { name: trimmed })}` : "";
 }
 
 /** `"a"`, `"a and b"`, `"a, b and c"`. */
-function joinList(items: string[]) {
+function joinList(items: string[], t: TFunction) {
   if (items.length <= 1) {
     return items.join("");
   }
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+  return t("emails.lowStock.listJoin", {
+    head: items.slice(0, -1).join(", "),
+    last: items[items.length - 1],
+  });
 }
 
 /**
@@ -232,34 +263,41 @@ function joinList(items: string[]) {
 function movementHead(
   log: StockMovementLog,
   unitOfMeasure: string | null,
-  capitalize: boolean
+  capitalize: boolean,
+  t: TFunction
 ) {
-  const qty = formatQuantity(log.quantity, unitOfMeasure);
+  const values = {
+    qty: formatQuantity(log.quantity, unitOfMeasure),
+    count: log.quantity,
+  };
   switch (log.category) {
     case "CHECKOUT":
-      return `${qty} checked out${toName(
-        resolveTeamMemberName(log.custodian)
+      return `${t("emails.lowStock.headCheckout", values)}${toName(
+        resolveTeamMemberName(log.custodian),
+        t
       )}`;
     case "CONSUME":
-      return `${qty} used up`;
+      return t("emails.lowStock.headConsume", values);
     case "LOSS":
-      return `${qty} reported lost`;
+      return t("emails.lowStock.headLoss", values);
     case "DAMAGE":
-      return `${qty} reported damaged`;
+      return t("emails.lowStock.headDamage", values);
     case "RETURN":
-      return `${qty} returned`;
+      return t("emails.lowStock.headReturn", values);
     case "RESTOCK":
-      return `${qty} restocked`;
+      return t("emails.lowStock.headRestock", values);
     case "ADJUSTMENT":
-      return capitalize ? "Quantity adjusted" : "quantity adjusted";
+      return capitalize
+        ? t("emails.lowStock.headAdjustmentFirst")
+        : t("emails.lowStock.headAdjustment");
     case "INITIAL":
-      return `${qty} added as starting stock`;
+      return t("emails.lowStock.headInitial", values);
     // The two ledger bookkeeping categories change no total, and the mail's
     // reads skip them. Worded anyway so every category reads as a sentence.
     case "MOVE":
-      return `${qty} moved`;
+      return t("emails.lowStock.headMove", values);
     case "OPENING_BALANCE":
-      return `${qty} counted when stock history began`;
+      return t("emails.lowStock.headOpeningBalance", values);
   }
 }
 
@@ -343,25 +381,27 @@ function describeOperation(
   parts: StockMovementLog[],
   at: Date,
   unitOfMeasure: string | null,
-  prefs: ResolvedFormatPrefs
+  prefs: ResolvedFormatPrefs,
+  t: TFunction
 ): StockMovement {
   const [first] = parts;
   const single = parts.length === 1;
   const heads = joinList(
-    parts.map((log, index) => movementHead(log, unitOfMeasure, index === 0))
+    parts.map((log, index) => movementHead(log, unitOfMeasure, index === 0, t)),
+    t
   );
   const who =
     single && first.category === "RETURN"
-      ? byName(resolveTeamMemberName(first.custodian))
-      : byName(resolveUserDisplayName(first.performedBy));
-  const when = onDateAtTime(at, prefs);
+      ? byName(resolveTeamMemberName(first.custodian), t)
+      : byName(resolveUserDisplayName(first.performedBy), t);
+  const when = onDateAtTime(at, prefs, t);
 
   if (single && first.category === "ADJUSTMENT") {
     /** A note is free text; fold it onto one line so the row stays one line. */
     const note = first.note?.replace(/\s+/g, " ").trim();
     const detail =
       note === ASSET_EDIT_ADJUSTMENT_NOTE
-        ? " on the asset edit page"
+        ? ` ${t("emails.lowStock.onAssetEditPage")}`
         : note
         ? ` "${note}"`
         : "";
@@ -375,7 +415,9 @@ function describeOperation(
     (!single || first.category === "CONSUME")
   ) {
     return {
-      text: `${heads}${who} during booking ${bookingName}${when}`,
+      text: `${heads}${who} ${t("emails.lowStock.duringBooking", {
+        bookingName,
+      })}${when}`,
       href: `/bookings/${first.booking.id}`,
     };
   }
@@ -414,7 +456,8 @@ function describeEditOfBoth(
   latest: StockMovementLog[],
   minimumChange: MinimumChange | null,
   prefs: ResolvedFormatPrefs,
-  now: Date
+  now: Date,
+  t: TFunction
 ): StockMovement | null {
   const [log] = latest;
   if (
@@ -430,14 +473,17 @@ function describeEditOfBoth(
   if (gap < 0 || gap > MOVEMENT_GROUP_WINDOW_MS) {
     return null;
   }
-  const minimum =
+  const head =
     minimumChange.from === null
-      ? `minimum set to ${minimumChange.to}`
-      : `minimum changed from ${minimumChange.from} to ${minimumChange.to}`;
+      ? t("emails.lowStock.editBothSet", { to: minimumChange.to })
+      : t("emails.lowStock.editBothChanged", {
+          from: minimumChange.from,
+          to: minimumChange.to,
+        });
   return {
-    text: `Quantity adjusted and ${minimum}${byName(
-      resolveUserDisplayName(log.performedBy)
-    )} on the asset edit page${onDateAtTime(log.createdAt, prefs)}`,
+    text: `${head}${byName(resolveUserDisplayName(log.performedBy), t)} ${t(
+      "emails.lowStock.onAssetEditPage"
+    )}${onDateAtTime(log.createdAt, prefs, t)}`,
   };
 }
 
@@ -462,6 +508,7 @@ function describeEditOfBoth(
  * @param params.prefs - The recipient's resolved format preferences
  * @param params.unitOfMeasure - `Asset.unitOfMeasure`
  * @param params.now - The moment to measure freshness against (injected for tests)
+ * @param params.t - The recipient's translator; English when omitted
  * @returns The sentence, or null when the row is left out
  */
 export function describeStockMovement({
@@ -471,6 +518,7 @@ export function describeStockMovement({
   prefs,
   unitOfMeasure,
   now = new Date(),
+  t = EN,
 }: {
   logs: StockMovementLog[];
   minimumChange: MinimumChange | null;
@@ -478,10 +526,17 @@ export function describeStockMovement({
   prefs: ResolvedFormatPrefs;
   unitOfMeasure: string | null;
   now?: Date;
+  t?: TFunction;
 }): StockMovement | null {
   const latest = pickLatestMovement(logs);
   const logIsFresh = isFreshMovement(latest[0], now);
-  const editedTogether = describeEditOfBoth(latest, minimumChange, prefs, now);
+  const editedTogether = describeEditOfBoth(
+    latest,
+    minimumChange,
+    prefs,
+    now,
+    t
+  );
   if (editedTogether) {
     return editedTogether;
   }
@@ -490,31 +545,44 @@ export function describeStockMovement({
     (!logIsFresh ||
       minimumChange.createdAt.getTime() > latest[0].createdAt.getTime())
   ) {
-    const by = byName(resolveUserDisplayName(minimumChange.by));
-    const when = onDateAtTime(minimumChange.createdAt, prefs);
-    return {
-      text:
-        minimumChange.from === null
-          ? `Minimum set to ${minimumChange.to}${by}${when}`
-          : `Minimum changed from ${minimumChange.from} to ${minimumChange.to}${by}${when}`,
-    };
+    const by = byName(resolveUserDisplayName(minimumChange.by), t);
+    const when = onDateAtTime(minimumChange.createdAt, prefs, t);
+    const head =
+      minimumChange.from === null
+        ? t("emails.lowStock.minimumSet", { to: minimumChange.to })
+        : t("emails.lowStock.minimumChanged", {
+            from: minimumChange.from,
+            to: minimumChange.to,
+          });
+    return { text: `${head}${by}${when}` };
   }
   if (logIsFresh) {
     return describeOperation(
       mergeByCategory(latest),
       latest[0].createdAt,
       unitOfMeasure,
-      prefs
+      prefs,
+      t
     );
   }
   if (!actingUser) {
     return null;
   }
   return {
-    text: `Stock or minimum was changed${byName(
-      resolveUserDisplayName(actingUser)
+    text: `${t("emails.lowStock.stockOrMinimumChanged")}${byName(
+      resolveUserDisplayName(actingUser),
+      t
     )}`,
   };
+}
+
+/**
+ * The "Where it is" value when the asset has no `AssetLocation` rows.
+ *
+ * @param t - The recipient's translator
+ */
+export function notPlaced(t: TFunction = EN) {
+  return t("emails.lowStock.notPlaced");
 }
 
 /**
@@ -532,12 +600,14 @@ export function describeStockMovement({
  *
  * @param rows - The asset's `AssetLocation` rows with their location name
  * @param custody - Operator custody per source location; omit when unknown
+ * @param t - The recipient's translator
  * @returns `"Ogden warehouse: 10 (6 in custody), Van 3: 1 + 5 in kits"`, or
- *   {@link NOT_PLACED}
+ *   the "not placed" sentence ({@link notPlaced})
  */
 export function describePlacements(
   rows: PlacementRow[],
-  custody: CustodySourceRow[] = []
+  custody: CustodySourceRow[] = [],
+  t: TFunction = EN
 ) {
   // Location names are unique per workspace, case-insensitively (the
   // `Location_name_organizationId_key` index), so a name keys one location.
@@ -569,25 +639,30 @@ export function describePlacements(
     }
   }
   const placed = [...totals.entries()]
-    .filter(([, t]) => t.manual > 0 || t.kits > 0)
+    .filter(([, totalsOf]) => totalsOf.manual > 0 || totalsOf.kits > 0)
     .sort(([aName, a], [bName, b]) => {
       const diff = b.manual + b.kits - (a.manual + a.kits);
       return diff === 0 ? aName.localeCompare(bName) : diff;
     });
   if (placed.length === 0) {
-    return NOT_PLACED;
+    return notPlaced(t);
   }
   return placed
-    .map(([name, t]) => {
+    .map(([name, totalsOf]) => {
       const parts: string[] = [];
-      if (t.manual > 0) {
-        const held = Math.min(t.inCustody, t.manual);
+      if (totalsOf.manual > 0) {
+        const held = Math.min(totalsOf.inCustody, totalsOf.manual);
         parts.push(
-          held > 0 ? `${t.manual} (${held} in custody)` : `${t.manual}`
+          held > 0
+            ? t("emails.lowStock.placedWithCustody", {
+                placed: totalsOf.manual,
+                held,
+              })
+            : `${totalsOf.manual}`
         );
       }
-      if (t.kits > 0) {
-        parts.push(`${t.kits} in kits`);
+      if (totalsOf.kits > 0) {
+        parts.push(t("emails.lowStock.inKits", { count: totalsOf.kits }));
       }
       return `${name}: ${parts.join(" + ")}`;
     })
@@ -601,17 +676,15 @@ export function describePlacements(
  * @returns `Low stock: {title} (2 Units left, minimum 5)`, or
  *   `Out of stock: {title}` when nothing is available
  */
-export function lowStockSubject({
-  assetTitle,
-  available,
-  minQuantity,
-  unitOfMeasure,
-}: StockNumbers) {
+export function lowStockSubject(
+  { assetTitle, available, minQuantity, unitOfMeasure }: StockNumbers,
+  t: TFunction = EN
+) {
   if (isOutOfStock(available)) {
-    return `Out of stock: ${assetTitle}`;
+    return t("emails.lowStock.subjectOut", { assetTitle });
   }
   const left = formatQuantity(displayAvailable(available), unitOfMeasure);
-  return `Low stock: ${assetTitle} (${left} left, minimum ${minQuantity})`;
+  return t("emails.lowStock.subjectLow", { assetTitle, left, minQuantity });
 }
 
 /**
@@ -619,14 +692,16 @@ export function lowStockSubject({
  *
  * @returns `Back in stock: {title} (14 Units, minimum 5)`
  */
-export function recoveredSubject({
-  assetTitle,
-  available,
-  minQuantity,
-  unitOfMeasure,
-}: StockNumbers) {
+export function recoveredSubject(
+  { assetTitle, available, minQuantity, unitOfMeasure }: StockNumbers,
+  t: TFunction = EN
+) {
   const current = formatQuantity(displayAvailable(available), unitOfMeasure);
-  return `Back in stock: ${assetTitle} (${current}, minimum ${minQuantity})`;
+  return t("emails.lowStock.subjectRecovered", {
+    assetTitle,
+    current,
+    minQuantity,
+  });
 }
 
 /**
@@ -637,21 +712,24 @@ export function recoveredSubject({
  *   {@link describePlacements}, or null when the placements could not be read
  * @returns e.g. `2 Units used up by Dana Reyes on 24 Sep 2026 at 20:53. Stock is at Ogden warehouse: 2.`
  */
-export function preheader({
-  movement,
-  placements,
-}: {
-  movement: StockMovement | null;
-  placements: string | null;
-}) {
+export function preheader(
+  {
+    movement,
+    placements,
+  }: {
+    movement: StockMovement | null;
+    placements: string | null;
+  },
+  t: TFunction = EN
+) {
   const parts = [
     ...(movement ? [`${movement.text}.`] : []),
     ...(placements === null
       ? []
       : [
-          placements === NOT_PLACED
-            ? `${NOT_PLACED}.`
-            : `Stock is at ${placements}.`,
+          placements === notPlaced(t)
+            ? `${notPlaced(t)}.`
+            : t("emails.lowStock.stockIsAt", { placements }),
         ]),
   ];
   return parts.join(" ");
@@ -667,11 +745,10 @@ export function preheader({
  *
  * @param n - How many OTHER assets in the workspace have total stock at or
  *   below their minimum
+ * @param t - The recipient's translator
  */
-export function otherLowSentence(n: number) {
-  return n === 1
-    ? "1 other item has total stock at or below its minimum"
-    : `${n} other items have total stock at or below their minimum`;
+export function otherLowSentence(n: number, t: TFunction = EN) {
+  return t("emails.lowStock.otherLow", { count: n });
 }
 
 /**
@@ -691,27 +768,37 @@ export function otherLowSentence(n: number) {
  * @param params.inCustody - Units of this asset held in custody
  * @param params.otherLowCount - Other assets in the workspace at or below their minimum
  * @param params.unitOfMeasure - `Asset.unitOfMeasure`
+ * @param t - The recipient's translator; labels stay English ids, rendered
+ *   through {@link FACT_LABEL_KEYS}
  */
-export function buildFactRows({
-  movement,
-  placements,
-  inCustody,
-  otherLowCount,
-  unitOfMeasure,
-}: {
-  movement: StockMovement | null;
-  placements: string | null;
-  inCustody: number;
-  otherLowCount: number;
-  unitOfMeasure: string | null;
-}): FactRow[] {
+export function buildFactRows(
+  {
+    movement,
+    placements,
+    inCustody,
+    otherLowCount,
+    unitOfMeasure,
+  }: {
+    movement: StockMovement | null;
+    placements: string | null;
+    inCustody: number;
+    otherLowCount: number;
+    unitOfMeasure: string | null;
+  },
+  t: TFunction = EN
+): FactRow[] {
   const rows: FactRow[] = [];
   if (movement) {
     rows.push({
       label: "What happened",
       value: movement.text,
       ...(movement.href
-        ? { link: { text: "Open booking", href: movement.href } }
+        ? {
+            link: {
+              text: t("emails.lowStock.openBooking"),
+              href: movement.href,
+            },
+          }
         : {}),
     });
   }
@@ -727,8 +814,11 @@ export function buildFactRows({
   if (otherLowCount > 0) {
     rows.push({
       label: "Also low",
-      value: otherLowSentence(otherLowCount),
-      link: { text: "See all low-stock items", href: LOW_STOCK_LIST_PATH },
+      value: otherLowSentence(otherLowCount, t),
+      link: {
+        text: t("emails.lowStock.seeAllLow"),
+        href: LOW_STOCK_LIST_PATH,
+      },
     });
   }
   return rows;
@@ -738,9 +828,12 @@ export function buildFactRows({
  * Heading of the alert mail.
  *
  * @param available - Raw availability (may be negative)
+ * @param t - The recipient's translator
  */
-export function lowStockHeading(available: number) {
-  return isOutOfStock(available) ? "Out of stock" : "Low stock";
+export function lowStockHeading(available: number, t: TFunction = EN) {
+  return isOutOfStock(available)
+    ? t("emails.lowStock.headingOut")
+    : t("emails.lowStock.headingLow");
 }
 
 /**
@@ -749,31 +842,34 @@ export function lowStockHeading(available: number) {
  * @param params - The asset's numbers and the workspace name
  * @returns Runs with the title and quantities bold
  */
-export function lowStockLead({
-  assetTitle,
-  organizationName,
-  available,
-  minQuantity,
-  unitOfMeasure,
-}: StockNumbers & { organizationName: string }): CopySegment[] {
+export function lowStockLead(
+  {
+    assetTitle,
+    organizationName,
+    available,
+    minQuantity,
+    unitOfMeasure,
+  }: StockNumbers & { organizationName: string },
+  t: TFunction = EN
+): CopySegment[] {
   const min = formatQuantity(minQuantity, unitOfMeasure);
   const opening: CopySegment[] = [
     { text: assetTitle, bold: true },
-    { text: ` in ${organizationName} ` },
+    { text: ` ${t("emails.lowStock.leadIn", { organizationName })} ` },
   ];
   if (isOutOfStock(available)) {
     return [
       ...opening,
-      { text: "is out of stock. Your minimum is " },
+      { text: `${t("emails.lowStock.leadOut")} ` },
       { text: min, bold: true },
       { text: "." },
     ];
   }
   return [
     ...opening,
-    { text: "is down to " },
+    { text: `${t("emails.lowStock.leadDownTo")} ` },
     { text: formatQuantity(available, unitOfMeasure), bold: true },
-    { text: ". Your minimum is " },
+    { text: `. ${t("emails.lowStock.leadMinimum")} ` },
     { text: min, bold: true },
     { text: "." },
   ];
@@ -785,19 +881,24 @@ export function lowStockLead({
  * @param params - The asset's numbers and the workspace name
  * @returns Runs with the title and quantities bold
  */
-export function recoveredLead({
-  assetTitle,
-  organizationName,
-  available,
-  minQuantity,
-  unitOfMeasure,
-}: StockNumbers & { organizationName: string }): CopySegment[] {
+export function recoveredLead(
+  {
+    assetTitle,
+    organizationName,
+    available,
+    minQuantity,
+    unitOfMeasure,
+  }: StockNumbers & { organizationName: string },
+  t: TFunction = EN
+): CopySegment[] {
   const current = formatQuantity(displayAvailable(available), unitOfMeasure);
   return [
     { text: assetTitle, bold: true },
-    { text: ` in ${organizationName} is back to ` },
+    {
+      text: ` ${t("emails.lowStock.recoveredBackTo", { organizationName })} `,
+    },
     { text: current, bold: true },
-    { text: ", above your minimum of " },
+    { text: `, ${t("emails.lowStock.recoveredAbove")} ` },
     { text: formatQuantity(minQuantity, unitOfMeasure), bold: true },
     { text: "." },
   ];
@@ -808,24 +909,27 @@ export function recoveredLead({
  *
  * @param minQuantity - The asset's minimum
  * @param unitOfMeasure - `Asset.unitOfMeasure`
+ * @param t - The recipient's translator
  */
 export function restockNotice(
   minQuantity: number,
-  unitOfMeasure: string | null
+  unitOfMeasure: string | null,
+  t: TFunction = EN
 ) {
   const min = formatQuantity(minQuantity, unitOfMeasure);
-  return `Restock and adjust the quantity on the asset, and this alert clears. You get a "back in stock" email once it is above ${min} again.`;
+  return t("emails.lowStock.restockNotice", { min });
 }
 
 /**
  * The salutation.
  *
  * @param greetingName - From `resolveUserGreetingName`, possibly empty
+ * @param t - The recipient's translator
  * @returns `Hey Sam,`, or `Hey,` without a name
  */
-export function greeting(greetingName: string) {
+export function greeting(greetingName: string, t: TFunction = EN) {
   const name = greetingName.trim();
-  return name ? `Hey ${name},` : "Hey,";
+  return name ? t("emails.common.hey", { name }) : t("emails.common.heyNoName");
 }
 
 /**
@@ -836,21 +940,21 @@ export function greeting(greetingName: string) {
  *
  * @param params.email - The address this copy was sent to
  * @param params.organizationName - The workspace name (bold in HTML)
+ * @param t - The recipient's translator
  */
-export function recipientFooter({
-  email,
-  organizationName,
-}: {
-  email: string;
-  organizationName: string;
-}): CopySegment[] {
+export function recipientFooter(
+  {
+    email,
+    organizationName,
+  }: {
+    email: string;
+    organizationName: string;
+  },
+  t: TFunction = EN
+): CopySegment[] {
   return [
-    {
-      text: `This email was sent to ${email} because your role in `,
-    },
+    { text: `${t("emails.lowStock.footerBefore", { email })} ` },
     { text: `"${organizationName}"`, bold: true },
-    {
-      text: " receives inventory alerts, and everyone with such a role received it. To change when it fires, edit the minimum quantity on the asset.",
-    },
+    { text: ` ${t("emails.lowStock.footerAfter")}` },
   ];
 }

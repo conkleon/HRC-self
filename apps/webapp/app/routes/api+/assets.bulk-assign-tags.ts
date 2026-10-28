@@ -84,8 +84,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Assets updated",
-      message: "Your asset's tags have been successfully updated",
+      title: "toasts.assetsBulkAssignTags.assetsUpdated",
+      message: "toasts.assetsBulkAssignTags.yourAssetsTagsHaveBeen",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

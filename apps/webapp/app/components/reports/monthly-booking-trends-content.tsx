@@ -21,6 +21,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { Trans, useTranslation } from "react-i18next";
 import { BarChart } from "~/components/reports/bar-chart";
 import { ChartCard } from "~/components/reports/chart-card";
 import { ReportEmptyState } from "~/components/reports/report-empty-state";
@@ -41,24 +42,30 @@ import { tw } from "~/utils/tw";
 const MONTHLY_BOOKING_TRENDS_COLUMNS: ColumnDef<MonthlyBookingTrendRow>[] = [
   {
     accessorKey: "month",
-    header: "Month",
+    header: () => <Trans i18nKey="reports.monthlyBookingTrendsContent.month" />,
     cell: ({ row }) => (
       <span className="font-medium">{row.original.month}</span>
     ),
   },
   {
     accessorKey: "bookingsCreated",
-    header: "Bookings Created",
+    header: () => (
+      <Trans i18nKey="reports.monthlyBookingTrendsContent.bookingsCreated" />
+    ),
     cell: ({ row }) => <NumberCell value={row.original.bookingsCreated} />,
   },
   {
     accessorKey: "bookingsCompleted",
-    header: "Bookings Completed",
+    header: () => (
+      <Trans i18nKey="reports.monthlyBookingTrendsContent.bookingsCompleted" />
+    ),
     cell: ({ row }) => <NumberCell value={row.original.bookingsCompleted} />,
   },
   {
     accessorKey: "momChange",
-    header: "vs Last Month",
+    header: () => (
+      <Trans i18nKey="reports.monthlyBookingTrendsContent.vsLastMonth" />
+    ),
     cell: ({ row }) => {
       const change = row.original.momChange;
       if (change === null) return <span className="text-gray-400">—</span>;
@@ -110,6 +117,7 @@ export function MonthlyBookingTrendsContent({
   totalRows,
   chartSeries,
 }: Props) {
+  const { t } = useTranslation();
   const columns = MONTHLY_BOOKING_TRENDS_COLUMNS;
 
   // Extract KPI values
@@ -139,7 +147,7 @@ export function MonthlyBookingTrendsContent({
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-medium text-gray-700">
-                Total Bookings
+                {t("reports.monthlyBookingTrendsContent.totalBookings")}
               </span>
             </div>
           </div>
@@ -147,20 +155,24 @@ export function MonthlyBookingTrendsContent({
           {/* Supporting stats */}
           <div className="flex gap-6 border-t border-gray-100 pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Average per Month</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.monthlyBookingTrendsContent.averagePerMonth")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {avgMonthly}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Peak Month</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.monthlyBookingTrendsContent.peakMonth")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {peakMonth}
               </span>
             </div>
             <div className="flex flex-col">
               <span className="text-xs text-gray-500">
-                Trend (Last 2 Months)
+                {t("reports.monthlyBookingTrendsContent.trendLast2Months")}
               </span>
               {/* Use the shared InfoTooltip so the explanation is reachable
                   via keyboard focus (the previous custom hover-only div was
@@ -194,7 +206,9 @@ export function MonthlyBookingTrendsContent({
                   content={
                     <p>
                       {trendDescription ||
-                        "Compares the most recent month to the previous month"}
+                        t(
+                          "reports.monthlyBookingTrendsContent.comparesTheMostRecentMonth"
+                        )}
                     </p>
                   }
                 />
@@ -206,7 +220,9 @@ export function MonthlyBookingTrendsContent({
 
       {/* Bar chart - proper Recharts visualization */}
       {chartSeries && chartSeries[0]?.data.length > 0 && (
-        <ChartCard title="Booking Volume by Month">
+        <ChartCard
+          title={t("reports.monthlyBookingTrendsContent.bookingVolumeByMonth")}
+        >
           <div className="h-64">
             <BarChart
               series={chartSeries}
@@ -221,7 +237,7 @@ export function MonthlyBookingTrendsContent({
       <div className="overflow-hidden rounded border border-gray-200 bg-white">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 md:px-6">
           <h3 className="text-sm font-semibold text-gray-900">
-            Monthly Breakdown
+            {t("reports.monthlyBookingTrendsContent.monthlyBreakdown")}
           </h3>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
             {totalRows}
@@ -233,8 +249,10 @@ export function MonthlyBookingTrendsContent({
           emptyContent={
             <ReportEmptyState
               reason="no_data"
-              title="No trend data"
-              description="No bookings in the selected timeframe."
+              title={t("reports.monthlyBookingTrendsContent.noTrendData")}
+              description={t(
+                "reports.monthlyBookingTrendsContent.noBookingsInTheSelected"
+              )}
             />
           }
         />

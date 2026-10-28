@@ -36,7 +36,7 @@ import {
 
 /** Mirrors the web `NewTagFormSchema.name` rule (min 3 chars). */
 const CreateTagSchema = z.object({
-  name: z.string().trim().min(3, "Name is required"),
+  name: z.string().trim().min(3, "validation.tagsCreate.nameIsRequired"),
 });
 
 export async function action({ request }: ActionFunctionArgs) {

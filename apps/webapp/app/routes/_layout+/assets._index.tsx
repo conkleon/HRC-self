@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LinksFunction,
@@ -246,8 +247,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Assets deleted",
-          message: "Your assets has been deleted successfully",
+          title: "toasts.assetsIndex.assetsDeleted",
+          message: "toasts.assetsIndex.yourAssetsHasBeenDeleted",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -371,19 +372,20 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
  * moment a worried user most needs to be told their asset is safe.
  */
 function useAssetsEmptyState() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const archivedView = searchParams.get("archived");
 
   if (archivedView === "archived") {
     return {
-      title: "Nothing archived",
-      text: "Archiving hides an asset from your lists and reports without deleting it. Its history, ID and QR code stay intact, and you can reinstate it at any time.",
+      title: t("assets.assetsIndex.nothingArchived"),
+      text: t("assets.assetsIndex.archivingHidesAnAssetFrom"),
     };
   }
 
   return {
-    title: "No assets yet",
-    text: "Assets are the core of your inventory. Create your first asset to start tracking equipment, devices, or anything your team manages.",
+    title: t("assets.assetsIndex.noAssetsYet"),
+    text: t("assets.assetsIndex.assetsAreTheCoreOf"),
     newButtonRoute: "/assets/new",
     newButtonContent: "Create your first asset",
   };

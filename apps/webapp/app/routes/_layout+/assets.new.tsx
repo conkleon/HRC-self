@@ -260,10 +260,11 @@ export async function action({ context, request }: LoaderFunctionArgs) {
       });
 
       sendNotification({
-        title: "Assets created",
-        message: `${result.createdAssetIds.length} assets created.`,
+        title: "toasts.assetsNew.assetsCreated",
+        message: "toasts.assetsNew.assetsCreated2",
         icon: { name: "success", variant: "success" },
         senderId: authSession.userId,
+        values: { createdAssetIdsCount: result.createdAssetIds.length },
       });
 
       return data({
@@ -342,8 +343,8 @@ export async function action({ context, request }: LoaderFunctionArgs) {
     await Promise.all(postCreationTasks);
 
     sendNotification({
-      title: "Asset created",
-      message: "Your asset has been created successfully",
+      title: "toasts.assetsNew.assetCreated",
+      message: "toasts.assetsNew.yourAssetHasBeenCreated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

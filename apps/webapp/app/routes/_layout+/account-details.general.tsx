@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -33,6 +34,7 @@ import {
 } from "~/emails/change-user-email-address";
 
 import { sendEmail } from "~/emails/mail.server";
+import { getLocaleForEmail, getTForLocale } from "~/i18n/i18n.server";
 import { getSupabaseAdmin } from "~/integrations/supabase/client";
 import { refreshAccessToken } from "~/modules/auth/service.server";
 import { assertEmailChangeAllowed } from "~/modules/auth/sso-enforcement.server";
@@ -183,8 +185,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         await updateUser(updateUserPayload);
 
         sendNotification({
-          title: "User updated",
-          message: "Your settings have been updated successfully",
+          title: "toasts.accountDetailsGeneral.userUpdated",
+          message: "toasts.accountDetailsGeneral.yourSettingsHaveBeenUpdated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -221,8 +223,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Display name updated",
-          message: "Your display name has been updated successfully",
+          title: "toasts.accountDetailsGeneral.displayNameUpdated",
+          message: "toasts.accountDetailsGeneral.yourDisplayNameHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -243,9 +245,9 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Preferences updated",
+          title: "toasts.accountDetailsGeneral.preferencesUpdated",
           message:
-            "Your language & region settings have been updated successfully",
+            "toasts.accountDetailsGeneral.yourLanguageRegionSettingsHave",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -273,8 +275,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         await updateUserContact(updateUserContactPayload);
 
         sendNotification({
-          title: "Contact details updated",
-          message: "Your contact information has been updated successfully",
+          title: "toasts.accountDetailsGeneral.contactDetailsUpdated",
+          message: "toasts.accountDetailsGeneral.yourContactInformationHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -312,16 +314,21 @@ export async function action({ context, request }: ActionFunctionArgs) {
           text: `User with id ${userId} and email ${email} has requested to delete their account. \n User: ${SERVER_URL}/admin-dashboard/${userId} \n\n Reason: ${reason}\n\n`,
         });
 
+        const requesterT = getTForLocale(await getLocaleForEmail(email));
         sendEmail({
           to: email,
-          subject: "Delete account request received",
-          text: `We have received your request to delete your account. It will be processed within 72 hours.\n\n Kind regards,\nthe ${getAppName()} team \n\n`,
+          subject: requesterT("emails.account.deleteRequestSubject"),
+          text: `${requesterT(
+            "emails.account.deleteRequestBody"
+          )}\n\n${requesterT("emails.common.kindRegards")}\n${requesterT(
+            "emails.common.team",
+            { appName: getAppName() }
+          )}\n`,
         });
 
         sendNotification({
-          title: "Account deletion request",
-          message:
-            "Your request has been sent to the admin and will be processed within 24 hours. You will receive an email confirmation.",
+          title: "toasts.accountDetailsGeneral.accountDeletionRequest",
+          message: "toasts.accountDetailsGeneral.yourRequestHasBeenSent",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -381,24 +388,30 @@ export async function action({ context, request }: ActionFunctionArgs) {
         }
 
         // Send email with OTP using our email service
+        // The code goes to the new address, in the language the user chose.
+        const otpLocale = await getLocaleForEmail(user.email);
+        const otpT = getTForLocale(otpLocale);
         sendEmail({
           to: newEmail,
-          subject: `🔐 ${getAppName()} verification code: ${
-            linkData.properties.email_otp
-          }`,
+          subject: otpT("emails.changeEmail.subject", {
+            appName: getAppName(),
+            otp: linkData.properties.email_otp,
+          }),
           text: changeEmailAddressTextEmail({
+            t: otpT,
             otp: linkData.properties.email_otp,
             user,
           }),
           html: await changeEmailAddressHtmlEmail(
             linkData.properties.email_otp,
-            user
+            user,
+            otpLocale
           ),
         });
 
         sendNotification({
-          title: "Email update initiated",
-          message: "Please check your email for a confirmation code",
+          title: "toasts.accountDetailsGeneral.emailUpdateInitiated",
+          message: "toasts.accountDetailsGeneral.pleaseCheckYourEmailFor",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -454,8 +467,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         );
 
         sendNotification({
-          title: "Email updated",
-          message: "Your email has been successfully updated",
+          title: "toasts.accountDetailsGeneral.emailUpdated",
+          message: "toasts.accountDetailsGeneral.yourEmailHasBeenSuccessfully",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -507,6 +520,7 @@ export const handle = {
 };
 
 export default function UserPage() {
+  const { t } = useTranslation();
   const { user } = useLoaderData<typeof loader>();
 
   return (
@@ -519,24 +533,27 @@ export default function UserPage() {
         <>
           <Card className="my-0">
             <div className="mb-6">
-              <h3 className="text-text-lg font-semibold">Password</h3>
+              <h3 className="text-text-lg font-semibold">
+                {t("settings.accountDetailsGeneral.password")}
+              </h3>
               <p className="text-sm text-gray-600">
-                Update your password here.
+                {t("settings.accountDetailsGeneral.updateYourPasswordHere")}
               </p>
             </div>
             <div>
-              <p>Need to reset your password?</p>
               <p>
-                Click below to start the reset process. You'll be logged out and
-                redirected to our password reset page.
+                {t("settings.accountDetailsGeneral.needToResetYourPassword")}
               </p>
+              <p>{t("settings.accountDetailsGeneral.clickBelowToStartThe")}</p>
             </div>
             <PasswordResetForm />
           </Card>
           <Card className="my-0">
-            <h3 className="text-text-lg font-semibold">Delete account</h3>
+            <h3 className="text-text-lg font-semibold">
+              {t("settings.accountDetailsGeneral.deleteAccount")}
+            </h3>
             <p className="text-sm text-gray-600">
-              Send a request to delete your account.
+              {t("settings.accountDetailsGeneral.sendARequestToDelete")}
             </p>
             <RequestDeleteUser />
           </Card>

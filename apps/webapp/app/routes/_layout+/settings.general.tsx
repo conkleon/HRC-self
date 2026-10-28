@@ -331,8 +331,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Workspace updated",
-          message: "Your workspace  has been updated successfully",
+          title: "toasts.settingsGeneral.workspaceUpdated",
+          message: "toasts.settingsGeneral.yourWorkspaceHasBeenUpdated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -376,8 +376,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Workspace updated",
-          message: "Your workspace  has been updated successfully",
+          title: "toasts.settingsGeneral.workspaceUpdated",
+          message: "toasts.settingsGeneral.yourWorkspaceHasBeenUpdated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -444,8 +444,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Workspace updated",
-          message: "Your workspace has been updated successfully",
+          title: "toasts.settingsGeneral.workspaceUpdated",
+          message: "toasts.settingsGeneral.yourWorkspaceHasBeenUpdated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -482,12 +482,15 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Ownership transferred",
-          message: `You have successfully transferred ownership of ${
-            currentOrganization.name
-          } to ${resolveUserDisplayName(newOwner)}`,
+          title: "toasts.settingsGeneral.ownershipTransferred",
+          message:
+            "toasts.settingsGeneral.youHaveSuccessfullyTransferredOwnership",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
+          values: {
+            currentOrganization: currentOrganization.name,
+            newOwner: resolveUserDisplayName(newOwner),
+          },
         });
 
         return redirect("/assets");
@@ -528,7 +531,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
 
         const { label: tokenLabel } = parseData(
           formData,
-          z.object({ label: z.string().min(1, "Label is required") }),
+          z.object({
+            label: z
+              .string()
+              .min(1, "validation.settingsGeneral.labelIsRequired"),
+          }),
           { additionalData: { userId, organizationId } }
         );
 
@@ -582,8 +589,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "SCIM token deleted",
-          message: "The SCIM token has been deleted successfully",
+          title: "toasts.settingsGeneral.scimTokenDeleted",
+          message: "toasts.settingsGeneral.theScimTokenHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });

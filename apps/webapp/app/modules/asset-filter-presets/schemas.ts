@@ -6,7 +6,10 @@ import { z } from "zod";
  */
 export const CreatePresetFormSchema = z.object({
   intent: z.literal("create-preset"),
-  name: z.string().min(1, "Name is required").max(60, "Name too long"),
+  name: z
+    .string()
+    .min(1, "validation.schemas.nameIsRequired")
+    .max(60, "validation.schemas.nameTooLong"),
   query: z.string(),
 });
 
@@ -16,8 +19,11 @@ export const CreatePresetFormSchema = z.object({
  */
 export const RenamePresetFormSchema = z.object({
   intent: z.literal("rename-preset"),
-  presetId: z.string().min(1, "Preset ID is required"),
-  name: z.string().min(1, "Name is required").max(60, "Name too long"),
+  presetId: z.string().min(1, "validation.schemas.presetIdIsRequired"),
+  name: z
+    .string()
+    .min(1, "validation.schemas.nameIsRequired")
+    .max(60, "validation.schemas.nameTooLong"),
 });
 
 /**
@@ -26,5 +32,5 @@ export const RenamePresetFormSchema = z.object({
  */
 export const DeletePresetFormSchema = z.object({
   intent: z.literal("delete-preset"),
-  presetId: z.string().min(1, "Preset ID is required"),
+  presetId: z.string().min(1, "validation.schemas.presetIdIsRequired"),
 });

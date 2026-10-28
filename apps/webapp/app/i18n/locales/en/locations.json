@@ -1,0 +1,280 @@
+{
+  "actionsDropdown": {
+    "actions": "Actions",
+    "createAudit": "Create audit",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close"
+  },
+  "assetRowActionsDropdown": {
+    "actionsTrigger": "Actions Trigger"
+  },
+  "bulkActionsDropdown": {
+    "actions": "Actions",
+    "createAudit": "Create audit",
+    "delete": "Delete"
+  },
+  "bulkRemoveAssetsFromLocationDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "removeSelectedAssets": "Remove selected assets ({{totalSelectedItems}})",
+    "areYouSureYouWant": "Are you sure you want to remove {{totalSelectedItems}} selected asset(s) from this location?"
+  },
+  "bulkRemoveKitsFromLocationDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "removeSelectedKits": "Remove selected kits ({{totalSelectedItems}})",
+    "areYouSureYouWant": "Are you sure you want to remove {{totalSelectedItems}} selected kit(s) from this location? All assets within the kits will also be removed."
+  },
+  "bulkStartAuditDialog": {
+    "auditingAssetsIn": "Auditing assets in",
+    "viewList": "View list",
+    "selectedLocations": "Selected locations ({{count}})",
+    "matching": "matching",
+    "startAnAudit": "Start an audit",
+    "setUpAnAuditFor": "Set up an audit for the assets in the locations you selected.",
+    "untitledLocation": "Untitled location",
+    "allLocations_one": "all {{count}} location",
+    "allLocations_other": "all {{count}} locations",
+    "locationCount_one": "{{count}} location",
+    "locationCount_other": "{{count}} locations",
+    "asset_one": "{{assetCount}} asset",
+    "asset_other": "{{assetCount}} assets",
+    "includesDirectAssets_one": "The audit will include every asset directly assigned to the selected location. Assets in sub-locations aren't included.",
+    "includesDirectAssets_other": "The audit will include every asset directly assigned to the selected locations. Assets in sub-locations aren't included."
+  },
+  "deleteLocation": {
+    "delete": "Delete",
+    "delete2": "Delete {{name}}",
+    "thisPermanentlyDeletesTheLocation": "This permanently deletes the location with its notes and image. Assets and kits stored here are left without a location. This cannot be undone.",
+    "cancel": "Cancel",
+    "childrenMove_one": "This location has <bold>{{count}}</bold> child location. It will move to the root level if you delete this location.",
+    "childrenMove_other": "This location has <bold>{{count}}</bold> child locations. They will move to the root level if you delete this location."
+  },
+  "form": {
+    "optionalNestThisLocationUnder": "Optional. Nest this location under an existing one to build breadcrumbs.",
+    "parentLocation": "Parent location",
+    "acceptsPngJpgJpegOr": "Accepts PNG, JPG, JPEG, or WebP (max.4 MB)",
+    "willSetLocationsGeoPosition": "Will set location’s geo position to address. Make sure to add an accurate address, to ensure the map location is as accurate as possible",
+    "thisIsTheInitialObject": "This is the initial object description. It will be shown on the location page. You can always change it.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "addAnother": "Add another",
+    "saveTheLocationAndAdd": "Save the location and add a new one",
+    "name": "Name",
+    "storageRoom": "Storage room",
+    "noParent": "No parent",
+    "mainImage": "Main image",
+    "address": "Address",
+    "description": "Description",
+    "addADescriptionForYour": "Add a description for your location."
+  },
+  "kitListBulkActionsDropdown": {
+    "actions": "Actions",
+    "removeKits": "Remove kits"
+  },
+  "kitRowActionsDropdown": {
+    "actionsTrigger": "Actions Trigger"
+  },
+  "listBulkActionsDropdown": {
+    "actions": "Actions",
+    "removeAssets": "Remove assets"
+  },
+  "locationBadge": {
+    "loadingHierarchy": "Loading hierarchy…",
+    "currentLocation": "Current location",
+    "parentChain": "Parent chain",
+    "childLocations": "Child locations",
+    "noChildLocations": "No child locations.",
+    "unableToLoadLocationHierarchy": "Unable to load location hierarchy."
+  },
+  "locationDescriptionColumn": {
+    "locationDescription": "Location description"
+  },
+  "locationImageField": {
+    "mainImage": "Main image",
+    "locationImage": "Location image"
+  },
+  "locationQuickActions": {
+    "editLocation": "Edit location",
+    "manageLocationAssets": "Manage location assets",
+    "scanAssetsOrKits": "Scan assets or kits",
+    "deleteLocation": "Delete location"
+  },
+  "locationSelect": {
+    "locations": "Locations",
+    "createNewLocation": "Create new location",
+    "withoutLocation": "Without location"
+  },
+  "map": {
+    "mapMarker": "Map marker"
+  },
+  "deleteNote": {
+    "delete": "Delete",
+    "deleteNote": "Delete note",
+    "areYouSureYouWant": "Are you sure you want to delete this note? This action cannot be undone.",
+    "cancel": "Cancel"
+  },
+  "index": {
+    "exportActivityCsv": "Export activity CSV",
+    "noNotes": "No Notes",
+    "graphicForNoNotes": "Graphic for no notes"
+  },
+  "removeAssetFromLocation": {
+    "remove": "Remove",
+    "removeFromLocation": "Remove \"{{title}}\" from location",
+    "areYouSureYouWant": "Are you sure you want to remove this asset from the location?",
+    "cancel": "Cancel"
+  },
+  "removeKitFromLocation": {
+    "remove": "Remove",
+    "removeFromLocation": "Remove \"{{name}}\" from location",
+    "areYouSureYouWant": "Are you sure you want to remove this kit from the location? All assets within the kit will also be removed from this location.",
+    "cancel": "Cancel"
+  },
+  "scanDetails": {
+    "dateTime": "Date/Time",
+    "coordinates": "Coordinates",
+    "fromTheScanOn": "From the scan on",
+    "device": "Device",
+    "browser": "Browser",
+    "scannedBy": "Scanned By",
+    "source": "Source",
+    "sourceOfLocationData": "Source of location data",
+    "theLocationDataCanBe": "The location data can be generated in 2 different ways:",
+    "userManuallyUpdatedTheLocation": "User manually updated the location data.",
+    "text1ManualGpsUpdate": "1. Manual GPS update:",
+    "userScannedTheQrCode": "User scanned the QR code, a barcode or the SAM ID of the asset.",
+    "text2Scan": "2. Scan:",
+    "seeInGoogleMaps": "See in Google Maps",
+    "waitingForFirstQrCode": "Waiting for first QR code scan",
+    "scanYourAssetsQrCode": "Scan your asset’s QR code with a phone, grant location permissions. Wait a few seconds and see the first scan location on a map!",
+    "unknownDevice": "Unknown device",
+    "unknown": "Unknown"
+  },
+  "locationsLocationidActivity": {
+    "insufficientPermissions": "Insufficient permissions",
+    "youAreNotAllowedTo": "You are not allowed to view location notes",
+    "notes": "Notes"
+  },
+  "locationsLocationidAssetsManageAssets": {
+    "assets": "Assets",
+    "kits": "Kits",
+    "categories": "Categories",
+    "tags": "Tags",
+    "locations": "Locations",
+    "location": "Location",
+    "category": "Category",
+    "selected": "selected",
+    "close": "Close",
+    "confirm": "Confirm",
+    "youHaveAddedSomeAssets": "You have added some assets to the booking but haven't saved it yet. Do you want to confirm adding those assets?",
+    "available": "· {{maxAllowedForThisLocation}} available",
+    "alsoAt": "Also at:",
+    "qty": "Qty:",
+    "was": "was {{initialAtThisLocation}}",
+    "filterByCategory": "Filter by category",
+    "searchCategories": "Search categories",
+    "filterByTag": "Filter by tag",
+    "filterByLocation": "Filter by location",
+    "imageOf": "Image of {{title}}",
+    "quantityFor": "Quantity for {{title}}",
+    "units": "units",
+    "youHaventAddedAnyAssets": "You haven't added any assets yet.",
+    "whatAreYouWaitingFor": "What are you waiting for? Create your first asset now!"
+  },
+  "locationsLocationidAssets": {
+    "custodian": "Custodian",
+    "scan": "Scan",
+    "addAssets": "Add assets",
+    "category": "Category",
+    "tags": "Tags",
+    "assetCustody": "Asset custody",
+    "atThisLocation": "· {{atLocation}} {{unit}} at this location",
+    "assets": "Assets",
+    "filterByCustodian": "Filter by custodian",
+    "searchTeamMembers": "Search team members",
+    "imageOf": "Image of {{title}}",
+    "viaKit": "via kit",
+    "placedViaMultipleKits": "Placed via multiple kits",
+    "thisColumnShowsIfA": "This column shows if a user has custody of the asset either via direct assignment or via a booking. If you see <0>private</0> that means you don't have the permissions to see who has custody of the asset.",
+    "unitsHereViaKits_one": "These units are at this location because the asset is in this kit. Change the kit's location to move them.",
+    "unitsHereViaKits_other": "These units are at this location because the asset is in these kits. Change the kit's location to move them.",
+    "noArchivedAssetsAtThis": "No archived assets at this location"
+  },
+  "locationsLocationidKitsManageKits": {
+    "assets": "Assets",
+    "kits": "Kits",
+    "location": "Location",
+    "category": "Category",
+    "selected": "selected",
+    "close": "Close",
+    "confirm": "Confirm",
+    "youHaveAddedSomeKits": "You have added some kits to the booking but haven't saved it yet. Do you want to confirm adding those kits?",
+    "locationUpdateNotice": "Location Update notice",
+    "changingKitLocationsWillAlso": "Changing kit locations will also automatically update the location of all assets within those kits.",
+    "thisActionWillAffect": "This action will affect:",
+    "allAssetsInKitsBeing": "All assets in kits being added to this location",
+    "allAssetsInKitsBeing2": "All assets in kits being removed from this location",
+    "doYouWantToContinue": "Do you want to continue?",
+    "cancel": "Cancel",
+    "yesUpdateLocations": "Yes, update locations",
+    "youHaventAddedAnyKits": "You haven't added any kits yet.",
+    "whatAreYouWaitingFor": "What are you waiting for? Create your first kit now!"
+  },
+  "locationsLocationidKits": {
+    "custodian": "Custodian",
+    "scan": "Scan",
+    "addKits": "Add kits",
+    "category": "Category",
+    "kitCustody": "Kit custody",
+    "kits": "Kits",
+    "filterByCustodian": "Filter by custodian",
+    "searchTeamMembers": "Search team members",
+    "thisColumnShowsIfA": "This column shows if a user has custody of the kit either via direct assignment or via a booking. If you see <0>private</0> that means you don't have the permissions to see who has custody of the kit.",
+    "youHaventAddedAnyKits": "You haven't added any kits yet.",
+    "whatAreYouWaitingFor": "What are you waiting for? Add your first kit now!",
+    "thereAreCurrentlyNoKits": "There are currently no kits at the location",
+    "kitsPlacedAtThisLocation": "Kits placed at this location will appear here."
+  },
+  "locationsLocationidOverview": {
+    "created": "Created",
+    "address": "Address",
+    "description": "Description",
+    "totalValue": "Total value",
+    "aSumOfAllAssets": "A sum of all assets' values stored at this location. If no assets are present, this will be zero."
+  },
+  "locationsLocationid": {
+    "childLocations": "Child locations",
+    "address": "Address",
+    "seeInGoogleMaps": "See in Google Maps",
+    "geocodingBy": "Geocoding by",
+    "openstreetmapNominatim": "OpenStreetMap Nominatim",
+    "details": "Details",
+    "weCouldntGeolocateYourAddress": "We couldn't geolocate your address. Please try formatting it differently.",
+    "addAnAddressToSee": "Add an address to see it on the map."
+  },
+  "locationsIndex": {
+    "newLocation": "New location",
+    "description": "Description",
+    "parentLocation": "Parent location",
+    "childLocations": "Child locations",
+    "assets": "Assets",
+    "kits": "Kits",
+    "actions": "Actions",
+    "newLocation2": "new location",
+    "mainImage": "{{name}} main image",
+    "noLocationsYet": "No locations yet",
+    "locationsHelpYouTrackWhere": "Locations help you track where your assets are. Create locations to organize assets by room, building, or site.",
+    "locationsHelpYouTrackWhere2": "Locations help you track where your assets are. Locations added to this workspace will appear here."
+  },
+  "locationsNew": {
+    "untitledLocation": "Untitled location"
+  },
+  "locationsLocationidEdit": {
+    "edit": "Edit"
+  },
+  "locations": {
+    "locations": "Locations"
+  }
+}

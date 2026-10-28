@@ -123,7 +123,22 @@
     "needs": "needs {{remaining}}",
     "skipScanEnterDispositionInline": "Skip scan, enter disposition inline below.",
     "assets": "assets",
-    "asset2": "Asset"
+    "asset2": "Asset",
+    "partOfKit": "Part of kit: {{name}}",
+    "pendingScan": "Pending scan",
+    "thisAssetIsPartOf": "This asset is part of the booking but has not been scanned yet.",
+    "skipScanEnterDispositionInline2": "Skip scan — enter disposition inline below.",
+    "checkinQuickAction": "Check in without scanning",
+    "checkoutQuickAction": "Check out without scanning",
+    "remainingUnits": "Remaining units",
+    "checkinRemaining_one": "{{count}} unit still to be reconciled on this booking.",
+    "checkinRemaining_other": "{{count}} units still to be reconciled on this booking.",
+    "checkoutRemaining_one": "{{count}} unit still to check out on this booking.",
+    "checkoutRemaining_other": "{{count}} units still to check out on this booking.",
+    "checkinPendingQty": "This quantity-tracked asset still has units to reconcile on this booking.",
+    "checkoutPendingQty": "This quantity-tracked asset still has units to check out on this booking.",
+    "checkinPendingKit": "This kit's assets are still outstanding. Scan the kit QR (or check in individual quantity-tracked members below).",
+    "checkoutPendingKit": "This kit's assets are still outstanding. Scan the kit QR (or check out individual quantity-tracked members below)."
   },
   "updateLocationDrawer": {
     "updateLocation": "Update location:",
@@ -204,7 +219,15 @@
     "allBookedUnitsForThis": "All booked units for this quantity-tracked asset have already been reconciled on this booking.",
     "thisAssetWasAlreadyChecked": "This asset was already checked in during a previous session.",
     "allUnitsCheckedIn": "All units checked in",
-    "partiallyCheckedIn": "Partially checked in"
+    "partiallyCheckedIn": "Partially checked in",
+    "allBookedUnitsReconciled": "All booked units for this quantity-tracked asset have already been reconciled on this booking.",
+    "alreadyCheckedInPreviousSession": "This asset was already checked in during a previous session.",
+    "theseAssetsCannotBeChecked": "These assets cannot be checked in again",
+    "onlyAssetsThatWereChecked": "Only assets that were checked out can be checked back in. Check these out first.",
+    "allAssetsFromTheseKits": "All assets from these kits have already been checked in",
+    "kitQrCodesIncludeAll": "Kit QR codes include all kit assets automatically",
+    "enterAReturnedConsumedLost": "Enter a returned / consumed / lost / damaged quantity — remove the scan, or click Check in on the pending row.",
+    "reduceTheEnteredValuesTo": "Reduce the entered values to match what's remaining — or remove the scan."
   },
   "fulfilReservationsDrawer": {
     "scanReservedModelsToFulfil": "Scan reserved models to fulfil this booking. Off-model scans are accepted with a warning.",
@@ -224,7 +247,10 @@
     "arrivesWithItsKit": "Arrives with its kit",
     "alreadyHereNowCounts": "Already here, now counts",
     "assets": "assets",
-    "assigns1ReservedUnit": "Assigns 1 reserved unit"
+    "assigns1ReservedUnit": "Assigns 1 reserved unit",
+    "scanAtLeastOne": "Scan at least one item to check out",
+    "reservedUnitsUnassigned_one": "{{count}} reserved unit still unassigned",
+    "reservedUnitsUnassigned_other": "{{count}} reserved units still unassigned"
   },
   "blockers": {
     "custodyBlockers": {

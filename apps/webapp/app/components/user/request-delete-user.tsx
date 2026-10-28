@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useActionData } from "react-router";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
@@ -23,10 +24,13 @@ import { TrashIcon } from "../icons/library";
 
 const Schema = z.object({
   email: z.string().email(),
-  reason: z.string().min(3, "Reason is a required field"),
+  reason: z
+    .string()
+    .min(3, "validation.requestDeleteUser.reasonIsARequiredField"),
 });
 
 export const RequestDeleteUser = () => {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   const user = useUserData();
   const actionData = useActionData<typeof action>();
@@ -48,7 +52,7 @@ export const RequestDeleteUser = () => {
           variant="danger"
           className="mt-3"
         >
-          Send delete request
+          {t("settings.requestDeleteUser.sendDeleteRequest")}
         </Button>
       </AlertDialogTrigger>
 
@@ -61,26 +65,26 @@ export const RequestDeleteUser = () => {
               </span>
             </div>
             <AlertDialogTitle>
-              Are you sure you want to delete your account?
+              {t("settings.requestDeleteUser.areYouSureYouWant")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              In order to delete your account you need to send a request that
-              will be fulfilled within the next 72 hours. Account deletion is
-              final and cannot be undone.
+              {t("settings.requestDeleteUser.inOrderToDeleteYour")}
               <br />
               <br />
               <strong className="text-gray-900">
-                Deleting the user will also delete:
+                {t("settings.requestDeleteUser.deletingTheUserWillAlso")}
               </strong>
             </AlertDialogDescription>
             <ul className="!mt-0 list-inside list-disc">
-              <li>All the user's data</li>
-              <li>All user's workspaces</li>
+              <li>{t("settings.requestDeleteUser.allTheUsersData")}</li>
+              <li>{t("settings.requestDeleteUser.allUsersWorkspaces")}</li>
             </ul>
             <Input
               inputType="textarea"
               name="reason"
-              label="Reason for deleting your account"
+              label={t(
+                "settings.requestDeleteUser.reasonForDeletingYourAccount"
+              )}
               required
               error={zo.errors.reason()?.message}
             />
@@ -89,7 +93,7 @@ export const RequestDeleteUser = () => {
             <div className="flex justify-center gap-2">
               <AlertDialogCancel asChild>
                 <Button variant="secondary" disabled={disabled} type="button">
-                  Cancel
+                  {t("settings.requestDeleteUser.cancel")}
                 </Button>
               </AlertDialogCancel>
 
@@ -104,7 +108,7 @@ export const RequestDeleteUser = () => {
                 name="intent"
                 value="deleteUser"
               >
-                Confirm
+                {t("settings.requestDeleteUser.confirm")}
               </Button>
             </div>
           </AlertDialogFooter>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "../shared/button";
 import { DateS } from "../shared/date";
 
@@ -27,6 +28,7 @@ export function InvoiceHistory({
   paidInvoices,
   upcomingInvoices,
 }: InvoiceHistoryProps) {
+  const { t } = useTranslation();
   const hasUpcoming = upcomingInvoices.length > 0;
   const hasPaid = paidInvoices.length > 0;
 
@@ -36,21 +38,32 @@ export function InvoiceHistory({
 
   return (
     <div className="mt-8">
-      <h3 className="mb-4 text-text-lg font-semibold">Billing History</h3>
+      <h3 className="mb-4 text-text-lg font-semibold">
+        {t("settings.invoiceHistory.billingHistory")}
+      </h3>
 
       {hasUpcoming && (
         <div className="mb-6 rounded border border-gray-300">
           <div className="border-b border-gray-300 bg-gray-50 px-4 py-3">
             <div className="text-sm font-medium uppercase text-gray-500">
-              Upcoming {upcomingInvoices.length > 1 ? "Invoices" : "Invoice"}
+              {t("settings.invoiceHistory.upcoming")}{" "}
+              {upcomingInvoices.length > 1
+                ? t("settings.invoiceHistory.invoices")
+                : t("settings.invoiceHistory.invoice")}
             </div>
           </div>
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200 text-left text-sm text-gray-500">
-                <th className="px-4 py-3 font-medium">Subscription</th>
-                <th className="px-4 py-3 font-medium">Billing Date</th>
-                <th className="px-4 py-3 font-medium">Amount</th>
+                <th className="px-4 py-3 font-medium">
+                  {t("settings.invoiceHistory.subscription")}
+                </th>
+                <th className="px-4 py-3 font-medium">
+                  {t("settings.invoiceHistory.billingDate")}
+                </th>
+                <th className="px-4 py-3 font-medium">
+                  {t("settings.invoiceHistory.amount")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -79,16 +92,24 @@ export function InvoiceHistory({
         <div className="rounded border border-gray-300">
           <div className="border-b border-gray-300 bg-gray-50 px-4 py-3">
             <div className="text-sm font-medium uppercase text-gray-500">
-              Past Invoices
+              {t("settings.invoiceHistory.pastInvoices")}
             </div>
           </div>
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200 text-left text-sm text-gray-500">
-                <th className="px-4 py-3 font-medium">Invoice</th>
-                <th className="px-4 py-3 font-medium">Date Paid</th>
-                <th className="px-4 py-3 font-medium">Amount</th>
-                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">
+                  {t("settings.invoiceHistory.invoice")}
+                </th>
+                <th className="px-4 py-3 font-medium">
+                  {t("settings.invoiceHistory.datePaid")}
+                </th>
+                <th className="px-4 py-3 font-medium">
+                  {t("settings.invoiceHistory.amount")}
+                </th>
+                <th className="px-4 py-3 font-medium">
+                  {t("settings.invoiceHistory.status")}
+                </th>
                 <th className="px-4 py-3 font-medium"></th>
               </tr>
             </thead>
@@ -113,7 +134,7 @@ export function InvoiceHistory({
                   </td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center rounded-full bg-success-50 px-2 py-1 text-xs font-medium text-success-700">
-                      Paid
+                      {t("settings.invoiceHistory.paid")}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -125,7 +146,7 @@ export function InvoiceHistory({
                         rel="noopener noreferrer"
                         variant="link-gray"
                       >
-                        View invoice
+                        {t("settings.invoiceHistory.viewInvoice")}
                       </Button>
                     )}
                   </td>

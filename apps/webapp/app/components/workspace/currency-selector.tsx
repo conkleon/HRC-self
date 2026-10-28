@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from "@radix-ui/react-popover";
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { getCurrencyName, ISO_4217_CURRENCIES } from "~/utils/currency";
 import { handleActivationKeyPress } from "~/utils/keyboard";
 import { tw } from "~/utils/tw";
@@ -24,6 +25,7 @@ export default function CurrencySelector({
   defaultValue,
   name,
 }: CurrencySelectorProps) {
+  const { t } = useTranslation();
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -130,7 +132,9 @@ export default function CurrencySelector({
           <div className="flex items-center border-b">
             <SearchIcon className="ml-4 size-4 text-gray-500" />
             <input
-              placeholder="Search currency code or name..."
+              placeholder={t(
+                "settings.currencySelector.searchCurrencyCodeOrName"
+              )}
               className="border-0 px-4 py-2 pl-2 text-[14px] focus:border-0 focus:ring-0"
               value={searchQuery}
               onChange={(event) => {
@@ -173,7 +177,7 @@ export default function CurrencySelector({
           })}
           {filteredCurrencies.length === 0 && (
             <div className="px-4 py-2 text-sm text-gray-500">
-              No currency found
+              {t("settings.currencySelector.noCurrencyFound")}
             </div>
           )}
         </PopoverContent>

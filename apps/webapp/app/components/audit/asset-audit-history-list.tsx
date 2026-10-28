@@ -11,6 +11,7 @@
  * @see {@link file://./../../modules/audit/asset-audit-history.server.ts}
  */
 import { auditAssetStatusLabel } from "@shelf/labels";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { AuditAssetStatusBadge } from "~/components/audit/audit-asset-status-badge";
 import { AuditStatusBadge } from "~/components/audit/audit-status-badge";
@@ -38,20 +39,23 @@ function RowWhen({
   item: AuditHistoryListItem;
   section: "recent" | "upcoming";
 }) {
+  const { t } = useTranslation();
   if (section === "recent") {
     return item.completedAt ? (
       <>
-        Completed <DateS date={item.completedAt} />
+        {t("audits.assetAuditHistoryList.completed")}{" "}
+        <DateS date={item.completedAt} />
       </>
     ) : null;
   }
-  if (item.status === "ACTIVE") return <>In progress</>;
+  if (item.status === "ACTIVE")
+    return <>{t("audits.assetAuditHistoryList.inProgress")}</>;
   return item.dueDate ? (
     <>
-      Due <DateS date={item.dueDate} />
+      {t("audits.assetAuditHistoryList.due")} <DateS date={item.dueDate} />
     </>
   ) : (
-    <>Scheduled</>
+    <>{t("audits.assetAuditHistoryList.scheduled")}</>
   );
 }
 
@@ -146,6 +150,7 @@ export function AssetAuditHistoryList({
   recentTitle?: string;
   showViewAll?: boolean;
 }) {
+  const { t } = useTranslation();
   if (recent.length === 0 && upcoming.length === 0 && !showViewAll) {
     return null;
   }
@@ -159,11 +164,15 @@ export function AssetAuditHistoryList({
         <hr className="border-gray-200" />
       ) : null}
       {upcoming.length > 0 ? (
-        <Section title="Upcoming" items={upcoming} section="upcoming" />
+        <Section
+          title={t("audits.assetAuditHistoryList.upcoming")}
+          items={upcoming}
+          section="upcoming"
+        />
       ) : null}
       <div>
         <Button to={`/audits?assetId=${assetId}`} variant="secondary" size="xs">
-          View all audits
+          {t("audits.assetAuditHistoryList.viewAllAudits")}
         </Button>
       </div>
     </div>

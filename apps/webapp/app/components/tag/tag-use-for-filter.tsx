@@ -1,4 +1,5 @@
 import { TagUseFor } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "~/hooks/search-params";
 import { useDisabled } from "~/hooks/use-disabled";
 import {
@@ -10,6 +11,7 @@ import {
 } from "../forms/select";
 
 export default function TagUseForFilter() {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -36,10 +38,12 @@ export default function TagUseForFilter() {
       disabled={disabled}
     >
       <SelectTrigger
-        aria-label="Filter by usage"
+        aria-label={t("catalog.tagUseForFilter.filterByUsage")}
         className="mt-2 px-3.5 py-2 text-left text-base text-gray-500 md:mt-0 md:max-w-fit"
       >
-        <SelectValue placeholder="Filter by status" />
+        <SelectValue
+          placeholder={t("catalog.tagUseForFilter.filterByStatus")}
+        />
       </SelectTrigger>
       <SelectContent
         position="popper"

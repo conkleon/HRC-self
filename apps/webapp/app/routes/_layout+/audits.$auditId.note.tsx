@@ -99,8 +99,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
 
         // After the write, so a refused comment is never announced as created.
         sendNotification({
-          title: "Note created",
-          message: "Your audit note has been created successfully",
+          title: "toasts.auditsAuditidNote.noteCreated",
+          message: "toasts.auditsAuditidNote.yourAuditNoteHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -151,8 +151,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         // After the zero-count check, not before: a refused cross-org delete
         // would otherwise report success while returning 403.
         sendNotification({
-          title: "Note deleted",
-          message: "Your audit note has been deleted successfully",
+          title: "toasts.auditsAuditidNote.noteDeleted",
+          message: "toasts.auditsAuditidNote.yourAuditNoteHasBeen2",
           icon: { name: "trash", variant: "error" },
           senderId: authSession.userId,
         });

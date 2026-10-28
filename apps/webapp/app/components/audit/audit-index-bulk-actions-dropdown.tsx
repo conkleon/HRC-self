@@ -14,6 +14,7 @@
  * @see {@link file://../../routes/_layout+/audits._index.tsx} - Consuming page
  */
 import { useAtomValue } from "jotai";
+import { useTranslation } from "react-i18next";
 import { useHydrated } from "remix-utils/use-hydrated";
 import { selectedBulkItemsAtom } from "~/atoms/list";
 import { useSearchParams } from "~/hooks/search-params";
@@ -45,12 +46,15 @@ import { MobileDropdownStyles } from "../shared/mobile-dropdown-styles";
  * Renders a placeholder button during SSR and the full dropdown after hydration.
  */
 export default function AuditIndexBulkActionsDropdown() {
+  const { t } = useTranslation();
   const isHydrated = useHydrated();
 
   if (!isHydrated) {
     return (
       <Button type="button" variant="secondary" disabled>
-        <span className="flex items-center gap-2">Actions</span>
+        <span className="flex items-center gap-2">
+          {t("audits.auditIndexBulkActionsDropdown.actions")}
+        </span>
       </Button>
     );
   }
@@ -64,6 +68,7 @@ export default function AuditIndexBulkActionsDropdown() {
 
 /** Inner dropdown rendered only after hydration. */
 function ConditionalDropdown() {
+  const { t } = useTranslation();
   const selectedAudits = useAtomValue(selectedBulkItemsAtom);
   const audits = selectedAudits as unknown as AuditListItem[];
 
@@ -157,7 +162,9 @@ function ConditionalDropdown() {
           disabled={disabled}
         >
           <Button type="button" variant="secondary">
-            <span className="flex items-center gap-2">Actions</span>
+            <span className="flex items-center gap-2">
+              {t("audits.auditIndexBulkActionsDropdown.actions")}
+            </span>
           </Button>
         </DropdownMenuTrigger>
 
@@ -169,7 +176,9 @@ function ConditionalDropdown() {
           disabled={disabled}
           type="button"
         >
-          <span className="flex items-center gap-2">Actions</span>
+          <span className="flex items-center gap-2">
+            {t("audits.auditIndexBulkActionsDropdown.actions")}
+          </span>
         </Button>
 
         <MobileDropdownStyles open={open} />
@@ -190,7 +199,7 @@ function ConditionalDropdown() {
             >
               <BulkUpdateDialogTrigger
                 type="archive"
-                label="Archive"
+                label={t("audits.auditIndexBulkActionsDropdown.archive")}
                 onClick={closeMenu}
                 disabled={
                   !canArchiveAudit
@@ -214,7 +223,7 @@ function ConditionalDropdown() {
             >
               <BulkUpdateDialogTrigger
                 type="delete-audit"
-                label="Delete"
+                label={t("audits.auditIndexBulkActionsDropdown.delete")}
                 onClick={closeMenu}
                 disabled={
                   !canDeleteAudit

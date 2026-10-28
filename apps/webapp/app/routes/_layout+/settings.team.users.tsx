@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { InviteStatuses } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -132,10 +133,15 @@ export async function action({ context, request }: ActionFunctionArgs) {
 
 export const handle = {
   name: "settings.team.users",
-  breadcrumb: () => <Link to="/settings/team">Team</Link>,
+  breadcrumb: () => (
+    <Link to="/settings/team">
+      <Trans i18nKey="settings.settingsTeamUsers.team" />
+    </Link>
+  ),
 };
 
 export default function UserTeamSetting() {
+  const { t } = useTranslation();
   /**
    * We have 4 cases when we should render index:
    * 1. When we are on the index route
@@ -166,14 +172,13 @@ export default function UserTeamSetting() {
       <ContextualModal />
 
       <p className="mb-6 text-xs text-gray-600">
-        Users by default have a mail registered in {appName} and can get
-        reminders, log in or perform other actions.
+        {t("settings.settingsTeamUsers.usersByDefaultHaveA", { appName })}
         {ROLES_HELP_URL ? (
           <>
             {" "}
-            Read more about our{" "}
+            {t("settings.settingsTeamUsers.readMoreAboutOur")}{" "}
             <Link to={ROLES_HELP_URL} target="_blank" className="underline">
-              permissions here
+              {t("settings.settingsTeamUsers.permissionsHere")}
             </Link>
             .
           </>
@@ -197,7 +202,9 @@ export default function UserTeamSetting() {
                 <InviteUserDialog
                   trigger={
                     <Button type="button" variant="primary">
-                      <span className="whitespace-nowrap">Invite a user</span>
+                      <span className="whitespace-nowrap">
+                        {t("settings.settingsTeamUsers.inviteAUser")}
+                      </span>
                     </Button>
                   }
                 />
@@ -209,21 +216,23 @@ export default function UserTeamSetting() {
         <List
           className="overflow-x-visible md:overflow-x-auto"
           customEmptyStateContent={{
-            title: "No team members yet",
-            text: "Invite team members to collaborate on asset management within your workspace.",
+            title: t("settings.settingsTeamUsers.noTeamMembersYet"),
+            text: t(
+              "settings.settingsTeamUsers.inviteTeamMembersToCollaborate"
+            ),
           }}
           ItemComponent={UserRow}
           headerChildren={
             <>
               <Th>
                 <div className="flex items-center gap-1 [&_svg]:size-[15px]">
-                  Custodies{" "}
+                  {t("settings.settingsTeamUsers.custodies")}{" "}
                   <InfoTooltip content="Custodies count includes only direct asset custodies and doesn't count any assets assigned via bookings." />
                 </div>
               </Th>
-              <Th>Role</Th>
-              <Th>Status</Th>
-              <Th>Actions</Th>
+              <Th>{t("settings.settingsTeamUsers.role")}</Th>
+              <Th>{t("settings.settingsTeamUsers.status")}</Th>
+              <Th>{t("settings.settingsTeamUsers.actions")}</Th>
             </>
           }
         />

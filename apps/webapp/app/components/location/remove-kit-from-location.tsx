@@ -1,4 +1,5 @@
 import type { Kit } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useNavigation } from "react-router";
 import { isFormProcessing } from "~/utils/form";
 import { Form } from "../custom-form";
@@ -20,6 +21,7 @@ export default function RemoveKitFromLocation({
 }: {
   kit: Pick<Kit, "id" | "name">;
 }) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const disabled = isFormProcessing(navigation.state);
 
@@ -33,7 +35,7 @@ export default function RemoveKitFromLocation({
           width="full"
           icon="trash"
         >
-          Remove
+          {t("locations.removeKitFromLocation.remove")}
         </Button>
       </AlertDialogTrigger>
 
@@ -44,10 +46,13 @@ export default function RemoveKitFromLocation({
               <Icon icon="trash" />
             </span>
           </div>
-          <AlertDialogTitle>Remove "{kit.name}" from location</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("locations.removeKitFromLocation.removeFromLocation", {
+              name: kit.name,
+            })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to remove this kit from the location? All
-            assets within the kit will also be removed from this location.
+            {t("locations.removeKitFromLocation.areYouSureYouWant")}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -55,7 +60,7 @@ export default function RemoveKitFromLocation({
           <div className="flex justify-center gap-2">
             <AlertDialogCancel asChild>
               <Button type="button" variant="secondary">
-                Cancel
+                {t("locations.removeKitFromLocation.cancel")}
               </Button>
             </AlertDialogCancel>
 
@@ -67,7 +72,7 @@ export default function RemoveKitFromLocation({
                 value="removeKit"
                 disabled={disabled}
               >
-                Remove
+                {t("locations.removeKitFromLocation.remove")}
               </Button>
             </Form>
           </div>

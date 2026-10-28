@@ -126,8 +126,8 @@ export async function action({ context, request }: LoaderFunctionArgs) {
     });
 
     sendNotification({
-      title: "Kit created",
-      message: "Your kit has been created successfully!",
+      title: "toasts.kitsNew.kitCreated",
+      message: "toasts.kitsNew.yourKitHasBeenCreated",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });

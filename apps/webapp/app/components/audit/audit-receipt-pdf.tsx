@@ -6,6 +6,7 @@ import {
   auditAssetStatusLabel,
   isAuditCompleted,
 } from "@shelf/labels";
+import { Trans, useTranslation } from "react-i18next";
 import { useReactToPrint } from "react-to-print";
 import useApiQuery from "~/hooks/use-api-query";
 import { getAuditStatusLabel } from "~/modules/audit/audit-filter-utils";
@@ -77,6 +78,7 @@ export const AuditReceiptPDF = ({
   open,
   onClose,
 }: AuditReceiptPDFProps) => {
+  const { t } = useTranslation();
   const componentRef = useRef<HTMLDivElement>(null);
   const [pdfMeta, setPdfMeta] = useState<AuditPdfDbResult | null>(null);
 
@@ -124,12 +126,16 @@ export const AuditReceiptPDF = ({
         className="h-dvh w-full md:h-[calc(100vh-4rem)] md:w-[90%] md:py-0"
         title={
           <div className="mx-auto w-full max-w-[210mm] border p-4 text-center">
-            <h3>Generate audit receipt for "{audit.name}"</h3>
-            <p>You can preview the receipt and then download the PDF.</p>
+            <h3>
+              {t("audits.auditReceiptPdf.generateAuditReceiptFor", {
+                name: audit.name,
+              })}
+            </h3>
+            <p>{t("audits.auditReceiptPdf.youCanPreviewTheReceipt")}</p>
             {!isFetchingReceipt && (
               <div className="mt-4">
                 <Button type="button" onClick={handlePrint}>
-                  Download PDF
+                  {t("audits.auditReceiptPdf.downloadPdf")}
                 </Button>
               </div>
             )}
@@ -140,7 +146,9 @@ export const AuditReceiptPDF = ({
           <div className="grow">
             {isFetchingReceipt ? (
               <div className="flex h-full flex-col items-center justify-center gap-2">
-                <div>Generating receipt preview...</div>
+                <div>
+                  {t("audits.auditReceiptPdf.generatingReceiptPreview")}
+                </div>
                 <div>
                   <Spinner />
                 </div>
@@ -148,10 +156,10 @@ export const AuditReceiptPDF = ({
             ) : error ? (
               <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
                 <div className="text-sm text-gray-600">
-                  We couldn't load the receipt preview.
+                  {t("audits.auditReceiptPdf.weCouldntLoadTheReceipt")}
                 </div>
                 <div className="text-xs text-gray-500">
-                  Please close the dialog and try again.
+                  {t("audits.auditReceiptPdf.pleaseCloseTheDialogAnd")}
                 </div>
               </div>
             ) : (
@@ -167,7 +175,7 @@ export const AuditReceiptPDF = ({
           </div>
           <div className="flex justify-end gap-3 py-4">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Close
+              {t("audits.auditReceiptPdf.close")}
             </Button>
           </div>
         </div>
@@ -190,6 +198,7 @@ export const AuditPDFContent = ({
   componentRef: React.RefObject<HTMLDivElement | null>;
   pdfMeta: AuditPdfDbResult | null;
 }) => {
+  const { t } = useTranslation();
   if (!pdfMeta) return null;
 
   const {
@@ -321,7 +330,9 @@ export const AuditPDFContent = ({
             <h3 className="m-0 p-0 text-gray-600">{organization?.name}</h3>
           </div>
           <h1 className="mt-0.5 text-xl font-medium">
-            Audit Receipt for {session?.name}
+            {t("audits.auditReceiptPdf.auditReceiptFor", {
+              name: session?.name,
+            })}
           </h1>
         </div>
         <div className="text-gray-500">
@@ -332,11 +343,15 @@ export const AuditPDFContent = ({
       {/* Audit Information Section - Key-value pairs */}
       <section className="mb-5 mt-2.5 border border-gray-300">
         <div className="flex border-b border-gray-300 p-2">
-          <span className="min-w-[150px] text-sm font-medium">Audit Name</span>
+          <span className="min-w-[150px] text-sm font-medium">
+            {t("audits.auditReceiptPdf.auditName")}
+          </span>
           <span className="grow text-gray-600">{session?.name}</span>
         </div>
         <div className="flex border-b border-gray-300 p-2">
-          <span className="min-w-[150px] text-sm font-medium">Status</span>
+          <span className="min-w-[150px] text-sm font-medium">
+            {t("audits.auditReceiptPdf.status")}
+          </span>
           <span className="grow text-gray-600">
             <AuditStatusBadgeWithOverdue
               status={session.status}
@@ -345,15 +360,21 @@ export const AuditPDFContent = ({
           </span>
         </div>
         <div className="flex border-b border-gray-300 p-2">
-          <span className="min-w-[150px] text-sm font-medium">Created by</span>
+          <span className="min-w-[150px] text-sm font-medium">
+            {t("audits.auditReceiptPdf.createdBy")}
+          </span>
           <span className="grow text-gray-600">{creatorName}</span>
         </div>
         <div className="flex border-b border-gray-300 p-2">
-          <span className="min-w-[150px] text-sm font-medium">Assigned to</span>
+          <span className="min-w-[150px] text-sm font-medium">
+            {t("audits.auditReceiptPdf.assignedTo")}
+          </span>
           <span className="grow text-gray-600">{assigneeNames}</span>
         </div>
         <div className="flex border-b border-gray-300 p-2">
-          <span className="min-w-[150px] text-sm font-medium">Created</span>
+          <span className="min-w-[150px] text-sm font-medium">
+            {t("audits.auditReceiptPdf.created")}
+          </span>
           <span className="grow text-gray-600">
             {pdfMeta.from || <DateS date={session.createdAt} />}
           </span>
@@ -361,7 +382,9 @@ export const AuditPDFContent = ({
         {/* Conditionally render optional date fields */}
         <When truthy={!!session.dueDate}>
           <div className="flex border-b border-gray-300 p-2">
-            <span className="min-w-[150px] text-sm font-medium">Due date</span>
+            <span className="min-w-[150px] text-sm font-medium">
+              {t("audits.auditReceiptPdf.dueDate")}
+            </span>
             <span className="grow text-gray-600">
               <DateS date={session.dueDate!} includeTime />
             </span>
@@ -369,7 +392,9 @@ export const AuditPDFContent = ({
         </When>
         <When truthy={!!session.startedAt}>
           <div className="flex border-b border-gray-300 p-2">
-            <span className="min-w-[150px] text-sm font-medium">Started</span>
+            <span className="min-w-[150px] text-sm font-medium">
+              {t("audits.auditReceiptPdf.started")}
+            </span>
             <span className="grow text-gray-600">
               <DateS date={session.startedAt!} includeTime />
             </span>
@@ -377,7 +402,9 @@ export const AuditPDFContent = ({
         </When>
         <When truthy={!!session.completedAt}>
           <div className="flex border-b border-gray-300 p-2">
-            <span className="min-w-[150px] text-sm font-medium">Completed</span>
+            <span className="min-w-[150px] text-sm font-medium">
+              {t("audits.auditReceiptPdf.completed")}
+            </span>
             <span className="grow text-gray-600">
               {pdfMeta.to || <DateS date={session.completedAt!} includeTime />}
             </span>
@@ -386,7 +413,7 @@ export const AuditPDFContent = ({
         <When truthy={!!session.description}>
           <div className="flex p-2">
             <span className="min-w-[150px] text-sm font-medium">
-              Description
+              {t("audits.auditReceiptPdf.description")}
             </span>
             <span className="grow whitespace-pre-wrap text-gray-600">
               {session?.description}
@@ -397,13 +424,17 @@ export const AuditPDFContent = ({
 
       {/* Statistics Section - Grid layout with counts */}
       <section className="mb-5">
-        <h2 className="mb-2 text-lg font-medium">Statistics</h2>
+        <h2 className="mb-2 text-lg font-medium">
+          {t("audits.auditReceiptPdf.statistics")}
+        </h2>
         <div className="grid grid-cols-4 gap-4">
           <div className="border border-gray-300 p-3 text-center">
             <div className="text-2xl font-bold">
               {session.expectedAssetCount}
             </div>
-            <div className="text-sm text-gray-600">Expected</div>
+            <div className="text-sm text-gray-600">
+              {t("audits.auditReceiptPdf.expected")}
+            </div>
           </div>
           <div className="border border-gray-300 p-3 text-center">
             <div className="text-2xl font-bold">
@@ -441,12 +472,16 @@ export const AuditPDFContent = ({
       */}
       <When truthy={hasFindings}>
         <section className="mb-5">
-          <h2 className="mb-2 text-lg font-medium">Findings</h2>
+          <h2 className="mb-2 text-lg font-medium">
+            {t("audits.auditReceiptPdf.findings")}
+          </h2>
 
           {/* About the audit as a whole — completion note and its photos. */}
           <When truthy={generalNotes.length > 0 || generalImages.length > 0}>
             <div className="mb-4">
-              <h3 className="mb-2 text-sm font-medium">About this audit</h3>
+              <h3 className="mb-2 text-sm font-medium">
+                {t("audits.auditReceiptPdf.aboutThisAudit")}
+              </h3>
 
               {generalNotes.map((note) => (
                 <div key={note.id} className="mb-2 border border-gray-300 p-2">
@@ -461,7 +496,7 @@ export const AuditPDFContent = ({
                   <p className="mt-1 text-xs text-gray-500">
                     {note.user
                       ? resolveUserDisplayName(note.user) || note.user.email
-                      : "System"}{" "}
+                      : t("audits.auditReceiptPdf.system")}{" "}
                     &middot; <DateS date={note.createdAt} includeTime />
                   </p>
                 </div>
@@ -473,7 +508,10 @@ export const AuditPDFContent = ({
                     <div key={img.id} className="border border-gray-300 p-1">
                       <img
                         src={img.thumbnailUrl || img.imageUrl}
-                        alt={img.description || "Audit image"}
+                        alt={
+                          img.description ||
+                          t("audits.auditReceiptPdf.auditImage")
+                        }
                         className="h-24 w-full object-cover"
                       />
                       {img.description && (
@@ -508,7 +546,7 @@ export const AuditPDFContent = ({
                   <p className="mt-1 text-xs text-gray-500">
                     {note.user
                       ? resolveUserDisplayName(note.user) || note.user.email
-                      : "System"}{" "}
+                      : t("audits.auditReceiptPdf.system")}{" "}
                     &middot; <DateS date={note.createdAt} includeTime />
                   </p>
                 </div>
@@ -540,7 +578,9 @@ export const AuditPDFContent = ({
       {/* Assets Table - Detailed asset information */}
       <When truthy={assets.length > 0}>
         <section className="mb-5">
-          <h2 className="mb-2 text-lg font-medium">Assets</h2>
+          <h2 className="mb-2 text-lg font-medium">
+            {t("audits.auditReceiptPdf.assets")}
+          </h2>
           <table className="audit-assets-table w-full table-fixed border border-gray-300">
             <PrintColGroup columns={ASSET_TABLE_COLUMNS} />
             <thead>
@@ -549,24 +589,24 @@ export const AuditPDFContent = ({
                   #
                 </th>
                 <th className="border border-gray-300 px-1.5 py-2.5 text-left text-xs font-medium">
-                  Image
+                  {t("audits.auditReceiptPdf.image")}
                 </th>
                 <th className="border border-gray-300 p-2.5 text-left text-xs font-medium">
-                  Name
+                  {t("audits.auditReceiptPdf.name")}
                 </th>
                 <th className="border border-gray-300 px-1.5 py-2.5 text-left text-xs font-medium">
-                  Category
+                  {t("audits.auditReceiptPdf.category")}
                 </th>
                 <th className="border border-gray-300 px-1.5 py-2.5 text-left text-xs font-medium">
-                  Location
+                  {t("audits.auditReceiptPdf.location")}
                 </th>
                 <th className="border border-gray-300 px-1.5 py-2.5 text-left text-xs font-medium">
-                  Status
+                  {t("audits.auditReceiptPdf.status")}
                 </th>
                 {/* Wide enough for an 11-character Code 128 picture at 0.25mm
                     per bar, with the code text under it. */}
                 <th className="border border-gray-300 p-2.5 text-left text-xs font-medium">
-                  Code
+                  {t("audits.auditReceiptPdf.code")}
                 </th>
               </tr>
             </thead>
@@ -632,7 +672,9 @@ export const AuditPDFContent = ({
                         <When truthy={!printsCodeOnLine}>
                           <AssetCodePrintImage
                             image={codeImage}
-                            alt={`Code for ${asset.title}`}
+                            alt={t("audits.auditReceiptPdf.codeFor", {
+                              title: asset.title,
+                            })}
                             squareClassName="size-16"
                           />
                         </When>
@@ -653,7 +695,9 @@ export const AuditPDFContent = ({
                       >
                         <AssetCodePrintImage
                           image={codeImage}
-                          alt={`Code for ${asset.title}`}
+                          alt={t("audits.auditReceiptPdf.codeFor", {
+                            title: asset.title,
+                          })}
                           squareClassName="size-16"
                         />
                       </td>
@@ -669,7 +713,9 @@ export const AuditPDFContent = ({
       {/* Activity Log - Recent notes and updates */}
       <When truthy={activityNotes.length > 0}>
         <section className="mb-5">
-          <h2 className="mb-2 text-lg font-medium">Activity Log</h2>
+          <h2 className="mb-2 text-lg font-medium">
+            {t("audits.auditReceiptPdf.activityLog")}
+          </h2>
           <div className="border border-gray-300">
             {activityNotes.map((note, index) => {
               // Format user name from note data
@@ -706,7 +752,12 @@ export const AuditPDFContent = ({
 
       {/* Footer */}
       <div className="mt-8 border-t border-gray-300 pt-4 text-center text-xs text-gray-500">
-        Generated on <DateS date={new Date()} /> | Powered by {getAppName()}
+        <Trans
+          t={t}
+          i18nKey="audits.auditReceiptPdf.generatedOn00Powered"
+          values={{ appName: getAppName() }}
+          components={[<DateS key="slot0" date={new Date()} />]}
+        />
       </div>
     </div>
   );

@@ -408,9 +408,10 @@ function ExistingRequestRow({
                 tooltipTitle={t(
                   "bookings.manageModelRequests.modelOverReserved"
                 )}
-                tooltipContent={`Only ${shortfallUnitsLeft} unit${
-                  shortfallUnitsLeft === 1 ? "" : "s"
-                } available for this window — someone else may have reserved more after you. Reduce the quantity or remove the reservation to resolve.`}
+                tooltipContent={t(
+                  "bookings.manageModelRequests.shortfallTooltip",
+                  { count: shortfallUnitsLeft }
+                )}
               />
             ) : null}
           </div>

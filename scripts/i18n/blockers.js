@@ -2,13 +2,17 @@
  * Converts scanner blocker configs ({ id, message: (count) => JSX, description })
  * to <Trans> elements keyed by file and blocker id, with _one/_other plurals.
  *
- * Usage: node blockers.js <localesDir> <reportFile> <file...>
+ * Usage: node blockers.js <localesDir> <reportFile> [--area <area>] <file...>
+ * Keys go to <area>.blockers.<file>.<id>; the area defaults to "scanner".
  */
 const fs = require("fs");
 const path = require("path");
 const { Project, SyntaxKind, Node } = require("ts-morph");
 
-const [, , LOCALES_DIR, REPORT_FILE, ...FILES] = process.argv;
+const argv = process.argv.slice(2);
+const areaFlag = argv.indexOf("--area");
+const AREA = areaFlag >= 0 ? argv.splice(areaFlag, 2)[1] : "scanner";
+const [LOCALES_DIR, REPORT_FILE, ...FILES] = argv;
 const project = new Project({ skipAddingFilesFromTsConfig: true });
 const report = [];
 
@@ -104,7 +108,7 @@ function evalJsx(node, countName, other) {
   return evalExpr(node, countName, other);
 }
 
-const LOC = path.join(LOCALES_DIR, "en", "scanner.json");
+const LOC = path.join(LOCALES_DIR, "en", `${AREA}.json`);
 const json = JSON.parse(fs.readFileSync(LOC, "utf8"));
 json.blockers = json.blockers || {};
 let converted = 0;
@@ -131,7 +135,7 @@ for (const file of FILES) {
       continue;
     }
     const id = camel(idInit.getLiteralText());
-    const key = `scanner.blockers.${fileKey}.${id}`;
+    const key = `${AREA}.blockers.${fileKey}.${id}`;
     const entry = {};
 
     const fn = msgProp.getInitializer();

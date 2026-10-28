@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Currency } from "@prisma/client";
 import { BarcodeIcon, CheckCircle2Icon, SparklesIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import type { PriceWithProduct } from "~/components/subscription/prices";
 import { BARCODE_ADDON } from "~/config/addon-copy";
@@ -86,13 +87,18 @@ function UnlockBarcodesModalContent({
   actionFetcher: ReturnType<typeof useFetcher>;
   disabled: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <AlertDialogContent className="max-w-lg">
       <AlertDialogHeader>
         <div className="mb-2 inline-flex size-10 items-center justify-center rounded-full border-[5px] border-solid border-primary-50 bg-primary-100 text-primary">
           <BarcodeIcon className="size-5" />
         </div>
-        <AlertDialogTitle>Unlock {BARCODE_ADDON.label}</AlertDialogTitle>
+        <AlertDialogTitle>
+          {t("shared.unlockBarcodesBanner.unlock", {
+            label: BARCODE_ADDON.label,
+          })}
+        </AlertDialogTitle>
         <AlertDialogDescription>
           {BARCODE_ADDON.subtitle}
         </AlertDialogDescription>
@@ -120,7 +126,7 @@ function UnlockBarcodesModalContent({
 
       <AlertDialogCancel asChild>
         <Button type="button" variant="secondary" width="full">
-          Close
+          {t("shared.unlockBarcodesBanner.close")}
         </Button>
       </AlertDialogCancel>
     </AlertDialogContent>
@@ -186,6 +192,7 @@ export function UnlockBarcodesBanner() {
 
 /** Owner-only banner that loads prices and shows the unlock modal */
 function OwnerBarcodesBanner() {
+  const { t } = useTranslation();
   const state = useBarcodeAddonState();
 
   return (
@@ -197,7 +204,7 @@ function OwnerBarcodesBanner() {
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button type="button" variant="secondary" className="mt-3">
-            Learn more
+            {t("shared.unlockBarcodesBanner.learnMore")}
           </Button>
         </AlertDialogTrigger>
         <UnlockBarcodesModalContent {...state} />
@@ -221,6 +228,7 @@ function BarcodeModalPricing({
   actionFetcher: ReturnType<typeof useFetcher>;
   disabled: boolean;
 }) {
+  const { t } = useTranslation();
   const [selectedInterval, setSelectedInterval] = useState<"month" | "year">(
     "year"
   );
@@ -263,7 +271,7 @@ function BarcodeModalPricing({
                   : "text-gray-500"
               )}
             >
-              Monthly
+              {t("shared.unlockBarcodesBanner.monthly")}
             </p>
             <p className="text-lg font-semibold">
               {fmtPrice(monthlyPrice.unit_amount || 0, monthlyPrice.currency)}
@@ -284,7 +292,7 @@ function BarcodeModalPricing({
           >
             {yearlyDiscount != null && yearlyDiscount > 0 && (
               <span className="absolute -top-2 rounded-full bg-primary-500 px-2 py-0.5 text-[10px] font-semibold text-white">
-                Save {yearlyDiscount}%
+                {t("shared.unlockBarcodesBanner.save", { yearlyDiscount })}
               </span>
             )}
             <p
@@ -295,7 +303,7 @@ function BarcodeModalPricing({
                   : "text-gray-500"
               )}
             >
-              Yearly
+              {t("shared.unlockBarcodesBanner.yearly")}
             </p>
             <p className="text-lg font-semibold">
               {fmtPrice(
@@ -318,10 +326,7 @@ function BarcodeModalPricing({
               className="mt-0.5 shrink-0"
             />
             <span className="text-[13px] text-gray-600">
-              I understand that after the 7-day free trial, my payment method on
-              file will be automatically charged at the regular subscription
-              rate. I can cancel anytime before the trial ends to avoid being
-              charged.
+              {t("shared.unlockBarcodesBanner.iUnderstandThatAfterThe")}
             </span>
           </label>
         </div>
@@ -343,7 +348,9 @@ function BarcodeModalPricing({
           >
             <span className="flex items-center gap-2">
               <SparklesIcon className="size-4" />
-              {disabled ? "Enabling..." : "Enable for free for 7 days"}
+              {disabled
+                ? "Enabling..."
+                : t("shared.unlockBarcodesBanner.enableForFreeFor7")}
             </span>
           </Button>
         </actionFetcher.Form>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { useSetAtom } from "jotai";
 import { MessageSquare, ImageIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type {
   LoaderFunctionArgs,
   ActionFunctionArgs,
@@ -816,6 +817,7 @@ const INITIAL_AUDIT_DETAILS_STATE: AuditDetailsState = {
 
 // react-doctor:no-giant-component — deferred for follow-up refactor
 export default function AuditAssetDetails() {
+  const { t } = useTranslation();
   const {
     notes: initialNotes,
     images,
@@ -1042,13 +1044,19 @@ export default function AuditAssetDetails() {
             <div className="space-y-2">
               <textarea
                 name="content"
-                placeholder="Add a note..."
+                placeholder={t(
+                  "audits.auditsAuditidScanAuditassetidDetails.addANote"
+                )}
                 rows={3}
                 className="w-full resize-none rounded-md border border-gray-300 p-2 text-sm focus:border-gray-500 focus:outline-none"
               />
               <div className="flex justify-end">
                 <Button type="submit" size="sm" disabled={disabled}>
-                  {disabled ? "Adding Note..." : "Add Note"}
+                  {disabled
+                    ? t(
+                        "audits.auditsAuditidScanAuditassetidDetails.addingNote"
+                      )
+                    : t("audits.auditsAuditidScanAuditassetidDetails.addNote")}
                 </Button>
               </div>
             </div>
@@ -1072,14 +1080,18 @@ export default function AuditAssetDetails() {
         <div className="mb-6">
           <div className="mb-3 flex items-center gap-2">
             <MessageSquare className="size-5 text-gray-600" />
-            <h3 className="text-base font-semibold text-gray-900">Notes</h3>
+            <h3 className="text-base font-semibold text-gray-900">
+              {t("audits.auditsAuditidScanAuditassetidDetails.notes")}
+            </h3>
             <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
               {localNotes.length}
             </span>
           </div>
 
           {localNotes.length === 0 ? (
-            <p className="text-sm text-gray-500">No notes yet</p>
+            <p className="text-sm text-gray-500">
+              {t("audits.auditsAuditidScanAuditassetidDetails.noNotesYet")}
+            </p>
           ) : (
             <div className="space-y-3">
               {localNotes.map((note) => (
@@ -1102,7 +1114,9 @@ export default function AuditAssetDetails() {
       <div className="h-68 shrink-0 overflow-y-auto  border-gray-200 px-6 py-4">
         <div className="mb-3 flex items-center gap-2">
           <ImageIcon className="size-5 text-gray-600" />
-          <h3 className="text-base font-semibold text-gray-900">Images</h3>
+          <h3 className="text-base font-semibold text-gray-900">
+            {t("audits.auditsAuditidScanAuditassetidDetails.images")}
+          </h3>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
             {localImages.length}
           </span>

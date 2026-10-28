@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CustomTierLimit, Prisma } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -30,6 +31,7 @@ import {
   assertPriceMatchesTier,
 } from "~/modules/billing/price-validation.server";
 import { getWorkspacePlansForUser } from "~/modules/billing/workspace-plans.server";
+import { getAppName } from "~/modules/branding/instance-branding";
 import { getSelectedOrganization } from "~/modules/organization/context.server";
 import { getUserTierLimit } from "~/modules/tier/service.server";
 
@@ -321,11 +323,14 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 
 export const handle = {
   breadcrumb: () => (
-    <Link to="/account-details/subscription">Subscription</Link>
+    <Link to="/account-details/subscription">
+      <Trans i18nKey="settings.accountDetailsSubscription.subscription" />
+    </Link>
   ),
 };
 
 export default function SubscriptionPage() {
+  const { t } = useTranslation();
   const {
     subTitle,
     prices,
@@ -381,24 +386,24 @@ export default function SubscriptionPage() {
             <InfoIcon />
           </div>
           <p className="text-[14px] font-medium text-gray-700">
-            You’re currently using the{" "}
-            {isEnterprise ? (
-              <>
-                <span className="font-semibold">ENTERPRISE</span> version
-              </>
-            ) : (
-              <>
-                <span className="font-semibold">CUSTOM</span> plan
-              </>
-            )}{" "}
-            of Shelf.
-            <br />
-            {isEnterprise && <>That means you have a custom plan. </>}
-            To get more information about your plan, please{" "}
-            <CrispButton variant="link" className="inline w-auto">
-              contact support
-            </CrispButton>
-            .
+            <Trans
+              t={t}
+              i18nKey={
+                isEnterprise
+                  ? "settings.accountDetailsSubscription.usingEnterprise"
+                  : "settings.accountDetailsSubscription.usingCustom"
+              }
+              values={{ appName: getAppName() }}
+              components={[
+                <span key="slot0" className="font-semibold" />,
+                <br key="slot1" />,
+                <CrispButton
+                  key="slot2"
+                  variant="link"
+                  className="inline w-auto"
+                />,
+              ]}
+            />
           </p>
         </div>
       </div>
@@ -422,11 +427,17 @@ export default function SubscriptionPage() {
         {/* Everything below is the user's own billing, not the workspace's */}
         <div className="mb-8 justify-between border-b pb-5 lg:flex">
           <div className="mb-8 lg:mb-0">
-            <h3 className="text-text-lg font-semibold">Billed to you</h3>
+            <h3 className="text-text-lg font-semibold">
+              {t("settings.accountDetailsSubscription.billedToYou")}
+            </h3>
             <p className="text-sm text-gray-600">{subTitle}</p>
           </div>
           {!hasNoSubscription && (
-            <CustomerPortalForm buttonText="Manage subscriptions" />
+            <CustomerPortalForm
+              buttonText={t(
+                "settings.accountDetailsSubscription.manageSubscriptions"
+              )}
+            />
           )}
         </div>
 
@@ -449,10 +460,12 @@ export default function SubscriptionPage() {
                 <InfoIcon />
               </div>
               <p className="text-[14px] font-medium text-gray-700">
-                You don't pay for any subscriptions yet.
+                {t("settings.accountDetailsSubscription.youDontPayForAny")}
               </p>
             </div>
-            <h3 className="text-text-lg font-semibold">Choose a plan</h3>
+            <h3 className="text-text-lg font-semibold">
+              {t("settings.accountDetailsSubscription.chooseAPlan")}
+            </h3>
             <PricingTable prices={prices} />
           </div>
         ) : null}
@@ -465,11 +478,14 @@ export default function SubscriptionPage() {
               </div>
               <div>
                 <p className="text-[14px] font-medium text-gray-700">
-                  You have no workspace plan
+                  {t(
+                    "settings.accountDetailsSubscription.youHaveNoWorkspacePlan"
+                  )}
                 </p>
                 <p className="text-[13px] text-gray-500">
-                  Upgrade to a workspace plan to unlock the full potential of
-                  Shelf alongside your add-ons.
+                  {t(
+                    "settings.accountDetailsSubscription.upgradeToAWorkspacePlan"
+                  )}
                 </p>
               </div>
             </div>
@@ -479,7 +495,7 @@ export default function SubscriptionPage() {
               className="whitespace-nowrap"
               onClick={() => setPricingOpen(true)}
             >
-              View workspace plans
+              {t("settings.accountDetailsSubscription.viewWorkspacePlans")}
             </Button>
           </div>
         ) : null}
@@ -503,7 +519,11 @@ export default function SubscriptionPage() {
           open={pricingOpen}
           onClose={() => setPricingOpen(false)}
           className="h-[90vh] w-[90vw]"
-          title={<h3 className="text-text-lg font-semibold">Choose a plan</h3>}
+          title={
+            <h3 className="text-text-lg font-semibold">
+              {t("settings.accountDetailsSubscription.chooseAPlan")}
+            </h3>
+          }
         >
           <div className="p-6">
             <PricingTable prices={prices} />
@@ -525,16 +545,15 @@ type OpenInvoice = {
 };
 
 function UnpaidInvoiceWarning({ invoices }: { invoices: OpenInvoice[] }) {
+  const { t } = useTranslation();
   return (
     <WarningBox className="mb-8 mt-3">
       <div>
-        <h4 className="font-semibold">Unpaid invoice/s</h4>
+        <h4 className="font-semibold">
+          {t("settings.accountDetailsSubscription.unpaidInvoiceS")}
+        </h4>
         <p className="mt-1 text-gray-800">
-          We were unable to process your latest payment. If payment is not
-          resolved, your subscription will be fully canceled. Any existing
-          pricing, discounts, or legacy plans tied to your subscription cannot
-          be recovered after cancellation — you would need to purchase a new
-          subscription at current rates.
+          {t("settings.accountDetailsSubscription.weWereUnableToProcess")}
         </p>
 
         {invoices.length > 0 ? (
@@ -550,10 +569,13 @@ function UnpaidInvoiceWarning({ invoices }: { invoices: OpenInvoice[] }) {
                       {inv.subscriptionName}
                     </p>
                     <p className="mt-1 text-sm text-gray-500">
-                      Invoice {inv.number}
+                      {t("settings.accountDetailsSubscription.invoice", {
+                        number: inv.number,
+                      })}
                       {inv.dueDate ? (
                         <>
-                          {" · "}Due{" "}
+                          {" "}
+                          {t("settings.accountDetailsSubscription.due")}{" "}
                           <DateS date={new Date(inv.dueDate * 1000)} />
                         </>
                       ) : null}
@@ -574,7 +596,7 @@ function UnpaidInvoiceWarning({ invoices }: { invoices: OpenInvoice[] }) {
                         rel="noopener noreferrer"
                         variant="link-gray"
                       >
-                        View invoice
+                        {t("settings.accountDetailsSubscription.viewInvoice")}
                       </Button>
                     ) : null}
                   </div>
@@ -585,9 +607,11 @@ function UnpaidInvoiceWarning({ invoices }: { invoices: OpenInvoice[] }) {
         ) : null}
 
         <div className="mt-2 text-gray-800">
-          Please update your payment method through the{" "}
+          {t(
+            "settings.accountDetailsSubscription.pleaseUpdateYourPaymentMethod"
+          )}{" "}
           <CustomerPortalForm
-            buttonText="customer portal"
+            buttonText={t("settings.accountDetailsSubscription.customerPortal")}
             className="inline"
             buttonProps={{
               variant: "link",

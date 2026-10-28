@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { z } from "zod";
@@ -158,8 +159,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Assets deleted",
-          message: "Your assets has been deleted successfully",
+          title: "toasts.orgOrganizationidAssets.assetsDeleted",
+          message: "toasts.orgOrganizationidAssets.yourAssetsHasBeenDeleted",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -179,11 +180,12 @@ export async function action({ context, request }: ActionFunctionArgs) {
 }
 
 export default function AdminOrgQrAssets() {
+  const { t } = useTranslation();
   return (
     <>
       <div className="flex justify-between">
         <div className="flex items-end gap-3">
-          <h2>Assets</h2>
+          <h2>{t("admin.orgOrganizationidAssets.assets")}</h2>
         </div>
       </div>
       <AssetsList disableBulkActions />

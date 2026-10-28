@@ -56,12 +56,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: count === 1 ? "Tag deleted" : "Tags deleted",
-          message: `${count} ${
-            count === 1 ? "tag has" : "tags have"
-          } been deleted successfully`,
+          title: "toasts.tagsBulkActions.tagsDeleted",
+          message: "toasts.tagsBulkActions.deletedSuccessfully",
           icon: { name: "trash", variant: "error" },
           senderId: userId,
+          values: { count },
         });
 
         return data(payload({ success: true }));

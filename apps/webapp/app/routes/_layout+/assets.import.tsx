@@ -1,3 +1,4 @@
+import { Trans } from "react-i18next";
 import type {
   ActionFunctionArgs,
   MetaFunction,
@@ -159,7 +160,11 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export const handle = {
-  breadcrumb: () => <Link to="/assets/import">Import</Link>,
+  breadcrumb: () => (
+    <Link to="/assets/import">
+      <Trans i18nKey="assets.assetsImport.import" />
+    </Link>
+  ),
 };
 
 export default function AssetsImport() {

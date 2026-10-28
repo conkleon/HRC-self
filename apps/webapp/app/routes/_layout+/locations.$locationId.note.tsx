@@ -69,8 +69,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Note created",
-          message: "Your location note has been created successfully",
+          title: "toasts.locationsLocationidNote.noteCreated",
+          message: "toasts.locationsLocationidNote.yourLocationNoteHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -105,8 +105,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Note deleted",
-          message: "Your location note has been deleted successfully",
+          title: "toasts.locationsLocationidNote.noteDeleted",
+          message: "toasts.locationsLocationidNote.yourLocationNoteHasBeen2",
           icon: { name: "trash", variant: "error" },
           senderId: authSession.userId,
         });

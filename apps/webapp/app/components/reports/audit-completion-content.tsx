@@ -17,6 +17,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { Trans, useTranslation } from "react-i18next";
 import { AuditStatusBadgeWithOverdue } from "~/components/audit/audit-status-badge-with-overdue";
 import type { AuditCompletionRow, ReportKpi } from "~/modules/reports/types";
 import { tw } from "~/utils/tw";
@@ -32,12 +33,12 @@ import { DateCell, NumberCell, ReportTable } from "./report-table";
 const AUDIT_COMPLETION_COLUMNS: ColumnDef<AuditCompletionRow>[] = [
   {
     accessorKey: "name",
-    header: "Audit",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.audit" />,
     cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.status" />,
     cell: ({ row }) => (
       <AuditStatusBadgeWithOverdue
         status={row.original.status}
@@ -47,17 +48,17 @@ const AUDIT_COMPLETION_COLUMNS: ColumnDef<AuditCompletionRow>[] = [
   },
   {
     accessorKey: "expectedAssetCount",
-    header: "Expected",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.expected" />,
     cell: ({ row }) => <NumberCell value={row.original.expectedAssetCount} />,
   },
   {
     accessorKey: "foundAssetCount",
-    header: "Found",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.found" />,
     cell: ({ row }) => <NumberCell value={row.original.foundAssetCount} />,
   },
   {
     accessorKey: "missingAssetCount",
-    header: "Missing",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.missing" />,
     cell: ({ row }) => (
       <MissingCell
         value={row.original.missingAssetCount}
@@ -67,32 +68,32 @@ const AUDIT_COMPLETION_COLUMNS: ColumnDef<AuditCompletionRow>[] = [
   },
   {
     accessorKey: "unexpectedAssetCount",
-    header: "Unexpected",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.unexpected" />,
     cell: ({ row }) => <NumberCell value={row.original.unexpectedAssetCount} />,
   },
   {
     accessorKey: "accuracy",
-    header: "Accuracy",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.accuracy" />,
     cell: ({ row }) => <AccuracyCell accuracy={row.original.accuracy} />,
   },
   {
     accessorKey: "createdByName",
-    header: "Created by",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.createdBy" />,
     cell: ({ row }) => row.original.createdByName,
   },
   {
     accessorKey: "startedAt",
-    header: "Started",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.started" />,
     cell: ({ row }) => <DateCell date={row.original.startedAt} />,
   },
   {
     accessorKey: "dueDate",
-    header: "Due Date",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.dueDate" />,
     cell: ({ row }) => <DateCell date={row.original.dueDate} />,
   },
   {
     accessorKey: "completedAt",
-    header: "Completed",
+    header: () => <Trans i18nKey="reports.auditCompletionContent.completed" />,
     cell: ({ row }) => <DateCell date={row.original.completedAt} />,
   },
 ];
@@ -113,10 +114,13 @@ function MissingCell({
   value: number | null;
   isCancelled: boolean;
 }) {
+  const { t } = useTranslation();
   if (value === null) {
     return (
       <span className="text-xs text-gray-600">
-        {isCancelled ? "Cancelled" : "Not scanned"}
+        {isCancelled
+          ? t("reports.auditCompletionContent.cancelled")
+          : t("reports.auditCompletionContent.notScanned")}
       </span>
     );
   }
@@ -190,6 +194,7 @@ export function AuditCompletionContent({
   timeframeLabel,
   onRowClick,
 }: Props) {
+  const { t } = useTranslation();
   // The rate KPI carries no rawValue when there are no measurable sessions.
   // Null here renders a placeholder, never 0% (the null-not-zero convention).
   const rateRaw = kpis.find((k) => k.id === "completion_rate")?.rawValue;
@@ -223,11 +228,13 @@ export function AuditCompletionContent({
             </span>
             <div className="flex flex-col">
               <span className="text-sm font-medium text-gray-700">
-                Completion Rate
+                {t("reports.auditCompletionContent.completionRate")}
               </span>
               <span className="text-xs text-gray-500">
-                {completedAudits} of {totalAudits} audit
-                {totalAudits !== 1 ? "s" : ""} completed
+                {t("reports.auditCompletionContent.auditsCompleted", {
+                  count: totalAudits,
+                  completed: completedAudits,
+                })}
                 {timeframeLabel ? ` · ${timeframeLabel}` : ""}
               </span>
             </div>
@@ -236,13 +243,17 @@ export function AuditCompletionContent({
           {/* Supporting stats */}
           <div className="flex gap-6 border-t border-gray-100 pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Overdue</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.auditCompletionContent.overdue")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {overdueAudits}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Assets Missing</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.auditCompletionContent.assetsMissing")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {assetsMissing}
               </span>
@@ -255,7 +266,7 @@ export function AuditCompletionContent({
       <div className="overflow-hidden rounded border border-gray-200 bg-white">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 md:px-6">
           <h3 className="text-sm font-semibold text-gray-900">
-            Audit Sessions
+            {t("reports.auditCompletionContent.auditSessions")}
           </h3>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
             {totalRows}
@@ -268,8 +279,10 @@ export function AuditCompletionContent({
           emptyContent={
             <ReportEmptyState
               reason="no_data"
-              title="No audits found"
-              description="No audit sessions were created in the selected timeframe."
+              title={t("reports.auditCompletionContent.noAuditsFound")}
+              description={t(
+                "reports.auditCompletionContent.noAuditSessionsWereCreated"
+              )}
             />
           }
         />

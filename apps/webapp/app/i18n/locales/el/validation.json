@@ -1,0 +1,421 @@
+{
+  "zod": {
+    "invalidJson": "Μη έγκυρο JSON"
+  },
+  "schemas": {
+    "use4To8Digits": "Χρησιμοποιήστε 4 έως 8 ψηφία",
+    "enterYourName2To": "Εισαγάγετε το όνομά σας (2 έως 60 χαρακτήρες)",
+    "pleaseEnterAValidEmail": "Εισαγάγετε έγκυρη διεύθυνση email",
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό",
+    "nameTooLong": "Το όνομα είναι πολύ μεγάλο",
+    "presetIdIsRequired": "Το αναγνωριστικό προεπιλογής είναι υποχρεωτικό"
+  },
+  "schema": {
+    "pleaseProvideAtLeast10": "Γράψτε τουλάχιστον 10 χαρακτήρες",
+    "messageIsTooLong": "Το μήνυμα είναι πολύ μεγάλο",
+    "invalidFilterConfiguration": "Μη έγκυρη ρύθμιση φίλτρου",
+    "invalidOperatorForThisField": "Μη έγκυρος τελεστής για αυτόν τον τύπο πεδίου"
+  },
+  "zodUtils": {
+    "timeMustBeInHh": "Η ώρα πρέπει να έχει μορφή ΩΩ:ΛΛ (24ωρη)",
+    "invalidTimeValue": "Μη έγκυρη ώρα",
+    "openTimeIsRequiredWhen": "Η ώρα ανοίγματος είναι υποχρεωτική όταν η ημέρα είναι ανοιχτή",
+    "closeTimeIsRequiredWhen": "Η ώρα κλεισίματος είναι υποχρεωτική όταν η ημέρα είναι ανοιχτή",
+    "closeTimeMustBeAfter": "Η ώρα κλεισίματος πρέπει να είναι μετά την ώρα ανοίγματος",
+    "atLeastOneDayMust": "Τουλάχιστον μία ημέρα πρέπει να είναι ανοιχτή",
+    "dateIsRequired": "Η ημερομηνία είναι υποχρεωτική",
+    "dateMustBeInYyyy": "Η ημερομηνία πρέπει να έχει μορφή ΕΕΕΕ-ΜΜ-ΗΗ",
+    "reasonMustBeLessThan": "Η αιτιολογία πρέπει να έχει λιγότερους από 500 χαρακτήρες",
+    "invalidDate": "Μη έγκυρη ημερομηνία",
+    "openTimeIsRequiredWhen2": "Η ώρα ανοίγματος είναι υποχρεωτική όταν η εξαίρεση είναι ανοιχτή",
+    "invalidOpenTimeFormat": "Μη έγκυρη μορφή ώρας ανοίγματος",
+    "closeTimeIsRequiredWhen2": "Η ώρα κλεισίματος είναι υποχρεωτική όταν η εξαίρεση είναι ανοιχτή",
+    "invalidCloseTimeFormat": "Μη έγκυρη μορφή ώρας κλεισίματος"
+  },
+  "startAuditFromContextDialog": {
+    "auditNameIsRequired": "Το όνομα της απογραφής είναι υποχρεωτικό",
+    "descriptionMustBe1000Characters": "Η περιγραφή πρέπει να έχει έως 1000 χαρακτήρες",
+    "dueDateMustBeIn": "Η προθεσμία πρέπει να είναι στο μέλλον"
+  },
+  "editAuditDialog": {
+    "auditNameIsRequired": "Το όνομα της απογραφής είναι υποχρεωτικό",
+    "descriptionMustBe1000Characters": "Η περιγραφή πρέπει να έχει έως 1000 χαρακτήρες"
+  },
+  "bulkRemoveAssetsFromAuditDialog": {
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον ένα αντικείμενο."
+  },
+  "bulkStartAuditDialog": {
+    "dueDateMustBeIn": "Η προθεσμία πρέπει να είναι στο μέλλον"
+  },
+  "bulkAssignTagsDialog": {
+    "atLeastOneAssetMust": "Πρέπει να επιλεγεί τουλάχιστον ένα αντικείμενο",
+    "atLeastOneTagMust": "Πρέπει να επιλεγεί τουλάχιστον μία ετικέτα"
+  },
+  "bulkLocationUpdateDialog": {
+    "pleaseSelectALocation": "Επιλέξτε τοποθεσία"
+  },
+  "bulkAssetModelUpdateDialog": {
+    "pleaseSelectAnAssetModel": "Επιλέξτε μοντέλο αντικειμένου"
+  },
+  "bulkAddToAuditDialog": {
+    "pleaseSelectAnAudit": "Επιλέξτε απογραφή"
+  },
+  "moveUnitsDialog": {
+    "pleasePickADestination": "Επιλέξτε προορισμό.",
+    "quantityMustBeAWhole": "Η ποσότητα πρέπει να είναι ακέραιος αριθμός.",
+    "quantityMustBeGreaterThan": "Η ποσότητα πρέπει να είναι μεγαλύτερη από μηδέν."
+  },
+  "form": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό",
+    "quantityMustBeANumber": "Η ποσότητα πρέπει να είναι αριθμός",
+    "quantityMustBeAWhole": "Η ποσότητα πρέπει να είναι ακέραιος αριθμός",
+    "quantityIsRequiredAndMust": "Η ποσότητα είναι υποχρεωτική και πρέπει να είναι τουλάχιστον 1",
+    "minQuantityMustBeA": "Η ελάχιστη ποσότητα πρέπει να είναι αριθμός",
+    "minQuantityMustBeA2": "Η ελάχιστη ποσότητα πρέπει να είναι ακέραιος αριθμός",
+    "minQuantityCannotBeNegative": "Η ελάχιστη ποσότητα δεν μπορεί να είναι αρνητική",
+    "unitOfMeasureMayNot": "Η μονάδα μέτρησης δεν μπορεί να περιέχει σύνταξη Markdoc (`{%` / `%}`)",
+    "pleaseSelectAnAssetModel": "Επιλέξτε μοντέλο αντικειμένου",
+    "nameTemplateIsRequired": "Το πρότυπο ονόματος είναι υποχρεωτικό",
+    "countMustBeANumber": "Το πλήθος πρέπει να είναι αριθμός",
+    "countMustBeAWhole": "Το πλήθος πρέπει να είναι ακέραιος αριθμός",
+    "countMustBeAtLeast": "Το πλήθος πρέπει να είναι τουλάχιστον 2",
+    "countMustBeAtMost": "Το πλήθος πρέπει να είναι το πολύ 100",
+    "pleaseSelectACategory": "Επιλέξτε κατηγορία"
+  },
+  "markdownNoteForm": {
+    "contentIsRequired": "Το περιεχόμενο είναι υποχρεωτικό"
+  },
+  "validation": {
+    "barcodeValueIsRequired": "Η τιμή του γραμμωτού κώδικα είναι υποχρεωτική"
+  },
+  "modelReservationsSchema": {
+    "assetModelIdIsRequired": "Το αναγνωριστικό μοντέλου αντικειμένου είναι υποχρεωτικό",
+    "quantityMustBeAPositive": "Η ποσότητα πρέπει να είναι θετικός ακέραιος"
+  },
+  "utilsServer": {
+    "filterMustBeInFormat": "Το φίλτρο πρέπει να έχει μορφή 'operator:value' με έγκυρο τελεστή"
+  },
+  "transferOwnershipCard": {
+    "newOwnerIsRequired": "Ο νέος ιδιοκτήτης είναι υποχρεωτικός",
+    "youMustAgreeToChanging": "Πρέπει να συμφωνήσετε με την αλλαγή ιδιοκτήτη του χώρου εργασίας"
+  },
+  "inviteUserDialog": {
+    "pleaseSelectARole": "Επιλέξτε ρόλο"
+  },
+  "bookingsListFields": {
+    "aBookingsListBelongsTo": "Μια λίστα κρατήσεων ανήκει σε σετ ή σε αντικείμενο, όχι και στα δύο.",
+    "theBookingsListDoesNot": "Η λίστα κρατήσεων δεν αντιστοιχεί στο σετ ή στο αντικείμενο που στάλθηκε."
+  },
+  "autoArchiveSettings": {
+    "mustBeAWholeNumber": "Πρέπει να είναι ακέραιος αριθμός",
+    "mustBeAtLeast1": "Πρέπει να είναι τουλάχιστον 1 ημέρα",
+    "cannotExceed365Days": "Δεν μπορεί να υπερβαίνει τις 365 ημέρες"
+  },
+  "bulkPartialCheckinDialog": {
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον ένα αντικείμενο για επιστροφή."
+  },
+  "bulkPartialCheckoutDialog": {
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον ένα αντικείμενο για παράδοση."
+  },
+  "bulkRemoveAssetAndKitDialog": {
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον ένα αντικείμενο ή σετ."
+  },
+  "timeSettings": {
+    "bufferMustBeAtLeast": "Το περιθώριο πρέπει να είναι τουλάχιστον 0 ώρες",
+    "bufferCannotExceed168Hours": "Το περιθώριο δεν μπορεί να υπερβαίνει τις 168 ώρες (7 ημέρες)",
+    "maximumBookingLengthMustBe": "Η μέγιστη διάρκεια κράτησης πρέπει να είναι τουλάχιστον 1 ώρα",
+    "maximumBookingLengthCannotExceed": "Η μέγιστη διάρκεια κράτησης δεν μπορεί να υπερβαίνει τις 8760 ώρες (1 έτος)"
+  },
+  "setOrEditReminderDialog": {
+    "pleaseEnterName": "Εισαγάγετε όνομα.",
+    "pleaseEnterMessage": "Εισαγάγετε μήνυμα.",
+    "pleaseSelectADateIn": "Επιλέξτε μελλοντική ημερομηνία",
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον ένα μέλος ομάδας"
+  },
+  "bulkRemoveKitsFromLocationDialog": {
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον ένα σετ."
+  },
+  "bulkRemoveAssetsFromLocationDialog": {
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον ένα αντικείμενο."
+  },
+  "settingsSelfService": {
+    "theTwoPinsDoNot": "Τα δύο PIN δεν ταιριάζουν"
+  },
+  "tagsTagidEdit": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό"
+  },
+  "assetsAssetidOverviewDuplicate": {
+    "thereShouldBeAtLeast": "Πρέπει να υπάρχει τουλάχιστον 1 αντίγραφο."
+  },
+  "categoriesCategoryidEdit": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό"
+  },
+  "assetsAssetidOverview": {
+    "invalidSourceLocation": "Μη έγκυρη τοποθεσία προέλευσης.",
+    "pleasePickADestination": "Επιλέξτε προορισμό.",
+    "quantityMustBeAWhole": "Η ποσότητα πρέπει να είναι ακέραιος αριθμός.",
+    "quantityMustBeGreaterThan": "Η ποσότητα πρέπει να είναι μεγαλύτερη από μηδέν.",
+    "invalidSourceKit": "Μη έγκυρο σετ προέλευσης."
+  },
+  "tagsNew": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό"
+  },
+  "kitsKitidAssetsAddToExistingBooking": {
+    "pleaseSelectABooking": "Επιλέξτε κράτηση"
+  },
+  "assetsAssetid": {
+    "barcodeValueIsRequired": "Η τιμή του γραμμωτού κώδικα είναι υποχρεωτική"
+  },
+  "settingsCustomFields": {
+    "confirmationIsRequired": "Η επιβεβαίωση είναι υποχρεωτική"
+  },
+  "assetsAssetidOverviewAddToExistingBooking": {
+    "atLeastOneAssetIs": "Απαιτείται τουλάχιστον ένα αντικείμενο.",
+    "pleaseSelectABooking": "Επιλέξτε κράτηση."
+  },
+  "kitsKitid": {
+    "barcodeValueIsRequired": "Η τιμή του γραμμωτού κώδικα είναι υποχρεωτική"
+  },
+  "settingsGeneral": {
+    "labelIsRequired": "Η ετικέτα είναι υποχρεωτική"
+  },
+  "login": {
+    "passwordIsTooShortMinimum": "Ο κωδικός είναι πολύ μικρός. Τουλάχιστον 8 χαρακτήρες."
+  },
+  "forgotPassword": {
+    "otpIsRequired": "Ο κωδικός OTP είναι υποχρεωτικός.",
+    "passwordAndConfirmPasswordMust": "Ο κωδικός και η επιβεβαίωσή του πρέπει να ταιριάζουν"
+  },
+  "otp": {
+    "pleaseEnterTheCodeSent": "Εισαγάγετε τον κωδικό που στάλθηκε στο email σας"
+  },
+  "join": {
+    "passwordAndConfirmPasswordMust": "Ο κωδικός και η επιβεβαίωσή του πρέπει να ταιριάζουν"
+  },
+  "assetsReleaseQuantityCustody": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό",
+    "teamMemberIsRequired": "Το μέλος ομάδας είναι υποχρεωτικό",
+    "quantityMustBeAPositive": "Η ποσότητα πρέπει να είναι θετικός ακέραιος",
+    "theQuantitiesPerLocationCould": "Δεν ήταν δυνατή η ανάγνωση των ποσοτήτων ανά τοποθεσία."
+  },
+  "auditsStart": {
+    "auditNameIsRequired": "Το όνομα της απογραφής είναι υποχρεωτικό",
+    "descriptionMustBe1000Characters": "Η περιγραφή πρέπει να έχει έως 1000 χαρακτήρες",
+    "provideAssetidsContextParametersContextt": "Δώστε assetIds, παραμέτρους πλαισίου (contextType + contextId), επιλογή τοποθεσίας (contextType=location + locationIds) ή επιλογή σετ (contextType=kit + kitIds)."
+  },
+  "clientNotification": {
+    "titleIsRequired": "Ο τίτλος είναι υποχρεωτικός",
+    "messageIsRequired": "Το μήνυμα είναι υποχρεωτικό"
+  },
+  "bookingsBookingidAdjustAssetQuantity": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό",
+    "quantityMustBeAPositive": "Η ποσότητα πρέπει να είναι θετικός ακέραιος"
+  },
+  "auditsAddAssets": {
+    "auditIdIsRequired": "Το αναγνωριστικό απογραφής είναι υποχρεωτικό",
+    "atLeastOneAssetMust": "Πρέπει να επιλεγεί τουλάχιστον ένα αντικείμενο"
+  },
+  "assetsAdjustQuantity": {
+    "quantityMustBeAtLeast": "Η ποσότητα πρέπει να είναι τουλάχιστον 1",
+    "invalidCategoryDirectionCombinationResto": "Μη έγκυρος συνδυασμός κατηγορίας και κατεύθυνσης: το RESTOCK πρέπει να προσθέτει, το LOSS να αφαιρεί."
+  },
+  "bookingsBookingidModelAvailability": {
+    "selectAtLeastOneAsset": "Επιλέξτε τουλάχιστον ένα μοντέλο αντικειμένου."
+  },
+  "assetsAssignQuantityCustody": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό",
+    "teamMemberIsRequired": "Το μέλος ομάδας είναι υποχρεωτικό",
+    "quantityMustBeAPositive": "Η ποσότητα πρέπει να είναι θετικός ακέραιος"
+  },
+  "modelFilters": {
+    "invalidBookingStatus": "Μη έγκυρη κατάσταση κράτησης"
+  },
+  "bookingsBookingidModelRequests": {
+    "assetModelIdIsRequired": "Το αναγνωριστικό μοντέλου αντικειμένου είναι υποχρεωτικό",
+    "quantityMustBeAPositive": "Η ποσότητα πρέπει να είναι θετικός ακέραιος"
+  },
+  "assetModelsAvailability": {
+    "selectAtLeastOneAsset": "Επιλέξτε τουλάχιστον ένα μοντέλο αντικειμένου."
+  },
+  "onboarding": {
+    "mustBeAtLeast4": "Πρέπει να έχει τουλάχιστον 4 χαρακτήρες",
+    "firstNameIsRequired": "Το όνομα είναι υποχρεωτικό",
+    "lastNameIsRequired": "Το επώνυμο είναι υποχρεωτικό",
+    "fieldIsRequired": "Το πεδίο είναι υποχρεωτικό.",
+    "passwordAndConfirmPasswordMust": "Ο κωδικός και η επιβεβαίωσή του πρέπει να ταιριάζουν",
+    "teamSizeIsRequired": "Το μέγεθος ομάδας είναι υποχρεωτικό",
+    "companyOrOrganizationIsRequired": "Η εταιρεία ή ο οργανισμός είναι υποχρεωτικός"
+  },
+  "token": {
+    "enterAWholeNumber": "Εισαγάγετε ακέραιο αριθμό",
+    "enter0OrMore": "Εισαγάγετε 0 ή περισσότερο"
+  },
+  "changeEmail": {
+    "pleaseEnterAValidEmail": "Εισαγάγετε έγκυρο email",
+    "theEmailsDomainIsNot": "Ο τομέας αυτού του email δεν επιτρέπεται για λόγους ασφαλείας. Για περισσότερες πληροφορίες, επικοινωνήστε με την υποστήριξη.",
+    "newEmailMustBeDifferent": "Το νέο email πρέπει να διαφέρει από το τρέχον",
+    "emailsDoNotMatch": "Τα email δεν ταιριάζουν",
+    "codeMustBe6Digits": "Ο κωδικός πρέπει να έχει 6 ψηφία"
+  },
+  "detailsForm": {
+    "pleaseEnterAValidEmail": "Εισαγάγετε έγκυρο email.",
+    "mustBeAtLeast4": "Πρέπει να έχει τουλάχιστον 4 χαρακτήρες"
+  },
+  "requestDeleteUser": {
+    "reasonIsARequiredField": "Η αιτιολογία είναι υποχρεωτικό πεδίο"
+  },
+  "newCategoryForm": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό"
+  },
+  "editForm": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό",
+    "mapAtLeastOneGroup": "Αντιστοιχίστε τουλάχιστον μία ομάδα σε ρόλο. Χρειάζονται ομάδες μόνο για τους ρόλους που χρησιμοποιείτε."
+  },
+  "addAssetsToExistingBookingDialog": {
+    "pleaseSelectBooking": "Επιλέξτε κράτηση.",
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον ένα αντικείμενο."
+  },
+  "formsSchema": {
+    "dateIsRequired": "Η ημερομηνία είναι υποχρεωτική",
+    "invalidDateFormat": "Μη έγκυρη μορφή ημερομηνίας",
+    "endDateCannotBeEarlier": "Η ημερομηνία λήξης δεν μπορεί να είναι πριν από την ημερομηνία έναρξης",
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό",
+    "pleaseSelectACustodian": "Επιλέξτε υπεύθυνο χρέωσης",
+    "atLeastOneTagIs": "Απαιτείται τουλάχιστον μία ετικέτα",
+    "cancellationReasonMustBe500": "Η αιτιολογία ακύρωσης πρέπει να έχει έως 500 χαρακτήρες"
+  },
+  "moveLocationImages": {
+    "maximum150LocationsAtA": "Έως 150 τοποθεσίες κάθε φορά"
+  },
+  "generateLocations": {
+    "imageIsRequired": "Η εικόνα είναι υποχρεωτική"
+  },
+  "updatesNew": {
+    "titleIsRequired": "Ο τίτλος είναι υποχρεωτικός",
+    "contentIsRequired": "Το περιεχόμενο είναι υποχρεωτικό",
+    "mustBeAValidUrl": "Πρέπει να είναι έγκυρο URL"
+  },
+  "orgOrganizationid": {
+    "mapAtLeastOneGroup": "Αντιστοιχίστε τουλάχιστον μία ομάδα σε ρόλο. Χρειάζονται ομάδες μόνο για τους ρόλους που χρησιμοποιείτε."
+  },
+  "updatesUpdateidEdit": {
+    "titleIsRequired": "Ο τίτλος είναι υποχρεωτικός",
+    "contentIsRequired": "Το περιεχόμενο είναι υποχρεωτικό",
+    "mustBeAValidUrl": "Πρέπει να είναι έγκυρο URL"
+  },
+  "qridContactOwner": {
+    "pleaseEnterAValidEmail": "Εισαγάγετε έγκυρη διεύθυνση email",
+    "contentIsRequired": "Το περιεχόμενο είναι υποχρεωτικό"
+  },
+  "bookingsCreate": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό",
+    "pleaseSelectACustodian": "Επιλέξτε υπεύθυνο χρέωσης",
+    "startDateIsRequired": "Η ημερομηνία έναρξης είναι υποχρεωτική",
+    "endDateIsRequired": "Η ημερομηνία λήξης είναι υποχρεωτική",
+    "timeZoneIsRequired": "Η ζώνη ώρας είναι υποχρεωτική",
+    "timeZoneMustBeA": "Η ζώνη ώρας πρέπει να είναι έγκυρη ζώνη IANA"
+  },
+  "bookingsUpdate": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό",
+    "pleaseSelectACustodian": "Επιλέξτε υπεύθυνο χρέωσης",
+    "startDateIsRequired": "Η ημερομηνία έναρξης είναι υποχρεωτική",
+    "endDateIsRequired": "Η ημερομηνία λήξης είναι υποχρεωτική",
+    "timeZoneIsRequired": "Η ζώνη ώρας είναι υποχρεωτική",
+    "timeZoneMustBeA": "Η ζώνη ώρας πρέπει να είναι έγκυρη ζώνη IANA"
+  },
+  "custodyReleaseQuantity": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό",
+    "teamMemberIsRequired": "Το μέλος ομάδας είναι υποχρεωτικό",
+    "quantityMustBeAPositive": "Η ποσότητα πρέπει να είναι θετικός ακέραιος"
+  },
+  "qrClaim": {
+    "qrIdIsRequired": "Το αναγνωριστικό QR είναι υποχρεωτικό"
+  },
+  "qrLinkAsset": {
+    "qrIdIsRequired": "Το αναγνωριστικό QR είναι υποχρεωτικό",
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό"
+  },
+  "assetUpdate": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό",
+    "titleMustBeAtLeast": "Ο τίτλος πρέπει να έχει τουλάχιστον 2 χαρακτήρες"
+  },
+  "bookingsReserve": {
+    "timeZoneIsRequired": "Η ζώνη ώρας είναι υποχρεωτική",
+    "timeZoneMustBeA": "Η ζώνη ώρας πρέπει να είναι έγκυρη ζώνη IANA"
+  },
+  "assetDelete": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό"
+  },
+  "tagsCreate": {
+    "nameIsRequired": "Το όνομα είναι υποχρεωτικό"
+  },
+  "custodyAssignQuantity": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό",
+    "teamMemberIsRequired": "Το μέλος ομάδας είναι υποχρεωτικό",
+    "quantityMustBeAPositive": "Η ποσότητα πρέπει να είναι θετικός ακέραιος"
+  },
+  "assetAdjustQuantity": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό",
+    "quantityMustBeAtLeast": "Η ποσότητα πρέπει να είναι τουλάχιστον 1",
+    "invalidCategoryDirectionCombinationResto": "Μη έγκυρος συνδυασμός κατηγορίας και κατεύθυνσης: το RESTOCK πρέπει να προσθέτει, το LOSS να αφαιρεί."
+  },
+  "assetCreate": {
+    "titleMustBeAtLeast": "Ο τίτλος πρέπει να έχει τουλάχιστον 2 χαρακτήρες"
+  },
+  "bookingsExtend": {
+    "endDateIsRequired": "Η ημερομηνία λήξης είναι υποχρεωτική",
+    "timeZoneIsRequired": "Η ζώνη ώρας είναι υποχρεωτική",
+    "timeZoneMustBeA": "Η ζώνη ώρας πρέπει να είναι έγκυρη ζώνη IANA"
+  },
+  "bookingsAddScannedAssets": {
+    "scanAtLeastOneAsset": "Σαρώστε τουλάχιστον ένα αντικείμενο ή σετ για προσθήκη."
+  },
+  "assetReinstate": {
+    "assetIdIsRequired": "Το αναγνωριστικό αντικειμένου είναι υποχρεωτικό"
+  },
+  "exchange": {
+    "authorizationCodeIsRequired": "Ο κωδικός εξουσιοδότησης είναι υποχρεωτικός"
+  },
+  "auditsNote": {
+    "noteContentIsRequired": "Το περιεχόμενο της σημείωσης είναι υποχρεωτικό"
+  },
+  "bookingsRemoveAssets": {
+    "selectAtLeastOneAsset": "Επιλέξτε τουλάχιστον ένα αντικείμενο ή σετ για αφαίρεση."
+  },
+  "addAssetsToBookingDrawer": {
+    "atLeastOneAssetOr": "Πρέπει να επιλεγεί τουλάχιστον ένα αντικείμενο ή σετ"
+  },
+  "releaseCustodyDrawer": {
+    "atLeastOneAssetOr": "Πρέπει να επιλεγεί τουλάχιστον ένα αντικείμενο ή σετ"
+  },
+  "assignCustodyDrawer": {
+    "atLeastOneAssetOr": "Πρέπει να επιλεγεί τουλάχιστον ένα αντικείμενο ή σετ"
+  },
+  "partialCheckoutDrawer": {
+    "invalidCheckoutDispositionPayload": "Μη έγκυρα δεδομένα διάθεσης παράδοσης",
+    "checkoutsIsNotValidJson": "Το checkouts δεν είναι έγκυρο JSON"
+  },
+  "partialCheckinDrawer": {
+    "invalidCheckinDispositionPayload": "Μη έγκυρα δεδομένα διάθεσης επιστροφής",
+    "checkinsIsNotValidJson": "Το checkins δεν είναι έγκυρο JSON"
+  },
+  "addModelsToExistingBookingDialog": {
+    "pleaseSelectABooking": "Επιλέξτε κράτηση."
+  },
+  "valueClientValidator": {
+    "valueIsRequired": "Η τιμή είναι υποχρεωτική",
+    "pleaseSelectAValue": "Επιλέξτε τιμή",
+    "dateIsRequired": "Η ημερομηνία είναι υποχρεωτική",
+    "startDateMustBeBefore": "Η ημερομηνία έναρξης πρέπει να είναι πριν ή ίδια με την ημερομηνία λήξης",
+    "amountMustBePositive": "Το ποσό πρέπει να είναι θετικό",
+    "rangeMustHaveTwoValues": "Το εύρος πρέπει να έχει δύο τιμές",
+    "startValueMustBeLess": "Η αρχική τιμή πρέπει να είναι μικρότερη ή ίση με την τελική",
+    "numberIsRequired": "Ο αριθμός είναι υποχρεωτικός",
+    "pleaseSelectAtLeastOne": "Επιλέξτε τουλάχιστον μία τιμή",
+    "atLeastOneFilterIs": "Απαιτείται τουλάχιστον ένα φίλτρο"
+  },
+  "languageRegionForm": {
+    "timeZoneIsRequired": "Η ζώνη ώρας είναι υποχρεωτική",
+    "invalidTimeZone": "Μη έγκυρη ζώνη ώρας"
+  }
+}

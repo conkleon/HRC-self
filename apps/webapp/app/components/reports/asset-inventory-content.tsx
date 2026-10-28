@@ -17,6 +17,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { Trans, useTranslation } from "react-i18next";
 import { ReportEmptyState } from "~/components/reports/report-empty-state";
 import {
   AssetCell,
@@ -73,7 +74,7 @@ function formatAssetStatus(status: string): string {
 const ASSET_INVENTORY_COLUMNS: ColumnDef<AssetInventoryRow>[] = [
   {
     accessorKey: "assetName",
-    header: "Asset",
+    header: () => <Trans i18nKey="reports.assetInventoryContent.asset" />,
     cell: ({ row }) => (
       <AssetCell
         name={row.original.assetName}
@@ -86,7 +87,7 @@ const ASSET_INVENTORY_COLUMNS: ColumnDef<AssetInventoryRow>[] = [
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: () => <Trans i18nKey="reports.assetInventoryContent.status" />,
     cell: ({ row }) => (
       <StatusCell
         status={formatAssetStatus(row.original.status)}
@@ -96,25 +97,25 @@ const ASSET_INVENTORY_COLUMNS: ColumnDef<AssetInventoryRow>[] = [
   },
   {
     accessorKey: "category",
-    header: "Category",
+    header: () => <Trans i18nKey="reports.assetInventoryContent.category" />,
     cell: ({ row }) =>
       row.original.category || <span className="text-gray-400">—</span>,
   },
   {
     accessorKey: "location",
-    header: "Location",
+    header: () => <Trans i18nKey="reports.assetInventoryContent.location" />,
     cell: ({ row }) =>
       row.original.location || <span className="text-gray-400">—</span>,
   },
   {
     accessorKey: "custodian",
-    header: "Assigned to",
+    header: () => <Trans i18nKey="reports.assetInventoryContent.assignedTo" />,
     cell: ({ row }) =>
       row.original.custodian || <span className="text-gray-400">—</span>,
   },
   {
     accessorKey: "valuation",
-    header: "Value",
+    header: () => <Trans i18nKey="reports.assetInventoryContent.value" />,
     // Asset-aware: shows TOTAL (valuation × quantity) for QT assets, with
     // a "<unit price> × N <unit>" subtext. INDIVIDUAL assets render the
     // single-line value as before. See {@link CurrencyCell}.
@@ -122,7 +123,7 @@ const ASSET_INVENTORY_COLUMNS: ColumnDef<AssetInventoryRow>[] = [
   },
   {
     accessorKey: "createdAt",
-    header: "Created",
+    header: () => <Trans i18nKey="reports.assetInventoryContent.created" />,
     cell: ({ row }) => <DateCell date={row.original.createdAt} />,
   },
 ];
@@ -152,6 +153,7 @@ export function AssetInventoryContent({
   totalRows,
   onRowClick,
 }: Props) {
+  const { t } = useTranslation();
   const currentOrganization = useCurrentOrganization();
   const { locale } = useHints();
 
@@ -183,7 +185,7 @@ export function AssetInventoryContent({
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-medium text-gray-700">
-                Total Assets
+                {t("reports.assetInventoryContent.totalAssets")}
               </span>
             </div>
           </div>
@@ -191,7 +193,9 @@ export function AssetInventoryContent({
           {/* Supporting stats */}
           <div className="flex gap-6 border-t border-gray-100 pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Total Value</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.assetInventoryContent.totalValue")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {totalValue > 0
                   ? formatCurrency({
@@ -203,13 +207,17 @@ export function AssetInventoryContent({
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Not in use</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.assetInventoryContent.notInUse")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {availableCount}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-xs text-gray-500">Assigned</span>
+              <span className="text-xs text-gray-500">
+                {t("reports.assetInventoryContent.assigned")}
+              </span>
               <span className="text-lg font-medium text-gray-900">
                 {inCustodyCount}
               </span>
@@ -221,7 +229,9 @@ export function AssetInventoryContent({
       {/* Data table */}
       <div className="overflow-hidden rounded border border-gray-200 bg-white">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 md:px-6">
-          <h3 className="text-sm font-semibold text-gray-900">Assets</h3>
+          <h3 className="text-sm font-semibold text-gray-900">
+            {t("reports.assetInventoryContent.assets")}
+          </h3>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
             {totalRows}
           </span>
@@ -233,8 +243,10 @@ export function AssetInventoryContent({
           emptyContent={
             <ReportEmptyState
               reason="no_data"
-              title="No assets"
-              description="Your inventory is empty."
+              title={t("reports.assetInventoryContent.noAssets")}
+              description={t(
+                "reports.assetInventoryContent.yourInventoryIsEmpty"
+              )}
             />
           }
         />

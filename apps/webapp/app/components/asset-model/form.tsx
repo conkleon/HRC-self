@@ -14,6 +14,7 @@
 import { useEffect } from "react";
 import type { AssetModel } from "@prisma/client";
 import { useAtom, useAtomValue } from "jotai";
+import { Trans, useTranslation } from "react-i18next";
 import { useActionData, useLoaderData } from "react-router";
 import { useZorm } from "react-zorm";
 import z from "zod";
@@ -49,7 +50,7 @@ const INLINE_IMAGE_HELP_ID = "asset-model-image-help-inline";
 
 /** Zod schema for creating/editing an asset model. */
 export const AssetModelFormSchema = z.object({
-  name: z.string().min(2, "Name is required"),
+  name: z.string().min(2, "validation.form.nameIsRequired"),
   description: z.string().optional(),
   defaultCategoryId: z.string().optional(),
   defaultValuation: optionalNumberFromString({
@@ -95,6 +96,7 @@ export default function AssetModelForm({
   onCancel,
   onSuccess,
 }: AssetModelFormProps) {
+  const { t } = useTranslation();
   const zo = useZorm("AssetModelForm", AssetModelFormSchema);
   const fetcher = useFetcherWithReset<typeof action>();
   // Replaces `autoFocus` on the Name input. Mounts inside a layout Dialog
@@ -169,8 +171,8 @@ export default function AssetModelForm({
         <div className="gap-4 md:flex md:items-end">
           <Input
             ref={nameInputRef}
-            label="Name"
-            placeholder="Asset model name"
+            label={t("catalog.form.name")}
+            placeholder={t("catalog.form.assetModelName")}
             className="mb-4 lg:mb-0 lg:max-w-[180px]"
             name={zo.fields.name()}
             disabled={disabled}
@@ -180,8 +182,8 @@ export default function AssetModelForm({
             defaultValue={assetModel?.name}
           />
           <Input
-            label="Description"
-            placeholder="Description (optional)"
+            label={t("catalog.form.description")}
+            placeholder={t("catalog.form.descriptionOptional")}
             name={zo.fields.description()}
             disabled={disabled}
             className="mb-4 lg:mb-0"
@@ -193,7 +195,7 @@ export default function AssetModelForm({
         {/* Same cover-image field as the settings form, in a compact layout. */}
         <div className="mt-4">
           <Input
-            label="Image"
+            label={t("catalog.form.image")}
             // Input spreads unknown props straight onto the <input> and adds no
             // describedby of its own, so this is the only link between the field
             // and its format/size requirements for assistive tech.
@@ -210,8 +212,7 @@ export default function AssetModelForm({
             id={INLINE_IMAGE_HELP_ID}
             className="mt-1 text-[12px] text-gray-500"
           >
-            Optional. Shown on every asset of this model that has no image of
-            its own. PNG, JPG, JPEG or WebP, max. 8 MB.
+            {t("catalog.form.optionalShownOnEveryAsset")}
           </p>
         </div>
 
@@ -226,7 +227,7 @@ export default function AssetModelForm({
                 className="flex-1"
                 disabled={disabled}
               >
-                Cancel
+                {t("catalog.form.cancel")}
               </Button>
             ) : null}
             <Button
@@ -235,7 +236,7 @@ export default function AssetModelForm({
               className="flex-1"
               disabled={disabled}
             >
-              {disabled ? "Creating..." : "Create"}
+              {disabled ? "Creating..." : t("catalog.form.create")}
             </Button>
           </div>
 
@@ -268,6 +269,7 @@ function FullPageForm({
 }: {
   assetModel?: AssetModelFormProps["assetModel"];
 }) {
+  const { t } = useTranslation();
   const zo = useZorm("AssetModelForm", AssetModelFormSchema);
   // Page form submits via navigation, so the disabled state must watch the
   // router's navigation state — not a fetcher.
@@ -312,11 +314,13 @@ function FullPageForm({
         {/* -- Top action bar (visible on md+) -- */}
         <div className="flex items-start justify-between border-b pb-5">
           <div>
-            <h2 className="mb-1 text-[18px] font-semibold">Asset model</h2>
+            <h2 className="mb-1 text-[18px] font-semibold">
+              {t("catalog.form.assetModel")}
+            </h2>
             <p>
               {assetModel
-                ? "Edit the details of your asset model."
-                : "Define a reusable template for your assets."}
+                ? t("catalog.form.editTheDetailsOfYour")
+                : t("catalog.form.defineAReusableTemplateFor")}
             </p>
           </div>
           <div className="hidden flex-1 justify-end gap-2 md:flex">
@@ -326,19 +330,19 @@ function FullPageForm({
 
         {/* -- Name -- */}
         <FormRow
-          rowLabel="Name"
+          rowLabel={t("catalog.form.name")}
           className="border-b-0 pb-[10px]"
           required={true}
         >
           <Input
             ref={nameInputRef}
-            label="Name"
+            label={t("catalog.form.name")}
             hideLabel
             name={zo.fields.name()}
             disabled={disabled}
             error={validationErrors?.name?.message || zo.errors.name()?.message}
             className="w-full"
-            placeholder="e.g. MacBook Pro 16-inch"
+            placeholder={t("catalog.form.eGMacbookPro16")}
             defaultValue={assetModel?.name || ""}
             required={true}
           />
@@ -346,27 +350,27 @@ function FullPageForm({
 
         {/* -- Description -- */}
         <FormRow
-          rowLabel="Description"
-          subHeading="A short description of this asset model. Maximum 1000 characters."
+          rowLabel={t("catalog.form.description")}
+          subHeading={t("catalog.form.aShortDescriptionOfThis")}
           className="border-b-0 pb-[10px]"
         >
           <Input
             inputType="textarea"
             maxLength={1000}
-            label="Description"
+            label={t("catalog.form.description")}
             hideLabel
             name={zo.fields.description()}
             disabled={disabled}
             className="w-full"
-            placeholder="Add a description for this asset model."
+            placeholder={t("catalog.form.addADescriptionForThis")}
             defaultValue={assetModel?.description || ""}
           />
         </FormRow>
 
         {/* -- Default Category -- */}
         <FormRow
-          rowLabel="Default category"
-          subHeading="Assets created from this model will inherit this category."
+          rowLabel={t("catalog.form.defaultCategory")}
+          subHeading={t("catalog.form.assetsCreatedFromThisModel")}
           className="border-b-0 pb-[10px]"
         >
           <DynamicSelect
@@ -374,8 +378,8 @@ function FullPageForm({
             defaultValue={assetModel?.defaultCategoryId ?? undefined}
             model={{ name: "category", queryKey: "name" }}
             triggerWrapperClassName="flex flex-col !gap-0 justify-start items-start [&_.inner-label]:w-full [&_.inner-label]:text-left"
-            contentLabel="Categories"
-            label="Category"
+            contentLabel={t("catalog.form.categories")}
+            label={t("catalog.form.category")}
             hideLabel
             fieldName="defaultCategoryId"
             initialDataKey="categories"
@@ -388,14 +392,14 @@ function FullPageForm({
 
         {/* -- Default Valuation -- */}
         <FormRow
-          rowLabel="Default valuation"
-          subHeading="Assets created from this model will inherit this value."
+          rowLabel={t("catalog.form.defaultValuation")}
+          subHeading={t("catalog.form.assetsCreatedFromThisModel2")}
           className="border-b-0 py-[10px]"
         >
           <div className="relative w-full">
             <Input
               type="number"
-              label="Default valuation"
+              label={t("catalog.form.defaultValuation")}
               inputClassName="pl-[70px] valuation-input"
               hideLabel
               name={zo.fields.defaultValuation()}
@@ -418,13 +422,13 @@ function FullPageForm({
 
         {/* -- Image -- */}
         <FormRow
-          rowLabel="Image"
-          subHeading="Uploaded once and shown on every asset of this model that has no image of its own."
+          rowLabel={t("catalog.form.image")}
+          subHeading={t("catalog.form.uploadedOnceAndShownOn")}
           className="border-b-0 pt-[10px]"
         >
           <ImageFileField
             name="image"
-            label="Image"
+            label={t("catalog.form.image")}
             currentImage={
               assetModel?.image ? (
                 // `imageUrl` is required alongside `withPreview`: the preview
@@ -433,13 +437,13 @@ function FullPageForm({
                 <ImageWithPreview
                   imageUrl={assetModel.image}
                   thumbnailUrl={assetModel.thumbnailImage ?? assetModel.image}
-                  alt={`${assetModel.name} image`}
+                  alt={t("catalog.form.image2", { name: assetModel.name })}
                   className={IMAGE_FIELD_PICTURE_CLASSES}
                   withPreview
                 />
               ) : null
             }
-            previewAlt="Asset model image"
+            previewAlt={t("catalog.form.assetModelImage")}
             validateFileAtom={assetModelImageValidateFileAtom}
             hint={IMAGE_HINT_8MB}
             belowInput={
@@ -448,12 +452,12 @@ function FullPageForm({
               // resolves the new URL on its next render.
               <When truthy={Boolean(assetModel?._count?.assets)}>
                 <p className="mt-2 text-[12px] text-gray-500">
-                  Used by <b>{assetModel?._count?.assets}</b>{" "}
-                  {assetModel?._count?.assets === 1 ? "asset" : "assets"} that
-                  {assetModel?._count?.assets === 1
-                    ? " doesn't"
-                    : " don't"}{" "}
-                  have an image of their own.
+                  <Trans
+                    t={t}
+                    i18nKey="catalog.form.usedByAssetsWithoutImage"
+                    count={assetModel?._count?.assets ?? 0}
+                    components={{ bold: <b /> }}
+                  />
                 </p>
               </When>
             }
@@ -481,18 +485,19 @@ function FullPageForm({
  * Cancel + Save buttons shared between top and bottom of the form.
  */
 function Actions({ disabled }: { disabled: boolean }) {
+  const { t } = useTranslation();
   return (
     <>
       {/* Save is first in DOM so Enter triggers it */}
       <Button type="submit" disabled={disabled} className="order-last">
-        {disabled ? "Saving..." : "Save"}
+        {disabled ? "Saving..." : t("catalog.form.save")}
       </Button>
       <Button
         variant="secondary"
         to="/settings/asset-models"
         disabled={disabled}
       >
-        Cancel
+        {t("catalog.form.cancel")}
       </Button>
     </>
   );

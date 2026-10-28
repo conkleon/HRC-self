@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { KitStatus } from "@prisma/client";
 import { useAtomValue, useSetAtom } from "jotai";
 import { MapPin } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -207,6 +208,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
 }
 
 export default function ManageLocationKits() {
+  const { t } = useTranslation();
   const { totalItems, location } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
   const isSearching = isFormProcessing(navigation.state);
@@ -260,7 +262,7 @@ export default function ManageLocationKits() {
       <div className="border-b px-6 py-2">
         <TabsList className="w-full">
           <TabsTrigger className="flex-1 gap-x-2" value="assets">
-            Assets{" "}
+            {t("locations.locationsLocationidKitsManageKits.assets")}{" "}
             {totalAssetsSelected > 0 ? (
               <GrayBadge className="size-[20px] border border-primary-200 bg-primary-50 text-[10px] leading-[10px] text-primary-700">
                 {totalAssetsSelected}
@@ -268,7 +270,7 @@ export default function ManageLocationKits() {
             ) : null}
           </TabsTrigger>
           <TabsTrigger className="flex-1 gap-x-2" value="kits">
-            Kits
+            {t("locations.locationsLocationidKitsManageKits.kits")}
             {selectedBulkItemsCount > 0 ? (
               <GrayBadge className="size-[20px] border border-primary-200 bg-primary-50 text-[10px] leading-[10px] text-primary-700">
                 {selectedBulkItemsCount}
@@ -291,8 +293,12 @@ export default function ManageLocationKits() {
             updateItem(item);
           }}
           customEmptyStateContent={{
-            title: "You haven't added any kits yet.",
-            text: "What are you waiting for? Create your first kit now!",
+            title: t(
+              "locations.locationsLocationidKitsManageKits.youHaventAddedAnyKits"
+            ),
+            text: t(
+              "locations.locationsLocationidKitsManageKits.whatAreYouWaitingFor"
+            ),
             newButtonRoute: "/kits/new",
             newButtonContent: "New kit",
           }}
@@ -300,8 +306,12 @@ export default function ManageLocationKits() {
           bulkActions={<> </>}
           headerChildren={
             <>
-              <Th>Location</Th>
-              <Th>Category</Th>
+              <Th>
+                {t("locations.locationsLocationidKitsManageKits.location")}
+              </Th>
+              <Th>
+                {t("locations.locationsLocationidKitsManageKits.category")}
+              </Th>
             </>
           }
         />
@@ -309,12 +319,13 @@ export default function ManageLocationKits() {
 
       <footer className="item-center mt-auto flex shrink-0 justify-between border-t px-6 py-3">
         <p>
-          {hasSelectedAllItems ? totalItems : selectedBulkItemsCount} selected
+          {hasSelectedAllItems ? totalItems : selectedBulkItemsCount}{" "}
+          {t("locations.locationsLocationidKitsManageKits.selected")}
         </p>
 
         <div className="flex gap-3">
           <Button variant="secondary" to={".."}>
-            Close
+            {t("locations.locationsLocationidKitsManageKits.close")}
           </Button>
           <Form method="post" ref={formRef}>
             {/* We create inputs for both the removed and selected kits, so we can compare and easily add/remove */}
@@ -350,7 +361,7 @@ export default function ManageLocationKits() {
                 }
               }}
             >
-              Confirm
+              {t("locations.locationsLocationidKitsManageKits.confirm")}
             </Button>
           </Form>
         </div>
@@ -366,8 +377,7 @@ export default function ManageLocationKits() {
           void submit(formRef.current);
         }}
       >
-        You have added some kits to the booking but haven't saved it yet. Do you
-        want to confirm adding those kits?
+        {t("locations.locationsLocationidKitsManageKits.youHaveAddedSomeKits")}
       </UnsavedChangesAlert>
 
       <AlertDialog
@@ -381,20 +391,41 @@ export default function ManageLocationKits() {
                 <MapPin />
               </span>
             </div>
-            <AlertDialogTitle>Location Update notice</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t(
+                "locations.locationsLocationidKitsManageKits.locationUpdateNotice"
+              )}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Changing kit locations will also automatically update the location
-              of all assets within those kits.
+              {t(
+                "locations.locationsLocationidKitsManageKits.changingKitLocationsWillAlso"
+              )}
               {selectedBulkItemsCount !== locationKitsCount && (
                 <div>
-                  <strong>This action will affect:</strong>
+                  <strong>
+                    {t(
+                      "locations.locationsLocationidKitsManageKits.thisActionWillAffect"
+                    )}
+                  </strong>
                   <ul className="mt-2 list-inside list-disc">
-                    <li>All assets in kits being added to this location</li>
-                    <li>All assets in kits being removed from this location</li>
+                    <li>
+                      {t(
+                        "locations.locationsLocationidKitsManageKits.allAssetsInKitsBeing"
+                      )}
+                    </li>
+                    <li>
+                      {t(
+                        "locations.locationsLocationidKitsManageKits.allAssetsInKitsBeing2"
+                      )}
+                    </li>
                   </ul>
                 </div>
               )}
-              <div className="mt-2">Do you want to continue?</div>
+              <div className="mt-2">
+                {t(
+                  "locations.locationsLocationidKitsManageKits.doYouWantToContinue"
+                )}
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -405,7 +436,7 @@ export default function ManageLocationKits() {
                   variant="secondary"
                   disabled={isSearching}
                 >
-                  Cancel
+                  {t("locations.locationsLocationidKitsManageKits.cancel")}
                 </Button>
               </AlertDialogCancel>
 
@@ -417,7 +448,9 @@ export default function ManageLocationKits() {
                 }}
                 disabled={isSearching}
               >
-                Yes, update locations
+                {t(
+                  "locations.locationsLocationidKitsManageKits.yesUpdateLocations"
+                )}
               </Button>
             </div>
           </AlertDialogFooter>

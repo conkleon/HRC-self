@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
 import type { Location } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 
 import {
@@ -40,6 +41,7 @@ type DeleteLocationProps = {
 };
 
 export const DeleteLocation = ({ location, trigger }: DeleteLocationProps) => {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   const confirm = useTypeToConfirm(location.name);
   // The field sits outside the form that submits; this links the two.
@@ -62,7 +64,7 @@ export const DeleteLocation = ({ location, trigger }: DeleteLocationProps) => {
             className="justify-start rounded-sm px-2 py-1.5 text-sm font-medium text-gray-700 outline-none hover:bg-slate-100 hover:text-gray-700"
             width="full"
           >
-            Delete
+            {t("locations.deleteLocation.delete")}
           </Button>
         )}
       </AlertDialogTrigger>
@@ -74,17 +76,20 @@ export const DeleteLocation = ({ location, trigger }: DeleteLocationProps) => {
               <TrashIcon />
             </span>
           </div>
-          <AlertDialogTitle>Delete {location.name}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("locations.deleteLocation.delete2", { name: location.name })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            This permanently deletes the location with its notes and image.
-            Assets and kits stored here are left without a location. This cannot
-            be undone.
+            {t("locations.deleteLocation.thisPermanentlyDeletesTheLocation")}
           </AlertDialogDescription>
           {location.childCount && location.childCount > 0 ? (
             <div className="rounded border border-warning-200 bg-warning-50 p-3 text-sm text-warning-900">
-              This location has <strong>{location.childCount}</strong> child
-              {location.childCount > 1 ? " locations" : " location"}. They will
-              move to the root level if you delete this location.
+              <Trans
+                t={t}
+                i18nKey="locations.deleteLocation.childrenMove"
+                count={location.childCount}
+                components={{ bold: <strong /> }}
+              />
             </div>
           ) : null}
         </AlertDialogHeader>
@@ -101,7 +106,7 @@ export const DeleteLocation = ({ location, trigger }: DeleteLocationProps) => {
           <div className="flex justify-center gap-2">
             <AlertDialogCancel asChild>
               <Button type="button" variant="secondary" disabled={disabled}>
-                Cancel
+                {t("locations.deleteLocation.cancel")}
               </Button>
             </AlertDialogCancel>
 
@@ -116,7 +121,9 @@ export const DeleteLocation = ({ location, trigger }: DeleteLocationProps) => {
                 data-test-id="confirmdeleteLocationButton"
                 disabled={disabled || !confirm.isConfirmed}
               >
-                {disabled ? "Deleting..." : "Delete"}
+                {disabled
+                  ? "Deleting..."
+                  : t("locations.deleteLocation.delete")}
               </Button>
             </Form>
           </div>

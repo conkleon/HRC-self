@@ -16,6 +16,7 @@
  * @see {@link file://./../../../modules/self-custody/kit-custody.server.ts}
  * @see {@link file://./../../../components/self-custody/self-custody-steps.tsx}
  */
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, redirect, useActionData, useLoaderData } from "react-router";
 import { z } from "zod";
@@ -275,6 +276,7 @@ async function unlock(
 }
 
 export default function SelfCustodyPage() {
+  const { t } = useTranslation();
   const { qrId, workspaceName, unlocked, state } =
     useLoaderData<typeof loader>();
   const actionData = useActionData<
@@ -296,7 +298,9 @@ export default function SelfCustodyPage() {
 
   return (
     <div className="mx-auto w-full max-w-md py-8">
-      <h1 className="mb-1 text-[24px] font-semibold">Take or return an item</h1>
+      <h1 className="mb-1 text-[24px] font-semibold">
+        {t("qr.qridSelfCustody.takeOrReturnAnItem")}
+      </h1>
       <p className="mb-6 text-gray-600">{workspaceName}</p>
 
       {state.item ? <ItemCard item={state.item} /> : null}
@@ -326,14 +330,14 @@ export default function SelfCustodyPage() {
       )}
 
       <div className="mt-8 text-center text-sm text-gray-500">
-        Staff member?{" "}
+        {t("qr.qridSelfCustody.staffMember")}{" "}
         <Button
           variant="link"
           to={`/login?${new URLSearchParams({
             redirectTo: `/qr/${qrId}`,
           }).toString()}`}
         >
-          Log in
+          {t("qr.qridSelfCustody.logIn")}
         </Button>
       </div>
     </div>

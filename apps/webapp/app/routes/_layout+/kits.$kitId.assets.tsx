@@ -267,7 +267,10 @@ export default function KitAssets() {
           }
           customEmptyStateContent={
             archivedView === "archived"
-              ? { title: "No archived assets in this kit", text: "" }
+              ? {
+                  title: t("kits.kitsKitidAssets.noArchivedAssetsInThis"),
+                  text: "",
+                }
               : {
                   title: archivedHiddenState?.title ?? "No assets in this kit",
                   text:

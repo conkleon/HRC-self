@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { MetaFunction, LoaderFunctionArgs } from "react-router";
 import {
   data,
@@ -80,6 +81,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export default function QrLink() {
+  const { t } = useTranslation();
   const { qrId } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const comesFromClaim = searchParams.get("ref") === "claim";
@@ -98,12 +100,12 @@ export default function QrLink() {
             </div>
             <div className="mb-8">
               <h1 className="mb-2 text-[24px] font-semibold">
-                Unlinked QR Code
+                {t("qr.qridLink.unlinkedQrCode")}
               </h1>
               <p className="text-gray-600">
                 {comesFromClaim
-                  ? "Thanks for claiming the code. Now its time to link it to a kit or asset."
-                  : "This code is part of your Shelf environment but is not linked with an asset. Would you like to link it?"}
+                  ? t("qr.qridLink.thanksForClaimingTheCode")
+                  : t("qr.qridLink.thisCodeIsPartOf")}
               </p>
             </div>
             <div className="flex flex-col justify-center gap-2">
@@ -112,14 +114,14 @@ export default function QrLink() {
                 className=" max-w-full"
                 to={`/assets/new?qrId=${qrId}`}
               >
-                Create a new Asset and link
+                {t("qr.qridLink.createANewAssetAnd")}
               </Button>
               <Button
                 variant="primary"
                 className=" max-w-full"
                 to={`/kits/new?qrId=${qrId}`}
               >
-                Create a new Kit and link
+                {t("qr.qridLink.createANewKitAnd")}
               </Button>
 
               <Button
@@ -127,11 +129,11 @@ export default function QrLink() {
                 className=" max-w-full"
                 to={`/qr/${qrId}/link/asset`}
               >
-                Link to existing asset/kit
+                {t("qr.qridLink.linkToExistingAssetKit")}
               </Button>
 
               <Button variant="secondary" className="max-w-full" to={"/"}>
-                Cancel
+                {t("qr.qridLink.cancel")}
               </Button>
             </div>
           </div>

@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { DonutChart } from "@tremor/react";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { ClientOnly } from "remix-utils/client-only";
 
 import { tw } from "~/utils/tw";
@@ -71,6 +72,7 @@ export function DistributionDonut({
   onItemClick,
   className,
 }: DistributionDonutProps) {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const total = data.reduce((sum, item) => sum + item.assetCount, 0);
 
@@ -151,7 +153,9 @@ export function DistributionDonut({
           {/* Center total */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-xl font-bold text-gray-900">{total}</span>
-            <span className="text-xs text-gray-500">total</span>
+            <span className="text-xs text-gray-500">
+              {t("reports.distributionDonut.total")}
+            </span>
           </div>
         </div>
 
@@ -210,11 +214,12 @@ export function DistributionDonut({
               {isExpanded ? (
                 <>
                   <ChevronUp className="size-3" />
-                  Show less
+                  {t("reports.distributionDonut.showLess")}
                 </>
               ) : (
                 <>
-                  <ChevronDown className="size-3" />+{remainingCount} more
+                  <ChevronDown className="size-3" />
+                  {t("reports.distributionDonut.more", { remainingCount })}
                 </>
               )}
             </button>

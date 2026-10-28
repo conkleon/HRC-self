@@ -2,6 +2,7 @@ import type React from "react";
 import { useState, useRef, useEffect } from "react";
 import { useAtom } from "jotai";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { FetcherWithComponents } from "react-router";
 import { fileErrorAtom } from "~/atoms/file";
 import { Button } from "~/components/shared/button";
@@ -66,6 +67,7 @@ export function AuditImageUploadDialog({
   maxCount,
   existingImagesCount,
 }: AuditImageUploadDialogProps) {
+  const { t } = useTranslation();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputsRef = useRef<Map<string, HTMLInputElement>>(new Map());
   const [noteContent, setNoteContent] = useState("");
@@ -159,7 +161,9 @@ export function AuditImageUploadDialog({
 
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {existingNoteId ? "Attach Images to Note" : "Upload Images"}
+              {existingNoteId
+                ? t("audits.auditImageUploadDialog.attachImagesToNote")
+                : t("audits.auditImageUploadDialog.uploadImages")}
             </AlertDialogTitle>
             <button
               type="button"
@@ -168,7 +172,9 @@ export function AuditImageUploadDialog({
               disabled={isSubmitting}
             >
               <X className="size-4" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">
+                {t("audits.auditImageUploadDialog.close")}
+              </span>
             </button>
           </AlertDialogHeader>
 
@@ -176,12 +182,17 @@ export function AuditImageUploadDialog({
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-700">
-                  Selected Images ({selectedImages.length}/{maxCount})
+                  {t("audits.auditImageUploadDialog.selectedImages", {
+                    selectedImagesCount: selectedImages.length,
+                    maxCount,
+                  })}
                 </label>
                 {totalImages < maxCount && (
                   <p className="text-xs text-gray-500">
-                    You can add {remainingSlots} more image
-                    {remainingSlots === 1 ? "" : "s"}
+                    {t("audits.auditImageUploadDialog.youCanAddMoreImage", {
+                      remainingSlots,
+                      count: remainingSlots,
+                    })}
                   </p>
                 )}
                 {fileError && (
@@ -195,7 +206,7 @@ export function AuditImageUploadDialog({
                     >
                       <img
                         src={image.previewUrl}
-                        alt="Selected"
+                        alt={t("audits.auditImageUploadDialog.selected")}
                         className="size-full object-cover"
                       />
                       {!isSubmitting && (
@@ -216,12 +227,14 @@ export function AuditImageUploadDialog({
                       disabled={!canAddMore}
                       title={
                         canAddMore
-                          ? "Add more images"
+                          ? t("audits.auditImageUploadDialog.addMoreImages")
                           : `Maximum ${maxCount} images allowed`
                       }
                       className="flex size-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:border-gray-400 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-gray-50"
                     >
-                      <span className="text-xs text-gray-600">Add more</span>
+                      <span className="text-xs text-gray-600">
+                        {t("audits.auditImageUploadDialog.addMore")}
+                      </span>
                     </button>
                   )}
                 </div>
@@ -233,10 +246,10 @@ export function AuditImageUploadDialog({
                     htmlFor="image-note"
                     className="text-sm font-medium text-gray-700"
                   >
-                    Note (Optional)
+                    {t("audits.auditImageUploadDialog.noteOptional")}
                   </label>
                   <p className="text-sm text-gray-500">
-                    Add a note to accompany these images.
+                    {t("audits.auditImageUploadDialog.addANoteToAccompany")}
                   </p>
                   <textarea
                     ref={textareaRef}
@@ -244,7 +257,9 @@ export function AuditImageUploadDialog({
                     name="content"
                     value={noteContent}
                     onChange={(e) => setNoteContent(e.target.value)}
-                    placeholder="Add a note about these images..."
+                    placeholder={t(
+                      "audits.auditImageUploadDialog.addANoteAboutThese"
+                    )}
                     className="min-h-[100px] w-full rounded-md border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:border-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-300/20"
                     rows={4}
                     disabled={isSubmitting}
@@ -253,7 +268,7 @@ export function AuditImageUploadDialog({
               )}
               {existingNoteId && (
                 <p className="text-sm text-gray-500">
-                  Images will be added to the existing note.
+                  {t("audits.auditImageUploadDialog.imagesWillBeAddedTo")}
                 </p>
               )}
             </div>
@@ -262,7 +277,7 @@ export function AuditImageUploadDialog({
           <AlertDialogFooter className="mt-4">
             <AlertDialogCancel asChild>
               <Button variant="secondary" type="button" disabled={isSubmitting}>
-                Cancel
+                {t("audits.auditImageUploadDialog.cancel")}
               </Button>
             </AlertDialogCancel>
             <Button
@@ -270,7 +285,9 @@ export function AuditImageUploadDialog({
               variant="primary"
               disabled={isSubmitting || selectedImages.length === 0}
             >
-              {isSubmitting ? "Uploading..." : "Upload Images"}
+              {isSubmitting
+                ? "Uploading..."
+                : t("audits.auditImageUploadDialog.uploadImages")}
             </Button>
           </AlertDialogFooter>
 

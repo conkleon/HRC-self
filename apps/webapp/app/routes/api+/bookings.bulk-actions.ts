@@ -79,8 +79,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Bookings deleted",
-          message: "Your bookings has been deleted successfully",
+          title: "toasts.bookingsBulkActions.bookingsDeleted",
+          message: "toasts.bookingsBulkActions.yourBookingsHasBeenDeleted",
           icon: { name: "trash", variant: "error" },
           senderId: userId,
         });
@@ -101,8 +101,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Bookings archived",
-          message: "Your bookings has been archived successfully",
+          title: "toasts.bookingsBulkActions.bookingsArchived",
+          message: "toasts.bookingsBulkActions.yourBookingsHasBeenArchived",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -124,8 +124,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Bookings cancelled",
-          message: "Your bookings has been cancelled successfully",
+          title: "toasts.bookingsBulkActions.bookingsCancelled",
+          message: "toasts.bookingsBulkActions.yourBookingsHasBeenCancelled",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });

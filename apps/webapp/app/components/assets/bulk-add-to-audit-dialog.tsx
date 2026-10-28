@@ -18,7 +18,9 @@ import { Button } from "../shared/button";
 
 export const BulkAddToAuditSchema = z.object({
   assetIds: z.string().array().min(1),
-  auditId: z.string().min(1, "Please select an audit"),
+  auditId: z
+    .string()
+    .min(1, "validation.bulkAddToAuditDialog.pleaseSelectAnAudit"),
 });
 
 export default function BulkAddToAuditDialog() {

@@ -359,8 +359,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         await deleteAsset({ organizationId, id, actorUserId: userId });
 
         sendNotification({
-          title: "Asset deleted",
-          message: "Your asset has been deleted successfully",
+          title: "toasts.assetsAssetid.assetDeleted",
+          message: "toasts.assetsAssetid.yourAssetHasBeenDeleted",
           icon: { name: "trash", variant: "error" },
           senderId: authSession.userId,
         });
@@ -379,12 +379,11 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Asset archived",
-          message: `The asset is hidden from your lists and can't be booked. You can reinstate it any time.${draftBookingsNote(
-            draftBookings
-          )}`,
+          title: "toasts.assetsAssetid.assetArchived",
+          message: "toasts.assetsAssetid.theAssetIsHiddenFrom",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
+          values: { draftBookings: draftBookingsNote(draftBookings) },
         });
 
         return payload({ success: true });
@@ -398,12 +397,12 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Asset reinstated",
+          title: "toasts.assetsAssetid.assetReinstated",
           // Archiving never changed availability, so an asset marked
           // unavailable before it was archived is still unavailable now.
           message: availableToBook
-            ? "The asset is active again and available to book."
-            : "The asset is active again. It is still marked as unavailable for bookings.",
+            ? "toasts.assetsAssetid.theAssetIsActiveAgain"
+            : "toasts.assetsAssetid.theAssetIsActiveAgain2",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -425,8 +424,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "QR Relinked",
-          message: "A new qr code has been linked to your asset.",
+          title: "toasts.assetsAssetid.qrRelinked",
+          message: "toasts.assetsAssetid.aNewQrCodeHas",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -471,8 +470,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Reminder created",
-          message: "A reminder for you asset has been created successfully.",
+          title: "toasts.assetsAssetid.reminderCreated",
+          message: "toasts.assetsAssetid.aReminderForYouAsset",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -485,7 +484,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
           formData,
           z.object({
             barcodeType: z.nativeEnum(BarcodeType),
-            barcodeValue: z.string().min(1, "Barcode value is required"),
+            barcodeValue: z
+              .string()
+              .min(1, "validation.assetsAssetid.barcodeValueIsRequired"),
           })
         );
 
@@ -513,8 +514,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
           });
 
           sendNotification({
-            title: "Barcode added",
-            message: "Barcode has been added to your asset successfully",
+            title: "toasts.assetsAssetid.barcodeAdded",
+            message: "toasts.assetsAssetid.barcodeHasBeenAddedTo",
             icon: { name: "success", variant: "success" },
             senderId: authSession.userId,
           });

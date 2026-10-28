@@ -165,10 +165,11 @@ export async function action({ request, context, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Audit duplicated",
+      title: "toasts.auditsAuditidDuplicate.auditDuplicated",
       senderId: userId,
       icon: { name: "success", variant: "success" },
-      message: `Audit "${newSession.name}" has been created.`,
+      message: "toasts.auditsAuditidDuplicate.auditHasBeenCreated",
+      values: { newSession: newSession.name },
     });
 
     return redirect(`/audits/${newSession.id}/overview`);

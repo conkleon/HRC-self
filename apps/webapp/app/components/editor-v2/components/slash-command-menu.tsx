@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { tw } from "~/utils/tw";
 import type { SlashCommandItem, SlashState } from "../types";
 
@@ -17,6 +18,7 @@ export function SlashCommandMenu({
   onSelect,
   onRun,
 }: SlashCommandMenuProps) {
+  const { t } = useTranslation();
   if (!state || !state.active || commands.length === 0) {
     return null;
   }
@@ -29,7 +31,7 @@ export function SlashCommandMenu({
         top: `${state.top}px`,
       }}
       role="listbox"
-      aria-label="Slash command menu"
+      aria-label={t("shared.slashCommandMenu.slashCommandMenu")}
     >
       <ul className="max-h-64 overflow-y-auto">
         {commands.map((command, index) => (

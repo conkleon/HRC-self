@@ -15,18 +15,15 @@
  * @see {@link file://./../modules/custody/notify.server.ts}
  * @see {@link file://./self-custody-receipt.tsx}
  */
-import {
-  Container,
-  Head,
-  Html,
-  Link,
-  render,
-  Text,
-} from "@react-email/components";
+import { Container, Head, Html, Link, Text } from "@react-email/components";
+import type { TFunction } from "i18next";
 
 import { config } from "~/config/shelf.config";
+import type { AppLocale } from "~/i18n/config";
+import { tForLocale } from "~/i18n/instance";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { LogoForEmail } from "./logo";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
 
 /** Most items an email lists by name; the rest are counted. */
@@ -44,6 +41,8 @@ export type CustodyNoticeItem = {
 
 /** What one notice tells one custodian. */
 export type CustodyNoticeProps = {
+  /** The custodian's language; English when omitted */
+  locale?: AppLocale;
   /** The custodian's greeting name, empty when unknown */
   greetingName: string;
   /** Whether custody was given to them or released from them */
@@ -55,8 +54,10 @@ export type CustodyNoticeProps = {
 };
 
 /** "Radio #12", or "3 items" when there are several. */
-function itemsLabel(items: CustodyNoticeItem[]) {
-  return items.length === 1 ? items[0].title : `${items.length} items`;
+function itemsLabel(t: TFunction, items: CustodyNoticeItem[]) {
+  return items.length === 1
+    ? items[0].title
+    : t("emails.custody.itemsCount", { count: items.length });
 }
 
 /**
@@ -67,37 +68,40 @@ function itemsLabel(items: CustodyNoticeItem[]) {
  * @returns The subject
  */
 export function custodyNoticeSubject({
+  locale,
   kind,
   items,
 }: CustodyNoticeProps): string {
+  const t = tForLocale(locale);
+  const what = itemsLabel(t, items);
   return kind === "assigned"
-    ? `You now have custody of ${itemsLabel(items)}`
-    : `Custody of ${itemsLabel(items)} released`;
+    ? t("emails.custody.subjectAssigned", { what })
+    : t("emails.custody.subjectReleased", { what });
 }
 
 /** "Hey Maria," or "Hey," as one string. */
-function greeting(greetingName: string) {
-  return `Hey${greetingName ? ` ${greetingName}` : ""},`;
+export function emailGreeting(t: TFunction, greetingName: string) {
+  return greetingName
+    ? t("emails.common.hey", { name: greetingName })
+    : t("emails.common.heyNoName");
 }
 
 /** The sentence that introduces the item list. */
-function summary({
-  kind,
-  actorName,
-  workspaceName,
-  items,
-}: CustodyNoticeProps) {
-  const what = items.length === 1 ? "this item" : "these items";
+function summary(
+  t: TFunction,
+  { kind, actorName, workspaceName, items }: CustodyNoticeProps
+) {
+  const values = { actorName, workspaceName, count: items.length };
   return kind === "assigned"
-    ? `${actorName} gave you custody of ${what} in ${workspaceName}:`
-    : `${actorName} released your custody of ${what} in ${workspaceName}:`;
+    ? t("emails.custody.summaryAssigned", values)
+    : t("emails.custody.summaryReleased", values);
 }
 
 /** The closing line under the list. */
-function closing({ kind }: CustodyNoticeProps) {
+function closing(t: TFunction, { kind }: CustodyNoticeProps) {
   return kind === "assigned"
-    ? "You are responsible for them until custody is released."
-    : "They are no longer in your custody.";
+    ? t("emails.custody.closingAssigned")
+    : t("emails.custody.closingReleased");
 }
 
 /** The items shown by name, and how many more there are. */
@@ -108,10 +112,6 @@ function listedItems(items: CustodyNoticeItem[]) {
   };
 }
 
-/** Shown under the list on every notice. */
-const NOT_EXPECTED =
-  "If you weren't expecting this, please contact a staff member of the workspace.";
-
 /**
  * Plain-text version of the notice.
  *
@@ -119,6 +119,7 @@ const NOT_EXPECTED =
  * @returns The text body
  */
 export function custodyNoticeText(props: CustodyNoticeProps): string {
+  const t = tForLocale(props.locale);
   const { shown, more } = listedItems(props.items);
   const lines = shown
     .map((item) => {
@@ -127,24 +128,26 @@ export function custodyNoticeText(props: CustodyNoticeProps): string {
       return head + inside.join("");
     })
     .join("\n");
-  const moreLine = more > 0 ? `\n- and ${more} more` : "";
+  const moreLine =
+    more > 0 ? `\n- ${t("emails.custody.andMore", { count: more })}` : "";
 
-  return `${greeting(props.greetingName)}
+  return `${emailGreeting(t, props.greetingName)}
 
-${summary(props)}
+${summary(t, props)}
 
 ${lines}${moreLine}
 
-${closing(props)}
+${closing(t, props)}
 
-${NOT_EXPECTED}
+${t("emails.custody.notExpected")}
 
-The ${getAppName()} Team
+${t("emails.common.team", { appName: getAppName() })}
 `;
 }
 
 /** React Email template for the notice. */
 function CustodyNoticeTemplate(props: CustodyNoticeProps) {
+  const t = tForLocale(props.locale);
   const { shown, more } = listedItems(props.items);
 
   return (
@@ -157,9 +160,11 @@ function CustodyNoticeTemplate(props: CustodyNoticeProps) {
         <LogoForEmail />
 
         <div style={{ paddingTop: "8px" }}>
-          <Text style={{ ...styles.p }}>{greeting(props.greetingName)}</Text>
+          <Text style={{ ...styles.p }}>
+            {emailGreeting(t, props.greetingName)}
+          </Text>
 
-          <Text style={{ ...styles.p }}>{summary(props)}</Text>
+          <Text style={{ ...styles.p }}>{summary(t, props)}</Text>
 
           <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>
             {shown.map((item, index) => (
@@ -189,11 +194,13 @@ function CustodyNoticeTemplate(props: CustodyNoticeProps) {
               </li>
             ))}
             {more > 0 ? (
-              <li style={{ ...styles.li }}>{`and ${more} more`}</li>
+              <li style={{ ...styles.li }}>
+                {t("emails.custody.andMore", { count: more })}
+              </li>
             ) : null}
           </ul>
 
-          <Text style={{ ...styles.p }}>{closing(props)}</Text>
+          <Text style={{ ...styles.p }}>{closing(t, props)}</Text>
 
           <div
             style={{
@@ -204,11 +211,13 @@ function CustodyNoticeTemplate(props: CustodyNoticeProps) {
               marginBottom: "16px",
             }}
           >
-            <Text style={{ ...styles.p, margin: 0 }}>{NOT_EXPECTED}</Text>
+            <Text style={{ ...styles.p, margin: 0 }}>
+              {t("emails.custody.notExpected")}
+            </Text>
           </div>
 
           <Text style={{ ...styles.p, marginBottom: "32px" }}>
-            {`The ${getAppName()} Team`}
+            {t("emails.common.team", { appName: getAppName() })}
           </Text>
         </div>
       </Container>
@@ -223,5 +232,5 @@ function CustodyNoticeTemplate(props: CustodyNoticeProps) {
  * @returns The rendered HTML
  */
 export function custodyNoticeHtml(props: CustodyNoticeProps): Promise<string> {
-  return render(<CustodyNoticeTemplate {...props} />);
+  return renderEmail(<CustodyNoticeTemplate {...props} />, props.locale);
 }

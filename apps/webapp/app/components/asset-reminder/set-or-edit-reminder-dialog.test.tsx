@@ -17,6 +17,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { toEnglish } from "~/i18n/translate-message";
 
 import SetOrEditReminderDialog, {
   createSetReminderSchema,
@@ -309,7 +310,7 @@ describe("createSetReminderSchema future-date validation", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0]?.message).toBe(
+      expect(toEnglish(result.error.issues[0]?.message ?? "")).toBe(
         "Please select a date in the future"
       );
     }

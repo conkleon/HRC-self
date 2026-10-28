@@ -21,10 +21,13 @@ import {
   Head,
   Heading,
   Html,
-  render,
 } from "@react-email/components";
+import type { TFunction } from "i18next";
 import { db } from "~/database/db.server";
-import { formatAssetCount, formatCount } from "~/modules/asset-import/format";
+import type { AppLocale } from "~/i18n/config";
+import { getLocaleForEmail } from "~/i18n/i18n.server";
+import { tForLocale } from "~/i18n/instance";
+import { formatCount } from "~/modules/asset-import/format";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { USER_NAME_SELECT } from "~/modules/user/fields";
 import { SERVER_URL } from "~/utils/env";
@@ -34,6 +37,7 @@ import { resolveUserDisplayName } from "~/utils/user";
 import { CustomEmailFooter } from "./components/custom-footer";
 import { LogoForEmail } from "./logo";
 import { sendEmail } from "./mail.server";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
 
 /** How an import ended. */
@@ -41,6 +45,8 @@ export type AssetImportEmailOutcome = "completed" | "failed";
 
 /** Props shared by the HTML and plain-text renderings. */
 export type AssetImportFinishedEmailProps = {
+  /** The recipient's language; English when omitted */
+  locale?: AppLocale;
   /** Display name of the person who started the import */
   startedBy: string;
   /** Name of the workspace the assets were imported into */
@@ -63,40 +69,45 @@ export type AssetImportFinishedEmailProps = {
   importUrl: string;
 };
 
-/** Subject line (and h1 heading) for each outcome. */
-const SUBJECTS: Record<AssetImportEmailOutcome, string> = {
-  completed: "Your asset import is complete",
-  failed: "Your asset import stopped",
-};
+/** Subject line (and h1 heading) for an outcome, in the recipient's language. */
+const subject = (t: TFunction, outcome: AssetImportEmailOutcome) =>
+  outcome === "failed"
+    ? t("emails.assetImport.subjectFailed")
+    : t("emails.assetImport.subjectCompleted");
 
-/** Reassurance line shown under the reason of a failed import. */
-const RESUME_SENTENCE =
-  "Nothing was imported twice. Open the import and choose Resume to continue where it stopped.";
-
-/** Points to where the warnings are listed; appended to the warning count. */
-const WARNING_HINT = "listed on the import page";
+/** "1 asset" or "5,000 assets". */
+const assetCount = (t: TFunction, count: number) =>
+  t("emails.assetImport.assetCount", { count, formatted: formatCount(count) });
 
 /** Text of the h2 subheading: file name (or "CSV import") and row count. */
-const subheading = ({
-  fileName,
-  totalRows,
-}: Pick<AssetImportFinishedEmailProps, "fileName" | "totalRows">) =>
-  `${fileName?.trim() || "CSV import"} | ${formatAssetCount(totalRows)}`;
+const subheading = (
+  t: TFunction,
+  {
+    fileName,
+    totalRows,
+  }: Pick<AssetImportFinishedEmailProps, "fileName" | "totalRows">
+) =>
+  `${fileName?.trim() || t("emails.assetImport.csvImport")} | ${assetCount(
+    t,
+    totalRows
+  )}`;
 
 /** Value of the "Imported" line, e.g. "965 of 10,000 assets". */
-const importedValue = ({
-  processedRows,
-  totalRows,
-}: Pick<AssetImportFinishedEmailProps, "processedRows" | "totalRows">) =>
-  `${formatCount(processedRows)} of ${formatAssetCount(totalRows)}`;
+const importedValue = (
+  t: TFunction,
+  {
+    processedRows,
+    totalRows,
+  }: Pick<AssetImportFinishedEmailProps, "processedRows" | "totalRows">
+) =>
+  t("emails.assetImport.importedValue", {
+    processed: formatCount(processedRows),
+    total: assetCount(t, totalRows),
+  });
 
 /** Value of the "Rows with warnings" line. */
-const warningsValue = (warningCount: number) =>
-  `${formatCount(warningCount)} (${WARNING_HINT})`;
-
-/** Why the recipient received the email; shown in the footer block. */
-const footerReason = (workspaceName: string) =>
-  `This email was sent to you because you started this import in the workspace "${workspaceName}".`;
+const warningsValue = (t: TFunction, warningCount: number) =>
+  t("emails.assetImport.warningsValue", { count: formatCount(warningCount) });
 
 /**
  * Plain-text version of the asset import finished email.
@@ -108,27 +119,45 @@ export const assetImportFinishedEmailText = (
   props: AssetImportFinishedEmailProps
 ) => {
   const { outcome, workspaceName, warningCount, startedBy } = props;
+  const t = tForLocale(props.locale);
   const failed = outcome === "failed";
 
   const lines = [
-    SUBJECTS[outcome],
+    subject(t, outcome),
     "",
-    subheading(props),
+    subheading(t, props),
     "",
-    `Workspace: ${workspaceName}`,
-    `Imported: ${importedValue(props)}`,
+    `${t("emails.assetImport.workspace")}: ${workspaceName}`,
+    `${t("emails.assetImport.imported")}: ${importedValue(t, props)}`,
   ];
   if (warningCount > 0) {
-    lines.push(`Rows with warnings: ${warningsValue(warningCount)}`);
+    lines.push(
+      `${t("emails.assetImport.rowsWithWarnings")}: ${warningsValue(
+        t,
+        warningCount
+      )}`
+    );
   }
-  lines.push(`Started by: ${startedBy}`);
+  lines.push(`${t("emails.assetImport.startedBy")}: ${startedBy}`);
   if (failed) {
-    lines.push(`Reason: ${props.errorMessage ?? "Unknown error"}`, "");
-    lines.push(RESUME_SENTENCE, "", `Open import: ${props.importUrl}`);
+    lines.push(
+      `${t("emails.assetImport.reason")}: ${
+        props.errorMessage ?? t("emails.assetImport.unknownError")
+      }`,
+      ""
+    );
+    lines.push(
+      t("emails.assetImport.resume"),
+      "",
+      `${t("emails.assetImport.openImport")}: ${props.importUrl}`
+    );
   } else {
-    lines.push("", `View assets: ${SERVER_URL}/assets`);
+    lines.push(
+      "",
+      `${t("emails.assetImport.viewAssets")}: ${SERVER_URL}/assets`
+    );
     if (warningCount > 0) {
-      lines.push(`View import: ${props.importUrl}`);
+      lines.push(`${t("emails.assetImport.viewImport")}: ${props.importUrl}`);
     }
   }
   if (props.customEmailFooter) {
@@ -136,10 +165,10 @@ export const assetImportFinishedEmailText = (
   }
   lines.push(
     "",
-    footerReason(workspaceName),
+    t("emails.assetImport.footerReason", { workspaceName }),
     "",
-    "Thanks,",
-    `The ${getAppName()} Team`,
+    t("emails.common.thanks"),
+    t("emails.common.team", { appName: getAppName() }),
     "",
     `© ${new Date().getFullYear()} ${getAppName()}`,
     ""
@@ -166,6 +195,7 @@ function AssetImportFinishedEmailTemplate(
   props: AssetImportFinishedEmailProps
 ) {
   const { outcome, workspaceName, warningCount, startedBy } = props;
+  const t = tForLocale(props.locale);
   const failed = outcome === "failed";
   const showImportButton = !failed && warningCount > 0;
   const buttonStyle = {
@@ -180,7 +210,7 @@ function AssetImportFinishedEmailTemplate(
   return (
     <Html>
       <Head>
-        <title>{SUBJECTS[outcome]}</title>
+        <title>{subject(t, outcome)}</title>
       </Head>
 
       <Container
@@ -198,27 +228,38 @@ function AssetImportFinishedEmailTemplate(
         </div>
         <div style={{ margin: "32px" }}>
           <Heading as="h1" style={{ ...styles.h1 }}>
-            {SUBJECTS[outcome]}
+            {subject(t, outcome)}
           </Heading>
           <Heading as="h2" style={{ ...styles.h2 }}>
-            {subheading(props)}
+            {subheading(t, props)}
           </Heading>
-          <DetailLine label="Workspace" value={workspaceName} />
-          <DetailLine label="Imported" value={importedValue(props)} />
+          <DetailLine
+            label={t("emails.assetImport.workspace")}
+            value={workspaceName}
+          />
+          <DetailLine
+            label={t("emails.assetImport.imported")}
+            value={importedValue(t, props)}
+          />
           {warningCount > 0 && (
             <DetailLine
-              label="Rows with warnings"
-              value={warningsValue(warningCount)}
+              label={t("emails.assetImport.rowsWithWarnings")}
+              value={warningsValue(t, warningCount)}
             />
           )}
-          <DetailLine label="Started by" value={startedBy} />
+          <DetailLine
+            label={t("emails.assetImport.startedBy")}
+            value={startedBy}
+          />
           {failed && (
             <>
               <DetailLine
-                label="Reason"
-                value={props.errorMessage ?? "Unknown error"}
+                label={t("emails.assetImport.reason")}
+                value={
+                  props.errorMessage ?? t("emails.assetImport.unknownError")
+                }
               />
-              <p style={{ ...styles.p }}>{RESUME_SENTENCE}</p>
+              <p style={{ ...styles.p }}>{t("emails.assetImport.resume")}</p>
             </>
           )}
         </div>
@@ -226,7 +267,7 @@ function AssetImportFinishedEmailTemplate(
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
           {failed ? (
             <Button href={props.importUrl} style={buttonStyle}>
-              Open import
+              {t("emails.assetImport.openImport")}
             </Button>
           ) : (
             <>
@@ -237,11 +278,11 @@ function AssetImportFinishedEmailTemplate(
                   marginRight: showImportButton ? "12px" : "0",
                 }}
               >
-                View assets
+                {t("emails.assetImport.viewAssets")}
               </Button>
               {showImportButton && (
                 <Button href={props.importUrl} style={buttonStyle}>
-                  View import
+                  {t("emails.assetImport.viewImport")}
                 </Button>
               )}
             </>
@@ -265,12 +306,7 @@ function AssetImportFinishedEmailTemplate(
               color: "#344054",
             }}
           >
-            This email was sent to you because you started this import in the
-            workspace{" "}
-            <span style={{ color: "#101828", fontWeight: "600" }}>
-              "{workspaceName}"
-            </span>
-            .
+            {t("emails.assetImport.footerReason", { workspaceName })}
           </p>
           <p
             style={{
@@ -280,9 +316,9 @@ function AssetImportFinishedEmailTemplate(
               color: "#71717A",
             }}
           >
-            Thanks,
+            {t("emails.common.thanks")}
             <br />
-            {`The ${getAppName()} Team`}
+            {t("emails.common.team", { appName: getAppName() })}
           </p>
           <p
             style={{
@@ -308,7 +344,7 @@ function AssetImportFinishedEmailTemplate(
  */
 export const assetImportFinishedEmailHtml = (
   props: AssetImportFinishedEmailProps
-) => render(<AssetImportFinishedEmailTemplate {...props} />);
+) => renderEmail(<AssetImportFinishedEmailTemplate {...props} />, props.locale);
 
 /**
  * Loads an import with its creator and workspace and emails the creator the
@@ -353,7 +389,9 @@ export async function sendAssetImportFinishedEmail({
     }
 
     const { createdBy, organization, ...counts } = assetImport;
+    const locale = await getLocaleForEmail(createdBy.email);
     const props: AssetImportFinishedEmailProps = {
+      locale,
       ...counts,
       startedBy: resolveUserDisplayName(createdBy) || "Unknown User",
       workspaceName: organization.name,
@@ -365,7 +403,12 @@ export async function sendAssetImportFinishedEmail({
     const html = await assetImportFinishedEmailHtml(props);
     const text = assetImportFinishedEmailText(props);
 
-    sendEmail({ to: createdBy.email, subject: SUBJECTS[outcome], html, text });
+    sendEmail({
+      to: createdBy.email,
+      subject: subject(tForLocale(locale), outcome),
+      html,
+      text,
+    });
   } catch (cause) {
     Logger.error(
       new ShelfError({

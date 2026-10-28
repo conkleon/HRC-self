@@ -19,6 +19,7 @@
  * @see {@link file://./../../routes/api+/scim+/v2+/Users._index.ts}
  */
 import { z } from "zod";
+import { toEnglish } from "~/i18n/translate-message";
 import { ScimError } from "./errors.server";
 
 /** SCIM `name` sub-object (RFC 7643 §4.1.1). */
@@ -111,7 +112,10 @@ export async function parseScimJsonBody<T>(
   const result = schema.safeParse(raw);
   if (!result.success) {
     const detail = result.error.issues
-      .map((issue) => `${issue.path.join(".") || "body"}: ${issue.message}`)
+      .map(
+        (issue) =>
+          `${issue.path.join(".") || "body"}: ${toEnglish(issue.message)}`
+      )
       .join("; ");
     throw new ScimError(`Invalid SCIM payload: ${detail}`, 400, "invalidValue");
   }

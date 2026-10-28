@@ -7,6 +7,7 @@ import {
   PopoverPortal,
   PopoverTrigger,
 } from "@radix-ui/react-popover";
+import { useTranslation } from "react-i18next";
 import { useNavigation } from "react-router";
 import { useAutoFocus } from "~/hooks/use-auto-focus";
 import { useModelFilters } from "~/hooks/use-model-filters";
@@ -151,6 +152,7 @@ export default function DynamicSelect({
   popoverZIndexClassName,
   ...hookProps
 }: Props) {
+  const { t } = useTranslation();
   const [createdItems, setCreatedItems] = useState<ModelFilterItem[]>([]);
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -464,7 +466,7 @@ export default function DynamicSelect({
                       clearFilters();
                     }}
                   >
-                    Clear selection
+                    {t("shared.dynamicSelect.clearSelection")}
                   </Button>
                 </When>
               </div>
@@ -474,8 +476,10 @@ export default function DynamicSelect({
                   <Input
                     ref={searchInputRef}
                     type="text"
-                    label={`Search ${contentLabel}`}
-                    placeholder={`Search ${contentLabel}`}
+                    label={t("shared.dynamicSelect.search", { contentLabel })}
+                    placeholder={t("shared.dynamicSelect.search", {
+                      contentLabel,
+                    })}
                     hideLabel
                     className="text-gray-500"
                     icon={searchIcon}
@@ -616,7 +620,7 @@ export default function DynamicSelect({
                       onClick={getAllEntries}
                       className=" flex w-full cursor-pointer select-none items-center justify-between px-6 py-3 text-sm font-medium text-gray-600 outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 hover:bg-gray-100 focus:bg-gray-100"
                     >
-                      Show all
+                      {t("shared.dynamicSelect.showAll")}
                       <span>
                         {isSearching ? (
                           <Spinner className="size-4" />
@@ -630,8 +634,10 @@ export default function DynamicSelect({
 
               <When truthy={totalItems > 6}>
                 <div className="border-t p-3 text-gray-500">
-                  Showing {items.length} out of {totalItems}, type to search for
-                  more
+                  {t("shared.dynamicSelect.showingOutOfTypeTo", {
+                    itemsCount: items.length,
+                    totalItems,
+                  })}
                 </div>
               </When>
 

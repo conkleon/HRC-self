@@ -21,7 +21,7 @@ import { makeShelfError, notAllowedMethod, ShelfError } from "~/utils/error";
 import { getActionMethod, logException } from "~/utils/http.server";
 
 const ExchangeSchema = z.object({
-  code: z.string().min(1, "Authorization code is required"),
+  code: z.string().min(1, "validation.exchange.authorizationCodeIsRequired"),
   // PKCE verifier (RFC 7636: 43–128 chars, base64url unreserved charset).
   // REQUIRED: every code is minted bound to a challenge, and redemption refuses
   // an unbound one, so a request without a verifier can never succeed. The

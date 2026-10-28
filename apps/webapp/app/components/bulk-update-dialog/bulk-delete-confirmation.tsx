@@ -14,6 +14,7 @@
  * @see {@link file://./../../utils/delete-confirmation.server.ts} - Server guard
  * @see {@link file://./../shared/type-to-confirm.tsx} - The field itself
  */
+import { useTranslation } from "react-i18next";
 import { EXPECTED_CONFIRMATION_KEY } from "~/utils/delete-confirmation";
 import { Button } from "../shared/button";
 import { TypeToConfirm, useTypeToConfirm } from "../shared/type-to-confirm";
@@ -62,6 +63,7 @@ export function BulkDeleteConfirmation({
   fetcherErrorAdditionalData,
   onCancel,
 }: BulkDeleteConfirmationProps) {
+  const { t } = useTranslation();
   const expected = bulkDeleteCount(count, fetcherErrorAdditionalData);
   const { value, setValue, isConfirmed } = useTypeToConfirm(expected);
 
@@ -88,7 +90,7 @@ export function BulkDeleteConfirmation({
           disabled={disabled}
           onClick={onCancel}
         >
-          Cancel
+          {t("shared.bulkDeleteConfirmation.cancel")}
         </Button>
         <Button
           type="submit"
@@ -98,7 +100,7 @@ export function BulkDeleteConfirmation({
           className="border-error-600 bg-error-600 hover:border-error-800 hover:bg-error-800"
           data-test-id="confirm-bulk-delete-button"
         >
-          {disabled ? "Deleting..." : "Delete"}
+          {disabled ? "Deleting..." : t("shared.bulkDeleteConfirmation.delete")}
         </Button>
       </div>
     </>

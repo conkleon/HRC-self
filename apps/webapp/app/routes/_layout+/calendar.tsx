@@ -10,7 +10,7 @@ import luxonPlugin from "@fullcalendar/luxon3";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import { type BookingStatus, type Tag } from "@prisma/client";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link, useLoaderData } from "react-router";
 import { ClientOnly } from "remix-utils/client-only";
@@ -69,7 +69,11 @@ export function links() {
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/calendar">Calendar</Link>,
+  breadcrumb: () => (
+    <Link to="/calendar">
+      <Trans i18nKey="bookings.calendar.calendar" />
+    </Link>
+  ),
 };
 
 /** One folded BookingAsset pivot slice on a collapsed availability bar.
@@ -339,9 +343,12 @@ export default function Calendar() {
             {isMd ? (
               <ViewButtonGroup
                 views={[
-                  { label: "Month", value: "dayGridMonth" },
-                  { label: "Week", value: "timeGridWeek" },
-                  { label: "Day", value: "timeGridDay" },
+                  {
+                    label: t("bookings.calendar.month"),
+                    value: "dayGridMonth",
+                  },
+                  { label: t("bookings.calendar.week"), value: "timeGridWeek" },
+                  { label: t("bookings.calendar.day"), value: "timeGridDay" },
                 ]}
                 currentView={calendarView}
                 onViewChange={handleViewChange}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type {
   LoaderFunctionArgs,
   ShouldRevalidateFunctionArgs,
@@ -62,6 +63,7 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
 }
 
 export default function UpdatesPage() {
+  const { t } = useTranslation();
   const { updates } = useLoaderData<typeof loader>();
 
   return (
@@ -70,11 +72,11 @@ export default function UpdatesPage() {
       <div className="mb-16 text-center">
         <img
           src="/static/images/new.gif"
-          alt="Updates"
+          alt={t("settings.updates.updates")}
           className="mx-auto mb-6"
         />
         <h1 className="text-5xl font-bold tracking-tight text-gray-900">
-          Latest Updates
+          {t("settings.updates.latestUpdates")}
         </h1>
       </div>
 

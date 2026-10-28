@@ -58,16 +58,18 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
 
 const BodySchema = z.object({
   bookingId: z.string().min(1),
-  name: z.string().min(2, "Name is required"),
+  name: z.string().min(2, "validation.bookingsUpdate.nameIsRequired"),
   description: z.string().optional(),
-  custodianTeamMemberId: z.string().min(1, "Please select a custodian"),
-  startDate: z.string().min(1, "Start date is required"),
-  endDate: z.string().min(1, "End date is required"),
+  custodianTeamMemberId: z
+    .string()
+    .min(1, "validation.bookingsUpdate.pleaseSelectACustodian"),
+  startDate: z.string().min(1, "validation.bookingsUpdate.startDateIsRequired"),
+  endDate: z.string().min(1, "validation.bookingsUpdate.endDateIsRequired"),
   // Must be a real IANA zone — see `bookings.create.ts`.
   timeZone: z
     .string()
-    .min(1, "Time zone is required")
-    .refine(isValidTimeZone, "Time zone must be a valid IANA zone"),
+    .min(1, "validation.bookingsUpdate.timeZoneIsRequired")
+    .refine(isValidTimeZone, "validation.bookingsUpdate.timeZoneMustBeA"),
   tags: z.array(z.string()).optional().default([]),
 });
 

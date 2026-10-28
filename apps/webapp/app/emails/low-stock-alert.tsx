@@ -18,7 +18,7 @@
  * @see {@link file://../modules/consumption-log/low-stock.server.ts} - trigger and loader
  */
 
-import { render } from "@react-email/components";
+import { tForLocale } from "~/i18n/instance";
 import {
   StockLevelEmail,
   stockLevelEmailText,
@@ -31,17 +31,19 @@ import {
   preheader,
   restockNotice,
 } from "./low-stock-copy";
+import { renderEmail } from "./render-email";
 
 /** Props of the low-stock alert: one recipient's facts. */
 export type LowStockAlertProps = StockLevelEmailProps;
 
 /** Heading, lead, yellow box and preheader of the alert. */
 function alertContent(props: LowStockAlertProps): StockLevelContent {
+  const t = tForLocale(props.locale);
   return {
-    heading: lowStockHeading(props.available),
-    lead: lowStockLead(props),
-    notice: restockNotice(props.minQuantity, props.unitOfMeasure),
-    preview: preheader(props),
+    heading: lowStockHeading(props.available, t),
+    lead: lowStockLead(props, t),
+    notice: restockNotice(props.minQuantity, props.unitOfMeasure, t),
+    preview: preheader(props, t),
   };
 }
 
@@ -52,7 +54,10 @@ function alertContent(props: LowStockAlertProps): StockLevelContent {
  * @returns Promise resolving to the rendered HTML string
  */
 export const lowStockAlertHtml = (props: LowStockAlertProps) =>
-  render(<StockLevelEmail content={alertContent(props)} facts={props} />);
+  renderEmail(
+    <StockLevelEmail content={alertContent(props)} facts={props} />,
+    props.locale
+  );
 
 /**
  * Renders one recipient's low-stock alert as plain text.

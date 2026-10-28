@@ -1,4 +1,5 @@
 import { TierId } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, useNavigate, useLoaderData } from "react-router";
 import { StatusFilter } from "~/components/booking/status-filter";
@@ -100,11 +101,12 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
 ];
 
 export default function Area51() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { tierItems } = useLoaderData<typeof loader>();
   return (
     <div>
-      <h1>Admin dashboard</h1>
+      <h1>{t("admin.users.adminDashboard")}</h1>
       <div className="mt-8 flex flex-1 flex-col md:mx-0 md:gap-2">
         <Filters
           slots={{
@@ -120,10 +122,10 @@ export default function Area51() {
           navigate={(itemId) => navigate(`../${itemId}`)}
           headerChildren={
             <>
-              <Th>Email</Th>
-              <Th>Tier</Th>
-              <Th>Account Status</Th>
-              <Th>Created at</Th>
+              <Th>{t("admin.users.email")}</Th>
+              <Th>{t("admin.users.tier")}</Th>
+              <Th>{t("admin.users.accountStatus")}</Th>
+              <Th>{t("admin.users.createdAt")}</Th>
             </>
           }
         />

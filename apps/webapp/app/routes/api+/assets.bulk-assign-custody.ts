@@ -193,10 +193,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
         : "";
 
     sendNotification({
-      title: `Assets are now in custody of ${custodian.name}`,
-      message: `Remember, these assets will be unavailable until custody is manually released.${skippedNote}`,
+      title: "toasts.assetsBulkAssignCustody.assetsAreNowInCustody",
+      message: "toasts.assetsBulkAssignCustody.rememberTheseAssetsWillBe",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { custodian: custodian.name, skippedNote },
     });
 
     return data(payload({ success: true }));

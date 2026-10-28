@@ -2,11 +2,14 @@ import {
   Button,
   Html,
   Head,
-  render,
   Container,
-  Heading,
+    Heading,
+  Link,
 } from "@react-email/components";
+import type { TFunction } from "i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { config } from "~/config/shelf.config";
+import type { AppLocale } from "~/i18n/config";
 import {
   BOOKING_EMAIL_ASSETS_DISPLAY_LIMIT,
   type ReservationEmailAsset,
@@ -23,8 +26,27 @@ import {
   UserFooter,
 } from "./components/footers";
 import { LogoForEmail } from "./logo";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
-import type { BookingEmailActor, BookingForEmail } from "./types";
+import type {
+  BookingEmailActor,
+  BookingEmailActorLabel,
+  BookingForEmail,
+} from "./types";
+
+/** The translation key for each actor line label. */
+export const BOOKING_EMAIL_ACTOR_LABEL_KEYS: Record<
+  BookingEmailActorLabel,
+  string
+> = {
+  "Reserved by": "emails.booking.actorReservedBy",
+  "Completed by": "emails.booking.actorCompletedBy",
+  "Extended by": "emails.booking.actorExtendedBy",
+  "Reverted by": "emails.booking.actorRevertedBy",
+  "Cancelled by": "emails.booking.actorCancelledBy",
+  "Deleted by": "emails.booking.actorDeletedBy",
+  "Updated by": "emails.booking.actorUpdatedBy",
+};
 
 /**
  * The actor line's text after the label: "<name> on <date, time>", with the
@@ -32,15 +54,19 @@ import type { BookingEmailActor, BookingForEmail } from "./types";
  * template and the plain-text body both use it, so the two always agree.
  */
 export function formatBookingEmailActorDetail(
+  t: TFunction,
   actor: BookingEmailActor,
   prefs: ResolvedFormatPrefs
 ) {
-  return `${actor.name} on ${formatDate(actor.at, prefs, {
-    includeTime: true,
-  })}`;
+  return t("emails.booking.actorDetail", {
+    name: actor.name,
+    date: formatDate(actor.at, prefs, { includeTime: true }),
+  });
 }
 
 interface Props {
+  /** The recipient's language; English when omitted. */
+  locale?: AppLocale;
   heading: string;
   booking: BookingForEmail;
   /**
@@ -109,6 +135,7 @@ export function BookingUpdatesEmailTemplate({
   recipientReason,
   recipientEmail,
 }: Props) {
+  const { t } = useTranslation();
   // Phase 3d (Book-by-Model): only surface outstanding model-level
   // reservations. Fulfilled rows carry a `fulfilledAt` timestamp and
   // represent historical fulfilment — they shouldn't appear in a
@@ -125,7 +152,7 @@ export function BookingUpdatesEmailTemplate({
   return (
     <Html>
       <Head>
-        <title>{`Bookings update from ${getAppName()}`}</title>
+        <title>{t("emails.booking.title", { appName: getAppName() })}</title>
       </Head>
 
       <Container
@@ -153,28 +180,34 @@ export function BookingUpdatesEmailTemplate({
           {actor ? (
             <p style={{ ...styles.p }}>
               <span style={{ color: "#101828", fontWeight: "600" }}>
-                {`${actor.label}:`}
+                {`${t(BOOKING_EMAIL_ACTOR_LABEL_KEYS[actor.label])}:`}
               </span>{" "}
-              {formatBookingEmailActorDetail(actor, prefs)}
+              {formatBookingEmailActorDetail(t, actor, prefs)}
             </p>
           ) : null}
           <Heading as="h2" style={{ ...styles.h2 }}>
-            {booking.name} | {assetCount}{" "}
-            {assetCount === 1 ? "asset" : "assets"}
+            {t("emails.booking.summary", {
+              bookingName: booking.name,
+              count: assetCount,
+            })}
           </Heading>
           <p style={{ ...styles.p }}>
             <span style={{ color: "#101828", fontWeight: "600" }}>
-              Custodian:
+              {t("emails.booking.custodian")}:
             </span>{" "}
             {resolveUserDisplayName(booking.custodianUser) ||
               booking.custodianTeamMember?.name}
           </p>
           <p style={{ ...styles.p }}>
-            <span style={{ color: "#101828", fontWeight: "600" }}>From:</span>{" "}
+            <span style={{ color: "#101828", fontWeight: "600" }}>
+              {t("emails.booking.from")}:
+            </span>{" "}
             {fromDate}
           </p>
           <p style={{ ...styles.p }}>
-            <span style={{ color: "#101828", fontWeight: "600" }}>To:</span>{" "}
+            <span style={{ color: "#101828", fontWeight: "600" }}>
+              {t("emails.booking.to")}:
+            </span>{" "}
             {toDate}
           </p>
         </div>
@@ -198,7 +231,7 @@ export function BookingUpdatesEmailTemplate({
                 marginBottom: "12px",
               }}
             >
-              Booked items:
+              {t("emails.booking.bookedItems")}
             </p>
             {assets
               .slice(0, BOOKING_EMAIL_ASSETS_DISPLAY_LIMIT)
@@ -244,19 +277,25 @@ export function BookingUpdatesEmailTemplate({
                   marginTop: "8px",
                 }}
               >
-                and {assets.length - BOOKING_EMAIL_ASSETS_DISPLAY_LIMIT} more
                 {hideViewButton ? (
-                  "."
+                  t("emails.booking.andMore", {
+                    count: assets.length - BOOKING_EMAIL_ASSETS_DISPLAY_LIMIT,
+                  })
                 ) : (
-                  <>
-                    :{" "}
-                    <a
-                      href={`${SERVER_URL}/bookings/${booking.id}?orgId=${booking.organizationId}`}
-                      style={{ color: config.emailPrimaryColor }}
-                    >
-                      View full booking
-                    </a>
-                  </>
+                  <Trans
+                    t={t}
+                    i18nKey="emails.booking.andMoreWithLink"
+                    values={{
+                      count: assets.length - BOOKING_EMAIL_ASSETS_DISPLAY_LIMIT,
+                    }}
+                    components={[
+                                            <Link
+                        key="slot0"
+                        href={`${SERVER_URL}/bookings/${booking.id}?orgId=${booking.organizationId}`}
+                        style={{ color: config.emailPrimaryColor }}
+                      />,
+                    ]}
+                  />
                 )}
               </p>
             )}
@@ -288,7 +327,7 @@ export function BookingUpdatesEmailTemplate({
                 marginBottom: "12px",
               }}
             >
-              Requested models:
+              {t("emails.booking.requestedModels")}
             </p>
             <ul style={{ margin: "0", paddingLeft: "20px" }}>
               {outstandingModelRequests.map((req) => (
@@ -327,7 +366,7 @@ export function BookingUpdatesEmailTemplate({
                 fontWeight: "600",
               }}
             >
-              Cancellation reason
+              {t("emails.booking.cancellationReason")}
             </p>
             <p style={{ ...styles.p, margin: "0" }}>{cancellationReason}</p>
           </div>
@@ -352,7 +391,7 @@ export function BookingUpdatesEmailTemplate({
                 marginBottom: "8px",
               }}
             >
-              What changed:
+              {t("emails.booking.whatChanged")}
             </p>
             <ul style={{ margin: "0", paddingLeft: "20px" }}>
               {changes.map((change, i, arr) => {
@@ -385,7 +424,7 @@ export function BookingUpdatesEmailTemplate({
               marginBottom: "32px",
             }}
           >
-            View booking in app
+            {t("emails.booking.viewInApp")}
           </Button>
         )}
 
@@ -411,8 +450,8 @@ export function BookingUpdatesEmailTemplate({
 
 /**
  * Renders {@link BookingUpdatesEmailTemplate} to an HTML string, for server
- * code that sends the email and cannot import a TSX component. Every prop is
- * passed through unchanged.
+ * code that sends the email and cannot import a TSX component, in the
+ * recipient's `locale`. Every prop is passed through unchanged.
  */
 export const bookingUpdatesTemplateString = (props: Props) =>
-  render(<BookingUpdatesEmailTemplate {...props} />);
+  renderEmail(<BookingUpdatesEmailTemplate {...props} />, props.locale);

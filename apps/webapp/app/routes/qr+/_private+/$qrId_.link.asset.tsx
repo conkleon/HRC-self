@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Asset } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type {
   MetaFunction,
   LoaderFunctionArgs,
@@ -222,6 +223,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 export const links: LinksFunction = () => [{ rel: "stylesheet", href: css }];
 
 export default function QrLinkExisting() {
+  const { t } = useTranslation();
   const { header } = useLoaderData<typeof loader>();
   const { qrId } = useParams();
   const hasFiltersToClear = useSearchParamHasValue("category", "tag");
@@ -255,7 +257,7 @@ export default function QrLinkExisting() {
                 className="block max-w-none font-normal  text-gray-500 hover:text-gray-600"
                 type="button"
               >
-                Clear all filters
+                {t("qr.qridLinkAsset.clearAllFilters")}
               </Button>
               <div className="text-gray-500"> | </div>
             </div>
@@ -265,35 +267,36 @@ export default function QrLinkExisting() {
             <DynamicDropdown
               trigger={
                 <div className="flex cursor-pointer items-center gap-2">
-                  Categories{" "}
+                  {t("qr.qridLinkAsset.categories")}{" "}
                   <ChevronRight className="hidden rotate-90 md:inline" />
                 </div>
               }
               model={{ name: "category", queryKey: "name" }}
-              label="Filter by category"
+              label={t("qr.qridLinkAsset.filterByCategory")}
               initialDataKey="categories"
               countKey="totalCategories"
             />
             <DynamicDropdown
               trigger={
                 <div className="flex cursor-pointer items-center gap-2">
-                  Tags <ChevronRight className="hidden rotate-90 md:inline" />
+                  {t("qr.qridLinkAsset.tags")}{" "}
+                  <ChevronRight className="hidden rotate-90 md:inline" />
                 </div>
               }
               model={{ name: "tag", queryKey: "name" }}
-              label="Filter by tags"
+              label={t("qr.qridLinkAsset.filterByTags")}
               initialDataKey="tags"
               countKey="totalTags"
             />
             <DynamicDropdown
               trigger={
                 <div className="flex cursor-pointer items-center gap-2">
-                  Locations{" "}
+                  {t("qr.qridLinkAsset.locations")}{" "}
                   <ChevronRight className="hidden rotate-90 md:inline" />
                 </div>
               }
               model={{ name: "location", queryKey: "name" }}
-              label="Filter by Location"
+              label={t("qr.qridLinkAsset.filterByLocation")}
               initialDataKey="locations"
               countKey="totalLocations"
               renderItem={({ metadata }) => (
@@ -319,8 +322,8 @@ export default function QrLinkExisting() {
           /** Clicking on the row will add the current asset to the atom of selected assets */
           navigate={handleSelectAsset}
           customEmptyStateContent={{
-            title: "You haven't added any assets yet.",
-            text: "What are you waiting for? Create your first asset now!",
+            title: t("qr.qridLinkAsset.youHaventAddedAnyAssets"),
+            text: t("qr.qridLinkAsset.whatAreYouWaitingFor"),
             newButtonRoute: `/assets/new?qrId=${qrId}`,
             newButtonContent: "Create new asset and link",
           }}
@@ -340,7 +343,7 @@ export default function QrLinkExisting() {
       {/* Footer of the modal */}
       <footer className="-mx-4 flex justify-between border-t px-4 pt-3">
         <Button variant="secondary" to={`/qr/${qrId}/link`} width="full">
-          Close
+          {t("qr.qridLinkAsset.close")}
         </Button>
       </footer>
     </div>
@@ -355,38 +358,41 @@ const RowComponent = ({
      * of its own. See `~/modules/asset/image-resolution`. */
     assetModel: { image: string | null; thumbnailImage: string | null } | null;
   };
-}) => (
-  <>
-    <Td className="w-full p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex size-14 shrink-0 items-center justify-center">
-            <AssetImage
-              asset={{
-                id: item.id,
-                mainImage: item.mainImage,
-                thumbnailImage: item.thumbnailImage,
-                mainImageExpiration: item.mainImageExpiration,
-                assetModel: item.assetModel ?? null,
-              }}
-              alt={`Image of ${item.title}`}
-              className="size-full rounded-[4px] border object-cover"
-            />
-          </div>
-          <div className="flex flex-col">
-            <p className="word-break whitespace-break-spaces text-left font-medium">
-              {item.title}
-            </p>
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Td className="w-full p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex size-14 shrink-0 items-center justify-center">
+              <AssetImage
+                asset={{
+                  id: item.id,
+                  mainImage: item.mainImage,
+                  thumbnailImage: item.thumbnailImage,
+                  mainImageExpiration: item.mainImageExpiration,
+                  assetModel: item.assetModel ?? null,
+                }}
+                alt={t("qr.qridLinkAsset.imageOf", { title: item.title })}
+                className="size-full rounded-[4px] border object-cover"
+              />
+            </div>
+            <div className="flex flex-col">
+              <p className="word-break whitespace-break-spaces text-left font-medium">
+                {item.title}
+              </p>
+            </div>
           </div>
         </div>
-      </div>
-    </Td>
+      </Td>
 
-    <Td>
-      <ChevronRight />
-    </Td>
-  </>
-);
+      <Td>
+        <ChevronRight />
+      </Td>
+    </>
+  );
+};
 
 export const ConfirmLinkingAssetModal = ({
   assetId,
@@ -400,6 +406,7 @@ export const ConfirmLinkingAssetModal = ({
    */
   onCancel: () => void;
 }) => {
+  const { t } = useTranslation();
   const { items: assets } = useLoaderData<typeof loader>();
   const asset = assets.find((a) => a.id === assetId);
   const fetcher = useFetcher<typeof action>();
@@ -420,18 +427,16 @@ export const ConfirmLinkingAssetModal = ({
             <LinkIcon />
           </span>
           <AlertDialogTitle className="text-left">
-            Link QR code with ‘{asset.title}’
+            {t("qr.qridLinkAsset.linkQrCodeWith", { title: asset.title })}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-left">
-            Are you sure that you want to do this? The current QR code that is
-            linked to this asset will be unlinked. You can always re-link it
-            with the old QR code.
+            {t("qr.qridLinkAsset.areYouSureThatYou")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="gap-2">
           <AlertDialogCancel asChild>
             <Button type="button" variant="secondary" disabled={disabled}>
-              Cancel
+              {t("qr.qridLinkAsset.cancel")}
             </Button>
           </AlertDialogCancel>
 
@@ -443,7 +448,7 @@ export const ConfirmLinkingAssetModal = ({
               width="full"
               disabled={disabled}
             >
-              Confirm
+              {t("qr.qridLinkAsset.confirm")}
             </Button>
           </fetcher.Form>
           {data?.error ? (

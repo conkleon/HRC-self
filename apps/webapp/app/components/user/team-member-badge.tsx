@@ -1,4 +1,5 @@
 import { WITHHELD_CUSTODIAN_NAME } from "@shelf/labels";
+import { useTranslation } from "react-i18next";
 import { useCurrentOrganization } from "~/hooks/use-current-organization";
 import { useOrganizationRoles } from "~/hooks/use-organization-roles";
 import { useUserData } from "~/hooks/use-user-data";
@@ -46,6 +47,7 @@ export function TeamMemberBadge({
   teamMember: TeamMemberForBadge | undefined | null;
   hidePrivate?: boolean;
 }) {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
   const organization = useCurrentOrganization();
   const user = useUserData();
@@ -68,7 +70,7 @@ export function TeamMemberBadge({
                 "/static/images/default_pfp.jpg"
               }
               className="mr-1 size-4 rounded-full"
-              alt={"Team member profile"}
+              alt={t("settings.teamMemberBadge.teamMemberProfile")}
             />
           ) : null}
           <span className="mt-px">{resolveTeamMemberName(teamMember)}</span>

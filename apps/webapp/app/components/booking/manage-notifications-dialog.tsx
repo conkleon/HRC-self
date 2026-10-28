@@ -220,8 +220,13 @@ export default function ManageNotificationsDialog() {
                             (r) => r.reason === "booking_recipient"
                           ).length;
                           return count > 0
-                            ? `${count} user${count !== 1 ? "s" : ""} selected`
-                            : "Add notification recipients...";
+                            ? t(
+                                "bookings.notificationRecipients.usersSelected",
+                                { count }
+                              )
+                            : t(
+                                "bookings.notificationRecipients.addRecipients"
+                              );
                         })()}
                       </span>
                       <ChevronDownIcon className="size-4 shrink-0 text-gray-400" />

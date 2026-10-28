@@ -104,10 +104,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
           : "None of the selected assets were in an asset model.";
 
       sendNotification({
-        title: "No assets updated",
-        message: `${reason}${skippedSuffix}`,
+        title: "toasts.assetsBulkUpdateAssetModel.noAssetsUpdated",
+        message: "toasts.assetsBulkUpdateAssetModel.text",
         icon: { name: "asset-model", variant: "gray" },
         senderId: userId,
+        values: { reason, skippedSuffix },
       });
 
       return data(payload({ success: true }));
@@ -126,22 +127,27 @@ export async function action({ context, request }: ActionFunctionArgs) {
 
       // Branch on `linked`, never on `modelName`: the name is only a label.
       sendNotification({
-        title: "Assets grouped",
-        message: `${updated} asset(s) were grouped into ${
-          modelName || "the selected asset model"
-        }.${movedSuffix}${skippedSuffix}`,
+        title: "toasts.assetsBulkUpdateAssetModel.assetsGrouped",
+        message: "toasts.assetsBulkUpdateAssetModel.assetSWereGroupedInto",
         icon: { name: "success", variant: "success" },
         senderId: userId,
+        values: {
+          updated,
+          model: modelName || "the selected asset model",
+          movedSuffix,
+          skippedSuffix,
+        },
       });
 
       return data(payload({ success: true }));
     }
 
     sendNotification({
-      title: "Assets updated",
-      message: `${updated} asset(s) were removed from their asset model.`,
+      title: "toasts.assetsBulkUpdateAssetModel.assetsUpdated",
+      message: "toasts.assetsBulkUpdateAssetModel.assetSWereRemovedFrom",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { updated },
     });
 
     return data(payload({ success: true }));

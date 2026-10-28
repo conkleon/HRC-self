@@ -48,8 +48,19 @@ import { requirePermission } from "~/utils/roles.server";
 import { intersected } from "~/utils/utils";
 
 const updateBookingSchema = z.object({
-  assetIds: z.string().array().min(1, "At least one asset is required."),
-  bookingId: z.string().min(1, "Please select a booking."),
+  assetIds: z
+    .string()
+    .array()
+    .min(
+      1,
+      "validation.assetsAssetidOverviewAddToExistingBooking.atLeastOneAssetIs"
+    ),
+  bookingId: z
+    .string()
+    .min(
+      1,
+      "validation.assetsAssetidOverviewAddToExistingBooking.pleaseSelectABooking"
+    ),
   quantity: z.coerce.number().int().positive().optional(),
 });
 
@@ -228,8 +239,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Booking Updated",
-      message: "Your booking has been updated successfully",
+      title: "toasts.assetsAssetidOverviewAddToExistingBooking.bookingUpdated",
+      message:
+        "toasts.assetsAssetidOverviewAddToExistingBooking.yourBookingHasBeenUpdated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

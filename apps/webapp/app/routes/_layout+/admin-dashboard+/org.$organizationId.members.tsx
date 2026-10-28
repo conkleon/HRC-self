@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData } from "react-router";
 import { z } from "zod";
@@ -58,13 +59,18 @@ export const loader = async ({ context, params }: LoaderFunctionArgs) => {
 };
 
 export default function AdminOrgQrCodes() {
+  const { t } = useTranslation();
   const { members } = useLoaderData<typeof loader>();
   return (
     <>
       <div className="flex justify-between">
         <div className="flex items-end gap-3">
-          <h2>Members</h2>
-          <span>{members.length} total members</span>
+          <h2>{t("admin.orgOrganizationidMembers.members")}</h2>
+          <span>
+            {t("admin.orgOrganizationidMembers.totalMembers", {
+              membersCount: members.length,
+            })}
+          </span>
         </div>
       </div>
       <Table className="mt-5">
@@ -72,16 +78,16 @@ export default function AdminOrgQrCodes() {
           <tr className="font-semibold">
             <th className="border-b p-4 text-left text-gray-600 md:px-6">ID</th>
             <th className="border-b p-4 text-left text-gray-600 md:px-6">
-              Name
+              {t("admin.orgOrganizationidMembers.name")}
             </th>
             <th className="border-b p-4 text-left text-gray-600 md:px-6">
-              Email
+              {t("admin.orgOrganizationidMembers.email")}
             </th>
             <th className="border-b p-4 text-left text-gray-600 md:px-6">
-              Role
+              {t("admin.orgOrganizationidMembers.role")}
             </th>
             <th className="border-b p-4 text-left text-gray-600 md:px-6">
-              Created At
+              {t("admin.orgOrganizationidMembers.createdAt")}
             </th>
           </tr>
         </thead>

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Prisma, TeamMember } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useNavigation } from "react-router";
 import { Button } from "~/components/shared/button";
 
@@ -34,6 +35,7 @@ export const DeleteMember = ({
     };
   }>;
 }) => {
+  const { t } = useTranslation();
   const custodiesCount = useMemo(
     () => getHeldCustodyCount(teamMember._count),
     [teamMember]
@@ -51,7 +53,7 @@ export const DeleteMember = ({
           >
             <span className="flex items-center gap-2">
               <TrashIcon />
-              Delete
+              {t("settings.deleteMember.delete")}
             </span>
           </Button>
         </AlertDialogTrigger>
@@ -67,16 +69,18 @@ export const DeleteMember = ({
 };
 
 const DeleteMemberContent = ({ id }: { id: TeamMember["id"] }) => {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const disabled = isFormProcessing(navigation.state);
 
   return (
     <AlertDialogContent className="relative">
       <AlertDialogHeader className="mb-8">
-        <AlertDialogTitle>Delete team member</AlertDialogTitle>
+        <AlertDialogTitle>
+          {t("settings.deleteMember.deleteTeamMember")}
+        </AlertDialogTitle>
         <AlertDialogDescription>
-          After deleting a team member you will no longer be able to give them
-          custody over an asset.
+          {t("settings.deleteMember.afterDeletingATeamMember")}
         </AlertDialogDescription>
         <AlertDialogCancel
           asChild
@@ -100,7 +104,7 @@ const DeleteMemberContent = ({ id }: { id: TeamMember["id"] }) => {
             name="intent"
             value="delete"
           >
-            Delete team member
+            {t("settings.deleteMember.deleteTeamMember")}
           </Button>
         </Form>
       </AlertDialogFooter>
@@ -112,28 +116,31 @@ const UnableToDeleteMemberContent = ({
   custodiesCount,
 }: {
   custodiesCount: number;
-}) => (
-  <AlertDialogContent className="relative">
-    <AlertDialogHeader className="mb-8">
-      <AlertDialogTitle>Unable to delete team member</AlertDialogTitle>
-      <AlertDialogDescription>
-        The team member you are trying to delete has custody over{" "}
-        {custodiesCount} assets or kits. Please release custody or check-in
-        those items before deleting the user.
-      </AlertDialogDescription>
-      <AlertDialogCancel
-        asChild
-        className="absolute right-5 top-5 cursor-pointer"
-      >
-        <XIcon />
-      </AlertDialogCancel>
-    </AlertDialogHeader>
-    <AlertDialogFooter>
-      <AlertDialogCancel asChild>
-        <Button type="button" variant="secondary" width="full">
-          Close
-        </Button>
-      </AlertDialogCancel>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <AlertDialogContent className="relative">
+      <AlertDialogHeader className="mb-8">
+        <AlertDialogTitle>
+          {t("settings.deleteMember.unableToDeleteTeamMember")}
+        </AlertDialogTitle>
+        <AlertDialogDescription>
+          {t("settings.deleteMember.theTeamMemberYouAre", { custodiesCount })}
+        </AlertDialogDescription>
+        <AlertDialogCancel
+          asChild
+          className="absolute right-5 top-5 cursor-pointer"
+        >
+          <XIcon />
+        </AlertDialogCancel>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel asChild>
+          <Button type="button" variant="secondary" width="full">
+            {t("settings.deleteMember.close")}
+          </Button>
+        </AlertDialogCancel>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  );
+};

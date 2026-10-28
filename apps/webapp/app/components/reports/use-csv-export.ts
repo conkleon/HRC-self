@@ -66,15 +66,16 @@ export function useCsvExport(reportId: string, timeframePreset: string) {
 
       // Show success notification
       showNotification({
-        title: "Export complete",
-        message: `Downloaded ${fileName}`,
+        title: "toasts.useCsvExport.exportComplete",
+        message: "toasts.useCsvExport.downloaded",
         icon: { name: "success", variant: "success" },
         senderId: null,
+        values: { fileName },
       });
     } catch (_error) {
       showNotification({
-        title: "Export failed",
-        message: "Unable to download the report. Please try again.",
+        title: "toasts.useCsvExport.exportFailed",
+        message: "toasts.useCsvExport.unableToDownloadTheReport",
         icon: { name: "trash", variant: "error" },
         senderId: null,
       });

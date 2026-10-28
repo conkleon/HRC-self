@@ -154,8 +154,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Location updated",
-      message: "Your asset's location has been updated successfully",
+      title: "toasts.assetsAssetidOverviewUpdateLocation.locationUpdated",
+      message:
+        "toasts.assetsAssetidOverviewUpdateLocation.yourAssetsLocationHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

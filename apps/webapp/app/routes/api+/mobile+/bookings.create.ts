@@ -63,19 +63,21 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
  */
 
 const BodySchema = z.object({
-  name: z.string().min(2, "Name is required"),
+  name: z.string().min(2, "validation.bookingsCreate.nameIsRequired"),
   description: z.string().optional(),
-  custodianTeamMemberId: z.string().min(1, "Please select a custodian"),
-  startDate: z.string().min(1, "Start date is required"),
-  endDate: z.string().min(1, "End date is required"),
+  custodianTeamMemberId: z
+    .string()
+    .min(1, "validation.bookingsCreate.pleaseSelectACustodian"),
+  startDate: z.string().min(1, "validation.bookingsCreate.startDateIsRequired"),
+  endDate: z.string().min(1, "validation.bookingsCreate.endDateIsRequired"),
   // Must be a real IANA zone. The declared zone is what every date on this
   // request is decoded in, so an unrecognised one makes Luxon yield an invalid
   // DateTime and surfaces as a vague "Invalid date format" against the date
   // fields. Reject it here instead, naming the field that is actually wrong.
   timeZone: z
     .string()
-    .min(1, "Time zone is required")
-    .refine(isValidTimeZone, "Time zone must be a valid IANA zone"),
+    .min(1, "validation.bookingsCreate.timeZoneIsRequired")
+    .refine(isValidTimeZone, "validation.bookingsCreate.timeZoneMustBeA"),
   tags: z.array(z.string()).optional().default([]),
   assetIds: z.array(z.string()).optional().default([]),
 });

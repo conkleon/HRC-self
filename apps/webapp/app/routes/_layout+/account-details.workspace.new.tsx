@@ -255,10 +255,10 @@ export async function action({ context, request }: ActionFunctionArgs) {
     const addonLinkFailed = auditLinkFailed || barcodeLinkFailed;
 
     sendNotification({
-      title: "Workspace created",
+      title: "toasts.accountDetailsWorkspaceNew.workspaceCreated",
       message: addonLinkFailed
-        ? "Your workspace was created, but we couldn't activate some add-ons. An admin will contact you shortly to resolve this."
-        : "Your workspace has been created successfully",
+        ? "toasts.accountDetailsWorkspaceNew.yourWorkspaceWasCreatedBut"
+        : "toasts.accountDetailsWorkspaceNew.yourWorkspaceHasBeenCreated",
       icon: addonLinkFailed
         ? { name: "trash", variant: "error" }
         : { name: "success", variant: "success" },

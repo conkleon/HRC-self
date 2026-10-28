@@ -134,8 +134,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Booking Updated",
-      message: "Your booking has been updated successfully",
+      title: "toasts.assetsAddToBooking.bookingUpdated",
+      message: "toasts.assetsAddToBooking.yourBookingHasBeenUpdated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

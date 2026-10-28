@@ -11,14 +11,20 @@
  * @see {@link file://./../modules/self-custody/notify.server.ts}
  * @see {@link file://./self-custody-alert.tsx}
  */
-import { Container, Head, Html, render, Text } from "@react-email/components";
-
+import { Container, Head, Html, Text } from "@react-email/components";
+import type { TFunction } from "i18next";
+import type { AppLocale } from "~/i18n/config";
+import { tForLocale } from "~/i18n/instance";
 import { getAppName } from "~/modules/branding/instance-branding";
+import { emailGreeting } from "./custody-notice";
 import { LogoForEmail } from "./logo";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
 
 /** What one receipt email confirms, to the volunteer. */
 export type SelfCustodyReceiptProps = {
+  /** The volunteer's language; English when omitted */
+  locale?: AppLocale;
   /** The volunteer's NRM name, used in the greeting */
   volunteerName: string;
   /** Whether the volunteer took the item or returned it */
@@ -35,22 +41,25 @@ export type SelfCustodyReceiptProps = {
  * @returns The subject
  */
 export function selfCustodyReceiptSubject({
+  locale,
   kind,
   assetTitle,
 }: SelfCustodyReceiptProps): string {
-  return `You ${kind === "taken" ? "took" : "returned"} ${assetTitle}`;
+  const t = tForLocale(locale);
+  return kind === "taken"
+    ? t("emails.selfCustody.receiptSubjectTaken", { assetTitle })
+    : t("emails.selfCustody.receiptSubjectReturned", { assetTitle });
 }
 
 /** The one sentence that confirms what happened. */
-function summary({ kind, assetTitle, workspaceName }: SelfCustodyReceiptProps) {
+function summary(
+  t: TFunction,
+  { kind, assetTitle, workspaceName }: SelfCustodyReceiptProps
+) {
   return kind === "taken"
-    ? `You took ${assetTitle} into your custody from ${workspaceName}. Please return it when you are done.`
-    : `You returned ${assetTitle} to ${workspaceName}. It is no longer in your custody.`;
+    ? t("emails.selfCustody.receiptTaken", { assetTitle, workspaceName })
+    : t("emails.selfCustody.receiptReturned", { assetTitle, workspaceName });
 }
-
-/** Shown under the summary on every receipt. */
-const NOT_YOU =
-  "If this wasn't you, please tell a staff member of the workspace.";
 
 /**
  * Plain-text version of the receipt.
@@ -59,22 +68,22 @@ const NOT_YOU =
  * @returns The text body
  */
 export function selfCustodyReceiptText(props: SelfCustodyReceiptProps): string {
-  return `Hey ${props.volunteerName},
+  const t = tForLocale(props.locale);
+  return `${emailGreeting(t, props.volunteerName)}
 
-${summary(props)}
+${summary(t, props)}
 
-${NOT_YOU}
+${t("emails.selfCustody.notYou")}
 
-You receive this because this email address is saved for you in ${
-    props.workspaceName
-  }.
+${t("emails.selfCustody.receiptWhy", { workspaceName: props.workspaceName })}
 
-The ${getAppName()} Team
+${t("emails.common.team", { appName: getAppName() })}
 `;
 }
 
 /** React Email template for the receipt. */
 function SelfCustodyReceiptTemplate(props: SelfCustodyReceiptProps) {
+  const t = tForLocale(props.locale);
   return (
     <Html>
       <Head>
@@ -85,9 +94,11 @@ function SelfCustodyReceiptTemplate(props: SelfCustodyReceiptProps) {
         <LogoForEmail />
 
         <div style={{ paddingTop: "8px" }}>
-          <Text style={{ ...styles.p }}>{`Hey ${props.volunteerName},`}</Text>
+          <Text style={{ ...styles.p }}>
+            {emailGreeting(t, props.volunteerName)}
+          </Text>
 
-          <Text style={{ ...styles.p }}>{summary(props)}</Text>
+          <Text style={{ ...styles.p }}>{summary(t, props)}</Text>
 
           <div
             style={{
@@ -98,15 +109,19 @@ function SelfCustodyReceiptTemplate(props: SelfCustodyReceiptProps) {
               marginBottom: "16px",
             }}
           >
-            <Text style={{ ...styles.p, margin: 0 }}>{NOT_YOU}</Text>
+            <Text style={{ ...styles.p, margin: 0 }}>
+              {t("emails.selfCustody.notYou")}
+            </Text>
           </div>
 
           <Text style={{ ...styles.p }}>
-            {`You receive this because this email address is saved for you in ${props.workspaceName}.`}
+            {t("emails.selfCustody.receiptWhy", {
+              workspaceName: props.workspaceName,
+            })}
           </Text>
 
           <Text style={{ ...styles.p, marginBottom: "32px" }}>
-            {`The ${getAppName()} Team`}
+            {t("emails.common.team", { appName: getAppName() })}
           </Text>
         </div>
       </Container>
@@ -123,5 +138,5 @@ function SelfCustodyReceiptTemplate(props: SelfCustodyReceiptProps) {
 export function selfCustodyReceiptHtml(
   props: SelfCustodyReceiptProps
 ): Promise<string> {
-  return render(<SelfCustodyReceiptTemplate {...props} />);
+  return renderEmail(<SelfCustodyReceiptTemplate {...props} />, props.locale);
 }

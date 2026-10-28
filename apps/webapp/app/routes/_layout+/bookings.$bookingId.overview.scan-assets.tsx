@@ -344,29 +344,33 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
 
     if (addedCount > 0) {
       sendNotification({
-        title: "Assets added",
-        message: `${
-          addedCount === 1
-            ? "The scanned asset was added to the booking."
-            : `${addedCount} scanned assets were added to the booking.`
-        }${leftOutNote}`,
+        title: "toasts.bookingsBookingidOverviewScanAssets.assetsAdded",
+        message: "toasts.bookingsBookingidOverviewScanAssets.text",
         icon: { name: "success", variant: "success" },
         senderId: authSession.userId,
+        values: {
+          booking:
+            addedCount === 1
+              ? "The scanned asset was added to the booking."
+              : `${addedCount} scanned assets were added to the booking.`,
+          leftOutNote,
+        },
       });
     } else if (claimedCount > 0) {
       sendNotification({
-        title: "Reservation updated",
+        title: "toasts.bookingsBookingidOverviewScanAssets.reservationUpdated",
         message:
           claimedCount === 1
-            ? "That asset was already on the booking. It now counts toward a reservation."
-            : "Those assets were already on the booking. They now count toward reservations.",
+            ? "toasts.bookingsBookingidOverviewScanAssets.thatAssetWasAlreadyOn"
+            : "toasts.bookingsBookingidOverviewScanAssets.thoseAssetsWereAlreadyOn",
         icon: { name: "success", variant: "success" },
         senderId: authSession.userId,
       });
     } else {
       sendNotification({
-        title: "Nothing to add",
-        message: "Every scanned item is already on this booking.",
+        title: "toasts.bookingsBookingidOverviewScanAssets.nothingToAdd",
+        message:
+          "toasts.bookingsBookingidOverviewScanAssets.everyScannedItemIsAlready",
         icon: { name: "scan", variant: "gray" },
         senderId: authSession.userId,
       });

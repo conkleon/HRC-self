@@ -5,6 +5,7 @@ import {
   PopoverPortal,
   PopoverTrigger,
 } from "@radix-ui/react-popover";
+import { useTranslation } from "react-i18next";
 import { useHydrated } from "remix-utils/use-hydrated";
 import Icon from "~/components/icons/icon";
 import type {
@@ -39,6 +40,7 @@ const ConditionalActionsDropdown = ({
   label: string;
   disabledTrigger?: DisabledProp;
 }) => {
+  const { t } = useTranslation();
   const {
     ref: popoverContentRef,
     open,
@@ -134,7 +136,7 @@ const ConditionalActionsDropdown = ({
                   width="full"
                   onClick={() => setOpen(false)}
                 >
-                  Close
+                  {t("shared.genericAddToBookingsActionsDropdown.close")}
                 </Button>
               </div>
             </div>

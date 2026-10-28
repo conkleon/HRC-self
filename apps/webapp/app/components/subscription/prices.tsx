@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type Stripe from "stripe";
 import { FREE_PLAN } from "./helpers";
 import { PriceBox } from "./price-box";
@@ -56,6 +57,7 @@ export const Price = ({
   price: PriceType;
   previousPlanName?: string;
 }) => {
+  const { t } = useTranslation();
   const isFreePlan = price.id === "free";
   const isTeamPlan = price.product.metadata.shelf_tier === "tier_2";
   const features = price.product.metadata.features?.split(",") || [];
@@ -70,7 +72,9 @@ export const Price = ({
         <>
           {!isFreePlan ? (
             <p className="mb-4 text-base font-semibold text-gray-900">
-              All {previousPlanName || "Free"} features and ...
+              {t("settings.prices.allPlanFeaturesAnd", {
+                plan: previousPlanName || t("settings.prices.free"),
+              })}
             </p>
           ) : null}
 
@@ -89,12 +93,12 @@ export const Price = ({
                   <AltCheckmarkIcon />
                 </i>
                 <span className="text-base text-gray-600">
-                  Optional: Single sign-on(SSO) -{" "}
+                  {t("settings.prices.optionalSingleSignOnSso")}{" "}
                   <CrispButton
                     variant="link"
                     className="inline !w-auto text-[16px] font-normal underline"
                   >
-                    contact sales
+                    {t("settings.prices.contactSales")}
                   </CrispButton>
                 </span>
               </li>

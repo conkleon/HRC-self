@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, Form, useActionData, useLoaderData } from "react-router";
 import { useZorm } from "react-zorm";
@@ -19,7 +20,10 @@ import { id } from "~/utils/id/id.server";
 import { requireAdmin } from "~/utils/roles.server";
 
 export const MigrationFormSchema = z.object({
-  count: z.coerce.number().min(1).max(150, "Maximum 150 locations at a time"),
+  count: z.coerce
+    .number()
+    .min(1)
+    .max(150, "validation.moveLocationImages.maximum150LocationsAtA"),
   shouldFix: z
     .string()
     .optional()
@@ -549,7 +553,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
         : "";
 
     sendNotification({
-      title: "Location images migration completed",
+      title: "toasts.moveLocationImages.locationImagesMigrationCompleted",
       message: successMsg + fixedMsg + warningMsg,
       icon: { name: "success", variant: "success" },
       senderId: userId,
@@ -580,6 +584,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
 }
 
 export default function MoveLocationImages() {
+  const { t } = useTranslation();
   const { numberOfLocationWithImages } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   const disabled = useDisabled();
@@ -589,16 +594,21 @@ export default function MoveLocationImages() {
 
   return (
     <div className="rounded-md border bg-white p-4">
-      <h2 className="mb-1">Move location images</h2>
+      <h2 className="mb-1">
+        {t("admin.moveLocationImages.moveLocationImages")}
+      </h2>
       <p className="mb-4">
-        Move the location images from the database to Supabase Storage and
-        update the image URLs for each location accordingly.
+        {t("admin.moveLocationImages.moveTheLocationImagesFrom")}
       </p>
-      <p>Total locations with images: {numberOfLocationWithImages}</p>
+      <p>
+        {t("admin.moveLocationImages.totalLocationsWithImages", {
+          numberOfLocationWithImages,
+        })}
+      </p>
 
       <Form method="POST" className="mt-4" ref={zo.ref}>
         <Input
-          label={"Number of locations to move:"}
+          label={t("admin.moveLocationImages.numberOfLocationsToMove")}
           type="number"
           name="count"
           value={count}
@@ -617,8 +627,7 @@ export default function MoveLocationImages() {
               className="rounded border-gray-300"
             />
             <span className="text-sm">
-              Fix corrupted JPEG, PNG and WebP images (converts WebP → JPEG,
-              fixes format mismatches)
+              {t("admin.moveLocationImages.fixCorruptedJpegPngAnd")}
             </span>
           </label>
         </div>
@@ -628,7 +637,8 @@ export default function MoveLocationImages() {
             type="submit"
             disabled={numberOfLocationWithImages === 0 || disabled}
           >
-            Move {count} location images {shouldFix && "(with fixing)"}
+            {t("admin.moveLocationImages.moveLocationImages2", { count })}{" "}
+            {shouldFix && "(with fixing)"}
           </Button>
         </div>
       </Form>
@@ -636,7 +646,9 @@ export default function MoveLocationImages() {
       {/* Show migration results organized by type */}
       {actionData && (
         <div className="mt-6 rounded-md border bg-gray-50 p-4">
-          <h3 className="mb-2 font-semibold">Migration Results:</h3>
+          <h3 className="mb-2 font-semibold">
+            {t("admin.moveLocationImages.migrationResults")}
+          </h3>
           <pre className="whitespace-pre-wrap text-sm">
             {`✅ Successfully moved: ${actionData.moved} images
 ${actionData.fixed ? `🔧 Fixed and moved: ${actionData.fixed} images` : ""}

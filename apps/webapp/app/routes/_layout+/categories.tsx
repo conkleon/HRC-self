@@ -1,4 +1,5 @@
 import type { Category } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -139,8 +140,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     await deleteCategory({ id, organizationId });
 
     sendNotification({
-      title: "Category deleted",
-      message: "Your category has been deleted successfully",
+      title: "toasts.categories.categoryDeleted",
+      message: "toasts.categories.yourCategoryHasBeenDeleted",
       icon: { name: "trash", variant: "error" },
       senderId: userId,
     });
@@ -153,11 +154,16 @@ export async function action({ context, request }: ActionFunctionArgs) {
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/categories">Categories</Link>,
+  breadcrumb: () => (
+    <Link to="/categories">
+      <Trans i18nKey="catalog.categories.categories" />
+    </Link>
+  ),
 };
 export const ErrorBoundary = () => <ErrorContent />;
 
 export default function CategoriesPage() {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
   // The bulk menu offers Delete only.
   const showBulkActions = userHasPermission({
@@ -172,10 +178,10 @@ export default function CategoriesPage() {
         <Button
           to="new"
           role="link"
-          aria-label={`new category`}
+          aria-label={t("catalog.categories.newCategory2")}
           data-test-id="createNewCategory"
         >
-          New category
+          {t("catalog.categories.newCategory")}
         </Button>
       </Header>
       <ListContentWrapper>
@@ -184,17 +190,17 @@ export default function CategoriesPage() {
         <List
           bulkActions={showBulkActions ? <BulkActionsDropdown /> : undefined}
           customEmptyStateContent={{
-            title: "No categories yet",
-            text: "Categories help you organize assets by type. Create categories to group and filter your inventory.",
+            title: t("catalog.categories.noCategoriesYet"),
+            text: t("catalog.categories.categoriesHelpYouOrganizeAssets"),
             newButtonRoute: "/categories/new",
             newButtonContent: "Create your first category",
           }}
           ItemComponent={CategoryItem}
           headerChildren={
             <>
-              <Th>Description</Th>
-              <Th>Assets</Th>
-              <Th>Actions</Th>
+              <Th>{t("catalog.categories.description")}</Th>
+              <Th>{t("catalog.categories.assets")}</Th>
+              <Th>{t("catalog.categories.actions")}</Th>
             </>
           }
         />
@@ -211,26 +217,32 @@ const CategoryItem = ({
       assets: number;
     };
   };
-}) => (
-  <>
-    <Td title={`Category: ${item.name}`} className="w-1/4">
-      <Badge color={item.color} withDot={false}>
-        {item.name}
-      </Badge>
-    </Td>
-    <Td className="max-w-62 md:w-3/4">
-      {item.description ? (
-        <LineBreakText
-          className="md:w-3/4"
-          text={item.description}
-          numberOfLines={3}
-          charactersPerLine={60}
-        />
-      ) : null}
-    </Td>
-    <Td>{item._count.assets}</Td>
-    <Td>
-      <CategoryQuickActions category={item} />
-    </Td>
-  </>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Td
+        title={t("catalog.categories.category", { name: item.name })}
+        className="w-1/4"
+      >
+        <Badge color={item.color} withDot={false}>
+          {item.name}
+        </Badge>
+      </Td>
+      <Td className="max-w-62 md:w-3/4">
+        {item.description ? (
+          <LineBreakText
+            className="md:w-3/4"
+            text={item.description}
+            numberOfLines={3}
+            charactersPerLine={60}
+          />
+        ) : null}
+      </Td>
+      <Td>{item._count.assets}</Td>
+      <Td>
+        <CategoryQuickActions category={item} />
+      </Td>
+    </>
+  );
+};

@@ -12,6 +12,7 @@
  * @see {@link file://./../../routes/_layout+/account-details.workspace.$workspaceId.edit.tsx}
  */
 import { describe, expect, it } from "vitest";
+import { toEnglish } from "~/i18n/translate-message";
 
 import { EditWorkspaceSSOSettingsFormSchema } from "./edit-form";
 
@@ -33,7 +34,7 @@ describe("EditWorkspaceSSOSettingsFormSchema", () => {
         const issue = result.error.issues.find((i) =>
           i.path.includes("adminGroupId")
         );
-        expect(issue?.message).toMatch(/at least one group/i);
+        expect(toEnglish(issue?.message ?? "")).toMatch(/at least one group/i);
       }
     });
 

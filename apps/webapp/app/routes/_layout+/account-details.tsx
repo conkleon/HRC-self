@@ -1,3 +1,4 @@
+import { Trans } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link, Outlet, useRouteLoaderData } from "react-router";
 import { ErrorContent } from "~/components/errors";
@@ -14,7 +15,11 @@ import {
 import { requirePermission } from "~/utils/roles.server";
 
 export const handle = {
-  breadcrumb: () => <Link to="/account-details">Account Details</Link>,
+  breadcrumb: () => (
+    <Link to="/account-details">
+      <Trans i18nKey="settings.accountDetails.accountDetails" />
+    </Link>
+  ),
 };
 
 export async function loader({ context, request }: LoaderFunctionArgs) {

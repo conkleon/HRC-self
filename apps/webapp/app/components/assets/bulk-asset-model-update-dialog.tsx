@@ -58,7 +58,9 @@ export const BulkAssetModelActionSchema = z.object({
  * dialog's job, so it has to fail with a message instead.
  */
 export const BulkAssetModelUpdateSchema = BulkAssetModelActionSchema.extend({
-  assetModelId: z.string().min(1, "Please select an asset model"),
+  assetModelId: z
+    .string()
+    .min(1, "validation.bulkAssetModelUpdateDialog.pleaseSelectAnAssetModel"),
 });
 
 export default function BulkAssetModelUpdateDialog() {

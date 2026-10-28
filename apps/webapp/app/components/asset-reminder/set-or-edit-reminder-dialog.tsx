@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { DateTime } from "luxon";
+import { useTranslation } from "react-i18next";
 import { Form, useNavigation, useLocation, useActionData } from "react-router";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
@@ -62,8 +63,12 @@ export function createSetReminderSchema(
   const { timeZone } = options;
 
   return z.object({
-    name: z.string().min(1, "Please enter name."),
-    message: z.string().min(1, "Please enter message."),
+    name: z
+      .string()
+      .min(1, "validation.setOrEditReminderDialog.pleaseEnterName"),
+    message: z
+      .string()
+      .min(1, "validation.setOrEditReminderDialog.pleaseEnterMessage"),
     alertDateTime: z
       .preprocess((value) => {
         // Interpret the submitted wall-clock in the acting user's timezone so
@@ -84,11 +89,11 @@ export function createSetReminderSchema(
       // Fresh `Date.now()` on every validation — never a module-load snapshot.
       .refine(
         (date) => date.getTime() > Date.now(),
-        "Please select a date in the future"
+        "validation.setOrEditReminderDialog.pleaseSelectADateIn"
       ),
     teamMembers: z
       .array(z.string())
-      .min(1, "Please select at least one team member"),
+      .min(1, "validation.setOrEditReminderDialog.pleaseSelectAtLeastOne"),
     redirectTo: z.string().optional(),
   });
 }
@@ -120,6 +125,7 @@ export default function SetOrEditReminderDialog({
   reminder,
   action,
 }: SetOrEditReminderDialogProps) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const disabled = isFormProcessing(navigation.state);
 
@@ -241,9 +247,9 @@ export default function SetOrEditReminderDialog({
         headerClassName="border-b"
         title={
           <div className="-mb-3 w-full pb-6">
-            <h3>Set Reminder</h3>
+            <h3>{t("catalog.setOrEditReminderDialog.setReminder")}</h3>
             <p className="text-gray-600">
-              Notify you and / or others via email about this asset.
+              {t("catalog.setOrEditReminderDialog.notifyYouAndOrOthers")}
             </p>
           </div>
         }
@@ -275,10 +281,12 @@ export default function SetOrEditReminderDialog({
               error={
                 validationErrors?.name?.message || zo.errors.name()?.message
               }
-              label="Name"
+              label={t("catalog.setOrEditReminderDialog.name")}
               disabled={disabled}
               required
-              placeholder="Enter name of reminder"
+              placeholder={t(
+                "catalog.setOrEditReminderDialog.enterNameOfReminder"
+              )}
               className="mb-4"
             />
 
@@ -290,26 +298,29 @@ export default function SetOrEditReminderDialog({
                   validationErrors?.message?.message ||
                   zo.errors.message()?.message
                 }
-                label="Message"
+                label={t("catalog.setOrEditReminderDialog.message")}
                 disabled={disabled}
                 required
-                placeholder="Enter description..."
+                placeholder={t(
+                  "catalog.setOrEditReminderDialog.enterDescription"
+                )}
                 inputType="textarea"
                 className="mb-2"
               />
               <p className="text-gray-500">
-                This will show in the reminder mail that gets sent to selected
-                team member(s).
+                {t("catalog.setOrEditReminderDialog.thisWillShowInThe")}
                 {REMINDERS_KB_URL ? (
                   <>
                     {" "}
-                    Curious about the reminder mail?{" "}
+                    {t(
+                      "catalog.setOrEditReminderDialog.curiousAboutTheReminderMail"
+                    )}{" "}
                     <Button
                       variant="link"
                       to={REMINDERS_KB_URL}
                       target="_blank"
                     >
-                      See a sample
+                      {t("catalog.setOrEditReminderDialog.seeASample")}
                     </Button>
                     .
                   </>
@@ -333,19 +344,21 @@ export default function SetOrEditReminderDialog({
                   validationErrors?.alertDateTime?.message ||
                   zo.errors.alertDateTime()?.message
                 }
-                label="Reminder Date"
+                label={t("catalog.setOrEditReminderDialog.reminderDate")}
                 disabled={disabled}
                 required
                 className="mb-2"
               />
               <p className="text-gray-500">
-                We will send the reminder at this date/time.
+                {t("catalog.setOrEditReminderDialog.weWillSendTheReminder")}
               </p>
             </div>
           </div>
           <div>
             <Separator className="md:hidden" />
-            <p className="border-b p-3 font-medium">Select team member(s)</p>
+            <p className="border-b p-3 font-medium">
+              {t("catalog.setOrEditReminderDialog.selectTeamMemberS")}
+            </p>
             <TeamMembersSelector
               defaultValues={reminder?.teamMembers}
               error={
@@ -362,10 +375,10 @@ export default function SetOrEditReminderDialog({
               disabled={disabled}
               onClick={onClose}
             >
-              Cancel
+              {t("catalog.setOrEditReminderDialog.cancel")}
             </Button>
             <Button role="button" type="submit" disabled={disabled}>
-              Confirm
+              {t("catalog.setOrEditReminderDialog.confirm")}
             </Button>
           </div>
         </Form>

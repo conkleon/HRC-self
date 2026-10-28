@@ -12,6 +12,7 @@
  * @see {@link file://../forms/image-file-field.tsx} Preview and validation
  */
 import type { Location } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { ImageFileField } from "../forms/image-file-field";
 import ImageWithPreview from "../image-with-preview/image-with-preview";
 
@@ -36,22 +37,23 @@ export function LocationImageField({
   error,
   disabled,
 }: LocationImageFieldProps) {
+  const { t } = useTranslation();
   return (
     <ImageFileField
       name="image"
-      label="Main image"
+      label={t("locations.locationImageField.mainImage")}
       currentImage={
         <ImageWithPreview
           imageUrl={imageUrl ?? undefined}
           thumbnailUrl={thumbnailUrl}
-          alt="Location image"
+          alt={t("locations.locationImageField.locationImage")}
           className="size-16"
           // Opens the full image on click. Needs the full-size URL: without
           // it the preview trigger would be focusable but do nothing.
           withPreview={Boolean(imageUrl)}
         />
       }
-      previewAlt="Location image"
+      previewAlt={t("locations.locationImageField.locationImage")}
       error={error}
       disabled={disabled}
     />

@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -180,8 +181,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Kit removed",
-          message: "Kit and its assets have been removed from this location",
+          title: "toasts.locationsLocationidKits.kitRemoved",
+          message: "toasts.locationsLocationidKits.kitAndItsAssetsHave",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -226,10 +227,11 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Kits removed",
-          message: `${resolvedKitIds.length} kit(s) and their assets removed from this location`,
+          title: "toasts.locationsLocationidKits.kitsRemoved",
+          message: "toasts.locationsLocationidKits.kitSAndTheirAssets",
           icon: { name: "success", variant: "success" },
           senderId: userId,
+          values: { resolvedKitIdsCount: resolvedKitIds.length },
         });
 
         return payload({ success: true });
@@ -245,6 +247,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
 }
 
 export default function LocationKits() {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
   const { locationId } = useParams<z.infer<typeof paramsSchema>>();
   const userRoleCanManageKits = userHasPermission({
@@ -264,7 +267,10 @@ export default function LocationKits() {
       <ContextualSidebar />
       <ContextualModal />
 
-      <TextualDivider text="Kits" className="mb-4 lg:hidden" />
+      <TextualDivider
+        text={t("locations.locationsLocationidKits.kits")}
+        className="mb-4 lg:hidden"
+      />
       <div className="flex flex-col md:gap-2">
         <Filters
           className="responsive-filters mb-2 lg:mb-0"
@@ -275,7 +281,7 @@ export default function LocationKits() {
                   <DynamicDropdown
                     trigger={
                       <div className="flex items-center gap-2">
-                        Custodian
+                        {t("locations.locationsLocationidKits.custodian")}
                         <ChevronRight className="rotate-90" />
                       </div>
                     }
@@ -287,8 +293,12 @@ export default function LocationKits() {
                       // A read FILTER — the workspace custody override governs.
                       custodyPurpose: "custody-filter",
                     }}
-                    label="Filter by custodian"
-                    placeholder="Search team members"
+                    label={t(
+                      "locations.locationsLocationidKits.filterByCustodian"
+                    )}
+                    placeholder={t(
+                      "locations.locationsLocationidKits.searchTeamMembers"
+                    )}
                     initialDataKey="teamMembers"
                     countKey="totalTeamMembers"
                     renderItem={(item) => resolveTeamMemberName(item, true)}
@@ -311,7 +321,7 @@ export default function LocationKits() {
                   to={`/locations/${locationId}/scan-assets-kits`}
                   width="full"
                 >
-                  Scan
+                  {t("locations.locationsLocationidKits.scan")}
                 </Button>
                 <Button
                   to="manage-kits"
@@ -319,7 +329,7 @@ export default function LocationKits() {
                   width="full"
                   className="whitespace-nowrap"
                 >
-                  Add kits
+                  {t("locations.locationsLocationidKits.addKits")}
                 </Button>
               </div>
             </When>
@@ -338,19 +348,22 @@ export default function LocationKits() {
           }
           headerChildren={
             <>
-              <Th>Category</Th>
+              <Th>{t("locations.locationsLocationidKits.category")}</Th>
               <Th className="flex items-center gap-1 whitespace-nowrap md:border-b-0">
-                Custodian{" "}
+                {t("locations.locationsLocationidKits.custodian")}{" "}
                 <InfoTooltip
                   iconClassName="size-4"
                   content={
                     <>
-                      <h6>Kit custody</h6>
+                      <h6>
+                        {t("locations.locationsLocationidKits.kitCustody")}
+                      </h6>
                       <p>
-                        This column shows if a user has custody of the kit
-                        either via direct assignment or via a booking. If you
-                        see <GrayBadge>private</GrayBadge> that means you don't
-                        have the permissions to see who has custody of the kit.
+                        <Trans
+                          t={t}
+                          i18nKey="locations.locationsLocationidKits.thisColumnShowsIfA"
+                          components={[<GrayBadge key="slot0" />]}
+                        />
                       </p>
                     </>
                   }
@@ -364,14 +377,22 @@ export default function LocationKits() {
           customEmptyStateContent={
             userRoleCanManageKits
               ? {
-                  title: "You haven't added any kits yet.",
-                  text: "What are you waiting for? Add your first kit now!",
+                  title: t(
+                    "locations.locationsLocationidKits.youHaventAddedAnyKits"
+                  ),
+                  text: t(
+                    "locations.locationsLocationidKits.whatAreYouWaitingFor"
+                  ),
                   newButtonRoute: "manage-kits",
                   newButtonContent: "Add kit",
                 }
               : {
-                  title: "There are currently no kits at the location",
-                  text: "Kits placed at this location will appear here.",
+                  title: t(
+                    "locations.locationsLocationidKits.thereAreCurrentlyNoKits"
+                  ),
+                  text: t(
+                    "locations.locationsLocationidKits.kitsPlacedAtThisLocation"
+                  ),
                 }
           }
         />

@@ -45,6 +45,7 @@ import { toCustodyAssignmentItem } from "~/components/team-member/custody-assign
 import { InlineTeamMemberCreation } from "~/components/team-member/inline-team-member-creation";
 import { useDisabled } from "~/hooks/use-disabled";
 import { useRoleAccess } from "~/hooks/use-role-access";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { isQuantityTracked } from "~/modules/asset/utils";
 import { createCustodianSchema } from "~/modules/custody/schema";
 import type { ScannerLoader } from "~/routes/_layout+/scanner";
@@ -83,7 +84,7 @@ const BulkAssignCustodySchema = z
     custodian: createCustodianSchema(),
   })
   .refine((data) => data.assetIds.length > 0 || data.kitIds.length > 0, {
-    message: "At least one asset or kit must be selected",
+    message: "validation.assignCustodyDrawer.atLeastOneAssetOr",
     path: ["assetIds"], // This will attach the error to the assetIds field
   });
 
@@ -176,6 +177,7 @@ type CustodyState = {
 };
 
 function CustodyForm({ disableSubmit }: { disableSubmit: boolean }) {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [custodyState, setCustodyState] = useState<CustodyState>({
@@ -399,7 +401,7 @@ function CustodyForm({ disableSubmit }: { disableSubmit: boolean }) {
             />
             {zo.errors.custodian()?.message ? (
               <p className="text-sm text-error-500">
-                {zo.errors.custodian()?.message}
+                {translateError(zo.errors.custodian()?.message)}
               </p>
             ) : null}
           </div>

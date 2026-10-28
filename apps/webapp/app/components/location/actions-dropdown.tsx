@@ -6,6 +6,7 @@ import {
   PopoverPortal,
   PopoverTrigger,
 } from "@radix-ui/react-popover";
+import { useTranslation } from "react-i18next";
 import { useHydrated } from "remix-utils/use-hydrated";
 import { StartAuditFromContextDialog } from "~/components/audit/start-audit-from-context-dialog";
 import Icon from "~/components/icons/icon";
@@ -74,6 +75,7 @@ const ConditionalActionsDropdown = ({
   fullWidth,
   permissions,
 }: Props & { permissions: LocationActionPermissions }) => {
+  const { t } = useTranslation();
   const hasChildLocations = (location.childCount ?? 0) > 0;
   const { ref: popoverContentRef, open, setOpen } = useControlledDropdownMenu();
   const [isStartAuditOpen, setIsStartAuditOpen] = useState(false);
@@ -105,7 +107,8 @@ const ConditionalActionsDropdown = ({
             )}
           >
             <span className="flex items-center gap-2">
-              Actions <ChevronRight className="chev" />
+              {t("locations.actionsDropdown.actions")}{" "}
+              <ChevronRight className="chev" />
             </span>
           </Button>
         </PopoverTrigger>
@@ -120,7 +123,8 @@ const ConditionalActionsDropdown = ({
           onClick={() => setOpen(true)}
         >
           <span className="flex items-center gap-2">
-            Actions <ChevronRight className="chev" />
+            {t("locations.actionsDropdown.actions")}{" "}
+            <ChevronRight className="chev" />
           </span>
         </Button>
 
@@ -155,7 +159,8 @@ const ConditionalActionsDropdown = ({
                     }}
                   >
                     <span className="flex items-center gap-2">
-                      <Icon icon="start-audit" /> Create audit
+                      <Icon icon="start-audit" />{" "}
+                      {t("locations.actionsDropdown.createAudit")}
                     </span>
                   </Button>
                 </div>
@@ -173,7 +178,7 @@ const ConditionalActionsDropdown = ({
                     width="full"
                     onClick={handleMenuClose}
                   >
-                    Edit
+                    {t("locations.actionsDropdown.edit")}
                   </Button>
                 </div>
               </When>
@@ -192,7 +197,7 @@ const ConditionalActionsDropdown = ({
                         className="justify-start px-4 py-3 text-gray-700 hover:bg-slate-100 hover:text-gray-700"
                         width="full"
                       >
-                        Delete
+                        {t("locations.actionsDropdown.delete")}
                       </Button>
                     }
                   />
@@ -208,7 +213,7 @@ const ConditionalActionsDropdown = ({
                   width="full"
                   onClick={handleMenuClose}
                 >
-                  Close
+                  {t("locations.actionsDropdown.close")}
                 </Button>
               </div>
             </div>
@@ -231,6 +236,7 @@ const ConditionalActionsDropdown = ({
 };
 
 export const ActionsDropdown = ({ location, assetCount, fullWidth }: Props) => {
+  const { t } = useTranslation();
   const isHydrated = useHydrated();
   const permissions = useLocationActionPermissions();
 
@@ -252,7 +258,8 @@ export const ActionsDropdown = ({ location, assetCount, fullWidth }: Props) => {
         data-test-id="assetActionsButton"
       >
         <span className="flex items-center gap-2">
-          Actions <ChevronRight className="chev rotate-90" />
+          {t("locations.actionsDropdown.actions")}{" "}
+          <ChevronRight className="chev rotate-90" />
         </span>
       </Button>
     );

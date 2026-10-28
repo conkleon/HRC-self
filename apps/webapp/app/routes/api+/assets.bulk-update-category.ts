@@ -70,8 +70,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Assets updated",
-      message: "Your asset's categories have been successfully updated",
+      title: "toasts.assetsBulkUpdateCategory.assetsUpdated",
+      message: "toasts.assetsBulkUpdateCategory.yourAssetsCategoriesHaveBeen",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

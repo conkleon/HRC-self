@@ -6,30 +6,34 @@ import type { Filter } from "./schema";
  * Schema for validating individual filter values based on their type
  */
 const filterValueSchema = {
-  string: z.string().min(1, "Value is required"),
-  text: z.string().min(1, "Value is required"),
-  enum: z.string().min(1, "Please select a value"),
+  string: z.string().min(1, "validation.valueClientValidator.valueIsRequired"),
+  text: z.string().min(1, "validation.valueClientValidator.valueIsRequired"),
+  enum: z.string().min(1, "validation.valueClientValidator.pleaseSelectAValue"),
   date: z.union([
-    z.string().min(1, "Date is required"),
+    z.string().min(1, "validation.valueClientValidator.dateIsRequired"),
     z.array(z.string()).refine(
       (dates) => {
         if (dates.length !== 2) return true;
         return new Date(dates[0]) <= new Date(dates[1]);
       },
-      { message: "Start date must be before or equal to end date" }
+      { message: "validation.valueClientValidator.startDateMustBeBefore" }
     ),
   ]),
   amount: z.union([
     // Single amount validation (must be positive)
     z.coerce
       .number()
-      .min(0, "Amount must be positive")
+      .min(0, "validation.valueClientValidator.amountMustBePositive")
       .transform((val) => (Number.isNaN(val) ? undefined : val)),
 
     // Range (between) validation for amounts
     z
-      .array(z.coerce.number().min(0, "Amount must be positive"))
-      .length(2, "Range must have two values")
+      .array(
+        z.coerce
+          .number()
+          .min(0, "validation.valueClientValidator.amountMustBePositive")
+      )
+      .length(2, "validation.valueClientValidator.rangeMustHaveTwoValues")
       .refine(
         (numbers) => {
           // Skip validation if any number is NaN
@@ -41,7 +45,7 @@ const filterValueSchema = {
           return true;
         },
         {
-          message: "Start value must be less than or equal to end value",
+          message: "validation.valueClientValidator.startValueMustBeLess",
         }
       ),
   ]),
@@ -49,13 +53,16 @@ const filterValueSchema = {
     // Single number validation (allows negative numbers)
     z.coerce
       .number()
-      .refine((val) => !Number.isNaN(val), "Number is required")
+      .refine(
+        (val) => !Number.isNaN(val),
+        "validation.valueClientValidator.numberIsRequired"
+      )
       .transform((val) => (Number.isNaN(val) ? undefined : val)),
 
     // Range (between) validation
     z
       .array(z.coerce.number())
-      .length(2, "Range must have two values")
+      .length(2, "validation.valueClientValidator.rangeMustHaveTwoValues")
       .refine(
         (numbers) => {
           // Skip validation if any number is NaN
@@ -67,12 +74,14 @@ const filterValueSchema = {
           return true;
         },
         {
-          message: "Start value must be less than or equal to end value",
+          message: "validation.valueClientValidator.startValueMustBeLess",
         }
       ),
   ]),
   boolean: z.boolean(),
-  array: z.string().min(1, "Please select at least one value"),
+  array: z
+    .string()
+    .min(1, "validation.valueClientValidator.pleaseSelectAtLeastOne"),
 };
 
 /**
@@ -94,7 +103,7 @@ export function useFilterFormValidation(
           value: z.any(), // Use a specific schema if possible
         })
       )
-      .min(1, "At least one filter is required"),
+      .min(1, "validation.valueClientValidator.atLeastOneFilterIs"),
   });
 
   const zo = useZorm("filterForm", FormSchema);

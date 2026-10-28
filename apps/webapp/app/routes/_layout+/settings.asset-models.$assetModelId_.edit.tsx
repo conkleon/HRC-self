@@ -124,8 +124,9 @@ export async function action({ context, request, params }: LoaderFunctionArgs) {
     });
 
     sendNotification({
-      title: "Asset model updated",
-      message: "Your asset model has been updated successfully",
+      title: "toasts.settingsAssetModelsAssetmodelidEdit.assetModelUpdated",
+      message:
+        "toasts.settingsAssetModelsAssetmodelidEdit.yourAssetModelHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

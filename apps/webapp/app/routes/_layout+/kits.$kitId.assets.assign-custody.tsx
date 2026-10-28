@@ -136,7 +136,7 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
 
     if (!kit.assetKits.some((ak) => !ak.asset.archivedAt)) {
       sendNotification({
-        title: "Cannot assign custody at this time.",
+        title: "toasts.kitsKitidAssetsAssignCustody.cannotAssignCustodyAtThis",
         message: kitWithoutActiveAssetsReason({
           hasArchivedAssets: kit.assetKits.length > 0,
           action: "custody",
@@ -163,8 +163,8 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     );
     if (someUnavailableAsset) {
       sendNotification({
-        title: "Cannot assign custody at this time.",
-        message: "One of the asset in kit is not available",
+        title: "toasts.kitsKitidAssetsAssignCustody.cannotAssignCustodyAtThis",
+        message: "toasts.kitsKitidAssetsAssignCustody.oneOfTheAssetIn",
         icon: { name: "trash", variant: "error" },
         senderId: userId,
       });
@@ -204,9 +204,8 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     // crash the modal.
     if (access.custody.assign === "self" && teamMembers.length === 0) {
       sendNotification({
-        title: "Cannot take custody",
-        message:
-          "You don't have a team member profile in this workspace, so custody can't be assigned to you. Please contact your workspace admin.",
+        title: "toasts.kitsKitidAssetsAssignCustody.cannotTakeCustody",
+        message: "toasts.kitsKitidAssetsAssignCustody.youDontHaveATeam",
         icon: { name: "x", variant: "error" },
         senderId: userId,
       });
@@ -483,11 +482,11 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: `‘${kit.name}’ is now in custody of ${custodianName}`,
-      message:
-        "Remember, this kit will be unavailable until it is manually checked in.",
+      title: "toasts.kitsKitidAssetsAssignCustody.isNowInCustodyOf",
+      message: "toasts.kitsKitidAssetsAssignCustody.rememberThisKitWillBe",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { kit: kit.name, custodianName },
     });
 
     return redirect(`/kits/${kitId}/assets`);

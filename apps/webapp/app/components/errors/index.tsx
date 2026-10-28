@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import * as Sentry from "@sentry/react-router";
+import { useTranslation } from "react-i18next";
 import { isRouteErrorResponse, useLocation, useRouteError } from "react-router";
 
 import { useUserData } from "~/hooks/use-user-data";
@@ -65,10 +66,13 @@ function splitIntoStableLines(message: string) {
  * is available (e.g. a client-side crash that never reached the server).
  */
 function TraceIdLine({ traceId }: { traceId?: string }) {
+  const { t } = useTranslation();
   if (!traceId) {
     return null;
   }
-  return <p className="text-gray-400">(Trace id: {traceId})</p>;
+  return (
+    <p className="text-gray-400">{t("shared.index.traceId", { traceId })}</p>
+  );
 }
 
 /**
@@ -77,9 +81,10 @@ function TraceIdLine({ traceId }: { traceId?: string }) {
  * instead of duplicating its props.
  */
 function BackHomeButton() {
+  const { t } = useTranslation();
   return (
     <Button to="/" variant="secondary" icon="home">
-      Back to home
+      {t("shared.index.backToHome")}
     </Button>
   );
 }
@@ -167,6 +172,7 @@ function ErrorScreenLayout({
  * captured).
  */
 export const ErrorContent = ({ className }: ErrorContentProps) => {
+  const { t } = useTranslation();
   const loc = useLocation();
   const response = useRouteError();
 
@@ -365,7 +371,7 @@ export const ErrorContent = ({ className }: ErrorContentProps) => {
     return (
       <ErrorScreenLayout
         className={className}
-        title={rawTitle || "Not found"}
+        title={rawTitle || t("shared.index.notFound")}
         message={notFoundMessage}
         traceId={traceId}
         actions={<BackHomeButton />}
@@ -377,7 +383,7 @@ export const ErrorContent = ({ className }: ErrorContentProps) => {
     return (
       <ErrorScreenLayout
         className={className}
-        title={rawTitle || "Too many requests"}
+        title={rawTitle || t("shared.index.tooManyRequests")}
         message={rateLimitMessage}
         traceId={traceId}
         actions={<BackHomeButton />}
@@ -394,14 +400,16 @@ export const ErrorContent = ({ className }: ErrorContentProps) => {
         traceId={traceId}
         extra={
           sentryEventId ? (
-            <p className="text-gray-400">(Error ID: {sentryEventId})</p>
+            <p className="text-gray-400">
+              {t("shared.index.errorId", { sentryEventId })}
+            </p>
           ) : null
         }
         actions={
           <>
             <BackHomeButton />
             <Button to={loc.pathname} reloadDocument>
-              Reload page
+              {t("shared.index.reloadPage")}
             </Button>
             {user && !reportBroken ? (
               <Button
@@ -409,7 +417,7 @@ export const ErrorContent = ({ className }: ErrorContentProps) => {
                 variant="secondary"
                 onClick={() => setReportOpen(true)}
               >
-                Report this issue
+                {t("shared.index.reportThisIssue")}
               </Button>
             ) : null}
           </>

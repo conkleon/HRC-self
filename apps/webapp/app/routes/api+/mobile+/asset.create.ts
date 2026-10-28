@@ -92,7 +92,7 @@ export async function action({ request }: ActionFunctionArgs) {
       qrId,
     } = await parseMobileBody(
       z.object({
-        title: z.string().min(2, "Title must be at least 2 characters"),
+        title: z.string().min(2, "validation.assetCreate.titleMustBeAtLeast"),
         description: assetDescriptionSchema.optional(),
         categoryId: z.string().optional(),
         locationId: z.string().optional(),

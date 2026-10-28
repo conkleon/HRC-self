@@ -13,6 +13,7 @@
  */
 
 import { ArrowRight, Lock } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { data, Link, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 
@@ -179,6 +180,7 @@ export default function ReportsIndex() {
  * @param props.report - The report's registry entry
  */
 function ReportCard({ report }: { report: ReportDefinition }) {
+  const { t } = useTranslation();
   const cardContent = (
     <div
       className={tw(
@@ -220,7 +222,7 @@ function ReportCard({ report }: { report: ReportDefinition }) {
         <div className="absolute right-3 top-3">
           <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
             <Lock className="size-2.5" />
-            Coming soon
+            {t("reports.reportsIndex.comingSoon")}
           </span>
         </div>
       )}

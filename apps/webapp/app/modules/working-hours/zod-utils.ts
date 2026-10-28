@@ -13,11 +13,11 @@ export const WorkingHoursToggleSchema = z.object({
 // Base time string schema with proper validation
 const TimeStringSchema = z
   .string()
-  .regex(TIME_FORMAT_REGEX, "Time must be in HH:MM format (24-hour)")
+  .regex(TIME_FORMAT_REGEX, "validation.zodUtils.timeMustBeInHh")
   .refine((time) => {
     const [hours, minutes] = time.split(":").map(Number);
     return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
-  }, "Invalid time value");
+  }, "validation.zodUtils.invalidTimeValue");
 
 // Individual day schedule with conditional validation
 const DayScheduleSchema = z
@@ -32,14 +32,14 @@ const DayScheduleSchema = z
       if (!data.openTime) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Open time is required when day is marked as open",
+          message: "validation.zodUtils.openTimeIsRequiredWhen",
           path: ["openTime"],
         });
       }
       if (!data.closeTime) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Close time is required when day is marked as open",
+          message: "validation.zodUtils.closeTimeIsRequiredWhen",
           path: ["closeTime"],
         });
       }
@@ -57,7 +57,7 @@ const DayScheduleSchema = z
         if (openTotalMinutes >= closeTotalMinutes) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Close time must be after open time",
+            message: "validation.zodUtils.closeTimeMustBeAfter",
             path: ["closeTime"],
           });
         }
@@ -85,7 +85,7 @@ export const WeeklyScheduleSchema = z
     if (!hasOpenDay) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "At least one day must be marked as open",
+        message: "validation.zodUtils.atLeastOneDayMust",
       });
     }
   });
@@ -102,13 +102,13 @@ export const CreateOverrideFormSchema = z
     isOpen: FlexibleBooleanSchema,
     date: z
       .string()
-      .min(1, "Date is required")
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
+      .min(1, "validation.zodUtils.dateIsRequired")
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "validation.zodUtils.dateMustBeInYyyy"),
     openTime: z.string().optional(),
     closeTime: z.string().optional(),
     reason: z
       .string()
-      .max(500, "Reason must be less than 500 characters")
+      .max(500, "validation.zodUtils.reasonMustBeLessThan")
       .trim()
       .optional(),
   })
@@ -118,7 +118,7 @@ export const CreateOverrideFormSchema = z
     if (isNaN(date.getTime())) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Invalid date",
+        message: "validation.zodUtils.invalidDate",
         path: ["date"],
       });
     }
@@ -128,7 +128,7 @@ export const CreateOverrideFormSchema = z
       if (!data.openTime || data.openTime.trim() === "") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Open time is required when override is open",
+          message: "validation.zodUtils.openTimeIsRequiredWhen2",
           path: ["openTime"],
         });
       } else {
@@ -136,7 +136,7 @@ export const CreateOverrideFormSchema = z
         if (!timeValidation.success) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Invalid open time format",
+            message: "validation.zodUtils.invalidOpenTimeFormat",
             path: ["openTime"],
           });
         }
@@ -145,7 +145,7 @@ export const CreateOverrideFormSchema = z
       if (!data.closeTime || data.closeTime.trim() === "") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Close time is required when override is open",
+          message: "validation.zodUtils.closeTimeIsRequiredWhen2",
           path: ["closeTime"],
         });
       } else {
@@ -153,7 +153,7 @@ export const CreateOverrideFormSchema = z
         if (!timeValidation.success) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Invalid close time format",
+            message: "validation.zodUtils.invalidCloseTimeFormat",
             path: ["closeTime"],
           });
         }
@@ -176,7 +176,7 @@ export const CreateOverrideFormSchema = z
           if (openTotalMinutes >= closeTotalMinutes) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              message: "Close time must be after open time",
+              message: "validation.zodUtils.closeTimeMustBeAfter",
               path: ["closeTime"],
             });
           }

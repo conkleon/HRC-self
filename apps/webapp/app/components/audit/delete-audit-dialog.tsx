@@ -16,6 +16,7 @@
  * @see {@link file://../shared/type-to-confirm.tsx} - Shared field
  */
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { TrashIcon } from "~/components/icons/library";
 import { Button } from "~/components/shared/button";
@@ -57,6 +58,7 @@ export function DeleteAuditDialog({
   open,
   onClose,
 }: DeleteAuditDialogProps) {
+  const { t } = useTranslation();
   const fetcher = useFetcher({ key: "delete-audit" });
   const disabled = useDisabled(fetcher);
   const confirm = useTypeToConfirm(auditName);
@@ -82,10 +84,11 @@ export function DeleteAuditDialog({
           <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-error-50 p-2 text-error-600 md:mx-0">
             <TrashIcon />
           </div>
-          <AlertDialogTitle>Delete "{auditName}"</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("audits.deleteAuditDialog.delete", { auditName })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently delete this audit and all its data (scans,
-            notes, and images). This action cannot be undone.
+            {t("audits.deleteAuditDialog.thisWillPermanentlyDeleteThis")}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -106,7 +109,7 @@ export function DeleteAuditDialog({
             <div className="flex justify-center gap-2">
               <AlertDialogCancel asChild>
                 <Button type="button" variant="secondary" disabled={disabled}>
-                  Cancel
+                  {t("audits.deleteAuditDialog.cancel")}
                 </Button>
               </AlertDialogCancel>
               <Button
@@ -114,7 +117,9 @@ export function DeleteAuditDialog({
                 type="submit"
                 disabled={disabled || !confirm.isConfirmed}
               >
-                {disabled ? "Deleting..." : "Delete"}
+                {disabled
+                  ? "Deleting..."
+                  : t("audits.deleteAuditDialog.delete2")}
               </Button>
             </div>
           </AlertDialogFooter>

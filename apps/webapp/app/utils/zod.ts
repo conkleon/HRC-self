@@ -31,7 +31,7 @@ export const stringToJSONSchema = z
     try {
       return JSON.parse(str);
     } catch (_e) {
-      ctx.addIssue({ code: "custom", message: "Invalid JSON" });
+      ctx.addIssue({ code: "custom", message: "validation.zod.invalidJson" });
       return z.NEVER;
     }
   });

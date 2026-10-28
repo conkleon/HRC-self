@@ -69,7 +69,7 @@ const BulkReleaseCustodySchema = z
     kitIds: z.array(z.string()).optional().default([]),
   })
   .refine((data) => data.assetIds.length > 0 || data.kitIds.length > 0, {
-    message: "At least one asset or kit must be selected",
+    message: "validation.releaseCustodyDrawer.atLeastOneAssetOr",
     path: ["assetIds"], // This will attach the error to the assetIds field
   });
 

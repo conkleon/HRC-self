@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { data } from "react-router";
 import type {
   MetaFunction,
@@ -97,13 +98,14 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export default function Reminders() {
+  const { t } = useTranslation();
   return (
     <>
       <Header
         subHeading={
           <>
-            To create a new reminder, navigate to the asset of your choice and
-            use <b>{"Actions > Set Reminder"}</b>
+            {t("catalog.remindersIndex.toCreateANewReminder")}{" "}
+            <b>{"Actions > Set Reminder"}</b>
           </>
         }
       />

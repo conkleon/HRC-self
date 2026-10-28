@@ -110,8 +110,9 @@ export function ResultsDisplay({
       {result.updated.length > 0 && (
         <details className="mb-3" open>
           <summary className="cursor-pointer font-medium text-green-600">
-            {result.updated.length} asset
-            {result.updated.length !== 1 ? "s" : ""} updated successfully
+            {t("assets.resultsDisplay.updatedSuccessfully", {
+              count: result.updated.length,
+            })}
           </summary>
           <div className="mt-2 max-h-[200px] overflow-y-auto rounded-md border">
             <Table className="[&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-1.5">
@@ -138,8 +139,9 @@ export function ResultsDisplay({
       {result.skipped.length > 0 && (
         <details className="mb-3">
           <summary className="cursor-pointer text-sm text-gray-500">
-            {result.skipped.length} asset
-            {result.skipped.length !== 1 ? "s" : ""} unchanged
+            {t("assets.resultsDisplay.unchanged", {
+              count: result.skipped.length,
+            })}
           </summary>
           <div className="mt-2 max-h-[200px] overflow-y-auto rounded-md border">
             <Table className="[&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-1.5">
@@ -170,10 +172,9 @@ export function ResultsDisplay({
       {result.warnings.length > 0 && (
         <details className="mb-3" open>
           <summary className="cursor-pointer font-medium text-yellow-700">
-            {t("assets.resultsDisplay.warning", {
-              warningsCount: result.warnings.length,
+            {t("assets.resultsDisplay.warnings", {
+              count: result.warnings.length,
             })}
-            {result.warnings.length !== 1 ? "s" : ""}
           </summary>
           <div className="mt-2 max-h-[200px] overflow-y-auto rounded-md border border-yellow-200">
             <Table className="[&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-1.5">
@@ -202,8 +203,9 @@ export function ResultsDisplay({
       {result.failed.length > 0 && (
         <div className="mb-3">
           <h5 className="mb-1 font-medium text-red-600">
-            {result.failed.length} row
-            {result.failed.length !== 1 ? "s" : ""} failed
+            {t("assets.resultsDisplay.rowsFailed", {
+              count: result.failed.length,
+            })}
           </h5>
           <div className="max-h-[200px] overflow-y-auto rounded-md border border-red-200">
             <Table className="[&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-1.5">

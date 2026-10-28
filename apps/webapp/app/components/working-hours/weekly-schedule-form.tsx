@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { useDateFormatter } from "~/hooks/use-date-formatter";
 import { useDisabled } from "~/hooks/use-disabled";
@@ -32,6 +33,7 @@ type WeeklyScheduleState = {
 export const WeeklyScheduleForm = ({
   weeklySchedule,
 }: WeeklyScheduleFormProps) => {
+  const { t } = useTranslation();
   const fetcher = useFetcher({ key: "weeklySchedule" });
   const disabled = useDisabled(fetcher);
   const { prefs } = useDateFormatter();
@@ -166,12 +168,15 @@ export const WeeklyScheduleForm = ({
       >
         <input type="hidden" name="intent" value="updateSchedule" />
         <div className="mb-4 border-b pb-4">
-          <h3 className="text-text-lg font-semibold">Weekly Schedule</h3>
+          <h3 className="text-text-lg font-semibold">
+            {t("settings.weeklyScheduleForm.weeklySchedule")}
+          </h3>
           <p className="text-sm text-gray-600">
-            Set your working hours for each day of the week. These are the{" "}
-            <strong>local hours of your physical location</strong> — they are
-            not converted to anyone&apos;s timezone, so 9:00 means 9:00 on site
-            for everyone.
+            <Trans
+              t={t}
+              i18nKey="settings.weeklyScheduleForm.setYourWorkingHoursFor"
+              components={[<strong key="slot0" />]}
+            />
           </p>
 
           {validationErrors.general && (
@@ -219,8 +224,13 @@ export const WeeklyScheduleForm = ({
                             handleTimeChange(dayNumber, "openTime", time)
                           }
                           disabled={disabled}
-                          placeholder="Select opening time"
-                          aria-label={`${dayName} opening time`}
+                          placeholder={t(
+                            "settings.weeklyScheduleForm.selectOpeningTime"
+                          )}
+                          aria-label={t(
+                            "settings.weeklyScheduleForm.openingTime",
+                            { dayName }
+                          )}
                           required={dayState.isOpen}
                           timeFormat={prefs.timeFormat}
                         />
@@ -232,8 +242,13 @@ export const WeeklyScheduleForm = ({
                             handleTimeChange(dayNumber, "closeTime", time)
                           }
                           disabled={disabled}
-                          placeholder="Select closing time"
-                          aria-label={`${dayName} closing time`}
+                          placeholder={t(
+                            "settings.weeklyScheduleForm.selectClosingTime"
+                          )}
+                          aria-label={t(
+                            "settings.weeklyScheduleForm.closingTime",
+                            { dayName }
+                          )}
                           required={dayState.isOpen}
                           timeFormat={prefs.timeFormat}
                         />
@@ -274,7 +289,11 @@ export const WeeklyScheduleForm = ({
 
         <div className="mt-6 text-right">
           <Button type="submit" disabled={disabled}>
-            {disabled ? <Spinner /> : "Save Schedule"}
+            {disabled ? (
+              <Spinner />
+            ) : (
+              t("settings.weeklyScheduleForm.saveSchedule")
+            )}
           </Button>
         </div>
       </fetcher.Form>

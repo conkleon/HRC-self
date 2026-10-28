@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Prisma } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 import { VerticalDotsIcon } from "~/components/icons/library";
 import {
@@ -51,6 +52,7 @@ export function TeamMembersActionsDropdown({
     };
   }>;
 }) {
+  const { t } = useTranslation();
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const { isPersonalOrg } = useLoaderData<typeof loader>();
   const { ref, open, setOpen } = useControlledDropdownMenu();
@@ -68,7 +70,7 @@ export function TeamMembersActionsDropdown({
       >
         <DropdownMenuTrigger
           className="outline-none focus-visible:border-0"
-          aria-label="Actions Trigger"
+          aria-label={t("settings.nrmActionsDropdown.actionsTrigger")}
         >
           <i className="inline-block px-3 py-0 text-gray-400 ">
             <VerticalDotsIcon />
@@ -102,7 +104,7 @@ export function TeamMembersActionsDropdown({
                     : false
                 }
               >
-                Invite user
+                {t("settings.nrmActionsDropdown.inviteUser")}
               </Button>
             </DropdownMenuItem>
           ) : null}
@@ -118,7 +120,7 @@ export function TeamMembersActionsDropdown({
                 icon="pen"
                 onClick={() => setOpen(false)}
               >
-                Edit
+                {t("settings.nrmActionsDropdown.edit")}
               </Button>
             </DropdownMenuItem>
           ) : null}

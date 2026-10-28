@@ -1,0 +1,374 @@
+{
+  "actionsDropdown": {
+    "actions": "Actions",
+    "editDetails": "Edit details",
+    "cancelAudit": "Cancel audit",
+    "archive": "Archive",
+    "duplicateAudit": "Duplicate audit",
+    "delete": "Delete",
+    "downloadReceipt": "Download Receipt",
+    "close": "Close",
+    "deleteNote": "Delete note"
+  },
+  "archiveAuditDialog": {
+    "archive": "Archive {{auditName}}",
+    "areYouSureYouWant": "Are you sure you want to archive this audit? Archived audits are hidden from the default list view but can still be found using the status filter. This action cannot be undone.",
+    "cancel": "Cancel",
+    "archive2": "Archive"
+  },
+  "assetAuditHistoryList": {
+    "viewAllAudits": "View all audits",
+    "completed": "Completed",
+    "inProgress": "In progress",
+    "due": "Due",
+    "scheduled": "Scheduled",
+    "upcoming": "Upcoming"
+  },
+  "auditAssetActions": {
+    "addComment": "Add comment",
+    "addImage": "Add image"
+  },
+  "auditAssetListItem": {
+    "imageOf": "Image of {{title}}",
+    "on": "{{evidenceLabel}} on {{title}}"
+  },
+  "auditAssetNoteItem": {
+    "attachImagesToThisNote": "Attach images to this note"
+  },
+  "auditAssetRowActionsDropdown": {
+    "actionsTrigger": "Actions Trigger"
+  },
+  "auditDrawer": {
+    "close": "Close",
+    "auditFound": "Audit: {{contextName}} • {{foundCount}}/{{totalExpected}} found",
+    "savingScansRemaining": "Saving scans: {{pendingScanCount}} remaining",
+    "audit": "Audit:",
+    "expectedFoundUnexpected": "Expected: {{totalExpected}} • Found: {{foundCount}} • Unexpected: {{unexpectedCount}}",
+    "auditProgressOfAssetsFound": "Audit progress: {{foundCount}} of {{totalExpected}} assets found",
+    "scannedThisSession": "Scanned this session",
+    "pending": "Pending"
+  },
+  "auditImageUploadBox": {
+    "addPhotosOptional": "Add Photos (Optional)",
+    "images": "{{totalCount}}/{{maxCount}} images",
+    "addUpToPhotosTo": "Add up to {{maxCount}} photos to document this audit completion.",
+    "uploadingImages": "Uploading images...",
+    "audit": "Audit",
+    "auditImage": "Audit image",
+    "onlyMoreImages_one": "You can only upload {{count}} more image",
+    "onlyMoreImages_other": "You can only upload {{count}} more images"
+  },
+  "auditImageUploadDialog": {
+    "close": "Close",
+    "selectedImages": "Selected Images ({{selectedImagesCount}}/{{maxCount}})",
+    "addMore": "Add more",
+    "noteOptional": "Note (Optional)",
+    "addANoteToAccompany": "Add a note to accompany these images.",
+    "imagesWillBeAddedTo": "Images will be added to the existing note.",
+    "cancel": "Cancel",
+    "selected": "Selected",
+    "addANoteAboutThese": "Add a note about these images...",
+    "attachImagesToNote": "Attach Images to Note",
+    "uploadImages": "Upload Images",
+    "addMoreImages": "Add more images",
+    "youCanAddMoreImage_one": "You can add {{remainingSlots}} more image",
+    "youCanAddMoreImage_other": "You can add {{remainingSlots}} more images"
+  },
+  "auditIndexBulkActionsDropdown": {
+    "actions": "Actions",
+    "archive": "Archive",
+    "delete": "Delete"
+  },
+  "auditItemRow": {
+    "asset": "asset",
+    "pending": "Pending",
+    "pendingScan": "Pending scan",
+    "thisAssetIsExpectedBut": "This asset is expected but has not been scanned yet.",
+    "asset2": "Asset",
+    "kit": "kit"
+  },
+  "auditSelector": {
+    "createdBy": "Created by: {{creatorName}}",
+    "assignee": "Assignee: {{assigneeName}}",
+    "expectedAssets": "Expected assets: {{expectedAssetCount}}",
+    "searchAudits": "Search audits...",
+    "loadingAudits": "Loading audits...",
+    "noAuditsFound": "No audits found",
+    "noPendingAuditsFound": "No pending audits found"
+  },
+  "auditStatusBadgeWithOverdue": {
+    "overdue": "Overdue"
+  },
+  "auditStatusFilter": {
+    "filterByAuditStatus": "Filter by audit status",
+    "filterByStatus": "Filter by status"
+  },
+  "auditTeamMemberSelector": {
+    "noTeamMembersAvailable": "No team members available",
+    "findTeamMembers": "Find team members",
+    "sImg": "{{name}}'s img",
+    "assignedToSelf": "Assigned to self",
+    "assignToSelf": "Assign to self"
+  },
+  "bulkActionsDropdown": {
+    "actions": "Actions",
+    "removeFromAudit": "Remove from audit"
+  },
+  "bulkArchiveAuditsDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "archiveAudits": "Archive ({{totalSelected}}) audits",
+    "areYouSureYouWant": "Are you sure you want to archive all ({{totalSelected}}) audits? Archived audits are hidden from the default list view but can still be found using the status filter. This action cannot be undone."
+  },
+  "bulkRemoveAssetsFromAuditDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "title_one": "Remove {{count}} asset from audit",
+    "title_other": "Remove {{count}} assets from audit",
+    "description_one": "Are you sure you want to remove {{count}} selected asset from the audit? This action cannot be undone.",
+    "description_other": "Are you sure you want to remove {{count}} selected assets from the audit? This action cannot be undone."
+  },
+  "cancelAuditDialog": {
+    "cancel": "Cancel {{auditName}}",
+    "areYouSureYouWant": "Are you sure you want to cancel this audit? This action cannot be undone.",
+    "close": "Close",
+    "cancelAudit": "Cancel audit"
+  },
+  "completeAuditDialog": {
+    "completeAudit": "Complete Audit",
+    "close": "Close",
+    "auditSummary": "Audit Summary",
+    "expected": "Expected:",
+    "found": "Found:",
+    "missing": "Missing:",
+    "unexpected": "Unexpected:",
+    "completionNoteOptional": "Completion Note (Optional)",
+    "addAnyFinalObservationsOr": "Add any final observations or notes about this audit.",
+    "cancel": "Cancel",
+    "addCompletionNotesHere": "Add completion notes here...",
+    "youAreAboutToComplete": "You are about to complete the audit <0>{{auditName}}</0>. This action cannot be undone.",
+    "noAssetsWereScannedCompleting": "No assets were scanned. Completing now marks all <0>{{expectedCount}}</0> expected assets as missing."
+  },
+  "deleteAuditDialog": {
+    "delete": "Delete \"{{auditName}}\"",
+    "thisWillPermanentlyDeleteThis": "This will permanently delete this audit and all its data (scans, notes, and images). This action cannot be undone.",
+    "cancel": "Cancel",
+    "delete2": "Delete"
+  },
+  "duplicateAuditDialog": {
+    "duplicateAudit": "Duplicate Audit: {{name}}",
+    "youreAboutToDuplicateThe": "You're about to duplicate the audit",
+    "aNewAuditWillBe": "A new audit will be created with the same name, description, and assets. Assignments, notes, scans, images, and due date will not be copied.",
+    "ofAssetsFromTheOriginal": "{{droppedAssetCount}} of {{originalAssetCount}} assets from the original audit no longer exist and will not be included.",
+    "noneOfTheOriginalAssets": "None of the original assets exist anymore. Cannot duplicate this audit.",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "editAuditDialog": {
+    "editAuditDetails": "Edit audit details",
+    "updateTheNameDescriptionDue": "Update the name, description, due date, and assignee of this audit.",
+    "activeAudit": "Active audit",
+    "thisAuditIsCurrentlyActive": "This audit is currently active. Changing the assignee may affect ongoing scans.",
+    "selectAssigneeOptional": "Select assignee (optional)",
+    "choosingAssigneesAlsoLetsThose": "{{AUDIT_ANY_PERFORMER_SENTENCE}} Choosing assignees also lets those people perform it, including several at different times.",
+    "cancel": "Cancel",
+    "auditName": "Audit name",
+    "quarterlyWarehouseAudit": "Quarterly warehouse audit",
+    "description": "Description",
+    "addContextThatWillHelp": "Add context that will help auditors (optional).",
+    "dueDate": "Due date",
+    "saveChanges": "Save changes"
+  },
+  "expectedAssetsList": {
+    "auditing": "Auditing:",
+    "expectedFoundMissing": "Expected: {{totalExpected}} • Found: {{foundCount}} • Missing: {{missingCount}}",
+    "unexpected": "• Unexpected: {{unexpectedCount}}",
+    "expectedAssets": "Expected Assets ({{expectedAssetsCount}})",
+    "noExpectedAssetsForThis": "No expected assets for this audit.",
+    "found": "Found",
+    "pending": "Pending",
+    "theseAssetsWereNotExpected": "These assets were not expected in this audit but were scanned.",
+    "unexpectedScanned_one": "{{count}} unexpected asset scanned",
+    "unexpectedScanned_other": "{{count}} unexpected assets scanned",
+    "startScanning": "Start scanning assets to begin auditing this {{context}}.",
+    "keepScanning_one": "Keep scanning! {{count}} asset remaining.",
+    "keepScanning_other": "Keep scanning! {{count}} assets remaining."
+  },
+  "newAuditInfoDialog": {
+    "newAudit": "New Audit",
+    "createANewAudit": "Create a New Audit",
+    "auditsHelpYouVerifyYour": "Audits help you verify your asset inventory by checking that expected assets are in their designated locations. Choose how you'd like to create your audit:",
+    "fromAssetsListAdvancedMode": "From Assets list (advanced mode)",
+    "selectSpecificAssetsFromYour": "Select specific assets from your inventory to include in the audit. Perfect for targeted checks of particular items. Use the actions menu on the Assets page to get started.",
+    "goToAssets": "Go to Assets",
+    "fromLocations": "From Locations",
+    "auditTheAssetsAcrossOne": "Audit the assets across one or more locations. Ideal for room-by-room or area-based inventory checks. Select the locations you want on the Locations page, then choose Actions → Create audit.",
+    "goToLocations": "Go to Locations",
+    "fromKits": "From Kits",
+    "auditTheAssetsAcrossOne2": "Audit the assets across one or more kits. Great for verifying that kit contents are complete. Select kits on the Kits page, then choose Actions → Create audit.",
+    "goToKits": "Go to Kits"
+  },
+  "index": {
+    "exportActivityCsv": "Export activity CSV",
+    "noActivity": "No Activity",
+    "graphicForNoNotes": "Graphic for no notes",
+    "yourAuditHasNoActivity": "Your audit `{{name}}` has no activity <0></0>recorded yet."
+  },
+  "removeAssetFromAudit": {
+    "removeFromAudit": "Remove from audit",
+    "removeFromAudit2": "Remove {{assetTitle}} from audit",
+    "areYouSureYouWant": "Are you sure you want to remove this asset from the audit? This action cannot be undone.",
+    "cancel": "Cancel",
+    "remove": "Remove"
+  },
+  "startAuditDialogContent": {
+    "selectAssigneeOptional": "Select assignee (optional).",
+    "choosingAssigneesAlsoLetsThose": "{{AUDIT_ANY_PERFORMER_SENTENCE}} Choosing assignees also lets those people perform it, including several at different times.",
+    "cancel": "Cancel",
+    "createAudit": "Create audit",
+    "auditName": "Audit name",
+    "quarterlyWarehouseAudit": "Quarterly warehouse audit",
+    "description": "Description",
+    "addContextThatWillHelp": "Add context that will help auditors (optional).",
+    "dueDate": "Due date"
+  },
+  "startAuditFromContextDialog": {
+    "createAudit": "Create audit",
+    "includeAssetsFromChildLocations": "Include assets from child locations",
+    "selectAssigneeOptional": "Select assignee (optional).",
+    "choosingAssigneesAlsoLetsThose": "{{AUDIT_ANY_PERFORMER_SENTENCE}} Choosing assignees also lets those people perform it, including several at different times.",
+    "cancel": "Cancel",
+    "auditName": "Audit name",
+    "quarterlyWarehouseAudit": "Quarterly warehouse audit",
+    "description": "Description",
+    "addContextThatWillHelp": "Add context that will help auditors (optional).",
+    "dueDate": "Due date"
+  },
+  "unlockAuditsPage": {
+    "unlock": "Unlock {{label}}",
+    "whatYouGetWithAudits": "What you get with Audits",
+    "selectYourPricingPlan": "Select your pricing plan",
+    "perWorkspace": "per workspace",
+    "yourAuditsTrialHasEnded": "Your Audits trial has ended",
+    "addAPaymentMethodTo": "Add a payment method to continue using Audits.",
+    "yourPlan": "Your plan:",
+    "billedMonthly": "(billed monthly)",
+    "iUnderstandThatAfterThe": "I understand that after the 7-day free trial, my payment method on file will be automatically charged at the regular subscription rate. I can cancel anytime before the trial ends to avoid being charged.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "addPaymentMethodToContinue": "Add payment method to continue",
+    "enableForFreeFor7": "Enable for free for 7 days"
+  },
+  "auditsAuditidActivity": {
+    "insufficientPermissions": "Insufficient permissions",
+    "youAreNotAllowedTo": "You are not allowed to view audit activity",
+    "activity": "Activity"
+  },
+  "auditsAuditidOverview": {
+    "statistics": "Statistics",
+    "auditInformation": "Audit Information",
+    "status": "Status",
+    "created": "Created",
+    "dueDate": "Due date",
+    "started": "Started",
+    "completed": "Completed",
+    "createdBy": "Created by",
+    "assignedTo": "Assigned to",
+    "notAssigned": "Not assigned",
+    "findings": "Findings",
+    "theConditionNotesAndPhotos": "The condition notes and photos people recorded while auditing, grouped by the asset they were recorded against. Notes about the audit itself, such as a completion note, appear first. System activity lives on the Activity tab.",
+    "aboutThisAudit": "About this audit",
+    "nothingWasRecordedDuringThis": "Nothing was recorded during this audit",
+    "auditStatus": "Audit Status",
+    "location": "Location",
+    "category": "Category",
+    "tags": "Tags",
+    "viewAll": "View all",
+    "custodian": "Custodian",
+    "expected": "Expected",
+    "photoOf": "Photo of {{assetName}}",
+    "unknown": "Unknown",
+    "generalAuditImage": "General audit image"
+  },
+  "auditsAuditidScanAuditassetidDetails": {
+    "notes": "Notes",
+    "noNotesYet": "No notes yet",
+    "images": "Images",
+    "addANote": "Add a note...",
+    "addingNote": "Adding Note...",
+    "addNote": "Add Note"
+  },
+  "auditsAuditid": {
+    "continueScanning": "Continue scanning",
+    "startScanning": "Start scanning"
+  },
+  "auditsIndex": {
+    "status": "Status",
+    "description": "Description",
+    "createdBy": "Created by",
+    "assignee": "Assignee",
+    "dueDate": "Due date",
+    "created": "Created",
+    "started": "Started",
+    "completed": "Completed",
+    "expected": "Expected",
+    "found": "Found",
+    "expectedAssetsThatHaveNot": "Expected assets that have not been scanned. Once an audit is completed these are reported as “{{MISSING}}” on its overview page.",
+    "unexpected": "Unexpected",
+    "asset": "Asset:",
+    "removeAssetFilter": "Remove asset filter"
+  },
+  "audits": {
+    "audits": "Audits"
+  },
+  "blockers": {
+    "auditBlockers": {
+      "kitsNotAudited": {
+        "message_one": "<bold>{{count}} kit</bold> was scanned.",
+        "message_other": "<bold>{{count}} kits</bold> were scanned.",
+        "description": "Audits track assets. Scan the kit's assets instead."
+      },
+      "invalidCodes": {
+        "message_one": "<bold>{{count}} QR code</bold> is invalid.",
+        "message_other": "<bold>{{count}} QR codes</bold> are invalid."
+      }
+    }
+  },
+  "auditsAuditidScan": {
+    "alreadyScanned": "Already scanned"
+  },
+  "auditReceiptPdf": {
+    "generateAuditReceiptFor": "Generate audit receipt for \"{{name}}\"",
+    "youCanPreviewTheReceipt": "You can preview the receipt and then download the PDF.",
+    "downloadPdf": "Download PDF",
+    "generatingReceiptPreview": "Generating receipt preview...",
+    "weCouldntLoadTheReceipt": "We couldn't load the receipt preview.",
+    "pleaseCloseTheDialogAnd": "Please close the dialog and try again.",
+    "close": "Close",
+    "auditReceiptFor": "Audit Receipt for {{name}}",
+    "auditName": "Audit Name",
+    "status": "Status",
+    "createdBy": "Created by",
+    "assignedTo": "Assigned to",
+    "created": "Created",
+    "dueDate": "Due date",
+    "started": "Started",
+    "completed": "Completed",
+    "description": "Description",
+    "statistics": "Statistics",
+    "expected": "Expected",
+    "findings": "Findings",
+    "aboutThisAudit": "About this audit",
+    "assets": "Assets",
+    "image": "Image",
+    "name": "Name",
+    "category": "Category",
+    "location": "Location",
+    "code": "Code",
+    "activityLog": "Activity Log",
+    "codeFor": "Code for {{title}}",
+    "system": "System",
+    "auditImage": "Audit image",
+    "generatedOn00Powered": "Generated on <0></0> | Powered by {{appName}}"
+  }
+}

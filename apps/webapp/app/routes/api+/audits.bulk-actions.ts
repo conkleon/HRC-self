@@ -72,8 +72,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Audits archived",
-          message: "Your audits have been archived successfully",
+          title: "toasts.auditsBulkActions.auditsArchived",
+          message: "toasts.auditsBulkActions.yourAuditsHaveBeenArchived",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -98,11 +98,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
         const isSingle = count === 1;
         sendNotification({
           title: isSingle ? "Audit deleted" : "Audits deleted",
-          message: `Permanently deleted ${count} ${
-            isSingle ? "audit" : "audits"
-          }.`,
+          message: "toasts.auditsBulkActions.permanentlyDeleted",
           icon: { name: "success", variant: "success" },
           senderId: userId,
+          values: { count, audits: isSingle ? "audit" : "audits" },
         });
 
         return data(payload({ success: true, count }));

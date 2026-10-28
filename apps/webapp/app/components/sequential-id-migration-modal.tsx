@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { Button } from "~/components/shared/button";
 import {
@@ -39,6 +40,7 @@ export function SequentialIdMigrationModal(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _: SequentialIdMigrationModalProps
 ) {
+  const { t } = useTranslation();
   const fetcher = useFetcher<typeof action>();
   // Status is stored as a single object so each transition is one setState.
   const [status, setStatus] = useState<MigrationStatus>(INITIAL_STATUS);
@@ -48,14 +50,16 @@ export function SequentialIdMigrationModal(
     if (status.state === "starting") {
       setStatus({
         state: "running",
-        message: "Setting up sequential IDs for your organization...",
+        message: t(
+          "shared.sequentialIdMigrationModal.settingUpSequentialIdsFor"
+        ),
       });
       void fetcher.submit(
         {},
         { action: "/api/generate-sequential-ids", method: "post" }
       );
     }
-  }, [status.state, fetcher]);
+  }, [status.state, fetcher, t]);
 
   // Handle fetcher response — single setState per branch avoids cascading updates.
   useEffect(() => {
@@ -84,13 +88,13 @@ export function SequentialIdMigrationModal(
               <span className="text-green-600">✅</span>
             )}
             {state === "error" && <span className="text-red-600">❌</span>}
-            Sequential Asset IDs
+            {t("shared.sequentialIdMigrationModal.sequentialAssetIds")}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-left">
             {message}
             {state === "running" && (
               <div className="mt-3 text-sm text-gray-500">
-                This may take a moment depending on the number of assets...
+                {t("shared.sequentialIdMigrationModal.thisMayTakeAMoment")}
               </div>
             )}
             {state === "error" && (
@@ -101,7 +105,7 @@ export function SequentialIdMigrationModal(
                   size="sm"
                   variant="secondary"
                 >
-                  Try Again
+                  {t("shared.sequentialIdMigrationModal.tryAgain")}
                 </Button>
               </div>
             )}
@@ -114,7 +118,7 @@ export function SequentialIdMigrationModal(
               variant="secondary"
               disabled={state !== "completed"}
             >
-              Close
+              {t("shared.sequentialIdMigrationModal.close")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>

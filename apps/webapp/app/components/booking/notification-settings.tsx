@@ -233,9 +233,9 @@ export function NotificationSettings({
                 <div className="flex h-10 w-full items-center justify-between rounded border border-gray-300 bg-white px-3 text-sm hover:bg-gray-50">
                   <span className="truncate text-gray-500">
                     {selectedIds.length > 0
-                      ? `${selectedIds.length} user${
-                          selectedIds.length !== 1 ? "s" : ""
-                        } selected`
+                      ? t("bookings.notificationRecipients.usersSelected", {
+                          count: selectedIds.length,
+                        })
                       : t("bookings.notificationSettings.selectUsers")}
                   </span>
                   <ChevronDownIcon className="size-4 shrink-0 text-gray-400" />

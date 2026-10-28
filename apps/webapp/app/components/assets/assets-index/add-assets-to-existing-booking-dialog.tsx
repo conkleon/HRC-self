@@ -36,9 +36,18 @@ type PickerBooking = Pick<Booking, "id" | "name" | "status" | "from" | "to">;
 
 export const addAssetsToExistingBookingSchema = z.object({
   id: z
-    .string({ required_error: "Please select booking." })
-    .min(1, "Please select booking."),
-  assetsIds: z.string().array().min(1, "Please select at least one asset."),
+    .string({
+      required_error:
+        "validation.addAssetsToExistingBookingDialog.pleaseSelectBooking",
+    })
+    .min(1, "validation.addAssetsToExistingBookingDialog.pleaseSelectBooking"),
+  assetsIds: z
+    .string()
+    .array()
+    .min(
+      1,
+      "validation.addAssetsToExistingBookingDialog.pleaseSelectAtLeastOne"
+    ),
   addOnlyRestAssets: z.coerce.boolean().optional().nullable(),
 });
 

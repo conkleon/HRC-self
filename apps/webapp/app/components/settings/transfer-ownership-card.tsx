@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Form, Link, useActionData } from "react-router";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
@@ -74,6 +75,7 @@ type TransferOwnershipCardProps = {
 };
 
 function LearnMoreLink() {
+  const { t } = useTranslation();
   if (!TRANSFER_OWNERSHIP_KB_URL) return null;
   return (
     <Link
@@ -82,21 +84,23 @@ function LearnMoreLink() {
       rel="noopener noreferrer"
       className="underline"
     >
-      Learn more
+      {t("settings.transferOwnershipCard.learnMore")}
     </Link>
   );
 }
 
 export const TransferOwnershipSchema = z.object({
-  newOwner: z.string().min(1, "New owner is required"),
+  newOwner: z
+    .string()
+    .min(1, "validation.transferOwnershipCard.newOwnerIsRequired"),
   agreeConditions: z
     .string({
-      required_error: "You must agree to changing the owner of the workspace",
+      required_error: "validation.transferOwnershipCard.youMustAgreeToChanging",
     })
     .transform((value) => value === "on")
     .pipe(
       z.boolean().refine((value) => value, {
-        message: "You must agree to changing the owner of the workspace",
+        message: "validation.transferOwnershipCard.youMustAgreeToChanging",
       })
     ),
   transferSubscription: z
@@ -116,6 +120,7 @@ export default function TransferOwnershipCard({
   premiumIsEnabled,
   isPersonalWorkspace = false,
 }: TransferOwnershipCardProps) {
+  const { t } = useTranslation();
   const canTransferOwnership = useCanTransferOwnership();
   const [confirmationInput, setConfirmationInput] = useState("");
   const [selectedOwner, setSelectedOwner] = useState<Admin | null>(null);
@@ -158,15 +163,16 @@ export default function TransferOwnershipCard({
     return (
       <Card className={tw(className)} id="transfer-ownership">
         <h4 className="mb-1 text-text-lg font-semibold">
-          Transfer workspace ownership
+          {t("settings.transferOwnershipCard.transferWorkspaceOwnership")}
         </h4>
         <p className="mb-2 text-sm text-gray-600">
-          Personal workspaces cannot be transferred. To hand over this account
-          to someone else, change the email address on your account instead.{" "}
+          {t(
+            "settings.transferOwnershipCard.personalWorkspacesCannotBeTransferred"
+          )}{" "}
           <LearnMoreLink />
         </p>
         <Button to="/account-details/general" variant="secondary">
-          Go to account settings
+          {t("settings.transferOwnershipCard.goToAccountSettings")}
         </Button>
       </Card>
     );
@@ -177,7 +183,7 @@ export default function TransferOwnershipCard({
     return (
       <Card className={tw(className)} id="transfer-ownership">
         <h4 className="mb-1 text-text-lg font-semibold">
-          Transfer workspace ownership
+          {t("settings.transferOwnershipCard.transferWorkspaceOwnership")}
         </h4>
         <p className="text-sm text-gray-600">
           Only the workspace owner
@@ -191,11 +197,10 @@ export default function TransferOwnershipCard({
   return (
     <Card className={tw(className)} id="transfer-ownership">
       <h4 className="mb-1 text-text-lg font-semibold">
-        Transfer workspace ownership
+        {t("settings.transferOwnershipCard.transferWorkspaceOwnership")}
       </h4>
       <p className="mb-2 text-sm text-gray-600">
-        Transfer workspace to another user. To transfer the workspace, the new
-        owner must already be part of the workspace as an admin.{" "}
+        {t("settings.transferOwnershipCard.transferWorkspaceToAnotherUser")}{" "}
         <LearnMoreLink />
       </p>
 
@@ -209,23 +214,28 @@ export default function TransferOwnershipCard({
                 "No admins found in this workspace. Change a team member's role to Administrator first, then transfer ownership.",
             }}
           >
-            Transfer Ownership
+            {t("settings.transferOwnershipCard.transferOwnership")}
           </Button>
         }
       >
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button type="button" variant="secondary">
-              Transfer Ownership
+              {t("settings.transferOwnershipCard.transferOwnership")}
             </Button>
           </AlertDialogTrigger>
 
           <AlertDialogContent aria-describedby="Transfer ownership">
             <AlertDialogHeader>
-              <AlertDialogTitle>Transfer Workspace Ownership</AlertDialogTitle>
+              <AlertDialogTitle>
+                {t(
+                  "settings.transferOwnershipCard.transferWorkspaceOwnership2"
+                )}
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                Transfer workspace to another user. To transfer the workspace,
-                the new owner must already be part of the workspace as an admin.
+                {t(
+                  "settings.transferOwnershipCard.transferWorkspaceToAnotherUser"
+                )}
               </AlertDialogDescription>
             </AlertDialogHeader>
 
@@ -242,7 +252,9 @@ export default function TransferOwnershipCard({
                 <p className="mb-4 text-sm text-error-500">{serverError}</p>
               </When>
 
-              <InnerLabel>New owner</InnerLabel>
+              <InnerLabel>
+                {t("settings.transferOwnershipCard.newOwner")}
+              </InnerLabel>
               <Select
                 name={zo.fields.newOwner()}
                 onValueChange={(value) => {
@@ -253,7 +265,11 @@ export default function TransferOwnershipCard({
                 }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select new owner" />
+                  <SelectValue
+                    placeholder={t(
+                      "settings.transferOwnershipCard.selectNewOwner"
+                    )}
+                  />
                 </SelectTrigger>
 
                 <SelectContent>
@@ -285,13 +301,19 @@ export default function TransferOwnershipCard({
                   <div className="mt-4 rounded-md border border-gray-200 bg-gray-50 p-4">
                     <div className="flex items-center gap-2 font-medium">
                       <Icon icon="coins" />
-                      <span>Subscription Information</span>
+                      <span>
+                        {t(
+                          "settings.transferOwnershipCard.subscriptionInformation"
+                        )}
+                      </span>
                     </div>
                     <p className="mt-2 text-sm text-gray-600">
-                      You have the following active{" "}
+                      {t(
+                        "settings.transferOwnershipCard.youHaveTheFollowingActive"
+                      )}{" "}
                       {subscriptionCount === 1
-                        ? "subscription"
-                        : "subscriptions"}
+                        ? t("settings.transferOwnershipCard.subscription")
+                        : t("settings.transferOwnershipCard.subscriptions")}
                       :
                     </p>
                     <ul className="mt-1 list-inside list-disc text-sm text-gray-600">
@@ -300,7 +322,9 @@ export default function TransferOwnershipCard({
                           <span className="font-semibold">
                             {sub.subscriptionName}
                           </span>
-                          {sub.type === "addon" ? " (add-on)" : ""}
+                          {sub.type === "addon"
+                            ? t("settings.transferOwnershipCard.addOn")
+                            : ""}
                         </li>
                       ))}
                     </ul>
@@ -323,20 +347,19 @@ export default function TransferOwnershipCard({
                             htmlFor="transferSubscription"
                             className="font-medium"
                           >
-                            Transfer my{" "}
-                            {subscriptionCount === 1
-                              ? "subscription"
-                              : "subscriptions"}{" "}
-                            to the new owner
+                            {t(
+                              "settings.transferOwnershipCard.transferMySubscriptions",
+                              { count: subscriptionCount }
+                            )}
                           </label>
                           <p
                             id="transferSubscription-description"
                             className="mt-1 text-gray-500"
                           >
-                            The new owner will continue with the current billing{" "}
-                            {subscriptionCount === 1 ? "cycle" : "cycles"}. They
-                            will need to add their own payment method before the
-                            next billing date.
+                            {t(
+                              "settings.transferOwnershipCard.continuesBillingCycles",
+                              { count: subscriptionCount }
+                            )}
                           </p>
                         </div>
                       </div>
@@ -351,45 +374,55 @@ export default function TransferOwnershipCard({
                   >
                     <WarningBox className="mt-3">
                       <span className="font-semibold">
-                        Multiple workspaces affected
+                        {t(
+                          "settings.transferOwnershipCard.multipleWorkspacesAffected"
+                        )}
                       </span>
                       <p className="mt-1 text-sm">
-                        You own {ownerOtherTeamWorkspacesCount} other team{" "}
-                        {ownerOtherTeamWorkspacesCount === 1
-                          ? "workspace"
-                          : "workspaces"}
-                        . If you transfer your subscription, those workspaces
-                        will lose premium features until you subscribe again.
+                        {t(
+                          "settings.transferOwnershipCard.otherWorkspacesLosePremium",
+                          { count: ownerOtherTeamWorkspacesCount }
+                        )}
                       </p>
                     </WarningBox>
                   </When>
                 </When>
 
                 <p className="mb-2 mt-4">
-                  You are about to transfer ownership of this workspace to
-                  <span className="ml-1 font-semibold">
-                    {resolveTeamMemberName(
-                      { name: "", user: selectedOwner },
-                      true
-                    )}
-                  </span>
-                  . This action cannot be undone.
-                </p>
-                <p>Warning - You will:</p>
-                <ul className="mb-2 list-inside list-disc">
-                  <li>Lose owner control of this workspace</li>
-                  <li>No longer be able to manage billing</li>
-                  <li>Become an admin member</li>
-                  <When truthy={transferSubscription}>
-                    <li>
-                      Transfer your{" "}
-                      {subscriptionCount === 1
-                        ? "subscription"
-                        : "subscriptions"}{" "}
-                      to{" "}
-                      {resolveTeamMemberName(
+                  <Trans
+                    t={t}
+                    i18nKey="settings.transferOwnershipCard.aboutToTransfer"
+                    values={{
+                      owner: resolveTeamMemberName(
                         { name: "", user: selectedOwner },
                         true
+                      ),
+                    }}
+                    components={{ bold: <span className="font-semibold" /> }}
+                  />
+                </p>
+                <p>{t("settings.transferOwnershipCard.warningYouWill")}</p>
+                <ul className="mb-2 list-inside list-disc">
+                  <li>
+                    {t("settings.transferOwnershipCard.loseOwnerControlOfThis")}
+                  </li>
+                  <li>
+                    {t("settings.transferOwnershipCard.noLongerBeAbleTo")}
+                  </li>
+                  <li>
+                    {t("settings.transferOwnershipCard.becomeAnAdminMember")}
+                  </li>
+                  <When truthy={transferSubscription}>
+                    <li>
+                      {t(
+                        "settings.transferOwnershipCard.transferYourSubscriptionsTo",
+                        {
+                          count: subscriptionCount,
+                          owner: resolveTeamMemberName(
+                            { name: "", user: selectedOwner },
+                            true
+                          ),
+                        }
                       )}
                     </li>
                   </When>
@@ -397,19 +430,24 @@ export default function TransferOwnershipCard({
 
                 <div className="mb-2">
                   <p>
-                    To confirm this transfer, type the workspace name exactly as
-                    shown:
+                    {t(
+                      "settings.transferOwnershipCard.toConfirmThisTransferType"
+                    )}
                   </p>
                   <Input
                     label=""
-                    placeholder="Enter workspace name to confirm"
+                    placeholder={t(
+                      "settings.transferOwnershipCard.enterWorkspaceNameToConfirm"
+                    )}
                     value={confirmationInput}
                     onChange={(event) => {
                       setConfirmationInput(event.target.value);
                     }}
                   />
                   <p className="text-sm text-gray-500">
-                    Expected input: {confirmationOrgName}
+                    {t("settings.transferOwnershipCard.expectedInput", {
+                      confirmationOrgName,
+                    })}
                   </p>
                 </div>
 
@@ -427,7 +465,11 @@ export default function TransferOwnershipCard({
                       className="rounded-sm checked:bg-primary focus-within:ring-primary checked:hover:bg-primary checked:focus:bg-primary"
                     />
 
-                    <span>I understand this action cannot be undone.</span>
+                    <span>
+                      {t(
+                        "settings.transferOwnershipCard.iUnderstandThisActionCannot"
+                      )}
+                    </span>
                   </label>
                   <When
                     truthy={
@@ -453,7 +495,7 @@ export default function TransferOwnershipCard({
                     variant="secondary"
                     type="button"
                   >
-                    Cancel
+                    {t("settings.transferOwnershipCard.cancel")}
                   </Button>
                 </AlertDialogCancel>
 
@@ -470,7 +512,7 @@ export default function TransferOwnershipCard({
                       : disabled
                   }
                 >
-                  Transfer ownership
+                  {t("settings.transferOwnershipCard.transferOwnership2")}
                 </Button>
               </AlertDialogFooter>
             </Form>

@@ -1,4 +1,5 @@
 import { useAtomValue } from "jotai";
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
@@ -13,6 +14,7 @@ export const BulkDeactivateCustomFieldSchema = z.object({
 });
 
 export default function BulkDeactivateDialog() {
+  const { t } = useTranslation();
   const { totalItems } = useLoaderData<typeof loader>();
 
   const zo = useZorm(
@@ -32,8 +34,12 @@ export default function BulkDeactivateDialog() {
       type="deactivate"
       arrayFieldId="customFieldIds"
       actionUrl="/api/custom-fields/bulk-actions"
-      title={`Deactivate (${totalSelected}) custom fields.`}
-      description={`All selected (${totalSelected}) custom fields be deactivated on confirm.`}
+      title={t("catalog.bulkDeactivateDialog.deactivateCustomFields", {
+        totalSelected,
+      })}
+      description={t("catalog.bulkDeactivateDialog.allSelectedCustomFieldsBe", {
+        totalSelected,
+      })}
     >
       {({ disabled, handleCloseDialog, fetcherError }) => (
         <>
@@ -51,7 +57,7 @@ export default function BulkDeactivateDialog() {
               disabled={disabled}
               onClick={handleCloseDialog}
             >
-              Cancel
+              {t("catalog.bulkDeactivateDialog.cancel")}
             </Button>
             <Button
               type="submit"
@@ -59,7 +65,7 @@ export default function BulkDeactivateDialog() {
               width="full"
               disabled={disabled}
             >
-              Confirm
+              {t("catalog.bulkDeactivateDialog.confirm")}
             </Button>
           </div>
         </>

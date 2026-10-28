@@ -935,7 +935,7 @@ export const advancedFilterFormatSchema = z.string().refine(
     return filterOperatorSchema.safeParse(operator).success;
   },
   {
-    message: "Filter must be in format 'operator:value' with valid operator",
+    message: "validation.utilsServer.filterMustBeInFormat",
   }
 );
 

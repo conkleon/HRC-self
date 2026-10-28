@@ -33,8 +33,8 @@ export const feedbackSchema = z.object({
   type: z.enum(["issue", "idea"]),
   message: z
     .string()
-    .min(10, "Please provide at least 10 characters")
-    .max(5000, "Message is too long"),
+    .min(10, "validation.schema.pleaseProvideAtLeast10")
+    .max(5000, "validation.schema.messageIsTooLong"),
   /** URL of the page the user submitted the feedback from */
   currentUrl: z.string().max(FEEDBACK_FIELD_LIMITS.currentUrl).optional(),
   /** Browser viewport, e.g. "1512x824 @2x" */

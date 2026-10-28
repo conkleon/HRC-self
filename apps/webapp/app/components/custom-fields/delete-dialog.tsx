@@ -14,6 +14,7 @@
  */
 import { useEffect, useState } from "react";
 import type { CustomField } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { TrashIcon } from "~/components/icons/library";
 import { Button } from "~/components/shared/button";
@@ -40,6 +41,7 @@ export function DeleteCustomFieldDialog({
 }: {
   customField: CustomField;
 }) {
+  const { t } = useTranslation();
   const fetcher = useFetcher<typeof deleteAction>();
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -83,7 +85,7 @@ export function DeleteCustomFieldDialog({
           }}
         >
           <span className="flex items-center gap-2">
-            <TrashIcon /> Delete
+            <TrashIcon /> {t("catalog.deleteDialog.delete")}
           </span>
         </DropdownMenuItem>
       </AlertDialogTrigger>
@@ -96,17 +98,20 @@ export function DeleteCustomFieldDialog({
               <TrashIcon />
             </div>
             <AlertDialogTitle>
-              Delete "{customField.name}" custom field
+              {t("catalog.deleteDialog.deleteCustomField", {
+                name: customField.name,
+              })}
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-2">
               <p>
-                <strong>This field will be deleted.</strong> It disappears from
-                every asset, and its values are no longer shown anywhere. The
-                app cannot bring the field or its values back.
+                <strong>
+                  {t("catalog.deleteDialog.thisFieldWillBeDeleted")}
+                </strong>{" "}
+                {t("catalog.deleteDialog.itDisappearsFromEveryAsset")}
               </p>
               <p>
-                <strong>Note:</strong> The field name will be available for
-                reuse after deleting.
+                <strong>{t("catalog.deleteDialog.note")}</strong>{" "}
+                {t("catalog.deleteDialog.theFieldNameWillBe")}
               </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -129,7 +134,7 @@ export function DeleteCustomFieldDialog({
           <AlertDialogFooter className="mt-6 flex ">
             <AlertDialogCancel asChild>
               <Button type="button" variant="secondary" disabled={disabled}>
-                Cancel
+                {t("catalog.deleteDialog.cancel")}
               </Button>
             </AlertDialogCancel>
             <Button
@@ -139,7 +144,7 @@ export function DeleteCustomFieldDialog({
               name="intent"
               value="delete"
             >
-              {disabled ? "Deleting..." : "Delete"}
+              {disabled ? "Deleting..." : t("catalog.deleteDialog.delete")}
             </Button>
           </AlertDialogFooter>
         </fetcher.Form>

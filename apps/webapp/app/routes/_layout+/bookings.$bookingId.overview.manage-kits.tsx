@@ -746,7 +746,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
      */
     if (archivedMembersLeftOut > 0) {
       sendNotification({
-        title: "Kits added",
+        title: "toasts.bookingsBookingidOverviewManageKits.kitsAdded",
         message: archivedAssetsLeftOut(archivedMembersLeftOut),
         icon: { name: "success", variant: "success" },
         senderId: userId,
@@ -961,8 +961,12 @@ export default function AddKitsToBooking() {
           }}
           emptyStateClassName="py-10"
           customEmptyStateContent={{
-            title: "You haven't created any kits yet.",
-            text: "What are you waiting for? Create your first kit now!",
+            title: t(
+              "bookings.bookingsBookingidOverviewManageKits.youHaventCreatedAnyKits"
+            ),
+            text: t(
+              "bookings.bookingsBookingidOverviewManageKits.whatAreYouWaitingFor"
+            ),
             newButtonRoute: "/kits/new",
             newButtonContent: "New kit",
           }}

@@ -23,7 +23,7 @@ import {
   lowStockLead,
   lowStockSubject,
   MOVEMENT_FRESHNESS_MS,
-  NOT_PLACED,
+  notPlaced,
   otherLowSentence,
   preheader,
   recipientFooter,
@@ -607,7 +607,7 @@ describe("describePlacements", () => {
   });
 
   it("says the asset is not placed when there are no rows", () => {
-    expect(record(describePlacements([]))).toBe(NOT_PLACED);
+    expect(record(describePlacements([]))).toBe(notPlaced());
   });
 });
 
@@ -666,7 +666,7 @@ describe("preheader", () => {
   });
 
   it("says the stock is not placed when it is not", () => {
-    expect(record(preheader({ movement: used, placements: NOT_PLACED }))).toBe(
+    expect(record(preheader({ movement: used, placements: notPlaced() }))).toBe(
       `2 Units used up by Dana Reyes ${WHEN}. Not placed at a location.`
     );
   });
@@ -695,7 +695,7 @@ describe("otherLowSentence", () => {
 describe("buildFactRows", () => {
   const base = {
     movement: null,
-    placements: NOT_PLACED,
+    placements: notPlaced(),
     inCustody: 0,
     otherLowCount: 0,
     unitOfMeasure: "Units",
@@ -707,7 +707,7 @@ describe("buildFactRows", () => {
 
   it("always shows where the stock is, and nothing it has no fact for", () => {
     expect(record(buildFactRows(base))).toEqual([
-      { label: "Where it is", value: NOT_PLACED },
+      { label: "Where it is", value: notPlaced() },
     ]);
   });
 

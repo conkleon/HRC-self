@@ -15,6 +15,7 @@ import {
   UserIcon,
   UserPlus2Icon,
 } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { useNavigate, useRouteLoaderData } from "react-router";
 
 import {
@@ -499,6 +500,7 @@ export function getTeamMemberHref(member: TeamMemberSearchResult) {
 
 // react-doctor:no-giant-component — deferred for follow-up refactor
 export function CommandPalette() {
+  const { t } = useTranslation();
   const { open, setOpen } = useCommandPalette();
   const navigate = useNavigate();
   const { formatDate } = useDateFormatter();
@@ -542,7 +544,7 @@ export function CommandPalette() {
       canSeeTeamUsers: visibleTeamTabs({
         roles,
         isPersonalOrg: isPersonalWorkspace,
-      }).some((t) => t.to === "users"),
+      }).some((tab) => tab.to === "users"),
       // The palette renders during SSR, outside the layout's hydration gate,
       // so it reads the pure resolver: `permission.validator.client` has its
       // exports stubbed to undefined in the server bundle.
@@ -697,26 +699,30 @@ export function CommandPalette() {
         ref={inputRef}
         value={query}
         onValueChange={setQuery}
-        placeholder="Search assets, audits, kits, bookings, locations, team members..."
+        placeholder={t("nav.commandPalette.searchAssetsAuditsKitsBookings")}
         className="my-4 rounded border-gray-100"
       />
       <CommandList className="divide-y divide-gray-100">
         <CommandEmpty>
           {isSearching ? (
             <span className="flex items-center gap-2 text-gray-500">
-              <Spinner className="size-4" /> Searching...
+              <Trans
+                t={t}
+                i18nKey="nav.commandPalette.text00Searching"
+                components={[<Spinner key="slot0" className="size-4" />]}
+              />
             </span>
           ) : errorMessage ? (
             <span className="text-error-600">
-              {errorMessage || "Something went wrong"}
+              {errorMessage || t("nav.commandPalette.somethingWentWrong")}
             </span>
           ) : (
-            "No results found"
+            t("nav.commandPalette.noResultsFound")
           )}
         </CommandEmpty>
 
         {assetMatches.length > 0 ? (
-          <CommandGroup heading="Assets">
+          <CommandGroup heading={t("nav.commandPalette.assets3")}>
             {assetMatches.map((asset) => (
               <CommandItem
                 key={asset.id}
@@ -746,7 +752,7 @@ export function CommandPalette() {
         ) : null}
 
         {auditResults.length > 0 ? (
-          <CommandGroup heading="Audits">
+          <CommandGroup heading={t("nav.commandPalette.audits")}>
             {auditResults.map((audit) => (
               <CommandItem
                 key={audit.id}
@@ -771,7 +777,7 @@ export function CommandPalette() {
         ) : null}
 
         {kitResults.length > 0 ? (
-          <CommandGroup heading="Kits">
+          <CommandGroup heading={t("nav.commandPalette.kits")}>
             {kitResults.map((kit) => (
               <CommandItem
                 key={kit.id}
@@ -785,7 +791,10 @@ export function CommandPalette() {
                     {kit.name}
                   </span>
                   <span className="truncate text-xs text-gray-500">
-                    {kit.status} • {kit.assetCount} assets
+                    {t("nav.commandPalette.assets", {
+                      status: kit.status,
+                      assetCount: kit.assetCount,
+                    })}
                     {kit.description ? ` • ${kit.description}` : ""}
                   </span>
                 </div>
@@ -795,7 +804,7 @@ export function CommandPalette() {
         ) : null}
 
         {bookingResults.length > 0 ? (
-          <CommandGroup heading="Bookings">
+          <CommandGroup heading={t("nav.commandPalette.bookings")}>
             {bookingResults.map((booking) => (
               <CommandItem
                 key={booking.id}
@@ -824,7 +833,7 @@ export function CommandPalette() {
         ) : null}
 
         {locationResults.length > 0 ? (
-          <CommandGroup heading="Locations">
+          <CommandGroup heading={t("nav.commandPalette.locations")}>
             {locationResults.map((location) => (
               <CommandItem
                 key={location.id}
@@ -838,7 +847,9 @@ export function CommandPalette() {
                     {location.name}
                   </span>
                   <span className="truncate text-xs text-gray-500">
-                    {location.assetCount} assets
+                    {t("nav.commandPalette.assets2", {
+                      assetCount: location.assetCount,
+                    })}
                     {location.address ? ` • ${location.address}` : ""}
                     {location.description ? ` • ${location.description}` : ""}
                   </span>
@@ -849,7 +860,7 @@ export function CommandPalette() {
         ) : null}
 
         {teamMemberResults.length > 0 ? (
-          <CommandGroup heading="Team Members">
+          <CommandGroup heading={t("nav.commandPalette.teamMembers")}>
             {teamMemberResults.map((member) => (
               <CommandItem
                 key={member.id}
@@ -885,7 +896,7 @@ export function CommandPalette() {
         ) : null}
 
         {navigationResults.length > 0 ? (
-          <CommandGroup heading="Navigation">
+          <CommandGroup heading={t("nav.commandPalette.navigation")}>
             {navigationResults.map((command) => (
               <CommandItem
                 key={command.id}
@@ -916,7 +927,7 @@ export function CommandPalette() {
         ) : null}
 
         {actionResults.length > 0 ? (
-          <CommandGroup heading="Quick actions">
+          <CommandGroup heading={t("nav.commandPalette.quickActions")}>
             {actionResults.map((command) => (
               <CommandItem
                 key={command.id}
@@ -951,16 +962,18 @@ export function CommandPalette() {
         <div className="flex items-center gap-2">
           <SearchIcon className="size-4" />
           {isPersonalOrg(layoutData?.currentOrganization)
-            ? "Search across all assets, audits, kits, and locations"
-            : "Search across all assets, audits, kits, bookings, locations, and team members"}
+            ? t("nav.commandPalette.searchAcrossAllAssetsAudits")
+            : t("nav.commandPalette.searchAcrossAllAssetsAudits2")}
         </div>
         <CommandShortcut className={tw("bg-white")}>
           {shortcutLabel}
         </CommandShortcut>
       </div>
       <div className="border-t border-gray-100 px-4 pb-4 pt-2 text-[11px] text-gray-400">
-        <span className="font-medium text-gray-500">Keyboard tips:</span> ↑↓ to
-        navigate • ↵ to select • esc to close
+        <span className="font-medium text-gray-500">
+          {t("nav.commandPalette.keyboardTips")}
+        </span>{" "}
+        {t("nav.commandPalette.toNavigateToSelectEsc")}
       </div>
     </CommandDialog>
   );

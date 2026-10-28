@@ -1,5 +1,6 @@
 import type { ChangeEvent, RefObject, InputHTMLAttributes } from "react";
 import { forwardRef, useState } from "react";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 
 import { countCharacters } from "~/utils/count-characters";
 
@@ -102,6 +103,7 @@ const Input = forwardRef(function Input(
   }: InputProps,
   ref
 ) {
+  const translateError = useTranslateMessage();
   const [typedLength, setTypedLength] = useState(() =>
     countCharacters(String(rest.defaultValue ?? ""))
   );
@@ -226,7 +228,7 @@ const Input = forwardRef(function Input(
 
       {/* Error */}
       {!hideErrorText && error && (
-        <div className="text-sm text-error-500">{error}</div>
+        <div className="text-sm text-error-500">{translateError(error)}</div>
       )}
     </label>
   );

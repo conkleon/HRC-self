@@ -24,6 +24,7 @@
 import { useCallback, useState } from "react";
 import { DateTime } from "luxon";
 
+import { useTranslation } from "react-i18next";
 import { DateRangePicker } from "~/components/shared/date-range-picker";
 import type { DateRangeValue } from "~/components/shared/date-range-picker";
 import { useSearchParams } from "~/hooks/search-params";
@@ -103,6 +104,7 @@ export function TimeframePicker({
   disabled = false,
   className,
 }: TimeframePickerProps) {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { prefs } = useDateFormatter();
 
@@ -208,7 +210,7 @@ export function TimeframePicker({
         value={customRange}
         onChange={handleCustomChange}
         disabled={disabled}
-        placeholder="Custom range"
+        placeholder={t("reports.timeframePicker.customRange")}
         className="w-full min-w-0 text-sm sm:w-[260px]"
       />
     </div>

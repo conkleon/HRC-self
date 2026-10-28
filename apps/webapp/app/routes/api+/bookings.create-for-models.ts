@@ -202,8 +202,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Booking saved",
-      message: "Your booking has been saved successfully",
+      title: "toasts.bookingsCreateForModels.bookingSaved",
+      message: "toasts.bookingsCreateForModels.yourBookingHasBeenSaved",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });

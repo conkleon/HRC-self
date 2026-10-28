@@ -16,6 +16,7 @@
  * @see {@link file://../forms/image-file-field.tsx} Preview and validation
  * @see {@link file://../shared/image.tsx} Versioned `/api/image` URL contract
  */
+import { useTranslation } from "react-i18next";
 import {
   IMAGE_FIELD_PICTURE_CLASSES,
   ImageFileField,
@@ -44,19 +45,20 @@ export function WorkspaceLogoField({
   updatedAt,
   error,
 }: WorkspaceLogoFieldProps) {
+  const { t } = useTranslation();
   return (
     <ImageFileField
       name="image"
-      label="Main image"
+      label={t("settings.workspaceLogoField.mainImage")}
       currentImage={
         <Image
           imageId={imageId}
           updatedAt={updatedAt}
-          alt="Workspace logo"
+          alt={t("settings.workspaceLogoField.workspaceLogo")}
           className={IMAGE_FIELD_PICTURE_CLASSES}
         />
       }
-      previewAlt="Workspace logo"
+      previewAlt={t("settings.workspaceLogoField.workspaceLogo")}
       error={error}
     />
   );

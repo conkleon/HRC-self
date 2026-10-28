@@ -4,9 +4,10 @@ Every English string that has been translated once is kept in
 translation-memory.json, so a string reused across screens ("Cancel",
 "Location") is translated once and reads the same everywhere.
 
-  python3 scripts/i18n/tm.py todo <area> [lang]
+  python3 scripts/i18n/tm.py todo <area|all> [lang]
       Writes scripts/i18n/.work/todo-<area>.json: the English values in
-      locales/en/<area>.json that have no translation yet, in order.
+      locales/en/<area>.json that have no translation yet, in order. "all"
+      lists every area's untranslated strings once.
 
   python3 scripts/i18n/tm.py merge <area> <file.json>... [--lang el]
       Adds index-aligned translations of that todo list to the memory.
@@ -111,7 +112,15 @@ def main():
     if cmd in ("todo", "build") and len(args) > 2:
         lang = args[2]
         tm = load_memory(lang)
-    en = json.load(open(os.path.join(LOC, "en", f"{area}.json"), encoding="utf-8"))
+    if area == "all":
+        # Every area except the hand-maintained ones, as one de-duplicated list.
+        en = {}
+        for f in sorted(os.listdir(os.path.join(LOC, "en"))):
+            name = f[: -len(".json")]
+            if f.endswith(".json") and name not in HAND_MAINTAINED:
+                en[name] = json.load(open(os.path.join(LOC, "en", f), encoding="utf-8"))
+    else:
+        en = json.load(open(os.path.join(LOC, "en", f"{area}.json"), encoding="utf-8"))
 
     if cmd == "todo":
         todo = [v for v in values(en, []) if v not in tm]
@@ -132,6 +141,8 @@ def main():
         save_memory(lang, tm)
         print(f"memory has {len(tm)} entries")
     elif cmd == "build":
+        if area == "all":
+            sys.exit("build one area at a time")
         if area in HAND_MAINTAINED:
             sys.exit(f"{area}.json is maintained by hand; edit locales/{lang}/{area}.json directly")
         missing = []

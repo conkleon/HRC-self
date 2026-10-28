@@ -1,4 +1,5 @@
 import { useAtomValue } from "jotai";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { useZorm } from "react-zorm";
 import z from "zod";
@@ -7,10 +8,16 @@ import { BulkUpdateDialogContent } from "../bulk-update-dialog/bulk-update-dialo
 import { Button } from "../shared/button";
 
 export const BulkRemoveAssetsFromLocationSchema = z.object({
-  assetIds: z.array(z.string()).min(1, "Please select at least one asset."),
+  assetIds: z
+    .array(z.string())
+    .min(
+      1,
+      "validation.bulkRemoveAssetsFromLocationDialog.pleaseSelectAtLeastOne"
+    ),
 });
 
 export default function BulkRemoveAssetsFromLocationDialog() {
+  const { t } = useTranslation();
   const zo = useZorm(
     "BulkRemoveAssetsFromLocation",
     BulkRemoveAssetsFromLocationSchema
@@ -22,9 +29,15 @@ export default function BulkRemoveAssetsFromLocationDialog() {
     <BulkUpdateDialogContent
       ref={zo.ref}
       type="trash"
-      title={`Remove selected assets (${totalSelectedItems})`}
+      title={t(
+        "locations.bulkRemoveAssetsFromLocationDialog.removeSelectedAssets",
+        { totalSelectedItems }
+      )}
       arrayFieldId="assetIds"
-      description={`Are you sure you want to remove ${totalSelectedItems} selected asset(s) from this location?`}
+      description={t(
+        "locations.bulkRemoveAssetsFromLocationDialog.areYouSureYouWant",
+        { totalSelectedItems }
+      )}
       actionUrl={`/locations/${locationId}/assets`}
     >
       {({ fetcherError, disabled, handleCloseDialog }) => (
@@ -43,7 +56,7 @@ export default function BulkRemoveAssetsFromLocationDialog() {
               disabled={disabled}
               onClick={handleCloseDialog}
             >
-              Cancel
+              {t("locations.bulkRemoveAssetsFromLocationDialog.cancel")}
             </Button>
             <Button
               type="submit"
@@ -52,7 +65,7 @@ export default function BulkRemoveAssetsFromLocationDialog() {
               disabled={disabled}
               className="border-error-600 bg-error-600 hover:border-error-800 hover:!bg-error-800"
             >
-              Confirm
+              {t("locations.bulkRemoveAssetsFromLocationDialog.confirm")}
             </Button>
           </div>
         </>

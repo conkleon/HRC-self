@@ -70,8 +70,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Assets updated",
-      message: "Your assets' locations have been successfully updated",
+      title: "toasts.assetsBulkUpdateLocation.assetsUpdated",
+      message: "toasts.assetsBulkUpdateLocation.yourAssetsLocationsHaveBeen",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

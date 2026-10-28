@@ -198,9 +198,8 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     // crash the modal.
     if (access.custody.assign === "self" && teamMembers.length === 0) {
       sendNotification({
-        title: "Cannot take custody",
-        message:
-          "You don't have a team member profile in this workspace, so custody can't be assigned to you. Please contact your workspace admin.",
+        title: "toasts.assetsAssetidOverviewAssignCustody.cannotTakeCustody",
+        message: "toasts.assetsAssetidOverviewAssignCustody.youDontHaveATeam",
         icon: { name: "x", variant: "error" },
         senderId: userId,
       });
@@ -538,11 +537,12 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: `‘${asset.title}’ is now in custody of ${custodianDisplayName}`,
+      title: "toasts.assetsAssetidOverviewAssignCustody.isNowInCustodyOf",
       message:
-        "Remember, this asset will be unavailable until custody is manually released.",
+        "toasts.assetsAssetidOverviewAssignCustody.rememberThisAssetWillBe",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { title: asset.title, custodianDisplayName },
     });
 
     return redirect(`/assets/${assetId}`);

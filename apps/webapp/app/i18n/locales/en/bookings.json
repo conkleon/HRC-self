@@ -33,7 +33,9 @@
     "filterByTag": "Filter by tag",
     "filterByLocation": "Filter by location",
     "imageOf": "Image of {{title}}",
-    "quantityFor": "Quantity for {{title}}"
+    "quantityFor": "Quantity for {{title}}",
+    "youHaventAddedAnyAssets": "You haven't added any assets yet.",
+    "whatAreYouWaitingFor": "What are you waiting for? Create your first asset now!"
   },
   "bookingsBookingidOverviewManageKits": {
     "assets": "Assets",
@@ -45,7 +47,9 @@
     "close": "Close",
     "confirm": "Confirm",
     "youHaveAddedSomeKits": "You have added some kits to the booking but haven't saved it yet. Do you want to confirm adding those kits?",
-    "kits2": "kits"
+    "kits2": "kits",
+    "youHaventCreatedAnyKits": "You haven't created any kits yet.",
+    "whatAreYouWaitingFor": "What are you waiting for? Create your first kit now!"
   },
   "bookingsBookingid": {
     "addToCalendar": "Add to calendar",
@@ -62,12 +66,19 @@
     "tags": "Tags",
     "custodian": "Custodian",
     "createdBy": "Created by",
-    "newBooking2": "new booking"
+    "newBooking2": "new booking",
+    "bookings": "Bookings",
+    "noBookingsYet": "No bookings yet",
+    "bookingsLetYourTeamReserve": "Bookings let your team reserve assets for specific dates. Create a booking to schedule equipment checkouts and returns."
   },
   "calendar": {
     "newBooking": "New booking",
     "subscribe": "Subscribe",
-    "newBooking2": "new booking"
+    "newBooking2": "new booking",
+    "calendar": "Calendar",
+    "month": "Month",
+    "week": "Week",
+    "day": "Day"
   },
   "notificationPreview": {
     "whoWillBeNotified": "Who will be notified",
@@ -139,7 +150,9 @@
     "checkInItems": "Check in items",
     "mainImage": "{{title}} main image",
     "skippedItems_one": "{{count}} selected item is not eligible for check-in and will be skipped.",
-    "skippedItems_other": "{{count}} selected items are not eligible for check-in and will be skipped."
+    "skippedItems_other": "{{count}} selected items are not eligible for check-in and will be skipped.",
+    "checkInItems_one": "Check in item",
+    "checkInItems_other": "Check in items"
   },
   "cancelBookingDialog": {
     "cancel": "Cancel",
@@ -176,7 +189,13 @@
     "cancel": "Cancel",
     "dontAdjustDate": "Don't Adjust Date",
     "adjustDate": "Adjust Date",
-    "checkIn": "Check in"
+    "checkIn": "Check in",
+    "assetCount_one": "{{count}} asset",
+    "assetCount_other": "{{count}} assets",
+    "everyAsset": "every asset",
+    "checksInAndCompletes": "This checks in {{scope}} of <bold>{{name}}</bold> and completes the booking.",
+    "earlyCannotAdjust": "You are checking in the booking more than 15 minutes before the end date, however you are not allowed to adjust the end date because the current time (<now></now>) is before the start date (<start></start>) of the booking.",
+    "earlyCanAdjust": "You are checking in the booking more than 15 minutes before the end date. Adjust Date moves the end date to now (<now></now>). Don't Adjust Date keeps the original end date."
   },
   "bookingProcessSidebar": {
     "howBookingsWork": "How bookings work",
@@ -390,7 +409,9 @@
     "update": "Update",
     "remove": "Remove",
     "add": "Add",
-    "noUnitsOf00": "No units of <0>{{name}}</0> are available in this window."
+    "noUnitsOf00": "No units of <0>{{name}}</0> are available in this window.",
+    "shortfallTooltip_one": "Only {{count}} unit available for this window: someone else may have reserved more after you. Reduce the quantity or remove the reservation to resolve.",
+    "shortfallTooltip_other": "Only {{count}} units available for this window: someone else may have reserved more after you. Reduce the quantity or remove the reservation to resolve."
   },
   "timeSettings": {
     "setTheMaximumDurationFor": "Set the maximum duration for a single booking. Leave empty for no limit. This helps prevent excessively long bookings.",
@@ -514,7 +535,8 @@
     "scanToAdd": "Scan to add",
     "addAssets": "Add assets",
     "scan": "Scan",
-    "assetsKits": "Assets & Kits"
+    "assetsKits": "Assets & Kits",
+    "assetsAddedToYourBooking": "Assets added to your booking will show up here. Scan tags or search for assets to add to your booking."
   },
   "adjustBookingAssetQuantityDialog": {
     "adjustBookedQuantity": "Adjust booked quantity",
@@ -726,7 +748,10 @@
     "theseUsersWillReceiveAll": "These users will receive all email notifications for this booking.",
     "notifications": "Notifications",
     "notificationRecipients": "Notification recipients",
-    "searchTeamMembers": "Search team members..."
+    "searchTeamMembers": "Search team members...",
+    "usersSelected_one": "{{count}} user selected",
+    "usersSelected_other": "{{count}} users selected",
+    "addRecipients": "Add notification recipients..."
   },
   "custodian": {
     "custodian": "Custodian",
@@ -734,5 +759,8 @@
     "description": "Description",
     "teamMembers": "Team members",
     "selectATeamMember": "Select a team member"
+  },
+  "bookings": {
+    "bookings": "Bookings"
   }
 }

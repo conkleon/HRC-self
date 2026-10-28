@@ -8,21 +8,20 @@
  *
  * @see {@link file://./../modules/self-custody/notify.server.ts}
  */
-import {
-  Button,
-  Container,
-  Head,
-  Html,
-  render,
-  Text,
-} from "@react-email/components";
-
+import { Button, Container, Head, Html, Text } from "@react-email/components";
+import type { TFunction } from "i18next";
+import type { AppLocale } from "~/i18n/config";
+import { tForLocale } from "~/i18n/instance";
 import { getAppName } from "~/modules/branding/instance-branding";
+import { emailGreeting } from "./custody-notice";
 import { LogoForEmail } from "./logo";
+import { renderEmail } from "./render-email";
 import { styles } from "./styles";
 
 /** What one alert email reports, for one recipient. */
 export type SelfCustodyAlertProps = {
+  /** The recipient's language; English when omitted. */
+  locale?: AppLocale;
   /** The recipient's greeting name, empty or null when unknown. */
   firstName: string | null;
   /** Whether the volunteer took the item or returned it. */
@@ -44,37 +43,32 @@ export type SelfCustodyAlertProps = {
  * @returns The subject
  */
 export function selfCustodyAlertSubject({
+  locale,
   kind,
   assetTitle,
   volunteerName,
 }: SelfCustodyAlertProps): string {
-  return `${volunteerName} ${
-    kind === "taken" ? "took" : "returned"
-  } ${assetTitle}`;
-}
-
-/**
- * "Hey Eleni," or "Hey," as one string, so the HTML carries a single text
- * node rather than React's per-expression fragments.
- */
-function greeting(firstName: string | null) {
-  return `Hey${firstName ? ` ${firstName}` : ""},`;
+  const t = tForLocale(locale);
+  const values = { volunteerName, assetTitle };
+  return kind === "taken"
+    ? t("emails.selfCustody.alertSubjectTaken", values)
+    : t("emails.selfCustody.alertSubjectReturned", values);
 }
 
 /** The one sentence that says what happened. */
-function summary({
-  kind,
-  assetTitle,
-  volunteerName,
-  source = "scan",
-}: SelfCustodyAlertProps) {
-  const how =
-    source === "list"
-      ? "from the self-service list"
-      : "by scanning its QR code";
-  return kind === "taken"
-    ? `${volunteerName} took ${assetTitle} into their custody ${how}.`
-    : `${volunteerName} returned ${assetTitle} ${how}.`;
+function summary(
+  t: TFunction,
+  { kind, assetTitle, volunteerName, source = "scan" }: SelfCustodyAlertProps
+) {
+  const values = { volunteerName, assetTitle };
+  if (kind === "taken") {
+    return source === "list"
+      ? t("emails.selfCustody.alertTakenFromList", values)
+      : t("emails.selfCustody.alertTakenByScan", values);
+  }
+  return source === "list"
+    ? t("emails.selfCustody.alertReturnedFromList", values)
+    : t("emails.selfCustody.alertReturnedByScan", values);
 }
 
 /**
@@ -84,21 +78,23 @@ function summary({
  * @returns The text body
  */
 export function selfCustodyAlertText(props: SelfCustodyAlertProps): string {
-  return `${greeting(props.firstName)}
+  const t = tForLocale(props.locale);
+  return `${emailGreeting(t, props.firstName ?? "")}
 
-${summary(props)}
+${summary(t, props)}
 
-Workspace: ${props.workspaceName}
-View item: ${props.assetUrl}
+${t("emails.selfCustody.workspace")}: ${props.workspaceName}
+${t("emails.selfCustody.viewItem")}: ${props.assetUrl}
 
-You receive this because self-service custody is turned on for this workspace.
+${t("emails.selfCustody.alertWhy")}
 
-The ${getAppName()} Team
+${t("emails.common.team", { appName: getAppName() })}
 `;
 }
 
 /** React Email template for the alert. */
 function SelfCustodyAlertTemplate(props: SelfCustodyAlertProps) {
+  const t = tForLocale(props.locale);
   return (
     <Html>
       <Head>
@@ -109,12 +105,15 @@ function SelfCustodyAlertTemplate(props: SelfCustodyAlertProps) {
         <LogoForEmail />
 
         <div style={{ paddingTop: "8px" }}>
-          <Text style={{ ...styles.p }}>{greeting(props.firstName)}</Text>
+          <Text style={{ ...styles.p }}>
+            {emailGreeting(t, props.firstName ?? "")}
+          </Text>
 
-          <Text style={{ ...styles.p }}>{summary(props)}</Text>
+          <Text style={{ ...styles.p }}>{summary(t, props)}</Text>
 
           <Text style={{ ...styles.p }}>
-            Workspace: <strong>{props.workspaceName}</strong>
+            {t("emails.selfCustody.workspace")}:{" "}
+            <strong>{props.workspaceName}</strong>
           </Text>
 
           <Button
@@ -126,16 +125,15 @@ function SelfCustodyAlertTemplate(props: SelfCustodyAlertProps) {
               marginBottom: "24px",
             }}
           >
-            View item
+            {t("emails.selfCustody.viewItem")}
           </Button>
 
           <Text style={{ ...styles.p }}>
-            You receive this because self-service custody is turned on for this
-            workspace.
+            {t("emails.selfCustody.alertWhy")}
           </Text>
 
           <Text style={{ ...styles.p, marginBottom: "32px" }}>
-            {`The ${getAppName()} Team`}
+            {t("emails.common.team", { appName: getAppName() })}
           </Text>
         </div>
       </Container>
@@ -152,5 +150,5 @@ function SelfCustodyAlertTemplate(props: SelfCustodyAlertProps) {
 export function selfCustodyAlertHtml(
   props: SelfCustodyAlertProps
 ): Promise<string> {
-  return render(<SelfCustodyAlertTemplate {...props} />);
+  return renderEmail(<SelfCustodyAlertTemplate {...props} />, props.locale);
 }

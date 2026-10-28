@@ -12,6 +12,7 @@ import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLoaderData, useNavigation } from "react-router";
 import { useDateFormatter } from "~/hooks/use-date-formatter";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import type { ShelfAssetCustomFieldValueType } from "~/modules/asset/types";
 import type { loader } from "~/routes/_layout+/assets.$assetId_.edit";
 import { getCustomFieldDisplayValue } from "~/utils/custom-fields";
@@ -33,6 +34,7 @@ export default function AssetCustomFields({
   currency: Currency;
   fieldErrors: Record<string, string | undefined>;
 }) {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   const { customFields, asset } = useLoaderData<typeof loader>();
 
@@ -157,7 +159,9 @@ export default function AssetCustomFields({
             maxLength={5000}
           />
           {error ? (
-            <p className="mt-1 text-sm text-error-500">{error}</p>
+            <p className="mt-1 text-sm text-error-500">
+              {translateError(error)}
+            </p>
           ) : null}
         </>
       );

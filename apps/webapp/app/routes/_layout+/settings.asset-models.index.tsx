@@ -6,6 +6,7 @@
  * @see {@link file://./settings.asset-models.tsx} Parent layout
  */
 import type { AssetModel, Category } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data } from "react-router";
 import AssetModelQuickActions from "~/components/asset-model/asset-model-quick-actions";
@@ -98,6 +99,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export default function AssetModelsIndexPage() {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
   // The bulk menu offers Delete only.
   const showBulkActions = userHasPermission({
@@ -115,20 +117,21 @@ export default function AssetModelsIndexPage() {
     <>
       <div className="mb-2.5 flex items-center justify-between bg-white md:rounded md:border md:border-gray-200 md:px-6 md:py-5">
         <div>
-          <h2 className="text-lg text-gray-900">Asset Models</h2>
+          <h2 className="text-lg text-gray-900">
+            {t("settings.settingsAssetModelsIndex.assetModels")}
+          </h2>
           <p className="text-sm text-gray-600">
-            Asset models are templates for grouping similar assets. Use them to
-            define default values and track groups of identical items.
+            {t("settings.settingsAssetModelsIndex.assetModelsAreTemplatesFor")}
           </p>
         </div>
         {canCreateAssetModel ? (
           <Button
             to="new"
             role="link"
-            aria-label="new asset model"
+            aria-label={t("settings.settingsAssetModelsIndex.newAssetModel2")}
             data-test-id="createNewAssetModel"
           >
-            New asset model
+            {t("settings.settingsAssetModelsIndex.newAssetModel")}
           </Button>
         ) : null}
       </div>
@@ -139,10 +142,10 @@ export default function AssetModelsIndexPage() {
         ItemComponent={AssetModelItem}
         headerChildren={
           <>
-            <Th>Description</Th>
-            <Th>Default category</Th>
-            <Th>Assets</Th>
-            <Th>Actions</Th>
+            <Th>{t("settings.settingsAssetModelsIndex.description")}</Th>
+            <Th>{t("settings.settingsAssetModelsIndex.defaultCategory")}</Th>
+            <Th>{t("settings.settingsAssetModelsIndex.assets")}</Th>
+            <Th>{t("settings.settingsAssetModelsIndex.actions")}</Th>
           </>
         }
       />
@@ -166,51 +169,61 @@ const AssetModelItem = ({
     activeAssetCount: number;
     defaultCategory?: Pick<Category, "id" | "name" | "color"> | null;
   };
-}) => (
-  <>
-    <Td title={`Asset model: ${item.name}`} className="w-1/4">
-      {/*
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Td
+        title={t("settings.settingsAssetModelsIndex.assetModel", {
+          name: item.name,
+        })}
+        className="w-1/4"
+      >
+        {/*
         Image + name in one cell, matching the kit and asset list rows: the
         picture is the fastest way to confirm you're looking at the right
         model, and it's the same picture its assets now show.
       */}
-      <div className="flex items-center gap-3">
-        {item.image ? (
-          // `imageUrl` is required alongside `withPreview` — see the note at the
-          // matching call site in components/asset-model/form.tsx.
-          <ImageWithPreview
-            imageUrl={item.image}
-            thumbnailUrl={item.thumbnailImage ?? item.image}
-            alt={`${item.name} image`}
-            className="size-10 shrink-0 rounded border object-cover"
-            withPreview
+        <div className="flex items-center gap-3">
+          {item.image ? (
+            // `imageUrl` is required alongside `withPreview` — see the note at the
+            // matching call site in components/asset-model/form.tsx.
+            <ImageWithPreview
+              imageUrl={item.image}
+              thumbnailUrl={item.thumbnailImage ?? item.image}
+              alt={t("settings.settingsAssetModelsIndex.image", {
+                name: item.name,
+              })}
+              className="size-10 shrink-0 rounded border object-cover"
+              withPreview
+            />
+          ) : null}
+          <span className="word-break">{item.name}</span>
+        </div>
+      </Td>
+      <Td className="max-w-62 md:w-2/4">
+        {item.description ? (
+          <LineBreakText
+            className="md:w-3/4"
+            text={item.description}
+            numberOfLines={3}
+            charactersPerLine={60}
           />
         ) : null}
-        <span className="word-break">{item.name}</span>
-      </div>
-    </Td>
-    <Td className="max-w-62 md:w-2/4">
-      {item.description ? (
-        <LineBreakText
-          className="md:w-3/4"
-          text={item.description}
-          numberOfLines={3}
-          charactersPerLine={60}
-        />
-      ) : null}
-    </Td>
-    <Td>
-      {item.defaultCategory ? (
-        <Badge color={item.defaultCategory.color} withDot={false}>
-          {item.defaultCategory.name}
-        </Badge>
-      ) : (
-        <span className="text-gray-400">—</span>
-      )}
-    </Td>
-    <Td>{item.activeAssetCount}</Td>
-    <Td>
-      <AssetModelQuickActions assetModel={item} />
-    </Td>
-  </>
-);
+      </Td>
+      <Td>
+        {item.defaultCategory ? (
+          <Badge color={item.defaultCategory.color} withDot={false}>
+            {item.defaultCategory.name}
+          </Badge>
+        ) : (
+          <span className="text-gray-400">—</span>
+        )}
+      </Td>
+      <Td>{item.activeAssetCount}</Td>
+      <Td>
+        <AssetModelQuickActions assetModel={item} />
+      </Td>
+    </>
+  );
+};

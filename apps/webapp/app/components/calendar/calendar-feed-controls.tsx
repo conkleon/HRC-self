@@ -20,6 +20,7 @@
  */
 import { useEffect, useState } from "react";
 import { CheckIcon, CopyIcon } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { Button } from "~/components/shared/button";
 import { useDisabled } from "~/hooks/use-disabled";
@@ -54,6 +55,7 @@ export default function CalendarFeedControls({
   calendarFeedUrl,
   showHelp = true,
 }: CalendarFeedControlsProps) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   // Two-step confirm for "Stop sharing" so an accidental click can't silently
   // break an already-subscribed external calendar.
@@ -107,7 +109,7 @@ export default function CalendarFeedControls({
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <label htmlFor="calendar-feed-url" className="sr-only">
-              Calendar feed URL
+              {t("shared.calendarFeedControls.calendarFeedUrl")}
             </label>
             <input
               id="calendar-feed-url"
@@ -120,7 +122,7 @@ export default function CalendarFeedControls({
               type="button"
               variant="secondary"
               onClick={copyUrl}
-              aria-label="Copy calendar link"
+              aria-label={t("shared.calendarFeedControls.copyCalendarLink")}
             >
               {copied ? (
                 <CheckIcon className="size-4" />
@@ -133,7 +135,7 @@ export default function CalendarFeedControls({
           <div className="flex flex-wrap items-center gap-2">
             {webcalUrl ? (
               <Button to={webcalUrl} variant="secondary">
-                Add to calendar
+                {t("shared.calendarFeedControls.addToCalendar")}
               </Button>
             ) : null}
             <fetcher.Form method="post" action="/api/calendar-subscription">
@@ -144,7 +146,9 @@ export default function CalendarFeedControls({
               />
               <input type="hidden" name="intent" value="regenerate" />
               <Button type="submit" variant="secondary" disabled={disabled}>
-                {disabled ? "Working…" : "Regenerate"}
+                {disabled
+                  ? t("shared.calendarFeedControls.working")
+                  : t("shared.calendarFeedControls.regenerate")}
               </Button>
             </fetcher.Form>
             {confirmingRevoke ? (
@@ -160,10 +164,12 @@ export default function CalendarFeedControls({
                 />
                 <input type="hidden" name="intent" value="revoke" />
                 <span className="text-sm text-gray-600">
-                  Stop updating this link?
+                  {t("shared.calendarFeedControls.stopUpdatingThisLink")}
                 </span>
                 <Button type="submit" variant="danger" disabled={disabled}>
-                  {disabled ? "Stopping…" : "Yes, stop"}
+                  {disabled
+                    ? t("shared.calendarFeedControls.stopping")
+                    : t("shared.calendarFeedControls.yesStop")}
                 </Button>
                 <Button
                   type="button"
@@ -171,7 +177,7 @@ export default function CalendarFeedControls({
                   onClick={() => setConfirmingRevoke(false)}
                   disabled={disabled}
                 >
-                  Cancel
+                  {t("shared.calendarFeedControls.cancel")}
                 </Button>
               </fetcher.Form>
             ) : (
@@ -180,16 +186,18 @@ export default function CalendarFeedControls({
                 variant="danger"
                 onClick={() => setConfirmingRevoke(true)}
               >
-                Stop sharing
+                {t("shared.calendarFeedControls.stopSharing")}
               </Button>
             )}
           </div>
 
           {showHelp ? (
             <p className="text-xs text-gray-500">
-              In Google Calendar: <strong>Other calendars → From URL</strong>,
-              then paste the link. Regenerating creates a new link and stops the
-              old one — use it if the link is ever shared by mistake.
+              <Trans
+                t={t}
+                i18nKey="shared.calendarFeedControls.inGoogleCalendar0Other"
+                components={[<strong key="slot0" />]}
+              />
             </p>
           ) : null}
         </div>
@@ -198,7 +206,9 @@ export default function CalendarFeedControls({
           <input type="hidden" name="organizationId" value={organizationId} />
           <input type="hidden" name="intent" value="generate" />
           <Button type="submit" variant="secondary" disabled={disabled}>
-            {disabled ? "Generating…" : "Generate calendar link"}
+            {disabled
+              ? t("shared.calendarFeedControls.generating")
+              : t("shared.calendarFeedControls.generateCalendarLink")}
           </Button>
         </fetcher.Form>
       )}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import {
   data,
@@ -29,7 +30,7 @@ import { requirePermission } from "~/utils/roles.server";
 import { zodFieldIsRequired } from "~/utils/zod";
 
 export const UpdateCategoryFormSchema = z.object({
-  name: z.string().min(3, "Name is required"),
+  name: z.string().min(3, "validation.categoriesCategoryidEdit.nameIsRequired"),
   description: z.string(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
 });
@@ -107,8 +108,8 @@ export async function action({ context, request, params }: LoaderFunctionArgs) {
     });
 
     sendNotification({
-      title: "Category Updated",
-      message: "Your category has been updated successfully",
+      title: "toasts.categoriesCategoryidEdit.categoryUpdated",
+      message: "toasts.categoriesCategoryidEdit.yourCategoryHasBeenUpdated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });
@@ -121,6 +122,7 @@ export async function action({ context, request, params }: LoaderFunctionArgs) {
 }
 
 export default function EditCategory() {
+  const { t } = useTranslation();
   const zo = useZorm("NewQuestionWizardScreen", UpdateCategoryFormSchema);
   const navigation = useNavigation();
   const disabled = isFormProcessing(navigation.state);
@@ -141,8 +143,8 @@ export default function EditCategory() {
         <div className="gap-3 lg:flex lg:items-end">
           <Input
             ref={nameInputRef}
-            label="Name"
-            placeholder="Category name"
+            label={t("catalog.categoriesCategoryidEdit.name")}
+            placeholder={t("catalog.categoriesCategoryidEdit.categoryName")}
             className="mb-4 lg:mb-0 lg:max-w-[180px]"
             name={zo.fields.name()}
             disabled={disabled}
@@ -152,8 +154,10 @@ export default function EditCategory() {
             defaultValue={category.name}
           />
           <Input
-            label="Description"
-            placeholder="Description (optional)"
+            label={t("catalog.categoriesCategoryidEdit.description")}
+            placeholder={t(
+              "catalog.categoriesCategoryidEdit.descriptionOptional"
+            )}
             name={zo.fields.description()}
             disabled={disabled}
             data-test-id="categoryDescription"
@@ -179,10 +183,10 @@ export default function EditCategory() {
 
         <div className="flex items-center gap-1">
           <Button variant="secondary" to="/categories" size="sm">
-            Cancel
+            {t("catalog.categoriesCategoryidEdit.cancel")}
           </Button>
           <Button type="submit" size="sm">
-            Update
+            {t("catalog.categoriesCategoryidEdit.update")}
           </Button>
         </div>
       </div>

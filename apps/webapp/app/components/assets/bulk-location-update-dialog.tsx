@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
 import { selectedBulkItemsAtom } from "~/atoms/list";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { isQuantityTracked } from "~/modules/asset/utils";
 import { BulkUpdateDialogContent } from "../bulk-update-dialog/bulk-update-dialog";
 import { LocationSelect } from "../location/location-select";
@@ -12,10 +13,13 @@ import { WarningBox } from "../shared/warning-box";
 export const BulkLocationUpdateSchema = z.object({
   assetIds: z.array(z.string()).optional().default([]),
   kitIds: z.array(z.string()).optional().default([]),
-  newLocationId: z.string({ required_error: "Please select a location" }),
+  newLocationId: z.string({
+    required_error: "validation.bulkLocationUpdateDialog.pleaseSelectALocation",
+  }),
 });
 
 export default function BulkLocationUpdateDialog() {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   const zo = useZorm("BulkLocationUpdate", BulkLocationUpdateSchema);
 
@@ -56,7 +60,7 @@ export default function BulkLocationUpdateDialog() {
             <LocationSelect isBulk hideClearButton />
             {zo.errors.newLocationId()?.message ? (
               <p className="text-sm text-error-500">
-                {zo.errors.newLocationId()?.message}
+                {translateError(zo.errors.newLocationId()?.message)}
               </p>
             ) : null}
             {fetcherError ? (

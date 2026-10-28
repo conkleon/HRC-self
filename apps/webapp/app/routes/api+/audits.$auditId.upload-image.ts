@@ -88,8 +88,8 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     }
 
     sendNotification({
-      title: "Image uploaded",
-      message: "Your audit image has been uploaded",
+      title: "toasts.auditsAuditidUploadImage.imageUploaded",
+      message: "toasts.auditsAuditidUploadImage.yourAuditImageHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

@@ -11,6 +11,7 @@
  * @see {@link file://../../routes/_layout+/audits.$auditId.tsx} - Action handler
  */
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { Button } from "~/components/shared/button";
 import {
@@ -46,6 +47,7 @@ export function CancelAuditDialog({
   open,
   onClose,
 }: CancelAuditDialogProps) {
+  const { t } = useTranslation();
   const fetcher = useFetcher({ key: "cancel-audit" });
   const disabled = useDisabled(fetcher);
 
@@ -68,10 +70,11 @@ export function CancelAuditDialog({
               <AlertIcon />
             </span>
           </div>
-          <AlertDialogTitle>Cancel {auditName}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("audits.cancelAuditDialog.cancel", { auditName })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to cancel this audit? This action cannot be
-            undone.
+            {t("audits.cancelAuditDialog.areYouSureYouWant")}
             {fetcher.data && "error" in fetcher.data && fetcher.data.error && (
               <span className="mt-2 block text-sm text-error-500">
                 {fetcher.data.error.message}
@@ -83,7 +86,7 @@ export function CancelAuditDialog({
           <div className="flex justify-center gap-2">
             <AlertDialogCancel asChild>
               <Button type="button" variant="secondary" disabled={disabled}>
-                Close
+                {t("audits.cancelAuditDialog.close")}
               </Button>
             </AlertDialogCancel>
 
@@ -96,7 +99,7 @@ export function CancelAuditDialog({
                 )}
                 disabled={disabled}
               >
-                Cancel audit
+                {t("audits.cancelAuditDialog.cancelAudit")}
               </Button>
             </fetcher.Form>
           </div>

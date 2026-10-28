@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import type { Prisma } from "@prisma/client";
 import { TrashIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Form, useNavigation } from "react-router";
 import { Button } from "~/components/shared/button";
 import {
@@ -24,6 +25,7 @@ type DeleteReminderProps = {
 
 const DeleteReminder = forwardRef<HTMLButtonElement, DeleteReminderProps>(
   function ({ reminder }, ref) {
+    const { t } = useTranslation();
     const navigation = useNavigation();
     const disabled = isFormProcessing(navigation.state);
 
@@ -33,7 +35,7 @@ const DeleteReminder = forwardRef<HTMLButtonElement, DeleteReminderProps>(
           ref={ref}
           className="flex w-full items-center gap-2 rounded px-2 py-1.5 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700"
         >
-          <TrashIcon className="size-4" /> Delete
+          <TrashIcon className="size-4" /> {t("catalog.deleteReminder.delete")}
         </AlertDialogTrigger>
 
         <AlertDialogContent>
@@ -43,17 +45,18 @@ const DeleteReminder = forwardRef<HTMLButtonElement, DeleteReminderProps>(
                 <TrashIcon />
               </span>
             </div>
-            <AlertDialogTitle>Delete {reminder.name}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("catalog.deleteReminder.delete2", { name: reminder.name })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this reminder? This action cannot
-              be undone.
+              {t("catalog.deleteReminder.areYouSureYouWant")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <div className="flex justify-center gap-2">
               <AlertDialogCancel disabled={disabled} asChild>
                 <Button type="button" variant="secondary">
-                  Cancel
+                  {t("catalog.deleteReminder.cancel")}
                 </Button>
               </AlertDialogCancel>
 
@@ -66,7 +69,7 @@ const DeleteReminder = forwardRef<HTMLButtonElement, DeleteReminderProps>(
                   disabled={disabled}
                   className="border-error-600 bg-error-600 hover:border-error-800 hover:!bg-error-800"
                 >
-                  Delete
+                  {t("catalog.deleteReminder.delete")}
                 </Button>
               </Form>
             </div>

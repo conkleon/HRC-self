@@ -1,4 +1,5 @@
 import { useAtomValue } from "jotai";
+import { Trans } from "react-i18next";
 import type {
   ActionFunctionArgs,
   MetaFunction,
@@ -95,7 +96,11 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export const handle = {
-  breadcrumb: () => <span>Edit</span>,
+  breadcrumb: () => (
+    <span>
+      <Trans i18nKey="locations.locationsLocationidEdit.edit" />
+    </span>
+  ),
   name: "locations.$locationId.edit",
 };
 
@@ -148,8 +153,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Location updated",
-      message: "Your location has been updated successfully",
+      title: "toasts.locationsLocationidEdit.locationUpdated",
+      message: "toasts.locationsLocationidEdit.yourLocationHasBeenUpdated",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });

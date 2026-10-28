@@ -7,6 +7,7 @@ import type {
 } from "react";
 import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import { Link, type LinkProps } from "react-router";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { tw } from "~/utils/tw";
 import { DisabledReasonHoverCard } from "./disabled-reason-hover-card";
 import type { IconType } from "./icons-map";
@@ -218,6 +219,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
     },
     ref
   ) {
+    const translateError = useTranslateMessage();
     const Component = isLinkProps(props) ? Link : as;
 
     /**
@@ -415,7 +417,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
           {buttonContent}
         </Component>
         {!hideErrorText && error && (
-          <div className="text-sm text-error-500">{error}</div>
+          <div className="text-sm text-error-500">{translateError(error)}</div>
         )}
       </>
     );

@@ -118,12 +118,15 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Ownership transferred",
-      message: `You have successfully transferred ownership of ${
-        currentOrganization.name
-      } to ${resolveUserDisplayName(newOwner)}`,
+      title: "toasts.orgOrganizationidTransferOwnership.ownershipTransferred",
+      message:
+        "toasts.orgOrganizationidTransferOwnership.youHaveSuccessfullyTransferredOwnership",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: {
+        currentOrganization: currentOrganization.name,
+        newOwner: resolveUserDisplayName(newOwner),
+      },
     });
 
     return redirect(`/admin-dashboard/org/${organizationId}`);

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 import {
   Select,
@@ -11,6 +12,7 @@ import type { AssetIndexLoaderData } from "~/routes/_layout+/assets._index";
 import { PER_PAGE_OPTIONS } from "~/utils/per-page";
 
 export default function PerPageItemsSelect() {
+  const { t } = useTranslation();
   const perPageValues = PER_PAGE_OPTIONS.map(String);
   const [_, setSearchParams] = useSearchParams();
   const { perPage } = useLoaderData<AssetIndexLoaderData>();
@@ -34,7 +36,7 @@ export default function PerPageItemsSelect() {
         onValueChange={onValueChange}
       >
         <SelectTrigger
-          aria-label="Select per page"
+          aria-label={t("shared.perPageItemsSelect.selectPerPage")}
           className="h-[34px] px-3 py-[5.5px] text-[14px]"
         >
           <SelectValue />

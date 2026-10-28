@@ -64,6 +64,8 @@ import {
   lowStockRecoveredText,
 } from "~/emails/low-stock-recovered";
 import { sendEmail } from "~/emails/mail.server";
+import { getLocalesForEmails } from "~/i18n/i18n.server";
+import { tForLocale } from "~/i18n/instance";
 import { buildLowStockWhere } from "~/modules/asset/utils.server";
 import {
   MOVE_CATEGORY,
@@ -408,30 +410,32 @@ async function sendLowStockEmails({
         : null;
 
     const organizationName = org?.name ?? "your organization";
-    /** A failed read is unknown, not "not placed": the row is left out. */
-    const placements = placementRows
-      ? describePlacements(
-          placementRows,
-          (custodySourceRows ?? []).flatMap((row) =>
-            row.location
-              ? [{ quantity: row.quantity, location: row.location }]
-              : []
-          )
-        )
-      : null;
+    const custodySources = (custodySourceRows ?? []).flatMap((row) =>
+      row.location ? [{ quantity: row.quantity, location: row.location }] : []
+    );
     const numbers = { assetTitle, available, minQuantity, unitOfMeasure };
-    const subject =
-      variant === "alert"
-        ? lowStockSubject(numbers)
-        : recoveredSubject(numbers);
+    const localeFor = await getLocalesForEmails(
+      recipients.flatMap((r) => (r.email ? [r.email] : []))
+    );
 
     for (const recipient of recipients) {
       if (!recipient.email) {
         continue;
       }
       try {
+        const locale = localeFor(recipient.email);
+        const t = tForLocale(locale);
         const prefs = resolveFormatPrefs(recipient, null);
+        /** A failed read is unknown, not "not placed": the row is left out. */
+        const placements = placementRows
+          ? describePlacements(placementRows, custodySources, t)
+          : null;
+        const subject =
+          variant === "alert"
+            ? lowStockSubject(numbers, t)
+            : recoveredSubject(numbers, t);
         const props: StockLevelEmailProps = {
+          locale,
           ...numbers,
           recipient: {
             greetingName: resolveUserGreetingName(recipient),
@@ -447,6 +451,7 @@ async function sendLowStockEmails({
             prefs,
             unitOfMeasure,
             now,
+            t,
           }),
           placements,
           inCustody,
@@ -620,10 +625,16 @@ async function runLowStockCheck({
     /** In-app notification for the acting user (skipped when none). */
     if (userId) {
       notifyInAppBestEffort({
-        title: "Low stock alert",
-        message: `${asset.title} has ${available} ${unitLabel} available (threshold: ${asset.minQuantity})`,
+        title: "toasts.lowStockServer.lowStockAlert",
+        message: "toasts.lowStockServer.hasAvailableThreshold",
         icon: { name: "coins", variant: "error" },
         senderId: userId,
+        values: {
+          title: asset.title,
+          available,
+          unitLabel,
+          minQuantity: asset.minQuantity,
+        },
       });
     }
 
@@ -693,10 +704,16 @@ async function runLowStockCheck({
     /** In-app notification for the acting user (skipped when none). */
     if (userId) {
       notifyInAppBestEffort({
-        title: "Back in stock",
-        message: `${asset.title} is back above its threshold: ${available} ${unitLabel} available (threshold: ${asset.minQuantity})`,
+        title: "toasts.lowStockServer.backInStock",
+        message: "toasts.lowStockServer.isBackAboveItsThreshold",
         icon: { name: "success", variant: "success" },
         senderId: userId,
+        values: {
+          title: asset.title,
+          available,
+          unitLabel,
+          minQuantity: asset.minQuantity,
+        },
       });
     }
 

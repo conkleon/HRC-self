@@ -1,4 +1,5 @@
 import { AreaChart } from "@tremor/react";
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 import { ClientOnly } from "remix-utils/client-only";
 import type { loader } from "~/routes/_layout+/home";
@@ -7,6 +8,7 @@ import FallbackLoading from "../dashboard/fallback-loading";
 import { Button } from "../shared/button";
 
 export default function AssetGrowthChart() {
+  const { t } = useTranslation();
   const { assetGrowthData, totalAssets } = useLoaderData<typeof loader>();
 
   // Build short month labels: "Mar '25"
@@ -22,10 +24,10 @@ export default function AssetGrowthChart() {
       <div className="flex items-center justify-between border-b px-4 py-3 md:px-6">
         <div className="flex items-center gap-3">
           <span className="text-[14px] font-semibold text-gray-900">
-            Asset growth
+            {t("shared.assetGrowthChart.assetGrowth")}
           </span>
           <span className="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-600">
-            12 months
+            {t("shared.assetGrowthChart.text12Months")}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -34,7 +36,7 @@ export default function AssetGrowthChart() {
             variant="block-link-gray"
             className="!mt-0 text-xs"
           >
-            View all
+            {t("shared.assetGrowthChart.viewAll")}
           </Button>
         </div>
       </div>
@@ -62,10 +64,10 @@ export default function AssetGrowthChart() {
           </ClientOnly>
         ) : (
           <DashboardEmptyState
-            text="No assets yet"
-            subText="Create assets to see your growth trend here."
+            text={t("shared.assetGrowthChart.noAssetsYet")}
+            subText={t("shared.assetGrowthChart.createAssetsToSeeYour")}
             ctaTo="/assets/new"
-            ctaText="Create an asset"
+            ctaText={t("shared.assetGrowthChart.createAnAsset")}
           />
         )}
       </div>

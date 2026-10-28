@@ -78,5 +78,30 @@
     "updates": "Updates",
     "questionsFeedback": "Questions/Feedback",
     "invitingUsersTeamOnly": "Inviting users is available on Team workspaces"
+  },
+  "commandPaletteButton": {
+    "quickFind": "Quick find",
+    "quickFind2": "Quick find...",
+    "openCommandPalette": "Open command palette"
+  },
+  "commandPalette": {
+    "assets": "{{status}} • {{assetCount}} assets",
+    "assets2": "{{assetCount}} assets",
+    "toNavigateToSelectEsc": "↑↓ to navigate • ↵ to select • esc to close",
+    "keyboardTips": "Keyboard tips:",
+    "searchAssetsAuditsKitsBookings": "Search assets, audits, kits, bookings, locations, team members...",
+    "assets3": "Assets",
+    "audits": "Audits",
+    "kits": "Kits",
+    "bookings": "Bookings",
+    "locations": "Locations",
+    "teamMembers": "Team Members",
+    "navigation": "Navigation",
+    "quickActions": "Quick actions",
+    "somethingWentWrong": "Something went wrong",
+    "noResultsFound": "No results found",
+    "searchAcrossAllAssetsAudits": "Search across all assets, audits, kits, and locations",
+    "searchAcrossAllAssetsAudits2": "Search across all assets, audits, kits, bookings, locations, and team members",
+    "text00Searching": "<0></0> Searching..."
   }
 }

@@ -6,10 +6,12 @@ import { makeShelfError } from "~/utils/error";
 import { payload, error, parseData } from "~/utils/http.server";
 
 export const ClientNotificationSchema = z.object({
-  title: z.string().min(4, { message: "Title is required" }),
+  title: z
+    .string()
+    .min(4, { message: "validation.clientNotification.titleIsRequired" }),
   message: z
     .string()
-    .min(10, { message: "Message is required" })
+    .min(10, { message: "validation.clientNotification.messageIsRequired" })
     .optional()
     .nullable(),
   icon: z.custom<NotificationIcon>(),

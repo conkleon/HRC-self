@@ -76,8 +76,11 @@ import { ModelQuantityRows } from "./model-quantity-rows";
  */
 export const addModelsToExistingBookingSchema = z.object({
   bookingId: z
-    .string({ required_error: "Please select a booking." })
-    .min(1, "Please select a booking."),
+    .string({
+      required_error:
+        "validation.addModelsToExistingBookingDialog.pleaseSelectABooking",
+    })
+    .min(1, "validation.addModelsToExistingBookingDialog.pleaseSelectABooking"),
   models: modelReservationsField("Select at least one model to reserve."),
 });
 

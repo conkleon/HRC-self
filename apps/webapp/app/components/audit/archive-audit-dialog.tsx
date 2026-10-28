@@ -11,6 +11,7 @@
  * @see {@link file://../../routes/_layout+/audits.$auditId.tsx} - Action handler
  */
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { Button } from "~/components/shared/button";
 import {
@@ -44,6 +45,7 @@ export function ArchiveAuditDialog({
   open,
   onClose,
 }: ArchiveAuditDialogProps) {
+  const { t } = useTranslation();
   const fetcher = useFetcher({ key: "archive-audit" });
   const disabled = useDisabled(fetcher);
 
@@ -61,11 +63,11 @@ export function ArchiveAuditDialog({
     <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Archive {auditName}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("audits.archiveAuditDialog.archive", { auditName })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to archive this audit? Archived audits are
-            hidden from the default list view but can still be found using the
-            status filter. This action cannot be undone.
+            {t("audits.archiveAuditDialog.areYouSureYouWant")}
             {fetcher.data && "error" in fetcher.data && fetcher.data.error && (
               <span className="mt-2 block text-sm text-error-500">
                 {fetcher.data.error.message}
@@ -77,14 +79,14 @@ export function ArchiveAuditDialog({
           <div className="flex justify-center gap-2">
             <AlertDialogCancel asChild>
               <Button type="button" variant="secondary" disabled={disabled}>
-                Cancel
+                {t("audits.archiveAuditDialog.cancel")}
               </Button>
             </AlertDialogCancel>
 
             <fetcher.Form method="post">
               <input type="hidden" name="intent" value="archive-audit" />
               <Button type="submit" disabled={disabled}>
-                Archive
+                {t("audits.archiveAuditDialog.archive2")}
               </Button>
             </fetcher.Form>
           </div>

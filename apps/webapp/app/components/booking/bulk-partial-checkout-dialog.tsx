@@ -102,7 +102,7 @@ const checkoutsJsonField = z
 export const BulkPartialCheckoutSchema = z.object({
   assetIds: z
     .array(z.string())
-    .min(1, "Please select at least one asset to check out."),
+    .min(1, "validation.bulkPartialCheckoutDialog.pleaseSelectAtLeastOne"),
   checkouts: checkoutsJsonField,
 });
 

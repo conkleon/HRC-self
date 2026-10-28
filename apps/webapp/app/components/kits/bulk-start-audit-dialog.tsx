@@ -57,7 +57,7 @@ export const KitsBulkStartAuditSchema = BaseAuditSchema.extend({
     return parsed.isValid && parsed > DateTime.now();
   },
   {
-    message: "Due date must be in the future",
+    message: "validation.bulkStartAuditDialog.dueDateMustBeIn",
     path: ["dueDate"],
   }
 );

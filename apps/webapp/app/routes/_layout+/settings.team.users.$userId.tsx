@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -117,6 +118,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export default function UserPage() {
+  const { t } = useTranslation();
   const { user, organizationId } = useLoaderData<typeof loader>();
   const roles = useOrganizationRoles();
 
@@ -195,7 +197,7 @@ export default function UserPage() {
                 width="full"
                 disabled={disabled}
               >
-                Actions
+                {t("settings.settingsTeamUsersUserid.actions")}
               </Button>
             )}
             role={userOrgRole}

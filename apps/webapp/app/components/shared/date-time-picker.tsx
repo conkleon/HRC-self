@@ -34,6 +34,7 @@ import type { Matcher } from "react-day-picker";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
 
+import { useTranslation } from "react-i18next";
 import { InnerLabel } from "~/components/forms/inner-label";
 import { useDateFormatter } from "~/hooks/use-date-formatter";
 import { tw } from "~/utils/tw";
@@ -215,6 +216,7 @@ export function DateTimePicker({
   placeholder = "Select date",
   clearable = false,
 }: DateTimePickerProps) {
+  const { t } = useTranslation();
   const { prefs } = useDateFormatter();
   const isControlled = value !== undefined;
 
@@ -471,7 +473,7 @@ export function DateTimePicker({
                 placeholder={placeholderText}
                 disabled={disabled}
                 required={required}
-                aria-label={label ?? "Date"}
+                aria-label={label ?? t("shared.dateTimePicker.date")}
                 aria-invalid={displayError ? true : undefined}
                 aria-describedby={displayError ? errorId : undefined}
                 className={tw(
@@ -488,7 +490,7 @@ export function DateTimePicker({
                 <button
                   type="button"
                   disabled={disabled}
-                  aria-label="Open calendar"
+                  aria-label={t("shared.dateTimePicker.openCalendar")}
                   className={tw(
                     "flex shrink-0 items-center px-3 text-gray-500 transition-colors",
                     "hover:text-gray-700 focus:outline-none focus-visible:text-primary-500",
@@ -507,7 +509,7 @@ export function DateTimePicker({
               value={time}
               onChange={(e) => handleNativeTimeChange(e.target.value)}
               disabled={disabled}
-              aria-label="Select time"
+              aria-label={t("shared.dateTimePicker.selectTime")}
               aria-invalid={displayError ? true : undefined}
               className={tw(
                 "shrink-0 rounded-[4px] border px-3 py-2 text-gray-900 shadow transition-colors",
@@ -578,7 +580,7 @@ export function DateTimePicker({
                   className="flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-700"
                 >
                   <X className="size-3" />
-                  Clear
+                  {t("shared.dateTimePicker.clear")}
                 </button>
               </div>
             ) : null}

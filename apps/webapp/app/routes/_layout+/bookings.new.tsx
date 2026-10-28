@@ -366,14 +366,16 @@ export async function action({ context, request }: ActionFunctionArgs) {
     }
 
     sendNotification({
-      title: "Booking saved",
-      message: `Your booking has been saved successfully.${
-        archivedMembersLeftOut > 0
-          ? ` ${archivedAssetsLeftOut(archivedMembersLeftOut)}`
-          : ""
-      }`,
+      title: "toasts.bookingsNew.bookingSaved",
+      message: "toasts.bookingsNew.yourBookingHasBeenSaved",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
+      values: {
+        archivedMembersLeftOut:
+          archivedMembersLeftOut > 0
+            ? ` ${archivedAssetsLeftOut(archivedMembersLeftOut)}`
+            : "",
+      },
     });
 
     // The booking has assets if EITHER bucket is non-empty. A kit-only

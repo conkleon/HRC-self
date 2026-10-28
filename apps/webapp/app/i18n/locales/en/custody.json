@@ -59,7 +59,8 @@
     "hideWhatIsInThis": "Hide what is in this kit",
     "showWhatIsInThis": "Show what is in this kit",
     "nothingAvailableMatchesYourSearch": "Nothing available matches your search.",
-    "nothingIsAvailableToTake": "Nothing is available to take right now."
+    "nothingIsAvailableToTake": "Nothing is available to take right now.",
+    "available": "Available"
   },
   "selfCustodySteps": {
     "location": "Location: {{locationName}}",

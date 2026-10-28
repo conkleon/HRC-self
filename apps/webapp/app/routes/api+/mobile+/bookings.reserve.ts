@@ -60,8 +60,8 @@ const BodySchema = z.object({
   // Must be a real IANA zone — see `bookings.create.ts`.
   timeZone: z
     .string()
-    .min(1, "Time zone is required")
-    .refine(isValidTimeZone, "Time zone must be a valid IANA zone"),
+    .min(1, "validation.bookingsReserve.timeZoneIsRequired")
+    .refine(isValidTimeZone, "validation.bookingsReserve.timeZoneMustBeA"),
 });
 
 export async function action({ request }: ActionFunctionArgs) {

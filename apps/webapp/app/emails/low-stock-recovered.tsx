@@ -15,7 +15,7 @@
  * @see {@link file://../modules/consumption-log/low-stock.server.ts} - trigger and loader
  */
 
-import { render } from "@react-email/components";
+import { tForLocale } from "~/i18n/instance";
 import {
   StockLevelEmail,
   stockLevelEmailText,
@@ -24,21 +24,23 @@ import {
 } from "./components/stock-level-email";
 import {
   preheader,
-  RECOVERED_HEADING,
-  RECOVERED_NOTICE,
+  recoveredHeading,
   recoveredLead,
+  recoveredNotice,
 } from "./low-stock-copy";
+import { renderEmail } from "./render-email";
 
 /** Props of the back-in-stock notice: one recipient's facts. */
 export type LowStockRecoveredProps = StockLevelEmailProps;
 
 /** Heading, lead, yellow box and preheader of the back-in-stock notice. */
 function recoveredContent(props: LowStockRecoveredProps): StockLevelContent {
+  const t = tForLocale(props.locale);
   return {
-    heading: RECOVERED_HEADING,
-    lead: recoveredLead(props),
-    notice: RECOVERED_NOTICE,
-    preview: preheader(props),
+    heading: recoveredHeading(t),
+    lead: recoveredLead(props, t),
+    notice: recoveredNotice(t),
+    preview: preheader(props, t),
   };
 }
 
@@ -49,7 +51,10 @@ function recoveredContent(props: LowStockRecoveredProps): StockLevelContent {
  * @returns Promise resolving to the rendered HTML string
  */
 export const lowStockRecoveredHtml = (props: LowStockRecoveredProps) =>
-  render(<StockLevelEmail content={recoveredContent(props)} facts={props} />);
+  renderEmail(
+    <StockLevelEmail content={recoveredContent(props)} facts={props} />,
+    props.locale
+  );
 
 /**
  * Renders one recipient's back-in-stock notice as plain text.

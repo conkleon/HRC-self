@@ -35,11 +35,19 @@ export function modelReservationsField(emptyMessage: string) {
     z
       .array(
         z.object({
-          assetModelId: z.string().min(1, "Asset model ID is required"),
+          assetModelId: z
+            .string()
+            .min(
+              1,
+              "validation.modelReservationsSchema.assetModelIdIsRequired"
+            ),
           quantity: z.coerce
             .number()
             .int()
-            .min(1, "Quantity must be a positive integer"),
+            .min(
+              1,
+              "validation.modelReservationsSchema.quantityMustBeAPositive"
+            ),
         })
       )
       .min(1, emptyMessage)

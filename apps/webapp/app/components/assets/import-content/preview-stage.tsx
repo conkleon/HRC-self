@@ -186,7 +186,7 @@ export function PreviewStage({
       dispatchMoreRows({
         type: "failed",
         importId,
-        message: "Something went wrong. Please try again.",
+        message: t("assets.previewStage.somethingWentWrongPleaseTry"),
       }),
   });
 
@@ -222,13 +222,28 @@ export function PreviewStage({
 
       <NewEntitiesNotice
         entities={[
-          { label: "New categories", names: newEntities.categories },
-          { label: "New locations", names: newEntities.locations },
-          { label: "New tags", names: newEntities.tags },
-          { label: "New kits", names: newEntities.kits },
-          { label: "New custodians", names: newEntities.custodians },
-          { label: "New custom fields", names: newEntities.customFields },
-          { label: "New asset models", names: newEntities.assetModels },
+          {
+            label: t("assets.previewStage.newCategories"),
+            names: newEntities.categories,
+          },
+          {
+            label: t("assets.previewStage.newLocations"),
+            names: newEntities.locations,
+          },
+          { label: t("assets.previewStage.newTags"), names: newEntities.tags },
+          { label: t("assets.previewStage.newKits"), names: newEntities.kits },
+          {
+            label: t("assets.previewStage.newCustodians"),
+            names: newEntities.custodians,
+          },
+          {
+            label: t("assets.previewStage.newCustomFields"),
+            names: newEntities.customFields,
+          },
+          {
+            label: t("assets.previewStage.newAssetModels"),
+            names: newEntities.assetModels,
+          },
         ]}
       />
 
@@ -265,12 +280,17 @@ export function PreviewStage({
             ? [
                 {
                   tone: "new" as const,
-                  label: "New: will be created on import",
+                  label: t("assets.previewStage.newWillBeCreatedOn"),
                 },
               ]
             : []),
           ...(totalValueWarnings > 0
-            ? [{ tone: "warning" as const, label: "Check this value" }]
+            ? [
+                {
+                  tone: "warning" as const,
+                  label: t("assets.previewStage.checkThisValue"),
+                },
+              ]
             : []),
         ]}
         ariaLabel={t("assets.previewStage.importPreview")}

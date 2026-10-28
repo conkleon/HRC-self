@@ -13,5 +13,853 @@
     "weekStart": "Week starts on",
     "timeZone": "Time zone",
     "preview": "Dates will look like:"
+  },
+  "bulkActionsDropdown": {
+    "actions": "Actions",
+    "delete": "Delete"
+  },
+  "exportNrmButton": {
+    "exportSelection": "Export Selection",
+    "all": "(All)"
+  },
+  "importUsersDialog": {
+    "importUsers": "Import Users",
+    "inviteUsersViaCsvUpload": "Invite Users via CSV Upload",
+    "inviteMultipleUsersToYour": "Invite multiple users to your organization by uploading a CSV file. To get started,",
+    "downloadOurCsvTemplate": "download our CSV template.",
+    "baseRulesAndLimitations": "Base Rules and Limitations",
+    "onlyValidRolesAre": "Only valid roles are",
+    "eachRowRepresentsANew": "Each row represents a new user to be invited. Every email must be a valid address and appear only once.",
+    "invitedUsersWillReceiveAn": "Invited users will receive an email with a link to join the organization.",
+    "extraConsiderations": "Extra Considerations",
+    "theFirstRowOfThe": "The first row of the sheet will be ignored. Use it for column headers as in the provided template.",
+    "theWholeFileIsChecked": "The whole file is checked before anyone is invited. If any row has a problem, nothing is imported and every problem row is listed so you can fix the file and upload it again.",
+    "onceYouveUploadedYourFile": "Once you've uploaded your file, a summary of the processed invitations will be displayed, along with any errors encountered.",
+    "importNow": "Import now",
+    "useTheProvidedTemplateTo": ": Use the provided template to ensure proper formatting. Uploading incorrectly formatted files may cause errors.",
+    "enterYourMessageToUser": "Enter your message to user",
+    "selectACsvFile": "Select a csv file",
+    "youMustUse0Comma": "You must use <0>, (comma)</0> as a delimiter in your CSV file.",
+    "text0Optional0YouCan": "<0>Optional</0>: You can populate the <1>teamMemberId</1> column if you want the user to get linked to an existing NRM."
+  },
+  "importUsersSuccessContent": {
+    "importCompleted": "Import completed",
+    "usersFromTheCsvFile": "Users from the csv file has been invited. Below you can find a summary of the invited users.",
+    "close": "Close",
+    "viewInvites": "View Invites",
+    "invitedUsers": "Invited users",
+    "skippedUsers": "Skipped users"
+  },
+  "importUsersTable": {
+    "email": "Email",
+    "role": "Role"
+  },
+  "inviteUserDialog": {
+    "inviteTeamMembers": "Invite team members",
+    "inviteAUserToThis": "Invite a user to this workspace. Make sure to give them the proper role.",
+    "workspace": "Workspace",
+    "role": "Role",
+    "personalMessageOptional": "Personal Message (Optional)",
+    "text1000Characters": "{{messageCharCount}} / 1000 characters",
+    "cancel": "Cancel",
+    "sendInvite": "Send Invite",
+    "selectUserRole": "Select user role",
+    "emailAddress": "Email address",
+    "addAPersonalNoteTo": "Add a personal note to help them understand why you're inviting them to this workspace..."
+  },
+  "rolesHelpLink": {
+    "learnMoreAboutRoles": "Learn more about roles",
+    "opensInANewTab": "(opens in a new tab)"
+  },
+  "teamUpgradeBanner": {
+    "invitingPeopleNeedsATeam": "Inviting people needs a Team workspace",
+    "personalWorkspacesAreForOne": "Personal workspaces are for one person. Team workspaces add teammates, shared custody, and bookings.",
+    "showWhyInvitingPeopleNeeds": "Show why inviting people needs a Team workspace",
+    "hideWhyInvitingPeopleNeeds": "Hide why inviting people needs a Team workspace"
+  },
+  "transferOwnershipButton": {
+    "transferOwnership": "Transfer ownership"
+  },
+  "transferOwnershipCard": {
+    "learnMore": "Learn more",
+    "transferWorkspaceOwnership": "Transfer workspace ownership",
+    "personalWorkspacesCannotBeTransferred": "Personal workspaces cannot be transferred. To hand over this account to someone else, change the email address on your account instead.",
+    "goToAccountSettings": "Go to account settings",
+    "transferWorkspaceToAnotherUser": "Transfer workspace to another user. To transfer the workspace, the new owner must already be part of the workspace as an admin.",
+    "transferOwnership": "Transfer Ownership",
+    "transferWorkspaceOwnership2": "Transfer Workspace Ownership",
+    "newOwner": "New owner",
+    "subscriptionInformation": "Subscription Information",
+    "youHaveTheFollowingActive": "You have the following active",
+    "multipleWorkspacesAffected": "Multiple workspaces affected",
+    "warningYouWill": "Warning - You will:",
+    "loseOwnerControlOfThis": "Lose owner control of this workspace",
+    "noLongerBeAbleTo": "No longer be able to manage billing",
+    "becomeAnAdminMember": "Become an admin member",
+    "toConfirmThisTransferType": "To confirm this transfer, type the workspace name exactly as shown:",
+    "expectedInput": "Expected input: {{confirmationOrgName}}",
+    "iUnderstandThisActionCannot": "I understand this action cannot be undone.",
+    "cancel": "Cancel",
+    "transferOwnership2": "Transfer ownership",
+    "selectNewOwner": "Select new owner",
+    "enterWorkspaceNameToConfirm": "Enter workspace name to confirm",
+    "subscription": "subscription",
+    "subscriptions": "subscriptions",
+    "addOn": "(add-on)",
+    "transferMySubscriptions_one": "Transfer my subscription to the new owner",
+    "transferMySubscriptions_other": "Transfer my subscriptions to the new owner",
+    "continuesBillingCycles_one": "The new owner will continue with the current billing cycle. They will need to add their own payment method before the next billing date.",
+    "continuesBillingCycles_other": "The new owner will continue with the current billing cycles. They will need to add their own payment method before the next billing date.",
+    "otherWorkspacesLosePremium_one": "You own {{count}} other team workspace. If you transfer your subscription, that workspace will lose premium features until you subscribe again.",
+    "otherWorkspacesLosePremium_other": "You own {{count}} other team workspaces. If you transfer your subscription, those workspaces will lose premium features until you subscribe again.",
+    "aboutToTransfer": "You are about to transfer ownership of this workspace to <bold>{{owner}}</bold>. This action cannot be undone.",
+    "transferYourSubscriptionsTo_one": "Transfer your subscription to {{owner}}",
+    "transferYourSubscriptionsTo_other": "Transfer your subscriptions to {{owner}}"
+  },
+  "customerPortalForm": {
+    "redirectingToCustomerPortal": "Redirecting to Customer Portal..."
+  },
+  "invoiceHistory": {
+    "billingHistory": "Billing History",
+    "upcoming": "Upcoming",
+    "subscription": "Subscription",
+    "billingDate": "Billing Date",
+    "amount": "Amount",
+    "pastInvoices": "Past Invoices",
+    "invoice": "Invoice",
+    "datePaid": "Date Paid",
+    "status": "Status",
+    "paid": "Paid",
+    "viewInvoice": "View invoice",
+    "invoices": "Invoices"
+  },
+  "missingPaymentMethodBanner": {
+    "addAPaymentMethod": "add a payment method",
+    "yourSubscriptionHasNoPayment": "Your subscription has no payment method. Please <0></0> before your next billing date to avoid service interruption."
+  },
+  "noSubscription": {
+    "workspaceDisabled": "Workspace disabled",
+    "contactOwner": "Contact owner",
+    "manageSubscription": "Manage subscription",
+    "theSubscriptionForThisWorkspace": "The subscription for this workspace has expired and is therefore set to inactive. Renew your subscription to start using this Team workspace again.",
+    "theSubscriptionForThisWorkspace2": "The subscription for this workspace has expired and is therefore set to inactive. Please contact the owner of the workspace for more information."
+  },
+  "ownPlanOptions": {
+    "youDontPayForAny": "You don't pay for any subscriptions yet. Want something of your own?",
+    "compareAllPlans": "Compare all plans",
+    "startYourOwnTeamWorkspace": "Start your own Team workspace",
+    "aNewWorkspaceThatYou": "A new workspace that you own and pay for, with its own team members. It doesn't change anything in {{currentWorkspaceName}}.",
+    "startATeamWorkspace": "Start a Team workspace",
+    "upgradeYourPersonalWorkspace": "Upgrade your personal workspace",
+    "moreFeaturesForTheWorkspace": "More features for the workspace only you use. Your access in {{currentWorkspaceName}} stays the same.",
+    "upgradeToPlus": "Upgrade to Plus"
+  },
+  "priceBox": {
+    "perWorkspace": "per workspace",
+    "yr": "yr",
+    "mo": "mo",
+    "toEnableMultipleWorkspacesFor": "To enable multiple workspaces for your account, <0></0>please <1>contact sales</1>."
+  },
+  "priceCta": {
+    "upgradeTo": "Upgrade to {{name}}",
+    "startingTrial": "Starting trial..."
+  },
+  "prices": {
+    "optionalSingleSignOnSso": "Optional: Single sign-on(SSO) -",
+    "contactSales": "contact sales",
+    "free": "Free",
+    "allPlanFeaturesAnd": "All {{plan}} features and ..."
+  },
+  "pricingTable": {
+    "yearly": "Yearly",
+    "save54": "Save 54%",
+    "monthly": "Monthly"
+  },
+  "subscriptionsOverview": {
+    "yourAccountDoesntHaveA": "Your account doesn't have a customer id. Please contact support to get this issue resolved",
+    "workspaceSubscriptions": "Workspace Subscriptions",
+    "subtotal": "Subtotal:",
+    "addOns": "Add-ons",
+    "legacyPricing": "Legacy pricing",
+    "acquiredOn": "ACQUIRED ON:",
+    "daysLeftOnTrial": "DAYS LEFT ON TRIAL:",
+    "renewsOn": "RENEWS ON:",
+    "pausedOn": "PAUSED ON:",
+    "quantity": "QUANTITY:",
+    "trialEnded": "Trial ended",
+    "informationToStartSubscription": "information to start subscription.",
+    "afterTrialEnds": "after trial ends",
+    "youWillNotBeAutomatically": "You will not be automatically charged when your trial ends, unless you have already added your payment information. To manage your payment methods, please go to the",
+    "paused": "Paused",
+    "addPayment": "Add payment",
+    "customerPortal": "customer portal",
+    "legacyPlanNotice": "You are on a <0>legacy pricing plan</0>. We have since updated our pricing plans. <1></1>You can view the new pricing plans in the customer portal. If you cancel your subscription, you will not be able to renew it. For any questions - get in touch with support"
+  },
+  "successfulSubscriptionModal": {
+    "youAreAllSet": "You are all set!",
+    "featuresUnlocked": "features unlocked.",
+    "toUseTheTeamFeatures": ": To use the Team features you need to use your Team workspace. Make sure to create it before you continue.",
+    "createTeamWorkspace": "Create Team workspace",
+    "getStarted": "Get started",
+    "leavingPage": "Leaving page",
+    "yesIWantToCreate": "Yes, I want to create a Team workspace",
+    "noIWillCreateIt": "No, I will create it later",
+    "team": "Team",
+    "plus": "Plus",
+    "nowItIsTimeTo": "Now, it is time to create your team workspace and start adding assets.",
+    "nowItIsTimeTo2": "Now, it is time to start adding assets. Make sure you are in the right workspace.",
+    "gotTeamSubscription": "You just got your <0>Team subscription</0>. <1></1>Do you want to create your Team workspace to get full advantage of {{appName}}?",
+    "gotTeamTrial": "You just got your <0>Team subscription trial</0>. <1></1>Do you want to create your Team workspace to get full advantage of {{appName}}?"
+  },
+  "unpaidInvoiceBanner": {
+    "updateYourPaymentMethod": "update your payment method",
+    "youHaveAnUnpaidInvoice": "You have an unpaid invoice. Please <0></0> to avoid service interruption."
+  },
+  "workspacePlansTable": {
+    "yourWorkspacesPlans": "Your workspaces' plans",
+    "aWorkspacesPlanIsPaid": "A workspace's plan is paid for by its owner. Everyone in the workspace gets its features.",
+    "workspace": "Workspace",
+    "plan": "Plan",
+    "yourRole": "Your role",
+    "paidBy": "Paid by",
+    "current": "Current",
+    "noOne": "No one",
+    "upgradeToPlus": "Upgrade to Plus",
+    "you": "You"
+  },
+  "inlineTeamMemberCreation": {
+    "createNewTeamMember": "Create new team member"
+  },
+  "newTeamMemberForm": {
+    "cancel": "Cancel",
+    "name": "Name",
+    "enterTeamMembersName": "Enter team member’s name",
+    "create": "Create"
+  },
+  "nrmEmailInput": {
+    "bookingEmailsGoToThis": "Booking emails go to this address. It does not give them an account.",
+    "emailOptional": "Email (optional)"
+  },
+  "updateForm": {
+    "content": "Content",
+    "addAFeaturedImageTo": "Add a featured image to make your update more visual",
+    "publishDateTime": "Publish Date & Time",
+    "targetRoles": "Target Roles",
+    "leaveAllUncheckedToMake": "Leave all unchecked to make the update visible to all users",
+    "status": "Status",
+    "draft": "Draft",
+    "published": "Published",
+    "draftUpdatesAreNotVisible": "Draft updates are not visible to users until published",
+    "cancel": "Cancel",
+    "title": "Title",
+    "enterUpdateTitle": "Enter update title",
+    "content2": "content",
+    "enterUpdateContentInMarkdown": "Enter update content in Markdown format...",
+    "urlOptional": "URL (optional)",
+    "featuredImageUrlOptional": "Featured Image URL (optional)",
+    "update": "Update",
+    "createUpdate": "Create Update"
+  },
+  "updateTimelineItem": {
+    "new": "New",
+    "learnMore": "Learn more",
+    "learnMoreAbout": "Learn more about {{title}}"
+  },
+  "updateTimeline": {
+    "noUpdatesYet": "No updates yet",
+    "checkBackLaterForThe": "Check back later for the latest news and updates"
+  },
+  "changeEmail": {
+    "cancel": "Cancel",
+    "codeHasBeenResent": "Code has been resent.",
+    "newEmailAddress": "New email address",
+    "confirmNewEmail": "Confirm new email",
+    "enter6DigitCode": "Enter 6-digit code",
+    "verificationCode": "Verification code",
+    "verifyEmailChange": "Verify Email Change",
+    "changeEmailAddress": "Change Email Address",
+    "updateEmail": "Update email",
+    "verify": "Verify",
+    "sendingCode": "Sending code...",
+    "resendCode": "Resend code"
+  },
+  "deleteUser": {
+    "deleteUser": "Delete user",
+    "areYouSureYouWant": "Are you sure you want to delete this user?",
+    "thisClosesTheAccountFor": "This closes the account for good and cannot be reverted:",
+    "theyCanNoLongerSign": "They can no longer sign in. Their name shows as \"Deleted User\", and their contact details and profile picture are removed.",
+    "inWorkspacesWhereTheyAre": "In workspaces where they are a member, their assets, bookings, locations and other records move to the workspace owner, and their access is removed.",
+    "workspacesTheyOwnAreNot": "Workspaces they own are not deleted.",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "detailsForm": {
+    "myDetails": "My details",
+    "updateYourPhotoAndPersonal": "Update your photo and personal details here.",
+    "save": "Save",
+    "fullName": "Full name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "emailAddress": "Email address",
+    "toChangeYourEmailAddress": "To change your email address, please contact support.",
+    "username": "Username",
+    "profilePicture": "Profile picture",
+    "newProfilePicture": "New profile picture"
+  },
+  "displayNameForm": {
+    "displayName": "Display name",
+    "setACustomDisplayName": "Set a custom display name to override your SSO-provided name across the platform.",
+    "save": "Save"
+  },
+  "dateFormatSelect": {
+    "dateFormatOptions": "Date format options"
+  },
+  "timeFormatSelect": {
+    "timeFormatOptions": "Time format options"
+  },
+  "timezoneSelect": {
+    "noTimeZonesFound": "No time zones found",
+    "searchTimeZone": "Search time zone",
+    "searchTimeZone2": "Search time zone...",
+    "timeZoneOptions": "Time zone options"
+  },
+  "weekStartSelect": {
+    "weekStartOptions": "Week start options"
+  },
+  "actionsDropdown": {
+    "noteActions": "Note actions"
+  },
+  "deleteNote": {
+    "delete": "Delete",
+    "deleteNote": "Delete note",
+    "areYouSureYouWant": "Are you sure you want to delete this note? This action cannot be undone.",
+    "cancel": "Cancel"
+  },
+  "index": {
+    "noNotes": "No Notes",
+    "graphicForNoNotes": "Graphic for no notes",
+    "thisUserHasNoAdmin": "This user has no admin notes<0></0>in this workspace."
+  },
+  "passwordResetForm": {
+    "loggingYouOut": "Logging you out...",
+    "resetPassword": "Reset password"
+  },
+  "requestDeleteUser": {
+    "sendDeleteRequest": "Send delete request",
+    "areYouSureYouWant": "Are you sure you want to delete your account?",
+    "inOrderToDeleteYour": "In order to delete your account you need to send a request that will be fulfilled within the next 72 hours. Account deletion is final and cannot be undone.",
+    "deletingTheUserWillAlso": "Deleting the user will also delete:",
+    "allTheUsersData": "All the user's data",
+    "allUsersWorkspaces": "All user's workspaces",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "reasonForDeletingYourAccount": "Reason for deleting your account"
+  },
+  "ssoUserBadge": {
+    "ssoUser": "SSO user",
+    "thisUserIsUsingSingle": "This user is using Single Sign-On (SSO) to log in to Shelf. Their access is managed by an external identity provider. On every login attempt, their permissions and access will be revalidated. If you want to remove them immediately, use the revoke access user action in Shelf. You will still need to remove them from the IDP to make this complete."
+  },
+  "teamMemberBadge": {
+    "teamMemberProfile": "Team member profile"
+  },
+  "userContactForm": {
+    "contactInformation": "Contact Information",
+    "updateYourContactDetailsAnd": "Update your contact details and address information here. This information will be visible to other users within your workspace and may be used for communication purposes.",
+    "save": "Save",
+    "phoneNumber": "Phone number",
+    "phone": "Phone",
+    "streetAddress": "Street address",
+    "street": "Street",
+    "text123MainStreet": "123 Main Street",
+    "city": "City",
+    "sanFrancisco": "San Francisco",
+    "stateProvinceAndPostalCode": "State/Province and Postal Code",
+    "stateProvince": "State/Province",
+    "california": "California",
+    "zipPostalCode": "ZIP/Postal Code",
+    "countryRegion": "Country/Region",
+    "unitedStates": "United States"
+  },
+  "userSubheading": {
+    "noAddressProvided": "No address provided",
+    "text00": "• <0>{{phone}}</0>"
+  },
+  "overrideDialog": {
+    "addOverride": "Add override",
+    "createNewOverride": "Create new override",
+    "createANewDateOverride": "Create a new date override for your working hours.",
+    "open": "Open",
+    "cancel": "Cancel",
+    "overrideStatus": "Override Status",
+    "chooseWhetherThisDateShould": "Choose whether this date should be open or closed",
+    "toggleOverrideStatus": "Toggle override status",
+    "date": "Date",
+    "selectTheDateForThis": "Select the date for this override",
+    "overrideDate": "Override Date",
+    "operatingHours": "Operating Hours",
+    "setTheOpenAndClose": "Set the open and close times for this date",
+    "selectOpeningTime": "Select opening time",
+    "overrideOpeningTime": "Override opening time",
+    "selectClosingTime": "Select closing time",
+    "overrideClosingTime": "Override closing time",
+    "reason": "Reason",
+    "provideAReasonForThis": "Provide a reason for this override (e.g., Holiday, Maintenance, etc.)",
+    "reasonForOverride": "Reason for Override",
+    "eGPublicHolidayStaff": "e.g., Public Holiday, Staff Training, etc.",
+    "createOverride": "Create Override"
+  },
+  "overridePreview": {
+    "closedAllDay": "Closed all day",
+    "deleteOverride": "Delete override",
+    "open": "Open",
+    "closed": "Closed"
+  },
+  "overrides": {
+    "dateOverrides": "Date overrides",
+    "addDatesWhenWorkingHours": "Add dates when working hours change from your daily hours.",
+    "noDateOverridesConfigured": "No date overrides configured.",
+    "clickAddOverrideToCreate": "Click \"Add override\" to create your first one."
+  },
+  "toggleWorkingHoursForm": {
+    "workingHoursWillBeEnabled": "Working hours will be enabled for your workspace.",
+    "enableWorkingHours": "Enable working hours",
+    "toggleWorkingHours": "Toggle working hours"
+  },
+  "weeklyScheduleForm": {
+    "weeklySchedule": "Weekly Schedule",
+    "selectOpeningTime": "Select opening time",
+    "openingTime": "{{dayName}} opening time",
+    "selectClosingTime": "Select closing time",
+    "closingTime": "{{dayName}} closing time",
+    "saveSchedule": "Save Schedule",
+    "setYourWorkingHoursFor": "Set your working hours for each day of the week. These are the <0>local hours of your physical location</0> — they are not converted to anyone's timezone, so 9:00 means 9:00 on site for everyone."
+  },
+  "workingHoursPreviewDialog": {
+    "to": "to",
+    "closed": "Closed",
+    "noUpcomingScheduleChanges": "No upcoming schedule changes",
+    "closedAllDay": "Closed all day",
+    "viewFullWorkingSchedule": "View full working schedule",
+    "workingHoursSchedule": "Working Hours Schedule",
+    "reviewOperatingHoursAndUpcoming": "Review operating hours and upcoming changes",
+    "loadingWorkingHours": "Loading working hours...",
+    "workingHoursNotConfigured": "Working Hours Not Configured",
+    "thisWorkspaceDoesntHaveWorking": "This workspace doesn't have working hours restrictions. All times are available for booking.",
+    "weeklySchedule": "Weekly Schedule",
+    "upcomingScheduleChanges": "Upcoming Schedule Changes",
+    "next30Days": "Next 30 days",
+    "bookingTimesAreValidatedAgainst": "Booking times are validated against these working hours",
+    "close": "Close",
+    "modifiedHours": "Modified Hours"
+  },
+  "changeRoleDialog": {
+    "roleUpdatedSuccessfully": "Role updated successfully",
+    "theUsersRoleHasBeen": "The user's role has been changed. The change takes effect immediately.",
+    "close": "Close",
+    "changeUserRole": "Change user role",
+    "changeThisUsersRoleIn": "Change this user's role in the workspace. This takes effect immediately.",
+    "role": "Role",
+    "demotionEntitiesWillBeTransferred": "Demotion — entities will be transferred",
+    "loadingEntityCounts": "Loading entity counts...",
+    "assets": "{{assets}} assets",
+    "categories": "{{categories}} categories",
+    "tags": "{{tags}} tags",
+    "locations": "{{locations}} locations",
+    "customFields": "{{customFields}} custom fields",
+    "kits": "{{kits}} kits",
+    "assetReminders": "{{assetReminders}} asset reminders",
+    "images": "{{images}} images",
+    "bookingsCreatedForOthers": "{{bookings}} bookings created for others",
+    "transferEntitiesTo": "Transfer entities to",
+    "thisUserHasNoEntities": "This user has no entities to transfer.",
+    "cancel": "Cancel",
+    "selectRole": "Select role",
+    "selectRecipient": "Select recipient",
+    "owner": "(Owner)",
+    "changeRole": "Change role",
+    "thisUserOwns0Entities": "This user owns <0>{{total}} entities</0> that will be transferred to the selected recipient:"
+  },
+  "currencySelector": {
+    "noCurrencyFound": "No currency found",
+    "searchCurrencyCodeOrName": "Search currency code or name..."
+  },
+  "deleteMember": {
+    "delete": "Delete",
+    "deleteTeamMember": "Delete team member",
+    "afterDeletingATeamMember": "After deleting a team member you will no longer be able to give them custody over an asset.",
+    "unableToDeleteTeamMember": "Unable to delete team member",
+    "theTeamMemberYouAre": "The team member you are trying to delete has custody over {{custodiesCount}} assets or kits. Please release custody or check-in those items before deleting the user.",
+    "close": "Close"
+  },
+  "editForm": {
+    "general": "General",
+    "manageGeneralWorkspaceSettings": "Manage general workspace settings.",
+    "currency": "Currency",
+    "pickWhichCodeIsShown": "Pick which code is shown next to every asset and kit on list views (assets, kits, bookings, audits, locations) — so a Sony A7-III can be told apart from 19 others at a glance.",
+    "preferredDisplayCode": "Preferred display code",
+    "controlWhetherThePoweredBy": "Control whether the \"Powered by Shelf.nu\" footer appears on QR and barcode labels.",
+    "displayShelfBrandingOnLabels": "Display Shelf branding on labels",
+    "toggleShelfBrandingOnDownloadable": "Toggle Shelf branding on downloadable QR and barcode labels.",
+    "controlWhetherEachItemsCode": "Control whether each item's code is printed as a picture on the booking checklist and the audit receipt.",
+    "printCodeImagesOnPdfs": "Print code images on PDFs",
+    "printsTheSameCodeAs": "Prints the same code as the text: a QR code, or the barcode your workspace uses. Turn this off when people should scan the label on the item itself. The code still prints as text either way.",
+    "permissions": "Permissions",
+    "selfServiceUsers": "Self service users",
+    "allow": "Allow",
+    "baseUsers": "Base users",
+    "ssoDetails": "SSO details",
+    "thisWorkspaceHasSsoEnabled": "This workspace has SSO enabled so you can see your SSO settings.",
+    "scimProvisioning": "SCIM provisioning",
+    "manageBearerTokensForScim": "Manage bearer tokens for SCIM user provisioning (e.g. Microsoft Entra ID).",
+    "label": "Label",
+    "created": "Created",
+    "lastUsed": "Last used",
+    "actions": "Actions",
+    "never": "Never",
+    "delete": "Delete",
+    "noActiveScimTokensGenerate": "No active SCIM tokens. Generate one to enable SCIM provisioning.",
+    "deleteScimToken": "Delete SCIM token",
+    "areYouSureYouWant": "Are you sure you want to delete the token “{{label}}”? Any SCIM integration using this token will stop working immediately.",
+    "cancel": "Cancel",
+    "scimTokenGenerated": "SCIM token generated",
+    "copyThisTokenNowIt": "Copy this token now. It will not be shown again.",
+    "done": "Done",
+    "name2": "Name",
+    "mainImage": "Main image",
+    "chooseTheCurrencyForYour": "Choose the currency for your workspace. All ISO 4217 currencies are supported.",
+    "labelBranding": "Label branding",
+    "codeImagesOnPdfs": "Code images on PDFs",
+    "viewCustody": "View custody",
+    "viewBookings": "View bookings",
+    "ssoDomain": "SSO Domain",
+    "theDomainThatThisWorkspace": "The domain that this workspace is linked to. If you want it changed, please contact support.",
+    "administratorRoleGroup": "Administrator role group",
+    "managerRoleGroup": "Manager role group",
+    "selfServiceRoleGroup": "Self service role group",
+    "baseUserRoleGroup": "Base user role group",
+    "tokenLabel": "Token label",
+    "tokenLabelEGEntra": "Token label (e.g. Entra ID Production)",
+    "barcodeTypeOptionsAreUnlocked": "Barcode-type options are unlocked because your workspace has the alternative-barcodes add-on.",
+    "barcodeTypeOptionsUnlockWith": "Barcode-type options unlock with the alternative-barcodes add-on.",
+    "save": "Save",
+    "generateToken": "Generate token",
+    "copied": "Copied!",
+    "copyToClipboard": "Copy to clipboard",
+    "needAnExceptionForOne": "Need an exception for one asset? <0>Override it on the asset's edit page</0> — pick a specific barcode to display for that one item.",
+    "thisIsAPremiumFeature": "This is a premium feature. <0>Upgrade your plan</0> to hide Shelf branding on labels.",
+    "adjustSpecificPermissionsFor0": "Adjust specific permissions for <0>Self Service</0> and <1>Base</1> users.",
+    "allow0SelfService0": "Allow <0>self service</0> users to <1>see</1> custody of assets and kits which are not assigned to them. By default they can only see custodian for assets that they are the custodian of.",
+    "allow0SelfService02": "Allow <0>self service</0> users to <1>see</1> bookings which are not assigned to them. By default they can only see bookings that they are the custodian of.",
+    "allow0Base0Users": "Allow <0>base</0> users to <1>see</1> custody of assets and kits which are not assigned to them. By default they can only see custodian for assets that they are the custodian of.",
+    "allow0Base0Users2": "Allow <0>base</0> users to <1>see</1> bookings which are not assigned to them. By default they can only see bookings that they are the custodian of.",
+    "mapYourIdentityProvidersGroups": "Map your identity provider's groups to Shelf roles below. You only need to map the roles you use — <0>at least one</0> mapping is required, the rest can be left blank.",
+    "enterTheValueSYour": "Enter the value(s) your identity provider sends in the user's <0>groups</0> claim. <1>Google Workspace</1> returns group <2>names</2>. <3>Microsoft Entra</3> returns the group <4>Object ID</4>. <5>Okta</5> and most other providers return the group <6>name</6> (depending on how your groups attribute statement is configured). <7>Shibboleth</7> releases the value from your <8>isMemberOf</8>, <9>eduPersonEntitlement</9>, or <10>eduPersonScopedAffiliation</10> attribute (e.g. <11>staff@your.edu</11>, a Grouper path, or a group name/DN). Matching is trimmed and case-insensitive, but paste the value(s) exactly as your IdP sends them.",
+    "eachFieldAccepts0One": "Each field accepts <0>one or more group IDs, separated by commas</0> (e.g. <1>it-admins, shelf-admins</1>) — useful when more than one IdP group should map to the same role.",
+    "theGroupIdentifierThatShould": "The group identifier that should be mapped to the <0>Administrator</0> role.",
+    "theGroupIdentifierThatShould2": "The group identifier that should be mapped to the <0>Manager</0> role.",
+    "theGroupIdentifierThatShould3": "The group identifier that should be mapped to the <0>Self service</0> role.",
+    "theGroupIdentifierThatShould4": "The group identifier that should be mapped to the <0>Base</0> role.",
+    "qrAndSamAlwaysAvailable": "QR ID and SAM ID are always available.",
+    "preferredTypeFallback": "When an asset doesn't have your preferred type, the chip falls back to its QR code (rendered with an outlined style so the missing data stays visible). Printed QR labels continue to show the QR id today regardless of this setting; barcode-type label printing is on the v1.1 roadmap.",
+    "mapAtLeastOneGroup": "Map at least one group to a role. Only the roles you use need a group."
+  },
+  "form": {
+    "currency": "Currency",
+    "name": "Name",
+    "chooseANameThatRepresents": "Choose a name that represents your Organization. Make it easily recognizable for your team members.",
+    "mainImage": "Main image",
+    "usedToPlaceYourOrganizations": "Used to place your organization's logo or symbol. For best results, use a square image.",
+    "chooseTheCurrencyForYour": "Choose the currency for your workspace. All ISO 4217 currencies are supported.",
+    "chooseACurrency": "Choose a currency",
+    "save": "Save"
+  },
+  "importNrmButton": {
+    "importNrm": "Import NRM",
+    "importingIsNotAvailableOn": "Importing is not available on the free tier of shelf.",
+    "import": "Import"
+  },
+  "nrmActionsDropdown": {
+    "inviteUser": "Invite user",
+    "edit": "Edit",
+    "actionsTrigger": "Actions Trigger"
+  },
+  "qrIdDisplayPreferenceSelector": {
+    "noOptionsFound": "No options found",
+    "listRowsWillLookLike": "List rows will look like:",
+    "searchOptions": "Search options...",
+    "searchDisplayCodePreferences": "Search display code preferences"
+  },
+  "revokeAccessDialog": {
+    "revokeAccess": "Revoke access",
+    "thisUserSignsInVia": "This user signs in via SSO. If workspace membership is assigned from SSO groups, they regain access on their next sign-in unless they are also removed from the mapped group in your identity provider.",
+    "cancel": "Cancel"
+  },
+  "usersActionsDropdown": {
+    "resendInvite": "Resend invite",
+    "cancelInvite": "Cancel invite",
+    "changeRole": "Change role",
+    "revokeAccess": "Revoke access",
+    "actionsTrigger": "Actions Trigger"
+  },
+  "workspaceActionsDropdown": {
+    "edit": "Edit"
+  },
+  "workspaceLogoField": {
+    "mainImage": "Main image",
+    "workspaceLogo": "Workspace logo"
+  },
+  "accountDetailsCalendars": {
+    "calendars": "Calendars",
+    "subscribeYourExternalCalendarGoogle": "Subscribe your external calendar (Google, Apple or Outlook) to a live feed of your Shelf bookings, per workspace. Calendars refresh on their app’s own schedule (often a few hours). Keep these links private — anyone with one can see those bookings.",
+    "workspaces": "Workspaces",
+    "youDontHaveAnyWorkspaces": "You don’t have any workspaces with bookings yet.",
+    "inGoogleCalendar0Other": "In Google Calendar: <0>Other calendars → From URL</0>, then paste a link. Regenerating creates a new link and stops the old one."
+  },
+  "accountDetailsGeneral": {
+    "password": "Password",
+    "updateYourPasswordHere": "Update your password here.",
+    "needToResetYourPassword": "Need to reset your password?",
+    "clickBelowToStartThe": "Click below to start the reset process. You'll be logged out and redirected to our password reset page.",
+    "deleteAccount": "Delete account",
+    "sendARequestToDelete": "Send a request to delete your account."
+  },
+  "accountDetailsSubscription": {
+    "billedToYou": "Billed to you",
+    "youDontPayForAny": "You don't pay for any subscriptions yet.",
+    "chooseAPlan": "Choose a plan",
+    "youHaveNoWorkspacePlan": "You have no workspace plan",
+    "upgradeToAWorkspacePlan": "Upgrade to a workspace plan to unlock the full potential of Shelf alongside your add-ons.",
+    "viewWorkspacePlans": "View workspace plans",
+    "unpaidInvoiceS": "Unpaid invoice/s",
+    "weWereUnableToProcess": "We were unable to process your latest payment. If payment is not resolved, your subscription will be fully canceled. Any existing pricing, discounts, or legacy plans tied to your subscription cannot be recovered after cancellation — you would need to purchase a new subscription at current rates.",
+    "invoice": "Invoice {{number}}",
+    "viewInvoice": "View invoice",
+    "pleaseUpdateYourPaymentMethod": "Please update your payment method through the",
+    "due": "· Due",
+    "manageSubscriptions": "Manage subscriptions",
+    "customerPortal": "customer portal",
+    "usingEnterprise": "You’re currently using the <0>ENTERPRISE</0> version of {{appName}}.<1></1>That means you have a custom plan. To get more information about your plan, please <2>contact support</2>.",
+    "usingCustom": "You’re currently using the <0>CUSTOM</0> plan of {{appName}}.<1></1>To get more information about your plan, please <2>contact support</2>.",
+    "subscription": "Subscription"
+  },
+  "accountDetailsWorkspaceIndex": {
+    "workspaces": "Workspaces",
+    "newWorkspace": "New workspace",
+    "owner": "Owner",
+    "type": "Type",
+    "assets": "Assets",
+    "locations": "Locations",
+    "teamMembers": "Team members",
+    "actions": "Actions",
+    "current": "current",
+    "ssoEnabled": "SSO enabled",
+    "youCannotCreateAWorkspace": "You cannot create a workspace on a {{name}} subscription.",
+    "newWorkspace2": "new workspace",
+    "maxWorkspaces": "You are currently able to have a maximum of {{max}} workspaces. If you want to create more than {{teamMax}} Team workspaces, please get in touch with <0>sales</0>."
+  },
+  "meNotes": {
+    "insufficientPermissions": "Insufficient permissions",
+    "youAreNotAllowedTo": "You are not allowed to view notes",
+    "notes": "Notes"
+  },
+  "me": {
+    "edit": "Edit"
+  },
+  "settingsAssetModelsIndex": {
+    "assetModels": "Asset Models",
+    "assetModelsAreTemplatesFor": "Asset models are templates for grouping similar assets. Use them to define default values and track groups of identical items.",
+    "newAssetModel": "New asset model",
+    "description": "Description",
+    "defaultCategory": "Default category",
+    "assets": "Assets",
+    "actions": "Actions",
+    "newAssetModel2": "new asset model",
+    "assetModel": "Asset model: {{name}}",
+    "image": "{{name}} image"
+  },
+  "settingsCustomFieldsIndex": {
+    "customFields": "Custom Fields",
+    "newCustomField": "New custom field",
+    "categories": "Categories",
+    "required": "Required",
+    "status": "Status",
+    "usedOn": "Used on",
+    "actions": "Actions",
+    "all": "All",
+    "inactive": "Inactive",
+    "active": "Active",
+    "newCustomField2": "new custom field",
+    "yes": "Yes",
+    "no": "No",
+    "text1Asset": "1 asset"
+  },
+  "settingsCustomFieldsNew": {
+    "untitledCustomField": "Untitled custom field"
+  },
+  "settingsEmails": {
+    "customEmailFooter": "Custom email footer",
+    "addACustomMessageThat": "Add a custom message that appears at the bottom of all workspace emails sent to team members.",
+    "thisFooterWillAppearOn": "This footer will appear on the following emails:",
+    "reservedCheckoutReminderCheckIn": "Reserved, checkout reminder, check-in reminder, overdue, completed, extended, cancelled, updated, deleted",
+    "bookings": "Bookings:",
+    "reminderNotifications": "Reminder notifications",
+    "assetReminders": "Asset reminders:",
+    "workspaceInviteEmails": "Workspace invite emails",
+    "invitations": "Invitations:",
+    "accessRevocationNotices": "Access revocation notices",
+    "access": "Access:",
+    "assignmentCancelledCompletedReminderOver": "Assignment, cancelled, completed, reminder, overdue notifications",
+    "audits": "Audits:",
+    "roleChangeNotifications": "Role change notifications",
+    "roleChanges": "Role changes:",
+    "footerMessage": "Footer message",
+    "linksAreNotAllowedEmail": "Links are not allowed. Email addresses and phone numbers are permitted.",
+    "characters": "{{charCount}} / {{EMAIL_FOOTER_MAX_LENGTH}} characters",
+    "noteCustomFootersWithCertain": "Note: Custom footers with certain content may affect email deliverability and spam scores.",
+    "preview": "Preview",
+    "from": "From:",
+    "to": "To:",
+    "subject": "Subject:",
+    "bookingReservationForJaneDoe": "Booking reservation for Jane Doe",
+    "johnSmithOn0114": "John Smith on 01/14/26, 3:30 PM",
+    "reservedBy": "Reserved by:",
+    "officeEquipmentBooking3Assets": "Office Equipment Booking | 3 assets",
+    "janeDoe": "Jane Doe",
+    "custodian": "Custodian:",
+    "text011526900": "01/15/26, 9:00 AM",
+    "text011726500": "01/17/26, 5:00 PM",
+    "viewBookingInApp": "View booking in app",
+    "eGAcmeCorpSupport": "e.g., ACME Corp - support@acme.com - (555) 123-4567",
+    "logo": "{{appName}} logo",
+    "save": "Save",
+    "thisEmailWasSentTo": "This email was sent to jane@example.com because it is part of the workspace <0>\"{{organizationName}}\"</0>.<1></1> If you think you weren't supposed to have received this email please contact the owner of the workspace.",
+    "desktop": "Desktop",
+    "mobile": "Mobile"
+  },
+  "settingsTeamInvites": {
+    "usersByDefaultHaveA": "Users by default have a mail registered in {{appName}} and can get reminders, log in or perform other actions.",
+    "permissionsHere": "permissions here",
+    "inviteAUser": "Invite a user",
+    "custodies": "Custodies",
+    "role": "Role",
+    "message": "Message",
+    "status": "Status",
+    "actions": "Actions",
+    "inviteMessage": "Invite message",
+    "readMoreAboutOur": "Read more about our",
+    "team": "Team"
+  },
+  "settingsTeamNrmNrmidEdit": {
+    "editTeamMember": "Edit team member",
+    "save": "Save",
+    "name": "Name",
+    "enterTeamMembersName": "Enter team member’s name"
+  },
+  "settingsTeamNrmAddMember": {
+    "addTeamMember": "Add team member",
+    "teamMembersAreAddedTo": "Team members are added to your environment but do not have an account to log in with.",
+    "name": "Name",
+    "enterTeamMembersName": "Enter team member’s name"
+  },
+  "settingsTeamNrmImportMembers": {
+    "importTeamMembers": "Import team members",
+    "teamMembersJustHave1": "Team members just have 1 field and that is a name field. Importing team members just requires you to upload a txt file with member names separated by comas.",
+    "namesWhichAreAlreadyIn": "Names which are already in the system will be ignored.",
+    "duplicatesWillBeSkipped": "Duplicates will be skipped.",
+    "importIsFinalAndCannot": "Import is final and cannot be reverted. If you want to later edit team members, you can do so from the Team settings page.",
+    "confirmNonRegisteredMembersImport": "Confirm Non-registered members import",
+    "pleaseFixYourTxtFile": "Please fix your txt file and try again. If the issue persists, don't hesitate to get in touch with us.",
+    "success": "Success!",
+    "yourNonRegisteredMembersHave": "Your Non-registered members have been imported.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "selectATxtFile": "Select a txt file",
+    "confirmNrmImport": "Confirm NRM import",
+    "confirmation": "Confirmation",
+    "iAgree2": "I AGREE",
+    "import": "Import",
+    "youNeedToType0": "You need to type: <0>\"I AGREE\"</0> in the field below to accept the import. By doing this you agree that you have read the requirements and you understand the limitations and consequences of using this feature."
+  },
+  "settingsTeamNrm": {
+    "nonRegisteredMembersCanBe": "Non-registered members can be given custody of an asset. If you want them to get reminders, invite them via email.",
+    "addNrm": "Add NRM",
+    "name": "Name",
+    "custodies": "Custodies",
+    "actions": "Actions",
+    "noNonRegisteredMembersYet": "No non-registered members yet",
+    "nonRegisteredMembersAreName": "Non-registered members are name-only records for assigning custody. They can't log in."
+  },
+  "settingsTeam": {
+    "team": "Team",
+    "trackWhoHasCustodyOf": "Track who has custody of your assets.",
+    "manageYourExistingTeamAnd": "Manage your existing team and give team members custody to certain assets."
+  },
+  "settingsTeamUsersUseridNotes": {
+    "insufficientPermissions": "Insufficient permissions",
+    "youAreNotAllowedTo": "You are not allowed to view user notes",
+    "notes": "Notes"
+  },
+  "settingsTeamUsersUserid": {
+    "actions": "Actions"
+  },
+  "settingsTeamUsers": {
+    "usersByDefaultHaveA": "Users by default have a mail registered in {{appName}} and can get reminders, log in or perform other actions.",
+    "permissionsHere": "permissions here",
+    "inviteAUser": "Invite a user",
+    "custodies": "Custodies",
+    "role": "Role",
+    "status": "Status",
+    "actions": "Actions",
+    "readMoreAboutOur": "Read more about our",
+    "team": "Team",
+    "noTeamMembersYet": "No team members yet",
+    "inviteTeamMembersToCollaborate": "Invite team members to collaborate on asset management within your workspace."
+  },
+  "updates": {
+    "latestUpdates": "Latest Updates",
+    "updates": "Updates"
+  },
+  "accountDetails": {
+    "accountDetails": "Account Details"
+  },
+  "accountDetailsWorkspaceWorkspaceidEdit": {
+    "edit": "Edit"
+  },
+  "accountDetailsWorkspace": {
+    "workspaces": "Workspaces"
+  },
+  "settingsAssetModels": {
+    "assetModels": "Asset Models"
+  },
+  "settingsCustomFieldsFieldidEdit": {
+    "edit": "Edit"
+  },
+  "settingsCustomFields": {
+    "customFields": "Custom Fields"
+  },
+  "settings": {
+    "settings": "Settings"
+  },
+  "meAssets": {
+    "noAssets": "No assets",
+    "youHaveNotCreatedAny": "You have not created any assets yet and no assets are assigned to you."
+  },
+  "settingsBookings": {
+    "switchOnARoleTo": "Switch on a role to remove its one-click check-in. That role checks items in by scanning them or by selecting them from the list, on the web and on the phone. Only the workspace owner can change this setting.",
+    "switchOnARoleTo2": "Switch on a role to remove its one-click check-out. That role checks items out by scanning them or by selecting them from the list, on the web and on the phone. Only the workspace owner can change this setting.",
+    "countingOptions": "Counting options",
+    "chooseHowKitsAreCounted": "Choose how kits are counted when visualising booking check-in/out progress.",
+    "tagsRequirement": "Tags requirement",
+    "controlWhetherUsersMustAdd": "Control whether users must add tags to their bookings. This helps with categorization and organization of bookings.",
+    "automation": "Automation",
+    "configureAutomaticActionsForCompleted": "Configure automatic actions for completed bookings to keep your workspace clean.",
+    "bookingTimeRestrictions": "Booking time restrictions",
+    "controlBookingTimingConstraintsIncluding": "Control booking timing constraints including minimum advance notice and maximum booking duration.",
+    "workingHours": "Working hours",
+    "manageYourWorkspacesWorkingHours": "Manage your workspace's working hours. This will allow you to limit when bookings' start and end times and dates."
+  },
+  "settingsTeamUsersUseridAssets": {
+    "noAssetsInCustody": "No assets in custody",
+    "thisUserCurrentlyHasNo": "This user currently has no assets in their custody."
   }
 }

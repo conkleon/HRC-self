@@ -603,8 +603,10 @@ export default function ManageAssetsInKit() {
             updateItem(item);
           }}
           customEmptyStateContent={{
-            title: "You haven't added any assets yet.",
-            text: "What are you waiting for? Create your first asset now!",
+            title: t(
+              "kits.kitsKitidAssetsManageAssets.youHaventAddedAnyAssets"
+            ),
+            text: t("kits.kitsKitidAssetsManageAssets.whatAreYouWaitingFor"),
             newButtonRoute: "/assets/new",
             newButtonContent: "New asset",
           }}

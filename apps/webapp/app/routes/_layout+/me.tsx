@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { MetaArgs, LoaderFunctionArgs } from "react-router";
 import { data, Outlet, useLoaderData } from "react-router";
 import Header from "~/components/layout/header";
@@ -44,6 +45,7 @@ export function meta({ data }: MetaArgs<typeof loader>) {
 }
 
 export default function Me() {
+  const { t } = useTranslation();
   const { user } = useLoaderData<typeof loader>();
   const roles = useOrganizationRoles();
 
@@ -81,7 +83,7 @@ export default function Me() {
               to={`/account-details/general`}
               className={"ml-auto"}
             >
-              Edit
+              {t("settings.me.edit")}
             </Button>
           ),
         }}

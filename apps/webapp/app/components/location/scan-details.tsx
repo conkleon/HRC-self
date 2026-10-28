@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ScanHistoryButton } from "~/components/scan/scan-history-sheet";
 import { Button } from "~/components/shared/button";
 import {
@@ -52,6 +53,7 @@ export function ScanDetails({
   target: ScanTarget;
   itemName: string;
 }) {
+  const { t } = useTranslation();
   let latitude, longitude;
 
   const hasLocation = lastScan?.coordinates !== "Unknown location";
@@ -84,45 +86,51 @@ export function ScanDetails({
             )}
           >
             <div className="flex justify-between py-2">
-              <p>Date/Time</p>
+              <p>{t("locations.scanDetails.dateTime")}</p>
               <p>
                 <DateS date={lastScan.dateTime} includeTime />
               </p>
             </div>
             <div className="flex justify-between py-2">
-              <p>Coordinates</p>
+              <p>{t("locations.scanDetails.coordinates")}</p>
               <p>
                 {lastScan.coordinates}
                 {lastScan.locatedAt ? (
                   <span className="block text-xs text-gray-500">
-                    From the scan on{" "}
+                    {t("locations.scanDetails.fromTheScanOn")}{" "}
                     <DateS date={lastScan.locatedAt} includeTime />
                   </span>
                 ) : null}
               </p>
             </div>
             <div className="flex justify-between py-2">
-              <p>Device</p>
+              <p>{t("locations.scanDetails.device")}</p>
               <p>
-                {describeDeviceHardware(lastScan.ua.device) ?? "Unknown device"}
+                {describeDeviceHardware(lastScan.ua.device) ??
+                  t("locations.scanDetails.unknownDevice")}
               </p>
             </div>
             <div className="flex justify-between py-2">
-              <p>Browser</p>
+              <p>{t("locations.scanDetails.browser")}</p>
               {/* why: ua-parser-js can return empty sub-objects for malformed UA */}
               {/* strings; fall back to "Unknown" instead of crashing the page. */}
-              <p>{lastScan.ua.browser?.name ?? "Unknown"}</p>
+              <p>
+                {lastScan.ua.browser?.name ??
+                  t("locations.scanDetails.unknown")}
+              </p>
             </div>
             <div className="flex justify-between py-2">
               <p>OS</p>
-              <p>{lastScan.ua.os?.name ?? "Unknown"}</p>
+              <p>
+                {lastScan.ua.os?.name ?? t("locations.scanDetails.unknown")}
+              </p>
             </div>
             <div className="flex justify-between py-2">
-              <p>Scanned By</p>
+              <p>{t("locations.scanDetails.scannedBy")}</p>
               <p>{lastScan.scannedBy}</p>
             </div>
             <div className="flex justify-between pt-2">
-              <p>Source</p>
+              <p>{t("locations.scanDetails.source")}</p>
               <p>
                 {describeScanSource(lastScan)}{" "}
                 <InfoTooltip
@@ -130,19 +138,25 @@ export function ScanDetails({
                   content={
                     <>
                       <h6 className="mb-1 text-sm font-semibold text-gray-700">
-                        Source of location data
+                        {t("locations.scanDetails.sourceOfLocationData")}
                       </h6>
                       <p className="text-xs font-medium text-gray-500">
-                        The location data can be generated in 2 different ways:
+                        {t("locations.scanDetails.theLocationDataCanBe")}
                       </p>
                       <ul className="text-xs font-medium text-gray-500 ">
                         <li>
-                          <strong>1. Manual GPS update:</strong> User manually
-                          updated the location data.
+                          <strong>
+                            {t("locations.scanDetails.text1ManualGpsUpdate")}
+                          </strong>{" "}
+                          {t(
+                            "locations.scanDetails.userManuallyUpdatedTheLocation"
+                          )}
                         </li>
                         <li>
-                          <strong>2. Scan:</strong> User scanned the QR code, a
-                          barcode or the SAM ID of the asset.
+                          <strong>
+                            {t("locations.scanDetails.text2Scan")}
+                          </strong>{" "}
+                          {t("locations.scanDetails.userScannedTheQrCode")}
                         </li>
                       </ul>
                     </>
@@ -160,7 +174,7 @@ export function ScanDetails({
                 rel="nofollow noopener noreferrer"
                 className="w-full"
               >
-                See in Google Maps
+                {t("locations.scanDetails.seeInGoogleMaps")}
               </Button>
             ) : null}
             {/* Keyed by the item: moving between two assets or kits keeps
@@ -175,8 +189,8 @@ export function ScanDetails({
         </>
       ) : (
         <MapPlaceholder
-          title="Waiting for first QR code scan"
-          description="Scan your asset’s QR code with a phone, grant location permissions. Wait a few seconds and see the first scan location on a map!"
+          title={t("locations.scanDetails.waitingForFirstQrCode")}
+          description={t("locations.scanDetails.scanYourAssetsQrCode")}
         />
       )}
     </div>

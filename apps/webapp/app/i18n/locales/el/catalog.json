@@ -1,0 +1,224 @@
+{
+  "assetModelQuickActions": {
+    "editAssetModel": "Επεξεργασία μοντέλου αντικειμένου",
+    "deleteAssetModel": "Διαγραφή μοντέλου αντικειμένου"
+  },
+  "bulkActionsDropdown": {
+    "actions": "Ενέργειες",
+    "delete": "Διαγραφή",
+    "activate": "Ενεργοποίηση",
+    "deactivate": "Απενεργοποίηση"
+  },
+  "deleteAssetModel": {
+    "delete": "Διαγραφή {{name}}",
+    "thisPermanentlyDeletesTheAsset": "Το μοντέλο αντικειμένου διαγράφεται οριστικά, μαζί με κάθε δέσμευση κράτησης που έγινε μέσω αυτού. Η ενέργεια δεν αναιρείται.",
+    "cancel": "Ακύρωση",
+    "delete2": "Διαγραφή",
+    "assetsKept_one": "<bold>Προσοχή:</bold> Αυτό το μοντέλο έχει {{count}} αντικείμενο. Το αντικείμενο διατηρείται αλλά χάνει το μοντέλο.",
+    "assetsKept_other": "<bold>Προσοχή:</bold> Αυτό το μοντέλο έχει {{count}} αντικείμενα. Διατηρούνται αλλά χάνουν το μοντέλο."
+  },
+  "form": {
+    "optionalShownOnEveryAsset": "Προαιρετικό. Εμφανίζεται σε κάθε αντικείμενο αυτού του μοντέλου που δεν έχει δική του εικόνα. PNG, JPG, JPEG ή WebP, έως 8 MB.",
+    "cancel": "Ακύρωση",
+    "assetModel": "Μοντέλο αντικειμένου",
+    "name": "Όνομα",
+    "assetModelName": "Όνομα μοντέλου αντικειμένου",
+    "description": "Περιγραφή",
+    "descriptionOptional": "Περιγραφή (προαιρετικό)",
+    "image": "Εικόνα",
+    "eGMacbookPro16": "π.χ. Φορητός υπολογιστής 16 ιντσών",
+    "aShortDescriptionOfThis": "Σύντομη περιγραφή αυτού του μοντέλου. Έως 1000 χαρακτήρες.",
+    "addADescriptionForThis": "Προσθέστε μια περιγραφή για αυτό το μοντέλο.",
+    "defaultCategory": "Προεπιλεγμένη κατηγορία",
+    "assetsCreatedFromThisModel": "Τα αντικείμενα που δημιουργούνται από αυτό το μοντέλο θα παίρνουν αυτή την κατηγορία.",
+    "categories": "Κατηγορίες",
+    "category": "Κατηγορία",
+    "defaultValuation": "Προεπιλεγμένη αξία",
+    "assetsCreatedFromThisModel2": "Τα αντικείμενα που δημιουργούνται από αυτό το μοντέλο θα παίρνουν αυτή την αξία.",
+    "uploadedOnceAndShownOn": "Ανεβαίνει μία φορά και εμφανίζεται σε κάθε αντικείμενο αυτού του μοντέλου που δεν έχει δική του εικόνα.",
+    "image2": "Εικόνα του {{name}}",
+    "assetModelImage": "Εικόνα μοντέλου αντικειμένου",
+    "create": "Δημιουργία",
+    "editTheDetailsOfYour": "Επεξεργαστείτε τα στοιχεία του μοντέλου αντικειμένου.",
+    "defineAReusableTemplateFor": "Ορίστε ένα επαναχρησιμοποιήσιμο πρότυπο για τα αντικείμενά σας.",
+    "save": "Αποθήκευση",
+    "type": "Τύπος",
+    "required": "Υποχρεωτικό",
+    "active": "Ενεργό",
+    "deactivatingAFieldWillNo": "Αν απενεργοποιήσετε ένα πεδίο, δεν θα εμφανίζεται πια στη φόρμα και στη σελίδα του αντικειμένου",
+    "selectAssetCategoriesForWhich": "Επιλέξτε τις κατηγορίες αντικειμένων όπου θέλετε να χρησιμοποιείται αυτό το προσαρμοσμένο πεδίο.",
+    "readMore": "Διαβάστε περισσότερα",
+    "useForSelectCategories": "Χρήση σε επιλεγμένες κατηγορίες",
+    "inCaseYouOnlyWant": "Αν θέλετε να χρησιμοποιείται αυτό το πεδίο μόνο σε αντικείμενα συγκεκριμένων κατηγοριών.",
+    "thisTextWillFunctionAs": "Αυτό το κείμενο λειτουργεί ως βοήθεια που εμφανίζεται κατά τη συμπλήρωση του πεδίου",
+    "chooseAFieldName": "Επιλέξτε όνομα πεδίου",
+    "chooseAFieldType": "Επιλέξτε τύπο πεδίου",
+    "helpText": "Κείμενο βοήθειας",
+    "addAHelpTextFor": "Προσθέστε ένα κείμενο βοήθειας για το προσαρμοσμένο πεδίο.",
+    "usedByAssetsWithoutImage_one": "Χρησιμοποιείται από <bold>{{count}}</bold> αντικείμενο που δεν έχει δική του εικόνα.",
+    "usedByAssetsWithoutImage_other": "Χρησιμοποιείται από <bold>{{count}}</bold> αντικείμενα που δεν έχουν δική τους εικόνα."
+  },
+  "actionsDropdown": {
+    "edit": "Επεξεργασία",
+    "editReminder": "Επεξεργασία υπενθύμισης",
+    "actionsTrigger": "Ενέργειες"
+  },
+  "deleteReminder": {
+    "delete": "Διαγραφή",
+    "delete2": "Διαγραφή {{name}}",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να διαγράψετε αυτή την υπενθύμιση; Η ενέργεια δεν αναιρείται.",
+    "cancel": "Ακύρωση"
+  },
+  "reminderTeamMembers": {
+    "thisTeamMemberHasBeen": "Αυτό το μέλος αφαιρέθηκε από τον χώρο εργασίας. Ως εναλλακτική, το email υπενθύμισης θα σταλεί στον ιδιοκτήτη του χώρου εργασίας. Μπορείτε πάντα να επεξεργαστείτε την υπενθύμιση και να την αναθέσετε σε άλλον χρήστη."
+  },
+  "remindersTable": {
+    "message": "Μήνυμα",
+    "asset": "Αντικείμενο",
+    "alertDate": "Ημερομηνία ειδοποίησης",
+    "status": "Κατάσταση",
+    "users": "Χρήστες",
+    "createFirstLink": "Τι περιμένετε; Δημιουργήστε την πρώτη σας <0>υπενθύμιση</0> τώρα!",
+    "createFirst": "Τι περιμένετε; Δημιουργήστε την πρώτη σας υπενθύμιση τώρα!"
+  },
+  "setOrEditReminderDialog": {
+    "setReminder": "Ορισμός υπενθύμισης",
+    "notifyYouAndOrOthers": "Ειδοποιήστε εσάς και/ή άλλους με email για αυτό το αντικείμενο.",
+    "thisWillShowInThe": "Θα εμφανίζεται στο email υπενθύμισης που στέλνεται στα επιλεγμένα μέλη.",
+    "seeASample": "Δείτε ένα δείγμα",
+    "weWillSendTheReminder": "Θα στείλουμε την υπενθύμιση αυτή την ημερομηνία/ώρα.",
+    "selectTeamMemberS": "Επιλέξτε μέλη ομάδας",
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "curiousAboutTheReminderMail": "Θέλετε να δείτε πώς είναι το email υπενθύμισης;",
+    "name": "Όνομα",
+    "enterNameOfReminder": "Εισαγάγετε όνομα υπενθύμισης",
+    "message": "Μήνυμα",
+    "enterDescription": "Εισαγάγετε περιγραφή...",
+    "reminderDate": "Ημερομηνία υπενθύμισης"
+  },
+  "teamMembersSelector": {
+    "findTeamMembers": "Εύρεση μελών ομάδας",
+    "sImg": "Εικόνα του/της {{name}}"
+  },
+  "categoryQuickActions": {
+    "editCategory": "Επεξεργασία κατηγορίας",
+    "deleteCategory": "Διαγραφή κατηγορίας"
+  },
+  "categorySelectNoCategories": {
+    "youDontSeemToHave": "Δεν φαίνεται να έχετε ακόμη κατηγορίες.",
+    "createYourFirstCategory": "Δημιουργήστε την πρώτη σας κατηγορία"
+  },
+  "deleteCategory": {
+    "delete": "Διαγραφή {{name}}",
+    "cancel": "Ακύρωση",
+    "delete2": "Διαγραφή",
+    "thisPermanentlyDeletesTheCategory": "Η κατηγορία διαγράφεται οριστικά. Η ενέργεια δεν αναιρείται."
+  },
+  "filterInput": {
+    "searchCategories": "Αναζήτηση κατηγοριών"
+  },
+  "newCategoryForm": {
+    "cancel": "Ακύρωση",
+    "name": "Όνομα",
+    "categoryName": "Όνομα κατηγορίας",
+    "description": "Περιγραφή",
+    "descriptionOptional": "Περιγραφή (προαιρετικό)",
+    "create": "Δημιουργία"
+  },
+  "bulkActivateDialog": {
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "activateCustomFields": "Ενεργοποίηση ({{totalSelected}}) προσαρμοσμένων πεδίων.",
+    "allSelectedCustomFieldsBe": "Όλα τα επιλεγμένα ({{totalSelected}}) προσαρμοσμένα πεδία θα ενεργοποιηθούν με την επιβεβαίωση."
+  },
+  "bulkDeactivateDialog": {
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "deactivateCustomFields": "Απενεργοποίηση ({{totalSelected}}) προσαρμοσμένων πεδίων.",
+    "allSelectedCustomFieldsBe": "Όλα τα επιλεγμένα ({{totalSelected}}) προσαρμοσμένα πεδία θα απενεργοποιηθούν με την επιβεβαίωση."
+  },
+  "deleteDialog": {
+    "delete": "Διαγραφή",
+    "deleteCustomField": "Διαγραφή του προσαρμοσμένου πεδίου \"{{name}}\"",
+    "itDisappearsFromEveryAsset": "Εξαφανίζεται από κάθε αντικείμενο και οι τιμές του δεν εμφανίζονται πουθενά πια. Η εφαρμογή δεν μπορεί να επαναφέρει το πεδίο ή τις τιμές του.",
+    "thisFieldWillBeDeleted": "Αυτό το πεδίο θα διαγραφεί.",
+    "theFieldNameWillBe": "Το όνομα του πεδίου θα είναι διαθέσιμο για επαναχρησιμοποίηση μετά τη διαγραφή.",
+    "note": "Σημείωση:",
+    "cancel": "Ακύρωση"
+  },
+  "deleteTag": {
+    "delete": "Διαγραφή {{name}}",
+    "cancel": "Ακύρωση",
+    "delete2": "Διαγραφή",
+    "thisPermanentlyDeletesTheTag": "Η ετικέτα διαγράφεται οριστικά. Η ενέργεια δεν αναιρείται."
+  },
+  "tagQuickActions": {
+    "editTag": "Επεξεργασία ετικέτας",
+    "deleteTag": "Διαγραφή ετικέτας"
+  },
+  "tagUseForFilter": {
+    "filterByUsage": "Φίλτρο κατά χρήση",
+    "filterByStatus": "Φίλτρο κατά κατάσταση"
+  },
+  "tagsAutocomplete": {
+    "tags": "Ετικέτες"
+  },
+  "categoriesCategoryidEdit": {
+    "cancel": "Ακύρωση",
+    "update": "Ενημέρωση",
+    "name": "Όνομα",
+    "categoryName": "Όνομα κατηγορίας",
+    "description": "Περιγραφή",
+    "descriptionOptional": "Περιγραφή (προαιρετικό)"
+  },
+  "categories": {
+    "newCategory": "Νέα κατηγορία",
+    "description": "Περιγραφή",
+    "assets": "Αντικείμενα",
+    "actions": "Ενέργειες",
+    "newCategory2": "νέα κατηγορία",
+    "category": "Κατηγορία: {{name}}",
+    "categories": "Κατηγορίες",
+    "noCategoriesYet": "Δεν υπάρχουν ακόμη κατηγορίες",
+    "categoriesHelpYouOrganizeAssets": "Οι κατηγορίες σάς βοηθούν να οργανώνετε τα αντικείμενα ανά είδος. Δημιουργήστε κατηγορίες για να ομαδοποιείτε και να φιλτράρετε το απόθεμά σας."
+  },
+  "remindersIndex": {
+    "toCreateANewReminder": "Για να δημιουργήσετε νέα υπενθύμιση, μεταβείτε στο αντικείμενο που θέλετε και χρησιμοποιήστε"
+  },
+  "tagsTagidEdit": {
+    "cancel": "Ακύρωση",
+    "update": "Ενημέρωση",
+    "name": "Όνομα",
+    "tagName": "Όνομα ετικέτας",
+    "description": "Περιγραφή",
+    "descriptionOptional": "Περιγραφή (προαιρετικό)",
+    "useFor": "Χρήση για",
+    "selectUseFor": "Επιλέξτε χρήση"
+  },
+  "tagsNew": {
+    "cancel": "Ακύρωση",
+    "create": "Δημιουργία",
+    "name": "Όνομα",
+    "tagName": "Όνομα ετικέτας",
+    "description": "Περιγραφή",
+    "descriptionOptional": "Περιγραφή (προαιρετικό)",
+    "useFor": "Χρήση για",
+    "selectUseFor": "Επιλέξτε χρήση"
+  },
+  "tags": {
+    "newTag": "Νέα ετικέτα",
+    "description": "Περιγραφή",
+    "useFor": "Χρήση για",
+    "actions": "Ενέργειες",
+    "all": "Όλα",
+    "newTag2": "νέα ετικέτα",
+    "tag": "Ετικέτα: {{name}}",
+    "tags": "Ετικέτες",
+    "noTagsYet": "Δεν υπάρχουν ακόμη ετικέτες",
+    "tagsLetYouLabelAssets": "Οι ετικέτες σάς επιτρέπουν να χαρακτηρίζετε αντικείμενα με ευέλικτες λέξεις-κλειδιά. Δημιουργήστε ετικέτες για να προσθέσετε δικά σας στοιχεία στο απόθεμα."
+  },
+  "reminders": {
+    "reminders": "Υπενθυμίσεις"
+  }
+}

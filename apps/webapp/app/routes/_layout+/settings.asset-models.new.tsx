@@ -143,8 +143,8 @@ export async function action({ context, request }: LoaderFunctionArgs) {
     }
 
     sendNotification({
-      title: "Asset model created",
-      message: "Your asset model has been created successfully",
+      title: "toasts.settingsAssetModelsNew.assetModelCreated",
+      message: "toasts.settingsAssetModelsNew.yourAssetModelHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

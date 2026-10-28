@@ -23,6 +23,7 @@
  * @see {@link file://./form.tsx} consumer
  */
 import { useTranslation } from "react-i18next";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import DynamicSelect from "../dynamic-select/dynamic-select";
 import FormRow from "../forms/form-row";
 import InlineEntityCreationDialog from "../inline-entity-creation-dialog/inline-entity-creation-dialog";
@@ -56,6 +57,7 @@ export function AssetModelFormRow({
   onChange,
   error,
 }: AssetModelFormRowProps) {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   return (
     <FormRow
@@ -111,7 +113,9 @@ export function AssetModelFormRow({
             />
           )}
         />
-        {error ? <p className="mt-1 text-sm text-error-500">{error}</p> : null}
+        {error ? (
+          <p className="mt-1 text-sm text-error-500">{translateError(error)}</p>
+        ) : null}
       </div>
     </FormRow>
   );

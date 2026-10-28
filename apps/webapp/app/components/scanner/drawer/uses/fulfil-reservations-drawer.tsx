@@ -579,11 +579,11 @@ export default function FulfilReservationsDrawer({
     (!session.checksOutScannedOnly && session.alreadyIncluded.length > 0);
   const shouldDisableSubmit = Boolean(isLoading) || !hasSomethingToCheckOut;
   const notice = !hasSomethingToCheckOut
-    ? "Scan at least one item to check out"
+    ? t("scanner.fulfilReservationsDrawer.scanAtLeastOne")
     : pendingUnitCount > 0
-    ? `${pendingUnitCount} reserved unit${
-        pendingUnitCount === 1 ? "" : "s"
-      } still unassigned`
+    ? t("scanner.fulfilReservationsDrawer.reservedUnitsUnassigned", {
+        count: pendingUnitCount,
+      })
     : null;
   const unassignedUnits = progressByModel.map((model) => ({
     name: model.assetModelName,

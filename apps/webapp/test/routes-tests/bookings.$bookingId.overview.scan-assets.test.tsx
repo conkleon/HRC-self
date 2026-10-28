@@ -1,4 +1,5 @@
 import { OrganizationRoles } from "@prisma/client";
+import { inEnglish } from "@helpers/notifications";
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import type { ActionFunctionArgs } from "react-router";
 import { redirect } from "react-router";
@@ -215,7 +216,7 @@ describe("bookings/$bookingId/overview/scan-assets action", () => {
         })
       );
 
-      return sendNotificationMock.mock.calls.at(-1)?.[0];
+      return inEnglish(sendNotificationMock.mock.calls.at(-1)?.[0]);
     }
 
     it("reports what was added when a scan creates rows", async () => {

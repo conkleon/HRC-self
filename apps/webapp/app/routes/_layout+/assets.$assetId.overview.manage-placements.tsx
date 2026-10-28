@@ -237,8 +237,9 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Placements updated",
-      message: "The asset's placements have been updated.",
+      title: "toasts.assetsAssetidOverviewManagePlacements.placementsUpdated",
+      message:
+        "toasts.assetsAssetidOverviewManagePlacements.theAssetsPlacementsHaveBeen",
       icon: { name: "success", variant: "success" },
       senderId: userId,
     });

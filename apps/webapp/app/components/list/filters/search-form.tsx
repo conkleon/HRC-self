@@ -1,5 +1,6 @@
 import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLoaderData, useNavigation } from "react-router";
 
 import Input from "~/components/forms/input";
@@ -36,6 +37,7 @@ import { SearchFieldTooltip } from "./search-field-tooltip";
 const SEARCH_DEBOUNCE_MS = 400;
 
 export const SearchForm = ({ className }: { className?: string }) => {
+  const { t } = useTranslation();
   const [_searchParams, setSearchParams] = useSearchParams();
   const { search, modelName, searchFieldLabel } =
     useLoaderData<SearchableIndexResponse>();
@@ -172,8 +174,8 @@ export const SearchForm = ({ className }: { className?: string }) => {
             // dev). Keep `title` for the visual tooltip, name it explicitly for
             // assistive tech. Static on purpose — the control is still "clear
             // search" while it spins.
-            aria-label="Clear search"
-            title="Clear search"
+            aria-label={t("shared.searchForm.clearSearch")}
+            title={t("shared.searchForm.clearSearch")}
             className="absolute right-3.5 top-1/2 !w-auto -translate-y-1/2 cursor-pointer border-0 p-0 text-gray-400 hover:text-gray-700"
             onClick={clearSearch}
           />

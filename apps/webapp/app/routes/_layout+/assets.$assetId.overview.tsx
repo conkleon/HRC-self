@@ -521,8 +521,10 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
       });
 
       sendNotification({
-        title: "Asset availability status updated successfully",
-        message: "Your asset's availability for booking has been updated",
+        title:
+          "toasts.assetsAssetidOverview.assetAvailabilityStatusUpdatedSuccessful",
+        message:
+          "toasts.assetsAssetidOverview.yourAssetsAvailabilityForBooking",
         icon: { name: "success", variant: "success" },
         senderId: authSession.userId,
       });
@@ -658,8 +660,8 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
       }
 
       sendNotification({
-        title: "Asset updated",
-        message: "Your asset has been updated successfully",
+        title: "toasts.assetsAssetidOverview.assetUpdated",
+        message: "toasts.assetsAssetidOverview.yourAssetHasBeenUpdated",
         icon: { name: "success", variant: "success" },
         senderId: authSession.userId,
       });
@@ -687,31 +689,41 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
  */
 const moveUnitsLocationSchema = z.object({
   [MOVE_UNITS_INTENT_FIELD]: z.literal("location"),
-  fromLocationId: z.string().cuid("Invalid source location."),
-  toId: z.string().cuid("Please pick a destination."),
+  fromLocationId: z
+    .string()
+    .cuid("validation.assetsAssetidOverview.invalidSourceLocation"),
+  toId: z
+    .string()
+    .cuid("validation.assetsAssetidOverview.pleasePickADestination"),
   quantity: z.coerce
     .number()
-    .int("Quantity must be a whole number.")
-    .positive("Quantity must be greater than zero."),
+    .int("validation.assetsAssetidOverview.quantityMustBeAWhole")
+    .positive("validation.assetsAssetidOverview.quantityMustBeGreaterThan"),
 });
 
 const moveUnitsKitSchema = z.object({
   [MOVE_UNITS_INTENT_FIELD]: z.literal("kit"),
-  fromKitId: z.string().cuid("Invalid source kit."),
-  toId: z.string().cuid("Please pick a destination."),
+  fromKitId: z
+    .string()
+    .cuid("validation.assetsAssetidOverview.invalidSourceKit"),
+  toId: z
+    .string()
+    .cuid("validation.assetsAssetidOverview.pleasePickADestination"),
   quantity: z.coerce
     .number()
-    .int("Quantity must be a whole number.")
-    .positive("Quantity must be greater than zero."),
+    .int("validation.assetsAssetidOverview.quantityMustBeAWhole")
+    .positive("validation.assetsAssetidOverview.quantityMustBeGreaterThan"),
 });
 
 const placeUnplacedSchema = z.object({
   [MOVE_UNITS_INTENT_FIELD]: z.literal("place-unplaced"),
-  toId: z.string().cuid("Please pick a destination."),
+  toId: z
+    .string()
+    .cuid("validation.assetsAssetidOverview.pleasePickADestination"),
   quantity: z.coerce
     .number()
-    .int("Quantity must be a whole number.")
-    .positive("Quantity must be greater than zero."),
+    .int("validation.assetsAssetidOverview.quantityMustBeAWhole")
+    .positive("validation.assetsAssetidOverview.quantityMustBeGreaterThan"),
 });
 
 /**

@@ -1,66 +1,75 @@
+/**
+ * Ownership Transfer Emails
+ *
+ * Plain-text bodies of the two emails a workspace ownership transfer sends:
+ * one to the new owner, one to the previous owner. Each is written in its
+ * recipient's language.
+ *
+ * @see {@link file://./service.server.ts} `transferOwnership` sends them
+ */
+import type { TFunction } from "i18next";
 import { getAppName } from "~/modules/branding/instance-branding";
+
+/**
+ * The email to the workspace's new owner.
+ *
+ * @param args.t - Translates into the new owner's language
+ * @param args.subscriptionTransferred - Whether the previous owner's
+ *   subscription moved with the workspace
+ */
 export function newOwnerEmailText({
+  t,
   newOwnerName,
   workspaceName,
   subscriptionTransferred = false,
 }: {
+  t: TFunction;
   newOwnerName: string;
   workspaceName: string;
   subscriptionTransferred?: boolean;
 }) {
   const subscriptionSection = subscriptionTransferred
-    ? `
-Additionally, the previous owner's subscription has been transferred to you.
-
-The current billing cycle continues unchanged - you won't be charged until the next billing date. However, you will need to add your own payment method before then to avoid any interruption in service.
-
-You can manage your subscription and add a payment method from your account settings.
-`
+    ? `\n${t("emails.ownership.newOwnerSubscription")}\n`
     : "";
 
-  return `Hi ${newOwnerName},
+  return `${t("emails.ownership.hi", { name: newOwnerName })}
 
-You have successfully been assigned as the owner of the workspace "${workspaceName}".
-
-This means you now have full control over:
-- Workspace settings
-- Billing and subscription
-- User management
+${t("emails.ownership.newOwnerBody", { workspaceName })}
 ${subscriptionSection}
-Thanks,
-The ${getAppName()} Team
+${t("emails.common.thanks")}
+${t("emails.common.team", { appName: getAppName() })}
 `;
 }
 
+/**
+ * The email to the workspace's previous owner.
+ *
+ * @param args.t - Translates into the previous owner's language
+ * @param args.subscriptionTransferred - Whether their subscription moved with
+ *   the workspace
+ */
 export function previousOwnerEmailText({
+  t,
   previousOwnerName,
   newOwnerName,
   workspaceName,
   subscriptionTransferred = false,
 }: {
+  t: TFunction;
   previousOwnerName: string;
   newOwnerName: string;
   workspaceName: string;
   subscriptionTransferred?: boolean;
 }) {
   const subscriptionSection = subscriptionTransferred
-    ? `
-Your subscription has also been transferred to ${newOwnerName}. This means:
-- ${newOwnerName} now manages the billing for this workspace
-- Your account has been downgraded to the free tier
-- If you have other team workspaces, you may need to subscribe again to access premium features
-`
+    ? `\n${t("emails.ownership.previousOwnerSubscription", { newOwnerName })}\n`
     : "";
 
-  return `Hi ${previousOwnerName},
+  return `${t("emails.ownership.hi", { name: previousOwnerName })}
 
-You have successfully transferred ownership of the workspace "${workspaceName}" to "${newOwnerName}".
-
-As a result:
-- You are now an admin in the workspace
-- You no longer have access to billing or ownership-level settings
+${t("emails.ownership.previousOwnerBody", { workspaceName, newOwnerName })}
 ${subscriptionSection}
-Thanks,
-The ${getAppName()} Team
+${t("emails.common.thanks")}
+${t("emails.common.team", { appName: getAppName() })}
 `;
 }

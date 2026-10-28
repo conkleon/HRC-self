@@ -13,6 +13,7 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
 import type { Tag } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 
 import {
@@ -65,6 +66,7 @@ export const DeleteTag = ({
   tag: Pick<Tag, "name" | "id">;
   trigger?: ReactNode;
 }) => {
+  const { t } = useTranslation();
   const disabled = useDisabled();
 
   const defaultTrigger = (
@@ -75,7 +77,7 @@ export const DeleteTag = ({
       type="button"
       className="text-[12px]"
       icon={"trash"}
-      title={"Delete"}
+      title={t("catalog.deleteTag.delete2")}
       data-test-id="deleteCategoryButton"
     />
   );
@@ -102,6 +104,7 @@ export const DeleteTag = ({
  * @param props.tag - The tag to delete
  */
 function DeleteTagContent({ tag }: { tag: Pick<Tag, "name" | "id"> }) {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   const confirm = useTypeToConfirm(tag.name);
   // The field sits outside the form that submits; this links the two.
@@ -119,11 +122,13 @@ function DeleteTagContent({ tag }: { tag: Pick<Tag, "name" | "id"> }) {
         <span className="flex size-12 items-center justify-center rounded-full bg-error-50 p-2 text-error-600">
           <TrashIcon />
         </span>
-        <AlertDialogTitle>Delete {tag.name}</AlertDialogTitle>
+        <AlertDialogTitle>
+          {t("catalog.deleteTag.delete", { name: tag.name })}
+        </AlertDialogTitle>
         <AlertDialogDescription>
           {usage
             ? `This tag is on ${usage}. It is removed from them; they are kept. This cannot be undone.`
-            : "This permanently deletes the tag. This cannot be undone."}
+            : t("catalog.deleteTag.thisPermanentlyDeletesTheTag")}
         </AlertDialogDescription>
       </AlertDialogHeader>
 
@@ -140,7 +145,7 @@ function DeleteTagContent({ tag }: { tag: Pick<Tag, "name" | "id"> }) {
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button type="button" variant="secondary" disabled={disabled}>
-            Cancel
+            {t("catalog.deleteTag.cancel")}
           </Button>
         </AlertDialogCancel>
         <Form id={formId} method="delete" action="/tags">
@@ -151,7 +156,7 @@ function DeleteTagContent({ tag }: { tag: Pick<Tag, "name" | "id"> }) {
             data-test-id="confirmDeleteCategoryButton"
             disabled={disabled || (needsTypedConfirm && !confirm.isConfirmed)}
           >
-            {disabled ? "Deleting..." : "Delete"}
+            {disabled ? "Deleting..." : t("catalog.deleteTag.delete2")}
           </Button>
         </Form>
       </AlertDialogFooter>

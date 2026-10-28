@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useActionData } from "react-router";
 import { useZorm } from "react-zorm";
 import z from "zod";
@@ -20,6 +21,7 @@ export function DisplayNameForm({
 }: {
   user: ReturnType<typeof getUserWithContact>;
 }) {
+  const { t } = useTranslation();
   const zo = useZorm("DisplayNameForm", DisplayNameFormSchema);
   const data = useActionData<UserPageActionData>();
   const disabled = useDisabled();
@@ -31,20 +33,21 @@ export function DisplayNameForm({
   return (
     <Card className="my-0">
       <div className="mb-6">
-        <h3 className="text-text-lg font-semibold">Display name</h3>
+        <h3 className="text-text-lg font-semibold">
+          {t("settings.displayNameForm.displayName")}
+        </h3>
         <p className="text-sm text-gray-600">
-          Set a custom display name to override your SSO-provided name across
-          the platform.
+          {t("settings.displayNameForm.setACustomDisplayName")}
         </p>
       </div>
       <Form method="post" ref={zo.ref} replace>
         <FormRow
-          rowLabel="Display name"
+          rowLabel={t("settings.displayNameForm.displayName")}
           className="border-b-0 border-t"
           required={false}
         >
           <Input
-            label="Display name"
+            label={t("settings.displayNameForm.displayName")}
             hideLabel
             type="text"
             name={zo.fields.displayName()}
@@ -67,7 +70,7 @@ export function DisplayNameForm({
             name="intent"
             value="updateDisplayName"
           >
-            Save
+            {t("settings.displayNameForm.save")}
           </Button>
         </div>
       </Form>

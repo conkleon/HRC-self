@@ -10,6 +10,7 @@
  * @see {@link file://./../../modules/team-member/schemas.ts}
  */
 import { forwardRef, useId } from "react";
+import { useTranslation } from "react-i18next";
 import Input from "~/components/forms/input";
 import { tw } from "~/utils/tw";
 
@@ -32,6 +33,7 @@ export const NrmEmailInput = forwardRef<HTMLInputElement, NrmEmailInputProps>(
     { name, error, disabled, defaultValue, className },
     ref
   ) {
+    const { t } = useTranslation();
     const hintId = useId();
 
     return (
@@ -41,7 +43,7 @@ export const NrmEmailInput = forwardRef<HTMLInputElement, NrmEmailInputProps>(
           name={name}
           type="email"
           autoComplete="off"
-          label="Email (optional)"
+          label={t("settings.nrmEmailInput.emailOptional")}
           placeholder="name@example.com"
           defaultValue={defaultValue ?? undefined}
           error={error}
@@ -49,7 +51,7 @@ export const NrmEmailInput = forwardRef<HTMLInputElement, NrmEmailInputProps>(
           aria-describedby={hintId}
         />
         <p id={hintId} className="text-xs text-gray-600">
-          Booking emails go to this address. It does not give them an account.
+          {t("settings.nrmEmailInput.bookingEmailsGoToThis")}
         </p>
       </div>
     );

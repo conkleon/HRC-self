@@ -59,7 +59,8 @@
     "hideWhatIsInThis": "Απόκρυψη περιεχομένου σετ",
     "showWhatIsInThis": "Εμφάνιση περιεχομένου σετ",
     "nothingAvailableMatchesYourSearch": "Τίποτα διαθέσιμο δεν ταιριάζει με την αναζήτησή σας.",
-    "nothingIsAvailableToTake": "Δεν υπάρχει διαθέσιμο υλικό για παραλαβή αυτή τη στιγμή."
+    "nothingIsAvailableToTake": "Δεν υπάρχει διαθέσιμο υλικό για παραλαβή αυτή τη στιγμή.",
+    "available": "Διαθέσιμα"
   },
   "selfCustodySteps": {
     "location": "Τοποθεσία: {{locationName}}",

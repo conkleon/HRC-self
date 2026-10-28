@@ -9,6 +9,7 @@
 
 import type { RefObject } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useReactToPrint } from "react-to-print";
 
 import { Dialog, DialogPortal } from "~/components/layout/dialog";
@@ -43,6 +44,7 @@ export function ComplianceReportPdf({
   customTo,
   hasData,
 }: ComplianceReportPdfProps) {
+  const { t } = useTranslation();
   const componentRef = useRef<HTMLDivElement>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [pdfMeta, setPdfMeta] = useState<CompliancePdfMeta | null>(null);
@@ -98,9 +100,13 @@ export function ComplianceReportPdf({
         variant="secondary"
         onClick={() => setIsDialogOpen(true)}
         disabled={disabled}
-        title={!hasData ? "No data to export" : "Generate PDF report"}
+        title={
+          !hasData
+            ? t("reports.complianceReportPdf.noDataToExport")
+            : t("reports.complianceReportPdf.generatePdfReport")
+        }
       >
-        Export PDF
+        {t("reports.complianceReportPdf.exportPdf")}
       </Button>
 
       <DialogPortal>
@@ -111,15 +117,15 @@ export function ComplianceReportPdf({
           title={
             <div className="mx-auto w-full max-w-[210mm] border-b p-4 text-center">
               <h3 className="text-lg font-semibold">
-                Export Compliance Report
+                {t("reports.complianceReportPdf.exportComplianceReport")}
               </h3>
               <p className="text-sm text-gray-500">
-                Preview and download as PDF
+                {t("reports.complianceReportPdf.previewAndDownloadAsPdf")}
               </p>
               {!isLoading && !error && (
                 <div className="mt-4">
                   <Button type="button" onClick={handlePrint}>
-                    Download PDF
+                    {t("reports.complianceReportPdf.downloadPdf")}
                   </Button>
                 </div>
               )}
@@ -131,7 +137,9 @@ export function ComplianceReportPdf({
               {isLoading ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2">
                   <Spinner />
-                  <p className="text-sm text-gray-500">Generating preview...</p>
+                  <p className="text-sm text-gray-500">
+                    {t("reports.complianceReportPdf.generatingPreview")}
+                  </p>
                 </div>
               ) : error ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2">
@@ -150,7 +158,7 @@ export function ComplianceReportPdf({
                 variant="secondary"
                 onClick={() => setIsDialogOpen(false)}
               >
-                Close
+                {t("reports.complianceReportPdf.close")}
               </Button>
             </div>
           </div>
@@ -170,6 +178,7 @@ function ComplianceReportPreview({
   pdfMeta: CompliancePdfMeta | null;
   componentRef: RefObject<HTMLDivElement | null>;
 }) {
+  const { t } = useTranslation();
   if (!pdfMeta) return null;
 
   return (
@@ -213,7 +222,7 @@ function ComplianceReportPreview({
             <div className="flex items-center gap-2">
               <Image
                 imageId={pdfMeta.organizationImageId}
-                alt="Organization"
+                alt={t("reports.complianceReportPdf.organization")}
                 className="size-6 rounded object-cover"
                 updatedAt={pdfMeta.organizationUpdatedAt}
               />
@@ -227,7 +236,11 @@ function ComplianceReportPreview({
             <p className="text-sm text-gray-500">{pdfMeta.timeframeLabel}</p>
           </div>
           <div className="text-right text-xs text-gray-400">
-            <p>Generated {pdfMeta.generatedAt}</p>
+            <p>
+              {t("reports.complianceReportPdf.generated", {
+                generatedAt: pdfMeta.generatedAt,
+              })}
+            </p>
             <p>
               {pdfMeta.timeframeFrom} – {pdfMeta.timeframeTo}
             </p>
@@ -236,19 +249,30 @@ function ComplianceReportPreview({
 
         {/* Summary Metrics */}
         <section className="mb-6">
-          <h2 className="mb-3 text-sm font-semibold text-gray-700">Summary</h2>
+          <h2 className="mb-3 text-sm font-semibold text-gray-700">
+            {t("reports.complianceReportPdf.summary")}
+          </h2>
           <div className="flex gap-6">
             <MetricBox
-              label="Compliance Rate"
+              label={t("reports.complianceReportPdf.complianceRate")}
               value={`${pdfMeta.complianceRate}%`}
               highlight
             />
-            <MetricBox label="On-time" value={pdfMeta.onTimeCount} />
-            <MetricBox label="Late" value={pdfMeta.lateCount} />
-            <MetricBox label="Total" value={pdfMeta.totalCount} />
+            <MetricBox
+              label={t("reports.complianceReportPdf.onTime")}
+              value={pdfMeta.onTimeCount}
+            />
+            <MetricBox
+              label={t("reports.complianceReportPdf.late")}
+              value={pdfMeta.lateCount}
+            />
+            <MetricBox
+              label={t("reports.complianceReportPdf.total")}
+              value={pdfMeta.totalCount}
+            />
             {pdfMeta.overdueCount > 0 && (
               <MetricBox
-                label="Currently Overdue"
+                label={t("reports.complianceReportPdf.currentlyOverdue")}
                 value={pdfMeta.overdueCount}
                 warning
               />
@@ -259,7 +283,10 @@ function ComplianceReportPreview({
           {pdfMeta.priorPeriod && pdfMeta.priorPeriod.delta !== 0 && (
             <p className="mt-2 text-xs text-gray-500">
               {pdfMeta.priorPeriod.delta > 0 ? "+" : ""}
-              {pdfMeta.priorPeriod.delta}% vs {pdfMeta.priorPeriod.periodLabel}
+              {t("reports.complianceReportPdf.vs", {
+                delta: pdfMeta.priorPeriod.delta,
+                periodLabel: pdfMeta.priorPeriod.periodLabel,
+              })}
             </p>
           )}
         </section>
@@ -268,16 +295,26 @@ function ComplianceReportPreview({
         {pdfMeta.custodianPerformance.length > 0 && (
           <section className="mb-6">
             <h2 className="mb-3 text-sm font-semibold text-gray-700">
-              Team Member Performance
+              {t("reports.complianceReportPdf.teamMemberPerformance")}
             </h2>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
-                  <th className="pb-2">Name</th>
-                  <th className="pb-2 text-right">Rate</th>
-                  <th className="pb-2 text-right">On-time</th>
-                  <th className="pb-2 text-right">Late</th>
-                  <th className="pb-2 text-right">Total</th>
+                  <th className="pb-2">
+                    {t("reports.complianceReportPdf.name")}
+                  </th>
+                  <th className="pb-2 text-right">
+                    {t("reports.complianceReportPdf.rate")}
+                  </th>
+                  <th className="pb-2 text-right">
+                    {t("reports.complianceReportPdf.onTime")}
+                  </th>
+                  <th className="pb-2 text-right">
+                    {t("reports.complianceReportPdf.late")}
+                  </th>
+                  <th className="pb-2 text-right">
+                    {t("reports.complianceReportPdf.total")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -301,33 +338,47 @@ function ComplianceReportPreview({
         {/* Bookings Table */}
         <section>
           <h2 className="mb-3 text-sm font-semibold text-gray-700">
-            Booking Details
+            {t("reports.complianceReportPdf.bookingDetails")}
             {pdfMeta.rows.length < pdfMeta.totalCount && (
               <span className="ml-2 font-normal text-gray-400">
-                (showing {pdfMeta.rows.length.toLocaleString()} of{" "}
-                {pdfMeta.totalCount.toLocaleString()})
+                {t("reports.complianceReportPdf.showingOf", {
+                  shown: pdfMeta.rows.length.toLocaleString(),
+                  total: pdfMeta.totalCount.toLocaleString(),
+                })}
               </span>
             )}
           </h2>
           {pdfMeta.rows.length < pdfMeta.totalCount && (
             <p className="mb-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              This PDF includes the first {pdfMeta.rows.length.toLocaleString()}{" "}
-              bookings. For complete data, use the CSV export option which has
-              no row limit.
+              {t("reports.complianceReportPdf.firstRowsOnly", {
+                shown: pdfMeta.rows.length.toLocaleString(),
+              })}
             </p>
           )}
           <table className="report-table w-full border border-gray-200 text-xs">
             <thead>
               <tr className="bg-gray-50 text-left">
-                <th className="border-b border-gray-200 p-2">Booking</th>
-                <th className="border-b border-gray-200 p-2">Status</th>
-                <th className="border-b border-gray-200 p-2">Custodian</th>
-                <th className="border-b border-gray-200 p-2 text-right">
-                  Assets
+                <th className="border-b border-gray-200 p-2">
+                  {t("reports.complianceReportPdf.booking")}
                 </th>
-                <th className="border-b border-gray-200 p-2">Start</th>
-                <th className="border-b border-gray-200 p-2">End</th>
-                <th className="border-b border-gray-200 p-2">Return Status</th>
+                <th className="border-b border-gray-200 p-2">
+                  {t("reports.complianceReportPdf.status")}
+                </th>
+                <th className="border-b border-gray-200 p-2">
+                  {t("reports.complianceReportPdf.custodian")}
+                </th>
+                <th className="border-b border-gray-200 p-2 text-right">
+                  {t("reports.complianceReportPdf.assets")}
+                </th>
+                <th className="border-b border-gray-200 p-2">
+                  {t("reports.complianceReportPdf.start")}
+                </th>
+                <th className="border-b border-gray-200 p-2">
+                  {t("reports.complianceReportPdf.end")}
+                </th>
+                <th className="border-b border-gray-200 p-2">
+                  {t("reports.complianceReportPdf.returnStatus")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -366,8 +417,11 @@ function ComplianceReportPreview({
         {/* Footer */}
         <div className="mt-8 border-t border-gray-200 pt-4 text-center text-xs text-gray-400">
           <p>
-            Generated by {getAppName()} · {pdfMeta.organizationName} ·{" "}
-            {pdfMeta.generatedAt}
+            {t("reports.complianceReportPdf.generatedBy", {
+              appName: getAppName(),
+              organizationName: pdfMeta.organizationName,
+              generatedAt: pdfMeta.generatedAt,
+            })}
           </p>
         </div>
       </div>

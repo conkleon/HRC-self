@@ -198,19 +198,18 @@ export async function action({ request, context, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Booking duplicated",
+      title: "toasts.bookingsBookingidOverviewDuplicate.bookingDuplicated",
       senderId: userId,
       icon: { name: "success", variant: "success" },
       message:
         newBooking.droppedArchivedCount > 0
-          ? `Booking "${newBooking.name}" has been duplicated. ${
-              newBooking.droppedArchivedCount
-            } archived ${
-              newBooking.droppedArchivedCount === 1
-                ? "asset was"
-                : "assets were"
-            } left out.`
-          : `Booking "${newBooking.name}" has been duplicated.`,
+          ? "toasts.bookingsBookingidOverviewDuplicate.bookingHasBeenDuplicatedArchived"
+          : "toasts.bookingsBookingidOverviewDuplicate.bookingHasBeenDuplicated",
+      values: {
+        newBooking: newBooking.name,
+        droppedArchivedCount: newBooking.droppedArchivedCount,
+        count: newBooking.droppedArchivedCount,
+      },
     });
 
     return redirect(`/bookings/${newBooking.id}`);

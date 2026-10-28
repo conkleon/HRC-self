@@ -53,8 +53,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Locations deleted",
-          message: "Your locations has been deleted successfully",
+          title: "toasts.locationsBulkActions.locationsDeleted",
+          message: "toasts.locationsBulkActions.yourLocationsHasBeenDeleted",
           icon: { name: "trash", variant: "error" },
           senderId: userId,
         });

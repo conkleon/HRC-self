@@ -12,6 +12,7 @@
 import type { ReactElement } from "react";
 import { cloneElement, useCallback, useEffect, useState } from "react";
 import { UserIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
 import { useCurrentOrganization } from "~/hooks/use-current-organization";
@@ -72,7 +73,7 @@ export const InviteUserFormSchema = z.object({
   role: z.preprocess(
     (value) => String(value).trim().toUpperCase(),
     z.custom<OrganizationRole>((value) => isInvitableRole(value), {
-      message: "Please select a role",
+      message: "validation.inviteUserDialog.pleaseSelectARole",
     })
   ),
   inviteMessage: z.string().max(1000).optional(),
@@ -86,6 +87,7 @@ export default function InviteUserDialog({
   open = false,
   onClose,
 }: InviteUserDialogProps) {
+  const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [messageCharCount, setMessageCharCount] = useState(0);
   const organization = useCurrentOrganization();
@@ -150,11 +152,8 @@ export default function InviteUserDialog({
         >
           <div className="px-6 py-4">
             <div className="mb-5">
-              <h4>Invite team members</h4>
-              <p>
-                Invite a user to this workspace. Make sure to give them the
-                proper role.
-              </p>
+              <h4>{t("settings.inviteUserDialog.inviteTeamMembers")}</h4>
+              <p>{t("settings.inviteUserDialog.inviteAUserToThis")}</p>
             </div>
 
             <fetcher.Form
@@ -172,7 +171,9 @@ export default function InviteUserDialog({
               </When>
 
               <SelectGroup>
-                <SelectLabel className="pl-0">Workspace</SelectLabel>
+                <SelectLabel className="pl-0">
+                  {t("settings.inviteUserDialog.workspace")}
+                </SelectLabel>
                 <Select name="organizationId" defaultValue={organization.id}>
                   <div className="flex h-10 w-full items-center justify-between truncate rounded-md border border-gray-300 bg-transparent px-3.5 py-3 text-[16px] text-gray-500 placeholder:text-gray-500 focus:border-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-25 focus:ring-offset-2 disabled:opacity-50  [&_span]:max-w-full [&_span]:truncate">
                     <SelectValue />
@@ -207,10 +208,16 @@ export default function InviteUserDialog({
               </SelectGroup>
 
               <SelectGroup>
-                <SelectLabel className="pl-0">Role</SelectLabel>
+                <SelectLabel className="pl-0">
+                  {t("settings.inviteUserDialog.role")}
+                </SelectLabel>
                 <Select name="role">
                   <SelectTrigger>
-                    <SelectValue placeholder="Select user role" />
+                    <SelectValue
+                      placeholder={t(
+                        "settings.inviteUserDialog.selectUserRole"
+                      )}
+                    />
                   </SelectTrigger>
                   <SelectContent
                     position="popper"
@@ -263,7 +270,7 @@ export default function InviteUserDialog({
                     zo.errors.email()?.message
                   }
                   icon="mail"
-                  label={"Email address"}
+                  label={t("settings.inviteUserDialog.emailAddress")}
                   placeholder="zaans@huisje.com"
                   required
                 />
@@ -274,7 +281,7 @@ export default function InviteUserDialog({
                   htmlFor="inviteMessage"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  Personal Message (Optional)
+                  {t("settings.inviteUserDialog.personalMessageOptional")}
                 </label>
                 <textarea
                   id="inviteMessage"
@@ -284,12 +291,16 @@ export default function InviteUserDialog({
                   disabled={disabled}
                   aria-describedby="inviteMessage-helper"
                   className="block w-full rounded-md border border-gray-300 px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-500 focus:border-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-25 focus:ring-offset-2 disabled:opacity-50"
-                  placeholder="Add a personal note to help them understand why you're inviting them to this workspace..."
+                  placeholder={t(
+                    "settings.inviteUserDialog.addAPersonalNoteTo"
+                  )}
                   onChange={(e) => setMessageCharCount(e.target.value.length)}
                 />
                 <div id="inviteMessage-helper" className="mt-1">
                   <span className="text-xs text-gray-500">
-                    {messageCharCount} / 1000 characters
+                    {t("settings.inviteUserDialog.text1000Characters", {
+                      messageCharCount,
+                    })}
                   </span>
                   <When
                     truthy={
@@ -322,7 +333,7 @@ export default function InviteUserDialog({
                   disabled={disabled}
                   onClick={closeDialog}
                 >
-                  Cancel
+                  {t("settings.inviteUserDialog.cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -330,7 +341,7 @@ export default function InviteUserDialog({
                   width="full"
                   disabled={disabled}
                 >
-                  Send Invite
+                  {t("settings.inviteUserDialog.sendInvite")}
                 </Button>
               </div>
             </fetcher.Form>

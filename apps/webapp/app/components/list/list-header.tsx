@@ -6,6 +6,7 @@ import {
   PopoverPortal,
   PopoverContent,
 } from "@radix-ui/react-popover";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { useAssetIndexFreezeColumn } from "~/hooks/use-asset-index-freeze-column";
 import { useAssetIndexShowImage } from "~/hooks/use-asset-index-show-image";
@@ -37,6 +38,7 @@ export const ListHeader = ({
   items,
   className,
 }: ListHeaderProps) => {
+  const { t } = useTranslation();
   const { modeIsAdvanced } = useAssetIndexViewState();
   const freezeColumn = useAssetIndexFreezeColumn();
   const { originalHeaderRef } = useStickyHeaderPortal();
@@ -65,7 +67,7 @@ export const ListHeader = ({
               )}
             >
               <div className="flex items-center gap-1">
-                Name{" "}
+                {t("shared.listHeader.name")}{" "}
                 {modeIsAdvanced && freezeColumn ? (
                   <span className=" size-4 text-gray-400">
                     <LockIcon />
@@ -86,6 +88,7 @@ export const ListHeader = ({
       items,
       modeIsAdvanced,
       freezeColumn,
+      t,
     ]
   );
 
@@ -111,6 +114,7 @@ export const ListHeader = ({
 };
 
 function AdvancedModeDropdown() {
+  const { t } = useTranslation();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const freezeFetcher = useFetcher({
     key: "asset-index-settings-freeze-column",
@@ -129,7 +133,9 @@ function AdvancedModeDropdown() {
 
   return (
     <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-      <PopoverTrigger aria-label="Adjust name column options">
+      <PopoverTrigger
+        aria-label={t("shared.listHeader.adjustNameColumnOptions")}
+      >
         <ChevronRight className="rotate-90" />
       </PopoverTrigger>
       <PopoverPortal>
@@ -158,7 +164,9 @@ function AdvancedModeDropdown() {
               name="intent"
               value="changeFreeze"
             >
-              {freezeColumn ? "Unfreeze column" : "Freeze column"}
+              {freezeColumn
+                ? t("shared.listHeader.unfreezeColumn")
+                : t("shared.listHeader.freezeColumn")}
             </Button>
           </freezeFetcher.Form>
 
@@ -181,7 +189,9 @@ function AdvancedModeDropdown() {
               name="intent"
               value="changeShowImage"
             >
-              {showAssetImage ? "Hide asset image" : "Show asset image"}
+              {showAssetImage
+                ? t("shared.listHeader.hideAssetImage")
+                : t("shared.listHeader.showAssetImage")}
             </Button>
           </showImageFetcher.Form>
         </PopoverContent>

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { AssetModel } from "@prisma/client";
 import { PencilIcon, Trash2Icon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 import When from "~/components/when/when";
 import { useOrganizationRoles } from "~/hooks/use-organization-roles";
@@ -26,6 +27,7 @@ export default function AssetModelQuickActions({
   style,
   assetModel,
 }: AssetModelQuickActionsProps) {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
 
   return (
@@ -42,8 +44,8 @@ export default function AssetModelQuickActions({
           variant="secondary"
           className={"p-2"}
           to={`${assetModel.id}/edit`}
-          aria-label="Edit asset model"
-          tooltip="Edit asset model"
+          aria-label={t("catalog.assetModelQuickActions.editAssetModel")}
+          tooltip={t("catalog.assetModelQuickActions.editAssetModel")}
         >
           <PencilIcon className="size-4" />
         </Button>
@@ -64,8 +66,8 @@ export default function AssetModelQuickActions({
               size="sm"
               variant="secondary"
               className={"p-2"}
-              aria-label="Delete asset model"
-              tooltip="Delete asset model"
+              aria-label={t("catalog.assetModelQuickActions.deleteAssetModel")}
+              tooltip={t("catalog.assetModelQuickActions.deleteAssetModel")}
             >
               <Trash2Icon className="size-4" />
             </Button>

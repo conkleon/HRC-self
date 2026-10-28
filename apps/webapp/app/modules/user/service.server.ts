@@ -32,6 +32,7 @@ import { db } from "~/database/db.server";
 
 import { SOFT_DELETED_EMAIL_DOMAIN } from "~/emails/email.worker.server";
 import { sendEmail } from "~/emails/mail.server";
+import { getLocaleForEmail, getTForLocale } from "~/i18n/i18n.server";
 import { captureServerEvent } from "~/integrations/posthog/client.server";
 import { getSupabaseAdmin } from "~/integrations/supabase/client";
 import {
@@ -1773,10 +1774,16 @@ export async function softDeleteUser(id: User["id"]) {
     );
 
     /** Send an email to the user that their request has been completed */
+    const deletedT = getTForLocale(await getLocaleForEmail(user.email));
     void sendEmail({
       to: user.email,
-      subject: "Your account has been deleted",
-      text: `Your ${getAppName()} account has been deleted. \n\n Kind regards, \n ${getAppName()} Team\n\n`,
+      subject: deletedT("emails.account.deletedSubject"),
+      text: `${deletedT("emails.account.deletedBody", {
+        appName: getAppName(),
+      })}\n\n${deletedT("emails.common.kindRegards")}\n${deletedT(
+        "emails.common.team",
+        { appName: getAppName() }
+      )}\n`,
     });
 
     if (error) {

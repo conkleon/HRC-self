@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
   data,
@@ -94,10 +95,10 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     await updateNrm({ nrmId, organizationId, name, email });
 
     sendNotification({
-      title: "Success",
+      title: "toasts.settingsTeamNrmNrmidEdit.success",
       icon: { name: "success", variant: "success" },
       senderId: userId,
-      message: "Team member updated successfully",
+      message: "toasts.settingsTeamNrmNrmidEdit.teamMemberUpdatedSuccessfully",
     });
 
     return redirect("/settings/team/nrm");
@@ -112,6 +113,7 @@ export function links() {
 }
 
 export default function EditNrm() {
+  const { t } = useTranslation();
   const zo = useZorm("EditMember", NewOrEditMemberSchema);
 
   const { teamMember } = useLoaderData<typeof loader>();
@@ -133,7 +135,9 @@ export default function EditNrm() {
         <UserIcon />
       </div>
 
-      <h4 className="mb-5">Edit team member</h4>
+      <h4 className="mb-5">
+        {t("settings.settingsTeamNrmNrmidEdit.editTeamMember")}
+      </h4>
 
       <Form method="post" ref={zo.ref}>
         <Input
@@ -141,9 +145,11 @@ export default function EditNrm() {
           defaultValue={teamMember.name}
           name={zo.fields.name()}
           type="text"
-          label="Name"
+          label={t("settings.settingsTeamNrmNrmidEdit.name")}
           className="mb-4"
-          placeholder="Enter team member’s name"
+          placeholder={t(
+            "settings.settingsTeamNrmNrmidEdit.enterTeamMembersName"
+          )}
           required
           error={validationErrors?.name?.message || zo.errors.name()?.message}
           disabled={disabled}
@@ -161,7 +167,7 @@ export default function EditNrm() {
           type="submit"
           disabled={disabled}
         >
-          Save
+          {t("settings.settingsTeamNrmNrmidEdit.save")}
         </Button>
       </Form>
       {actionData?.error && (

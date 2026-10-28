@@ -13,6 +13,7 @@
  * @see {@link file://./../../routes/_layout+/reports.$reportId.tsx}
  */
 
+import { useTranslation } from "react-i18next";
 import type {
   AssetActivityRow,
   AssetInventoryRow,
@@ -92,6 +93,7 @@ export function ReportContentSwitch({
   chartSeries,
   handlers,
 }: Props) {
+  const { t } = useTranslation();
   // Distribution is the one report with no row table — it's purely
   // donut-driven, so `hasData` is meaningless there. Always render it
   // and let `AssetDistributionContent` handle its own empty state.
@@ -242,8 +244,8 @@ export function ReportContentSwitch({
       return (
         <ReportEmptyState
           reason="error"
-          title="Report not implemented"
-          description="This report type is not yet supported."
+          title={t("reports.reportContentSwitch.reportNotImplemented")}
+          description={t("reports.reportContentSwitch.thisReportTypeIsNot")}
         />
       );
   }

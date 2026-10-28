@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 import { useState, useEffect, useMemo } from "react";
 import { BarcodeType } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { Button } from "~/components/shared/button";
 import { useDisabled } from "~/hooks/use-disabled";
@@ -31,6 +32,7 @@ export function AddBarcodeForm({
   initialBarcodeType = BarcodeType.Code128,
   initialBarcodeValue = "",
 }: AddBarcodeFormProps) {
+  const { t } = useTranslation();
   const fetcher = useFetcher<{ error?: string; success?: boolean }>();
   const disabled = useDisabled(fetcher);
   // Lazy initializers avoid a false-positive derived-state lint: after mount these
@@ -114,7 +116,7 @@ export function AddBarcodeForm({
             htmlFor="barcodeType"
             className="mb-1 block text-sm font-medium text-gray-700"
           >
-            Barcode Type
+            {t("shared.addBarcodeForm.barcodeType")}
           </label>
           <select
             id="barcodeType"
@@ -137,12 +139,12 @@ export function AddBarcodeForm({
       {/* Barcode Value Input */}
       {!hideFields && (
         <Input
-          label="Barcode Value"
+          label={t("shared.addBarcodeForm.barcodeValue")}
           value={barcodeValue}
           onChange={handleValueChange}
           error={validationError || fetcher.data?.error}
           disabled={disabled}
-          placeholder="Enter barcode value"
+          placeholder={t("shared.addBarcodeForm.enterBarcodeValue")}
           required
         />
       )}
@@ -164,14 +166,14 @@ export function AddBarcodeForm({
           onClick={onCancel}
           disabled={disabled}
         >
-          Cancel
+          {t("shared.addBarcodeForm.cancel")}
         </Button>
         <Button
           type="submit"
           disabled={disabled || !!validationError || !barcodeValue.trim()}
           loading={fetcher.state === "submitting"}
         >
-          Add Barcode
+          {t("shared.addBarcodeForm.addBarcode")}
         </Button>
       </div>
     </fetcher.Form>

@@ -53,6 +53,7 @@ import {
 } from "~/components/shared/modal";
 import { useAutoFocus } from "~/hooks/use-auto-focus";
 import { useDisabled } from "~/hooks/use-disabled";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import type { MoveAxis } from "~/modules/asset/move-units.types";
 import { MOVE_UNITS_INTENT_FIELD } from "~/modules/asset/move-units.types";
 import { isFormProcessing } from "~/utils/form";
@@ -216,6 +217,7 @@ export function MoveUnitsDialog({
   onOpenChange: controlledOnOpenChange,
   actionUrl,
 }: MoveUnitsDialogProps) {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = controlledOpen !== undefined;
@@ -279,11 +281,13 @@ export function MoveUnitsDialog({
           "kit",
           "place-unplaced",
         ]),
-        toId: z.string().cuid("Please pick a destination."),
+        toId: z
+          .string()
+          .cuid("validation.moveUnitsDialog.pleasePickADestination"),
         quantity: z.coerce
           .number()
-          .int("Quantity must be a whole number.")
-          .positive("Quantity must be greater than zero.")
+          .int("validation.moveUnitsDialog.quantityMustBeAWhole")
+          .positive("validation.moveUnitsDialog.quantityMustBeGreaterThan")
           .max(maxQuantity, `Maximum ${maxQuantity} ${unitLabel} available.`),
       }),
     [maxQuantity, unitLabel]
@@ -558,7 +562,9 @@ export function MoveUnitsDialog({
               })()}
               {validationErrors?.toId?.message || zo.errors.toId()?.message ? (
                 <p className="text-xs text-error-500">
-                  {validationErrors?.toId?.message || zo.errors.toId()?.message}
+                  {translateError(
+                    validationErrors?.toId?.message || zo.errors.toId()?.message
+                  )}
                 </p>
               ) : null}
             </div>

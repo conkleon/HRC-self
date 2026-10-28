@@ -13,14 +13,16 @@ import { TagsAutocomplete } from "../tag/tags-autocomplete";
  */
 export const BulkUpdateTagsSchema = z.object({
   // Validate array of asset IDs
-  assetIds: z.array(z.string()).min(1, "At least one asset must be selected"),
+  assetIds: z
+    .array(z.string())
+    .min(1, "validation.bulkAssignTagsDialog.atLeastOneAssetMust"),
   // Transform comma-separated string to array and validate
   tags: z
     .string()
     .transform((str) => str.split(",").filter(Boolean))
     .pipe(
       z.array(z.string()).min(1, {
-        message: "At least one tag must be selected",
+        message: "validation.bulkAssignTagsDialog.atLeastOneTagMust",
       })
     ),
 });

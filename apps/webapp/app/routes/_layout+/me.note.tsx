@@ -80,8 +80,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Note created",
-          message: "Your note has been created successfully",
+          title: "toasts.meNote.noteCreated",
+          message: "toasts.meNote.yourNoteHasBeenCreated",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -111,8 +111,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Note deleted",
-          message: "Your note has been deleted successfully",
+          title: "toasts.meNote.noteDeleted",
+          message: "toasts.meNote.yourNoteHasBeenDeleted",
           icon: { name: "trash", variant: "error" },
           senderId: userId,
         });

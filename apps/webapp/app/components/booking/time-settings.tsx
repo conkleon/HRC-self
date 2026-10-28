@@ -17,12 +17,12 @@ import { handleActivationKeyPress } from "~/utils/keyboard";
 export const TimeSettingsSchema = z.object({
   bufferStartTime: z.coerce
     .number()
-    .min(0, "Buffer must be at least 0 hours")
-    .max(168, "Buffer cannot exceed 168 hours (7 days)"),
+    .min(0, "validation.timeSettings.bufferMustBeAtLeast")
+    .max(168, "validation.timeSettings.bufferCannotExceed168Hours"),
   maxBookingLength: z.coerce
     .number()
-    .min(1, "Maximum booking length must be at least 1 hour")
-    .max(8760, "Maximum booking length cannot exceed 8760 hours (1 year)")
+    .min(1, "validation.timeSettings.maximumBookingLengthMustBe")
+    .max(8760, "validation.timeSettings.maximumBookingLengthCannotExceed")
     .optional()
     .or(z.literal("")),
   maxBookingLengthSkipClosedDays: z

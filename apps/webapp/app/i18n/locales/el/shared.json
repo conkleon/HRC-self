@@ -1,0 +1,542 @@
+{
+  "availabilityCalendar": {
+    "outOf": "από {{totalItems}}",
+    "loadingCalendar": "Φόρτωση ημερολογίου...",
+    "month": "Μήνας",
+    "week": "Εβδομάδα",
+    "day": "Ημέρα"
+  },
+  "barcodeCard": {
+    "searchForProductOnGoogle": "Αναζήτηση του προϊόντος {{value}} στο Google"
+  },
+  "unlockBarcodesBanner": {
+    "unlock": "Ξεκλείδωμα: {{label}}",
+    "close": "Κλείσιμο",
+    "learnMore": "Μάθετε περισσότερα",
+    "monthly": "Μηνιαία",
+    "save": "Εξοικονόμηση {{yearlyDiscount}}%",
+    "yearly": "Ετήσια",
+    "iUnderstandThatAfterThe": "Κατανοώ ότι μετά τη δωρεάν δοκιμή 7 ημερών ο αποθηκευμένος τρόπος πληρωμής μου θα χρεωθεί αυτόματα με την κανονική τιμή συνδρομής. Μπορώ να ακυρώσω οποιαδήποτε στιγμή πριν λήξει η δοκιμή για να μη χρεωθώ.",
+    "enableForFreeFor7": "Δωρεάν ενεργοποίηση για 7 ημέρες"
+  },
+  "bulkDeleteConfirmation": {
+    "cancel": "Ακύρωση",
+    "delete": "Διαγραφή"
+  },
+  "calendarFeedControls": {
+    "calendarFeedUrl": "URL ροής ημερολογίου",
+    "addToCalendar": "Προσθήκη στο ημερολόγιο",
+    "stopUpdatingThisLink": "Διακοπή ενημέρωσης αυτού του συνδέσμου;",
+    "cancel": "Ακύρωση",
+    "stopSharing": "Διακοπή κοινής χρήσης",
+    "copyCalendarLink": "Αντιγραφή συνδέσμου ημερολογίου",
+    "working": "Επεξεργασία…",
+    "regenerate": "Αναδημιουργία",
+    "stopping": "Διακοπή…",
+    "yesStop": "Ναι, διακοπή",
+    "generating": "Δημιουργία…",
+    "generateCalendarLink": "Δημιουργία συνδέσμου ημερολογίου",
+    "inGoogleCalendar0Other": "Στο Google Calendar: <0>Άλλα ημερολόγια → Από URL</0> και επικολλήστε τον σύνδεσμο. Η αναδημιουργία φτιάχνει νέο σύνδεσμο και απενεργοποιεί τον παλιό· χρησιμοποιήστε τη αν ο σύνδεσμος κοινοποιηθεί κατά λάθος."
+  },
+  "calendarNavigation": {
+    "today": "Σήμερα",
+    "previousMonth": "Προηγούμενος μήνας",
+    "goToToday": "Μετάβαση στο σήμερα",
+    "nextMonth": "Επόμενος μήνας"
+  },
+  "calendarSubscribeDialog": {
+    "subscribeToYourBookingCalendar": "Εγγραφή στο ημερολόγιο κρατήσεών σας",
+    "addALiveCalendarTo": "Προσθέστε ένα ζωντανό ημερολόγιο στο Google, Apple ή Outlook και οι κρατήσεις σας θα εμφανίζονται αυτόματα. Τα συνδεδεμένα ημερολόγια ανανεώνονται με το πρόγραμμα της εφαρμογής ημερολογίου (συχνά κάθε λίγες ώρες), οπότε οι αλλαγές δεν είναι άμεσες. Κρατήστε τον σύνδεσμο ιδιωτικό: όποιος τον έχει μπορεί να δει αυτές τις κρατήσεις."
+  },
+  "eventCard": {
+    "returned": "Επιστράφηκε",
+    "custodian": "Υπεύθυνος:",
+    "createdBy": "Δημιουργήθηκε από:",
+    "tags": "Ετικέτες:",
+    "reservedOnThisBooking": "Δεσμευμένα σε αυτή την κράτηση:",
+    "qty": "Ποσ. {{quantity}}",
+    "standalone": "Μεμονωμένα",
+    "viaAKit": "μέσω σετ",
+    "totalReservedUnit_one": "Σύνολο δεσμευμένων: {{bookedTotal}} μονάδα",
+    "totalReservedUnit_other": "Σύνολο δεσμευμένων: {{bookedTotal}} μονάδες"
+  },
+  "addBarcodeDialog": {
+    "addBarcodeTo": "Προσθήκη γραμμωτού κώδικα: {{type}}",
+    "inputCode": "Πληκτρολόγηση κωδικού",
+    "scanCode": "Σάρωση κωδικού"
+  },
+  "addBarcodeForm": {
+    "barcodeType": "Τύπος γραμμωτού κώδικα",
+    "cancel": "Ακύρωση",
+    "addBarcode": "Προσθήκη γραμμωτού κώδικα",
+    "barcodeValue": "Τιμή γραμμωτού κώδικα",
+    "enterBarcodeValue": "Εισαγάγετε την τιμή του γραμμωτού κώδικα"
+  },
+  "codePreviewDialog": {
+    "fetchingCodes": "Φόρτωση κωδικών...",
+    "close": "Κλείσιμο"
+  },
+  "codePreview": {
+    "sales": "τμήμα πωλήσεων",
+    "download": "Λήψη",
+    "print": "Εκτύπωση",
+    "poweredBy": "Με την υποστήριξη του",
+    "shelfQrCodesAreIncluded": "Οι κωδικοί QR περιλαμβάνονται σε κάθε πρόγραμμα. Για άλλους γραμμωτούς κώδικες, όπως Code128 ή κωδικό QR άλλου συστήματος, χρειάζεται το πρόσθετο εναλλακτικών γραμμωτών κωδίκων.",
+    "shelfQrCodesAreIncluded2": "Οι κωδικοί QR περιλαμβάνονται σε κάθε πρόγραμμα. Για άλλους γραμμωτούς κώδικες χρειάζεται το πρόσθετο εναλλακτικών γραμμωτών κωδίκων: ζητήστε την ενεργοποίησή του από τον ιδιοκτήτη του χώρου εργασίας ή επικοινωνήστε με το",
+    "selectCodeToDisplay": "Επιλέξτε κωδικό για εμφάνιση",
+    "addCodeToAsset": "Προσθήκη κωδικού στο αντικείμενο",
+    "learnMore": "Μάθετε περισσότερα",
+    "shelfQrCode": "Κωδικός QR"
+  },
+  "scanBarcodeTab": {
+    "detectedBarcode": "Γραμμωτός κώδικας που εντοπίστηκε"
+  },
+  "assetsByStatusChart": {
+    "assetsByStatus": "Αντικείμενα ανά κατάσταση",
+    "viewAll": "Προβολή όλων",
+    "noAssetsYet": "Δεν υπάρχουν ακόμη αντικείμενα",
+    "addAssetsToSeeTheir": "Προσθέστε αντικείμενα για να δείτε εδώ την κατανομή τους ανά κατάσταση.",
+    "createAnAsset": "Δημιουργία αντικειμένου"
+  },
+  "checklist": {
+    "learnMore": "Μάθετε περισσότερα",
+    "welcome": "Καλώς ήρθατε",
+    "completeAllTasksToUnlock": "Ολοκληρώστε όλες τις εργασίες για να ξεκλειδώσετε τον πίνακα ελέγχου.",
+    "stayOrganized": "Μείνετε οργανωμένοι",
+    "organizingYourAssetsImprovesOverview": "Η οργάνωση των αντικειμένων βελτιώνει την εικόνα του αποθέματος και αξιοποιεί πλήρως τα φίλτρα και την αναζήτηση.",
+    "createYourFirstAsset": "Δημιουργήστε το πρώτο σας αντικείμενο",
+    "eachAssetGetsItsOwn": "Κάθε αντικείμενο αποκτά τη δική του κρυπτογραφημένη ετικέτα QR.",
+    "newAsset": "Νέο αντικείμενο",
+    "createACustomCategory": "Δημιουργήστε μια δική σας κατηγορία",
+    "viewEditOrDeleteOur": "Δείτε, επεξεργαστείτε ή διαγράψτε τις προεπιλεγμένες κατηγορίες και φτιάξτε τις δικές σας.",
+    "newCategory": "Νέα κατηγορία",
+    "createATag": "Δημιουργήστε μια ετικέτα",
+    "tagsAreSmallPiecesOf": "Οι ετικέτες είναι μικρές πληροφορίες που προσθέτετε στα αντικείμενα.",
+    "newTag": "Νέα ετικέτα",
+    "teamCustodyAndBookings": "Ομάδα, χρεώσεις και κρατήσεις",
+    "assignCustodyToYourTeam": "Χρεώστε αντικείμενα στα μέλη της ομάδας σας. Αναβαθμίστε σε Team για να προσκαλέσετε άλλους χρήστες στον χώρο εργασίας σας.",
+    "addATeamMember": "Προσθέστε ένα μέλος ομάδας",
+    "trackWhoHasCustodyOver": "Παρακολουθήστε σε ποιον είναι χρεωμένο ένα αντικείμενο προσθέτοντας τα μέλη της ομάδας σας.",
+    "newTeamMember": "Νέο μέλος ομάδας",
+    "assignCustodyOverAnAsset": "Χρεώστε ένα αντικείμενο",
+    "customizeYourExperience": "Προσαρμόστε την εμπειρία σας",
+    "optimizeYourWorkflowAndUse": "Βελτιστοποιήστε τη ροή εργασίας σας και χρησιμοποιήστε το {{appName}} όπως ταιριάζει σε εσάς και τον οργανισμό σας.",
+    "createACustomField": "Δημιουργήστε ένα προσαρμοσμένο πεδίο",
+    "improveYourAssetDatabaseWith": "Εμπλουτίστε τη βάση αντικειμένων σας με προσαρμοσμένους τύπους πεδίων.",
+    "newCustomField": "Νέο προσαρμοσμένο πεδίο",
+    "skipTourContinueToDashboard": "Παράλειψη περιήγησης, συνέχεια στον πίνακα ελέγχου"
+  },
+  "custodians": {
+    "topCustodians": "Κορυφαίοι υπεύθυνοι",
+    "viewAll": "Προβολή όλων",
+    "assets": "{{count}} αντικείμενα",
+    "trackWhoHasWhat": "Ξέρετε ποιος έχει τι",
+    "addNonRegisteredMembersTo": "Προσθέστε μη εγγεγραμμένα μέλη για να τους χρεώνετε αντικείμενα ή δημιουργήστε ομαδικό χώρο εργασίας για να προσκαλέσετε χρήστες με πλήρη πρόσβαση.",
+    "addAMember": "Προσθήκη μέλους",
+    "orCreateATeamWorkspace": "Ή δημιουργήστε ομαδικό χώρο εργασίας →",
+    "noAssetsInCustody": "Δεν υπάρχουν αντικείμενα σε χρέωση",
+    "assignCustodyOfAssetsTo": "Χρεώστε αντικείμενα σε μέλη της ομάδας για να ξέρετε ποιος έχει τι.",
+    "goToAssets": "Μετάβαση στα αντικείμενα"
+  },
+  "inventoryValueChart": {
+    "inventoryValue": "Αξία αποθέματος",
+    "valueKnown": "Γνωστή αξία",
+    "assets": "{{valueKnownAssets}}/{{totalAssets}} αντικείμενα",
+    "noAssetValuesYet": "Δεν υπάρχουν ακόμη αξίες αντικειμένων",
+    "addValuationsToYourAssets": "Προσθέστε αξίες στα αντικείμενά σας για να βλέπετε εδώ τη συνολική αξία του αποθέματος.",
+    "goToAssets": "Μετάβαση στα αντικείμενα"
+  },
+  "newestAssets": {
+    "newestAssets": "Νεότερα αντικείμενα",
+    "viewAll": "Προβολή όλων",
+    "noAssetsYet": "Δεν υπάρχουν ακόμη αντικείμενα",
+    "createYourFirstAssetTo": "Δημιουργήστε το πρώτο σας αντικείμενο για να αρχίσετε να χτίζετε το απόθεμά σας.",
+    "createAnAsset": "Δημιουργία αντικειμένου",
+    "imageOf": "Εικόνα του {{title}}"
+  },
+  "dynamicDropdown": {
+    "clearFilter": "Καθαρισμός φίλτρου",
+    "selectAll": "Επιλογή όλων",
+    "showAll": "Εμφάνιση όλων",
+    "done": "Τέλος"
+  },
+  "emptyState": {
+    "noMatchingResults": "Δεν βρέθηκαν αποτελέσματα",
+    "yourSearchDidNotMatch": "Η αναζήτηση “{{searchQuery}}” δεν βρήκε κανένα στοιχείο: {{modelName}}.",
+    "clearAll": "Καθαρισμός όλων",
+    "clearSearch": "Καθαρισμός αναζήτησης",
+    "clearFilters": "Καθαρισμός φίλτρων",
+    "new": "νέο: {{singular}}"
+  },
+  "dynamicSelect": {
+    "clearSelection": "Καθαρισμός επιλογής",
+    "showAll": "Εμφάνιση όλων",
+    "showingOutOfTypeTo": "Εμφανίζονται {{itemsCount}} από {{totalItems}}, πληκτρολογήστε για αναζήτηση περισσότερων",
+    "search": "Αναζήτηση: {{contentLabel}}"
+  },
+  "bubbleMenu": {
+    "inlineFormatting": "Μορφοποίηση κειμένου",
+    "bold": "Έντονα",
+    "italic": "Πλάγια",
+    "link": "Σύνδεσμος"
+  },
+  "dialogs": {
+    "editLink": "Επεξεργασία συνδέσμου",
+    "enterTheUrlForThe": "Εισαγάγετε το URL για το επιλεγμένο κείμενο.",
+    "cancel": "Ακύρωση",
+    "apply": "Εφαρμογή",
+    "editRawMarkdocBlock": "Επεξεργασία μπλοκ Markdoc",
+    "unsupportedMarkdocContentIsPreserved": "Το περιεχόμενο Markdoc που δεν υποστηρίζεται διατηρείται ως ακατέργαστα μπλοκ. Η ενημέρωση της πηγής θα αντικαταστήσει το περιεχόμενο του μπλοκ.",
+    "saveRawBlock": "Αποθήκευση μπλοκ",
+    "url": "URL"
+  },
+  "slashCommandMenu": {
+    "slashCommandMenu": "Μενού εντολών κάθετου"
+  },
+  "toolbar": {
+    "textStyle": "Στυλ κειμένου",
+    "paragraph": "Παράγραφος",
+    "heading1": "Επικεφαλίδα 1",
+    "heading2": "Επικεφαλίδα 2",
+    "heading3": "Επικεφαλίδα 3",
+    "heading4": "Επικεφαλίδα 4",
+    "bulletList": "Λίστα κουκκίδων",
+    "numberedList": "Αριθμημένη λίστα",
+    "quote": "Παράθεση",
+    "editorFormattingToolbar": "Γραμμή εργαλείων μορφοποίησης",
+    "undo": "Αναίρεση",
+    "undoZ": "Αναίρεση (⌘Z)",
+    "redo": "Επανάληψη",
+    "redoZ": "Επανάληψη (⌘⇧Z)",
+    "bold": "Έντονα",
+    "boldB": "Έντονα (⌘B)",
+    "italic": "Πλάγια",
+    "italicI": "Πλάγια (⌘I)",
+    "link": "Σύνδεσμος",
+    "linkK": "Σύνδεσμος (⌘⇧K)",
+    "bulletedList": "Λίστα κουκκίδων",
+    "bulletedList8": "Λίστα κουκκίδων (⌘⇧8)",
+    "numberedList7": "Αριθμημένη λίστα (⌘⇧7)",
+    "quote9": "Παράθεση (⌘⇧9)",
+    "divider": "Διαχωριστικό",
+    "divider2": "Διαχωριστικό (---)"
+  },
+  "editorV2": {
+    "supportsMarkdownAndMarkdoc": "Το πεδίο {{label}} υποστηρίζει Markdown και Markdoc. {{HINT_TEXT}}"
+  },
+  "error404Handler": {
+    "belongsToAnotherWorkspace": "ανήκει σε άλλον χώρο εργασίας.",
+    "switchWorkspace": "Αλλαγή χώρου εργασίας",
+    "belongsToAnotherWorkspaceS": "ανήκει σε άλλον χώρο εργασίας.",
+    "teamMember": "Μέλος ομάδας",
+    "theTeamMemberYouAre": "Το μέλος που προσπαθείτε να δείτε ανήκει σε άλλον χώρο εργασίας στον οποίο συμμετέχετε. Θέλετε να μεταβείτε σε αυτόν τον χώρο εργασίας για να το δείτε;",
+    "selectWorkspaceToSwitch": "Επιλέξτε χώρο εργασίας για μετάβαση",
+    "theYouAreTryingTo": "Το στοιχείο ({{modelLabel}}) που προσπαθείτε να δείτε ανήκει σε άλλον χώρο εργασίας στον οποίο συμμετέχετε. Θέλετε να μεταβείτε στον χώρο εργασίας <0>\"{{name}}\"</0> για να το δείτε ({{modelLabel}});"
+  },
+  "index": {
+    "traceId": "(Αναγνωριστικό ίχνους: {{traceId}})",
+    "backToHome": "Επιστροφή στην αρχική",
+    "errorId": "(Αναγνωριστικό σφάλματος: {{sentryEventId}})",
+    "reloadPage": "Επαναφόρτωση σελίδας",
+    "reportThisIssue": "Αναφορά του προβλήματος",
+    "notFound": "Δεν βρέθηκε",
+    "tooManyRequests": "Πάρα πολλά αιτήματα",
+    "page": "Σελίδα",
+    "of": "από",
+    "perPage": "ανά σελίδα",
+    "goToPage1": "Μετάβαση στη σελίδα 1",
+    "goToPreviousPage": "Προηγούμενη σελίδα",
+    "goToNextPage": "Επόμενη σελίδα",
+    "goToLastPage": "Μετάβαση στην τελευταία σελίδα"
+  },
+  "feedbackModal": {
+    "type": "Τύπος",
+    "screenshot": "Στιγμιότυπο οθόνης",
+    "optional": "(προαιρετικό)",
+    "attachAScreenshot": "Επισύναψη στιγμιότυπου οθόνης",
+    "thankYou": "Ευχαριστούμε!",
+    "yourFeedbackHasBeenSubmitted": "Τα σχόλιά σας στάλθηκαν.",
+    "yourCurrentPageAndBrowser": "Η τρέχουσα σελίδα και τα στοιχεία του προγράμματος περιήγησης περιλαμβάνονται αυτόματα για να μας βοηθήσουν να εντοπίσουμε το πρόβλημα.",
+    "chatWithUs": "Συνομιλήστε μαζί μας",
+    "screenshotPreview": "Προεπισκόπηση στιγμιότυπου",
+    "removeScreenshot": "Αφαίρεση στιγμιότυπου",
+    "uploadScreenshot": "Μεταφόρτωση στιγμιότυπου",
+    "message": "Μήνυμα",
+    "reportThisIssue": "Αναφορά του προβλήματος",
+    "shareFeedback": "Στείλτε σχόλια",
+    "tellUsWhatHappenedThe": "Πείτε μας τι συνέβη. Τα τεχνικά στοιχεία περιλαμβάνονται αυτόματα.",
+    "whatWouldYouLikeTo": "Τι θέλετε να μοιραστείτε;",
+    "whatWereYouTryingTo": "Τι προσπαθούσατε να κάνετε όταν συνέβη το σφάλμα;",
+    "tellUsAboutTheIssue": "Περιγράψτε το πρόβλημα που αντιμετωπίζετε...",
+    "shareYourIdeaForImproving": "Μοιραστείτε την ιδέα σας για τη βελτίωση του Shelf...",
+    "sendFeedback": "Αποστολή σχολίων"
+  },
+  "feedbackNavItem": {
+    "questionsFeedback": "Ερωτήσεις/Σχόλια"
+  },
+  "barcodesInput": {
+    "barcodes": "Γραμμωτοί κώδικες",
+    "selectBarcodeType": "Επιλέξτε τύπο γραμμωτού κώδικα",
+    "scanBarcode": "Σάρωση γραμμωτού κώδικα",
+    "barcodeValue": "Τιμή γραμμωτού κώδικα",
+    "enterBarcodeValue": "Εισαγάγετε την τιμή του γραμμωτού κώδικα",
+    "addBarcode": "Προσθήκη γραμμωτού κώδικα",
+    "addAnotherBarcode": "Προσθήκη άλλου γραμμωτού κώδικα"
+  },
+  "categoriesInput": {
+    "addAnotherCategory": "Προσθήκη άλλης κατηγορίας",
+    "category": "Κατηγορία",
+    "selectCategory": "Επιλέξτε κατηγορία",
+    "createNewCategory": "Δημιουργία νέας κατηγορίας"
+  },
+  "colorInput": {
+    "hexColor": "Χρώμα (Hex)",
+    "generateRandomColorPreviewShows": "Τυχαίο χρώμα (η προεπισκόπηση δείχνει πώς θα φαίνεται η ετικέτα)"
+  },
+  "optionBuilder": {
+    "dragAHandleOrFocus": "Σύρετε μια λαβή ή εστιάστε σε αυτή και πατήστε Alt+↑↓ για αναδιάταξη",
+    "undoSort": "Αναίρεση ταξινόμησης",
+    "sortAZ": "Ταξινόμηση Α-Ω",
+    "theyDifferOnlyInCapital": "Διαφέρουν μόνο σε κεφαλαία ή κενά. Με τη συγχώνευση κρατιέται η πρώτη γραφή και τα αντικείμενά τους μεταφέρονται σε αυτήν κατά την αποθήκευση.",
+    "mergeDuplicates": "Συγχώνευση διπλότυπων",
+    "focusADragHandleAnd": "Εστιάστε σε μια λαβή μεταφοράς και πατήστε Alt και πάνω ή κάτω βέλος για να μετακινήσετε την επιλογή.",
+    "remove": "Αφαίρεση του \"{{value}}\";",
+    "cancel": "Ακύρωση",
+    "removeOption": "Αφαίρεση επιλογής",
+    "usedOn": "Χρήση σε",
+    "newOption": "Νέα επιλογή",
+    "typeAnOptionHereAnd": "Πληκτρολογήστε μια επιλογή και πατήστε enter",
+    "options": "Επιλογές",
+    "reorder": "Αναδιάταξη: {{label}}",
+    "dragToReorderOrUse": "Σύρετε για αναδιάταξη ή χρησιμοποιήστε Alt+βέλη",
+    "rename": "Μετονομασία: {{label}}",
+    "clickToRename": "Κάντε κλικ για μετονομασία",
+    "remove2": "Αφαίρεση: {{label}}",
+    "text1OptionIsADuplicate": "1 επιλογή είναι διπλότυπη άλλης"
+  },
+  "scanBarcodeDialog": {
+    "scanBarcode": "Σάρωση γραμμωτού κώδικα",
+    "cancel": "Ακύρωση",
+    "scanAgain": "Νέα σάρωση",
+    "useBarcode": "Χρήση γραμμωτού κώδικα"
+  },
+  "selectWithOther": {
+    "other": "Άλλο"
+  },
+  "timeSelect": {
+    "selectTime": "Επιλέξτε ώρα"
+  },
+  "unsavedChangesBar": {
+    "discard": "Απόρριψη",
+    "youHaveChangesThatAre": "Έχετε αλλαγές που δεν αποθηκεύτηκαν. Να φύγετε από τη σελίδα και να χαθούν;",
+    "unsavedChanges": "Μη αποθηκευμένες αλλαγές",
+    "leavePage": "Αποχώρηση",
+    "stay": "Παραμονή"
+  },
+  "activeBookings": {
+    "activeBookings": "Ενεργές κρατήσεις",
+    "viewAll": "Προβολή όλων",
+    "due": "Λήγει",
+    "seeWhoHasWhatLive": "Δείτε ποιος έχει τι, ζωντανά",
+    "trackEveryCheckedOutAsset": "Παρακολουθήστε κάθε αντικείμενο σε παράδοση σε πραγματικό χρόνο και μάθετε πότε ακριβώς επιστρέφει.",
+    "noActiveBookings": "Δεν υπάρχουν ενεργές κρατήσεις",
+    "checkedOutBookingsWillAppear": "Οι κρατήσεις σε παράδοση θα εμφανίζονται εδώ.",
+    "asset_one": "{{assetCount}} αντικείμενα",
+    "asset_other": "{{assetCount}} αντικείμενα"
+  },
+  "assetGrowthChart": {
+    "assetGrowth": "Αύξηση αντικειμένων",
+    "text12Months": "12 μήνες",
+    "viewAll": "Προβολή όλων",
+    "noAssetsYet": "Δεν υπάρχουν ακόμη αντικείμενα",
+    "createAssetsToSeeYour": "Δημιουργήστε αντικείμενα για να δείτε εδώ την τάση αύξησης.",
+    "createAnAsset": "Δημιουργία αντικειμένου"
+  },
+  "kpiCards": {
+    "totalAssets": "Σύνολο αντικειμένων",
+    "categories": "Κατηγορίες",
+    "locations": "Τοποθεσίες",
+    "teamMembers": "Μέλη ομάδας"
+  },
+  "locationDistribution": {
+    "topLocations": "Κορυφαίες τοποθεσίες",
+    "viewAll": "Προβολή όλων",
+    "noLocationsAssigned": "Δεν έχουν οριστεί τοποθεσίες",
+    "assignLocationsToAssetsTo": "Ορίστε τοποθεσίες στα αντικείμενα για να δείτε εδώ την κατανομή.",
+    "manageLocations": "Διαχείριση τοποθεσιών",
+    "asset_one": "{{assetCount}} αντικείμενα",
+    "asset_other": "{{assetCount}} αντικείμενα"
+  },
+  "overdueBookings": {
+    "overdueBookings": "Εκπρόθεσμες κρατήσεις",
+    "viewAll": "Προβολή όλων",
+    "due": "Λήγει",
+    "neverLoseTrackOfReturns": "Μη χάνετε ποτέ τις επιστροφές",
+    "getInstantVisibilityIntoOverdue": "Δείτε αμέσως τις εκπρόθεσμες παραδόσεις και κρατήστε την ομάδα σας υπεύθυνη.",
+    "noOverdueBookings": "Δεν υπάρχουν εκπρόθεσμες κρατήσεις",
+    "allBookingsAreOnTrack": "Όλες οι κρατήσεις είναι εντός χρόνου.",
+    "asset_one": "{{assetCount}} αντικείμενα",
+    "asset_other": "{{assetCount}} αντικείμενα"
+  },
+  "upcomingBookings": {
+    "upcomingBookings": "Επερχόμενες κρατήσεις",
+    "viewAll": "Προβολή όλων",
+    "scheduleTrackCheckouts": "Προγραμματίστε και παρακολουθήστε παραδόσεις",
+    "reserveAssetsAheadOfTime": "Δεσμεύστε αντικείμενα εκ των προτέρων και μην ξανακάνετε διπλή κράτηση εξοπλισμού.",
+    "noPlannedBookings": "Δεν υπάρχουν προγραμματισμένες κρατήσεις",
+    "bookingsWithReservedStatusWill": "Οι κρατήσεις σε κατάσταση Δεσμευμένη θα εμφανίζονται εδώ.",
+    "createABooking": "Δημιουργία κράτησης",
+    "asset_one": "{{assetCount}} αντικείμενα",
+    "asset_other": "{{assetCount}} αντικείμενα"
+  },
+  "upcomingReminders": {
+    "upcomingReminders": "Επερχόμενες υπενθυμίσεις",
+    "viewAll": "Προβολή όλων",
+    "noUpcomingReminders": "Δεν υπάρχουν επερχόμενες υπενθυμίσεις",
+    "assetRemindersYouSetWill": "Οι υπενθυμίσεις αντικειμένων που ορίζετε θα εμφανίζονται εδώ.",
+    "goToAssets": "Μετάβαση στα αντικείμενα"
+  },
+  "imageWithPreview": {
+    "failedToLoad": "Αποτυχία φόρτωσης",
+    "retry": "Δοκιμάστε ξανά",
+    "editImageS": "Επεξεργασία εικόνας(-ων)",
+    "close": "Κλείσιμο",
+    "retryLoadingImage": "Νέα προσπάθεια φόρτωσης εικόνας",
+    "previous": "Προηγούμενη",
+    "next": "Επόμενη",
+    "text1ImageS": "1 εικόνα(-ες)"
+  },
+  "filteringForm": {
+    "hereComesTheFilters": "Εδώ εμφανίζονται τα φίλτρα"
+  },
+  "searchForm": {
+    "clearSearch": "Καθαρισμός αναζήτησης"
+  },
+  "sortBy": {
+    "sortedBy": "Ταξινόμηση κατά:",
+    "sortBy": "Ταξινόμηση κατά:",
+    "ascending": "Αύξουσα",
+    "descending": "Φθίνουσα"
+  },
+  "listHeader": {
+    "name": "Όνομα",
+    "adjustNameColumnOptions": "Ρυθμίσεις στήλης ονόματος",
+    "unfreezeColumn": "Ξεπάγωμα στήλης",
+    "freezeColumn": "Πάγωμα στήλης",
+    "hideAssetImage": "Απόκρυψη εικόνας αντικειμένου",
+    "showAssetImage": "Εμφάνιση εικόνας αντικειμένου"
+  },
+  "listTitle": {
+    "selected": "επιλεγμένα",
+    "selectAllEntries": "Επιλογή όλων των {{totalItems}} εγγραφών",
+    "outOf": "από {{totalItems}}",
+    "clearSelectedItems": "Καθαρισμός επιλεγμένων"
+  },
+  "perPageItemsSelect": {
+    "selectPerPage": "Επιλογή ανά σελίδα"
+  },
+  "assetsListComponent": {
+    "loadingAssets": "Φόρτωση αντικειμένων...",
+    "failedToLoadAssetDetails": "Αποτυχία φόρτωσης στοιχείων αντικειμένου",
+    "noAssetsFound": "Δεν βρέθηκαν αντικείμενα",
+    "mainImage": "Κύρια εικόνα του {{title}}"
+  },
+  "auditImagesComponent": {
+    "deleted": "Διαγράφηκε",
+    "noImagesAttached": "Δεν υπάρχουν συνημμένες εικόνες",
+    "imageDeleted": "Η εικόνα διαγράφηκε",
+    "auditImage": "Εικόνα απογραφής",
+    "loadingImage_one": "Φόρτωση {{count}} εικόνας",
+    "loadingImage_other": "Φόρτωση {{count}} εικόνων"
+  },
+  "descriptionComponent": {
+    "to": "σε",
+    "descriptionUpdated": "Η περιγραφή ενημερώθηκε",
+    "fullDescription": "Πλήρης περιγραφή:",
+    "previousDescription": "Προηγούμενη περιγραφή:",
+    "newDescription": "Νέα περιγραφή:"
+  },
+  "kitsListComponent": {
+    "loadingKits": "Φόρτωση σετ...",
+    "assets": "({{assetsCount}} αντικείμενα)",
+    "failedToLoadKitDetails": "Αποτυχία φόρτωσης στοιχείων σετ",
+    "noKitsFound": "Δεν βρέθηκαν σετ",
+    "mainImage": "Κύρια εικόνα του {{title}}"
+  },
+  "logos": {
+    "logo": "Λογότυπο {{appName}}"
+  },
+  "upgradeMessage": {
+    "pleaseConsider0Upgrading0": "Εξετάστε το ενδεχόμενο να <0>αναβαθμίσετε</0> τη συνδρομή σας για να χρησιμοποιήσετε αυτή τη λειτουργία."
+  },
+  "sequentialIdMigrationModal": {
+    "sequentialAssetIds": "Αύξοντα αναγνωριστικά αντικειμένων",
+    "thisMayTakeAMoment": "Μπορεί να πάρει λίγο χρόνο, ανάλογα με τον αριθμό των αντικειμένων...",
+    "tryAgain": "Δοκιμάστε ξανά",
+    "close": "Κλείσιμο",
+    "settingUpSequentialIdsFor": "Ρύθμιση αύξοντων αναγνωριστικών για τον οργανισμό σας..."
+  },
+  "dateTimePicker": {
+    "clear": "Καθαρισμός",
+    "openCalendar": "Άνοιγμα ημερολογίου",
+    "selectTime": "Επιλέξτε ώρα",
+    "date": "Ημερομηνία"
+  },
+  "fileDropzone": {
+    "orDragAndDrop": "ή σύρετε και αφήστε",
+    "clickToUpload": "Κάντε κλικ για μεταφόρτωση",
+    "pngJpgJpegOrWebp": "PNG, JPG, JPEG ή WebP (έως"
+  },
+  "genericAddToBookingsActionsDropdown": {
+    "close": "Κλείσιμο"
+  },
+  "importRowErrorsTable": {
+    "row": "Γραμμή",
+    "showingTheFirstOfProblems": "Εμφανίζονται τα πρώτα {{rowErrorsCount}} από {{totalRowErrors}} προβλήματα. Διορθώστε τα και ανεβάστε ξανά για να δείτε τα υπόλοιπα.",
+    "check": "Έλεγχος",
+    "problem": "Πρόβλημα",
+    "file": "Αρχείο"
+  },
+  "inlineEditableField": {
+    "cancel": "Ακύρωση",
+    "edit": "Επεξεργασία: {{label}}",
+    "save": "Αποθήκευση"
+  },
+  "returnedBadge": {
+    "returned": "Επιστράφηκε"
+  },
+  "sheet": {
+    "close": "Κλείσιμο"
+  },
+  "timeDisplay": {
+    "openTimesNotSpecified": "Ανοιχτά (χωρίς καθορισμένες ώρες)"
+  },
+  "toast": {
+    "closeNotification": "Κλείσιμο ειδοποίησης"
+  },
+  "typeToConfirm": {
+    "confirmation": "Επιβεβαίωση"
+  },
+  "useFilterPreview": {
+    "noActiveFiltersOrSorting": "Δεν υπάρχουν ενεργά φίλτρα ή ταξινόμηση"
+  },
+  "useVideoDevices": {
+    "permissionsHaveBeenDeniedYou": "Η πρόσβαση απορρίφθηκε. Πρέπει να επιτρέψετε την πρόσβαση στην κάμερα της συσκευής σας για τη σάρωση κωδικών QR.",
+    "requestPermissionsAgain": "Νέο αίτημα πρόσβασης",
+    "noMediaDevicesFoundPlease": "Δεν βρέθηκαν συσκευές πολυμέσων. Βεβαιωθείτε ότι η συσκευή σας έχει συνδεδεμένη κάμερα.",
+    "waitingForPermissionToAccess": "Αναμονή άδειας πρόσβασης στην κάμερα."
+  },
+  "file": {
+    "pageNotFound": "Η σελίδα δεν βρέθηκε",
+    "weCouldntFindThePage": "Δεν βρήκαμε τη σελίδα που αναζητάτε.",
+    "backToHome": "Επιστροφή στην αρχική"
+  },
+  "layout": {
+    "activatingWorkspace": "Ενεργοποίηση χώρου εργασίας...",
+    "home": "Αρχική",
+    "scanQrCode": "Σάρωση κωδικού QR"
+  },
+  "home": {
+    "home": "Αρχική"
+  }
+}

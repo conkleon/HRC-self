@@ -123,7 +123,7 @@ const JoinFormSchema = z
     if (password !== confirmPassword) {
       return ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Password and confirm password must match",
+        message: "validation.join.passwordAndConfirmPasswordMust",
         path: ["confirmPassword"],
       });
     }

@@ -8,6 +8,7 @@
  * @see {@link file://./service.server.ts}
  */
 import type { Prisma } from "@prisma/client";
+import type { TFunction } from "i18next";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { SERVER_URL, SUPPORT_EMAIL } from "~/utils/env";
 import { resolveUserDisplayName } from "~/utils/user";
@@ -62,46 +63,56 @@ export function generateRandomCode(length: number): string {
   return code;
 }
 
+/**
+ * The plain-text invitation email, in the invitee's language.
+ *
+ * @param args.t - Translates into the invitee's language
+ */
 export const inviteEmailText = ({
+  t,
   invite,
   token,
   extraMessage,
 }: {
+  t: TFunction;
   invite: InviteWithInviterAndOrg;
   token: string;
   extraMessage?: string | null;
-}) => `Howdy,
+}) => {
+  const inviterName = resolveUserDisplayName(invite.inviter);
+  return `${t("emails.common.howdy")}
 
-${resolveUserDisplayName(
-  invite.inviter
-)} invites you to join ${getAppName()} as a member of ${
-  invite.organization.name
-}'s workspace.
+${t("emails.invite.body", {
+  inviterName,
+  appName: getAppName(),
+  workspace: invite.organization.name,
+})}
 ${
   extraMessage
     ? `
 ---
-Message from ${resolveUserDisplayName(invite.inviter)}:
+${t("emails.invite.messageFrom", { inviterName })}
 
 ${extraMessage}
 ---
 `
     : ""
 }
-Click the link to accept the invite:
+${t("emails.invite.clickToAccept")}
 ${SERVER_URL}/accept-invite/${invite.id}?token=${token}
 
-Once you're done setting up your account, you'll be able to access the workspace and start exploring features like Asset Explorer, Location Tracking, Collaboration, Custom fields and more.
+${t("emails.invite.afterSetup")}
 
-If you have any questions or need assistance, please don't hesitate to contact our support team at ${SUPPORT_EMAIL}.
+${t("emails.common.contactSupport", { supportEmail: SUPPORT_EMAIL })}
 ${
   invite.organization.customEmailFooter
     ? `\n---\n${invite.organization.customEmailFooter}`
     : ""
 }
-Thanks,
-The ${getAppName()} Team
+${t("emails.common.thanks")}
+${t("emails.common.team", { appName: getAppName() })}
 `;
+};
 
 export function splitName(fullName?: string | null): {
   firstName: string;
@@ -120,38 +131,54 @@ export function splitName(fullName?: string | null): {
   };
 }
 
+/**
+ * The plain-text "access revoked" email, in the recipient's language.
+ *
+ * @param args.t - Translates into the recipient's language
+ */
 export const revokeAccessEmailText = ({
+  t,
   orgName,
   customEmailFooter,
 }: {
+  t: TFunction;
   orgName: string;
   customEmailFooter?: string | null;
-}) => `Howdy,
+}) => `${t("emails.common.howdy")}
 
-Your access to ${orgName} has been revoked.
+${t("emails.access.revoked", { orgName })}
 
-If you think this is a mistake, please contact the organization's administrator.
+${t("emails.access.revokedMistake")}
 ${customEmailFooter ? `\n---\n${customEmailFooter}` : ""}
-Thanks,
-The ${getAppName()} Team
+${t("emails.common.thanks")}
+${t("emails.common.team", { appName: getAppName() })}
 `;
 
+/**
+ * The plain-text "role changed" email, in the recipient's language.
+ *
+ * @param args.t - Translates into the recipient's language
+ * @param args.previousRole - Role name already in the recipient's language
+ * @param args.newRole - Role name already in the recipient's language
+ */
 export const roleChangeEmailText = ({
+  t,
   orgName,
   previousRole,
   newRole,
   customEmailFooter,
 }: {
+  t: TFunction;
   orgName: string;
   previousRole: string;
   newRole: string;
   customEmailFooter?: string | null;
-}) => `Howdy,
+}) => `${t("emails.common.howdy")}
 
-Your role in ${orgName} has been changed from ${previousRole} to ${newRole}.
+${t("emails.access.roleChanged", { orgName, previousRole, newRole })}
 
-If you think this is a mistake, please contact the workspace administrator.
+${t("emails.access.roleChangedMistake")}
 ${customEmailFooter ? `\n---\n${customEmailFooter}` : ""}
-Thanks,
-The ${getAppName()} Team
+${t("emails.common.thanks")}
+${t("emails.common.team", { appName: getAppName() })}
 `;

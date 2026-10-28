@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { AssetStatus, AssetType, type Prisma } from "@prisma/client";
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -253,6 +254,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
 }
 
 export default function AddAssetsToLocation() {
+  const { t } = useTranslation();
   const { location, totalItems } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
   const isSearching = isFormProcessing(navigation.state);
@@ -363,7 +365,7 @@ export default function AddAssetsToLocation() {
       <div className="border-b px-6 py-2">
         <TabsList className="w-full">
           <TabsTrigger className="flex-1 gap-x-2" value="assets">
-            Assets{" "}
+            {t("locations.locationsLocationidAssetsManageAssets.assets")}{" "}
             {selectedBulkItemsCount > 0 ? (
               <GrayBadge className="size-[20px] border border-primary-200 bg-primary-50 text-[10px] leading-[10px] text-primary-700">
                 {hasSelectedAllItems ? totalItems : selectedBulkItemsCount}
@@ -371,7 +373,7 @@ export default function AddAssetsToLocation() {
             ) : null}
           </TabsTrigger>
           <TabsTrigger className="flex-1 gap-x-2" value="kits">
-            Kits
+            {t("locations.locationsLocationidAssetsManageAssets.kits")}
             {locationKitIds.length > 0 ? (
               <GrayBadge className="size-[20px] border border-primary-200 bg-primary-50 text-[10px] leading-[10px] text-primary-700">
                 {locationKitIds.length}
@@ -398,34 +400,45 @@ export default function AddAssetsToLocation() {
         <DynamicDropdown
           trigger={
             <div className="flex h-6 cursor-pointer items-center gap-2">
-              Categories <ChevronRight className="hidden rotate-90 md:inline" />
+              {t("locations.locationsLocationidAssetsManageAssets.categories")}{" "}
+              <ChevronRight className="hidden rotate-90 md:inline" />
             </div>
           }
           model={{ name: "category", queryKey: "name" }}
-          label="Filter by category"
-          placeholder="Search categories"
+          label={t(
+            "locations.locationsLocationidAssetsManageAssets.filterByCategory"
+          )}
+          placeholder={t(
+            "locations.locationsLocationidAssetsManageAssets.searchCategories"
+          )}
           initialDataKey="categories"
           countKey="totalCategories"
         />
         <DynamicDropdown
           trigger={
             <div className="flex h-6 cursor-pointer items-center gap-2">
-              Tags <ChevronRight className="hidden rotate-90 md:inline" />
+              {t("locations.locationsLocationidAssetsManageAssets.tags")}{" "}
+              <ChevronRight className="hidden rotate-90 md:inline" />
             </div>
           }
           model={{ name: "tag", queryKey: "name" }}
-          label="Filter by tag"
+          label={t(
+            "locations.locationsLocationidAssetsManageAssets.filterByTag"
+          )}
           initialDataKey="tags"
           countKey="totalTags"
         />
         <DynamicDropdown
           trigger={
             <div className="flex h-6 cursor-pointer items-center gap-2">
-              Locations <ChevronRight className="hidden rotate-90 md:inline" />
+              {t("locations.locationsLocationidAssetsManageAssets.locations")}{" "}
+              <ChevronRight className="hidden rotate-90 md:inline" />
             </div>
           }
           model={{ name: "location", queryKey: "name" }}
-          label="Filter by location"
+          label={t(
+            "locations.locationsLocationidAssetsManageAssets.filterByLocation"
+          )}
           initialDataKey="locations"
           countKey="totalLocations"
           renderItem={({ metadata }) => (
@@ -467,8 +480,12 @@ export default function AddAssetsToLocation() {
             updateItem(item);
           }}
           customEmptyStateContent={{
-            title: "You haven't added any assets yet.",
-            text: "What are you waiting for? Create your first asset now!",
+            title: t(
+              "locations.locationsLocationidAssetsManageAssets.youHaventAddedAnyAssets"
+            ),
+            text: t(
+              "locations.locationsLocationidAssetsManageAssets.whatAreYouWaitingFor"
+            ),
             newButtonRoute: "/assets/new",
             newButtonContent: "New asset",
           }}
@@ -476,9 +493,15 @@ export default function AddAssetsToLocation() {
           bulkActions={<> </>}
           headerChildren={
             <>
-              <Th>Location</Th>
-              <Th>Category</Th>
-              <Th>Tags</Th>
+              <Th>
+                {t("locations.locationsLocationidAssetsManageAssets.location")}
+              </Th>
+              <Th>
+                {t("locations.locationsLocationidAssetsManageAssets.category")}
+              </Th>
+              <Th>
+                {t("locations.locationsLocationidAssetsManageAssets.tags")}
+              </Th>
             </>
           }
           extraItemComponentProps={{
@@ -491,12 +514,13 @@ export default function AddAssetsToLocation() {
 
       <footer className="item-center mt-auto flex shrink-0 justify-between border-t px-6 py-3">
         <p>
-          {hasSelectedAllItems ? totalItems : selectedBulkItemsCount} selected
+          {hasSelectedAllItems ? totalItems : selectedBulkItemsCount}{" "}
+          {t("locations.locationsLocationidAssetsManageAssets.selected")}
         </p>
 
         <div className="flex gap-3">
           <Button variant="secondary" to={".."}>
-            Close
+            {t("locations.locationsLocationidAssetsManageAssets.close")}
           </Button>
           <Form method="post" ref={formRef}>
             {/* We create inputs for both the removed and selected assets, so we can compare and easily add/remove */}
@@ -535,7 +559,7 @@ export default function AddAssetsToLocation() {
               value="addAssets"
               disabled={isSearching}
             >
-              Confirm
+              {t("locations.locationsLocationidAssetsManageAssets.confirm")}
             </Button>
           </Form>
         </div>
@@ -551,8 +575,9 @@ export default function AddAssetsToLocation() {
           void submit(formRef.current);
         }}
       >
-        You have added some assets to the booking but haven't saved it yet. Do
-        you want to confirm adding those assets?
+        {t(
+          "locations.locationsLocationidAssetsManageAssets.youHaveAddedSomeAssets"
+        )}
       </UnsavedChangesAlert>
     </Tabs>
   );
@@ -587,6 +612,7 @@ const RowComponent = ({
     initialLocationQuantities: Record<string, number>;
   };
 }) => {
+  const { t } = useTranslation();
   const { tags, category } = item;
   const selectedBulkItems = useAtomValue(selectedBulkItemsAtom);
   const isSelected = selectedBulkItems.some((a) => a.id === item.id);
@@ -634,7 +660,10 @@ const RowComponent = ({
                   mainImageExpiration: item.mainImageExpiration,
                   assetModel: item.assetModel ?? null,
                 }}
-                alt={`Image of ${item.title}`}
+                alt={t(
+                  "locations.locationsLocationidAssetsManageAssets.imageOf",
+                  { title: item.title }
+                )}
                 className="size-full rounded-[4px] border object-cover"
               />
             </div>
@@ -645,7 +674,11 @@ const RowComponent = ({
                 {item.title}
                 {isQuantityTracked(item) && item.quantity != null ? (
                   <span className="ml-2 text-xs font-normal text-gray-500">
-                    · {item.quantity} {item.unitOfMeasure || "units"}
+                    · {item.quantity}{" "}
+                    {item.unitOfMeasure ||
+                      t(
+                        "locations.locationsLocationidAssetsManageAssets.units"
+                      )}
                     {/* Surface the strict-available pool when it's
                         smaller than the asset's total — clarifies why
                         the qty input's MAX may be lower than the
@@ -654,7 +687,13 @@ const RowComponent = ({
                         constraint to flag). */}
                     {meta && meta.maxAllowedForThisLocation < item.quantity ? (
                       <span className="ml-1 text-warning-700">
-                        · {meta.maxAllowedForThisLocation} available
+                        {t(
+                          "locations.locationsLocationidAssetsManageAssets.available",
+                          {
+                            maxAllowedForThisLocation:
+                              meta.maxAllowedForThisLocation,
+                          }
+                        )}
                       </span>
                     ) : null}
                   </span>
@@ -676,7 +715,7 @@ const RowComponent = ({
                     .map((l) => `${l.locationName} (${l.quantity})`)
                     .join(", ")}
                 >
-                  Also at:{" "}
+                  {t("locations.locationsLocationidAssetsManageAssets.alsoAt")}{" "}
                   {otherLocations
                     .map((l) => `${l.locationName} (${l.quantity})`)
                     .join(", ")}
@@ -706,7 +745,7 @@ const RowComponent = ({
                   htmlFor={`location-qty-${item.id}`}
                   className="text-xs text-gray-500"
                 >
-                  Qty:
+                  {t("locations.locationsLocationidAssetsManageAssets.qty")}
                 </label>
                 <input
                   id={`location-qty-${item.id}`}
@@ -728,14 +767,19 @@ const RowComponent = ({
                     onQuantityChange(item.id, capped);
                   }}
                   className="h-8 w-16 rounded-md border border-gray-300 px-2 text-center text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-                  aria-label={`Quantity for ${item.title}`}
+                  aria-label={t(
+                    "locations.locationsLocationidAssetsManageAssets.quantityFor",
+                    { title: item.title }
+                  )}
                 />
                 <span className="text-xs text-gray-400">/ {max}</span>
               </div>
               {initialAtThisLocation > 0 &&
               initialAtThisLocation !== currentValue ? (
                 <span className="text-xs text-warning-700">
-                  was {initialAtThisLocation}
+                  {t("locations.locationsLocationidAssetsManageAssets.was", {
+                    initialAtThisLocation,
+                  })}
                 </span>
               ) : null}
             </div>

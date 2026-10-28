@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { Trans } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -305,7 +306,11 @@ export function shouldRevalidate({
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/audits">Audits</Link>,
+  breadcrumb: () => (
+    <Link to="/audits">
+      <Trans i18nKey="audits.audits.audits" />
+    </Link>
+  ),
 };
 
 export default function AuditsPage() {

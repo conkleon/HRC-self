@@ -20,6 +20,7 @@ import {
 import { useAtomValue } from "jotai";
 import { InfoIcon } from "lucide-react";
 import { DateTime } from "luxon";
+import { useTranslation } from "react-i18next";
 import { useLoaderData } from "react-router";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
@@ -55,7 +56,7 @@ export const LocationsBulkStartAuditSchema = BaseAuditSchema.extend({
     return parsed.isValid && parsed > DateTime.now();
   },
   {
-    message: "Due date must be in the future",
+    message: "validation.bulkStartAuditDialog.dueDateMustBeIn",
     path: ["dueDate"],
   }
 );
@@ -89,19 +90,20 @@ function SelectedLocationsSummary({
   locations: ListItemData[];
   search: string | null;
 }) {
-  const plural = count === 1 ? "" : "s";
+  const { t } = useTranslation();
 
   if (allSelected) {
     return (
       <p className="text-sm text-gray-700">
-        Auditing assets in{" "}
+        {t("locations.bulkStartAuditDialog.auditingAssetsIn")}{" "}
         <span className="font-medium">
-          all {count} location{plural}
+          {t("locations.bulkStartAuditDialog.allLocations", { count })}
         </span>
         {search ? (
           <>
             {" "}
-            matching <span className="font-medium">“{search}”</span>
+            {t("locations.bulkStartAuditDialog.matching")}{" "}
+            <span className="font-medium">“{search}”</span>
           </>
         ) : null}
         .
@@ -112,9 +114,9 @@ function SelectedLocationsSummary({
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-700">
       <span>
-        Auditing assets in{" "}
+        {t("locations.bulkStartAuditDialog.auditingAssetsIn")}{" "}
         <span className="font-medium">
-          {count} location{plural}
+          {t("locations.bulkStartAuditDialog.locationCount", { count })}
         </span>
         .
       </span>
@@ -125,7 +127,7 @@ function SelectedLocationsSummary({
             variant="link"
             className="h-auto p-0 text-sm font-medium"
           >
-            View list
+            {t("locations.bulkStartAuditDialog.viewList")}
           </Button>
         </PopoverTrigger>
         <PopoverPortal>
@@ -134,7 +136,7 @@ function SelectedLocationsSummary({
             className="z-[999999] mt-2 max-h-[300px] w-[260px] overflow-y-auto rounded-md border border-gray-200 bg-white shadow-md"
           >
             <p className="border-b border-gray-100 px-3 py-2 text-xs font-medium text-gray-500">
-              Selected locations ({count})
+              {t("locations.bulkStartAuditDialog.selectedLocations", { count })}
             </p>
             <ul className="py-1">
               {locations.map((location) => {
@@ -150,10 +152,14 @@ function SelectedLocationsSummary({
                       className="truncate text-gray-700"
                       title={location.name ?? undefined}
                     >
-                      {location.name || "Untitled location"}
+                      {location.name ||
+                        t("locations.bulkStartAuditDialog.untitledLocation")}
                     </span>
                     <span className="shrink-0 text-xs tabular-nums text-gray-500">
-                      {assetCount} asset{assetCount === 1 ? "" : "s"}
+                      {t("locations.bulkStartAuditDialog.asset", {
+                        assetCount,
+                        count: assetCount,
+                      })}
                     </span>
                   </li>
                 );
@@ -171,6 +177,7 @@ function SelectedLocationsSummary({
  * The audit covers the union of all assets in the selected locations.
  */
 export default function LocationsBulkStartAuditDialog() {
+  const { t } = useTranslation();
   const { totalItems } = useLoaderData<IndexResponse>();
   const selectedItems = useAtomValue(selectedBulkItemsAtom);
   const selectedCount = useAtomValue(selectedBulkItemsCountAtom);
@@ -198,8 +205,8 @@ export default function LocationsBulkStartAuditDialog() {
       ref={zo.ref}
       type="start-audit"
       className="md:w-[800px]"
-      title="Start an audit"
-      description="Set up an audit for the assets in the locations you selected."
+      title={t("locations.bulkStartAuditDialog.startAnAudit")}
+      description={t("locations.bulkStartAuditDialog.setUpAnAuditFor")}
       actionUrl="/api/audits/start"
       arrayFieldId="locationIds"
       formClassName="px-0"
@@ -222,9 +229,9 @@ export default function LocationsBulkStartAuditDialog() {
             <div className="flex items-start gap-2 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-600">
               <InfoIcon className="mt-0.5 size-4 shrink-0 text-gray-400" />
               <p>
-                The audit will include every asset directly assigned to the
-                selected location{displayCount === 1 ? "" : "s"}. Assets in
-                sub-locations aren&apos;t included.
+                {t("locations.bulkStartAuditDialog.includesDirectAssets", {
+                  count: displayCount,
+                })}
               </p>
             </div>
           </div>

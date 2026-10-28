@@ -1,5 +1,6 @@
 import { OrganizationType } from "@prisma/client";
 import { EXPLICIT_REQUIREMENT_LABELS } from "@shelf/labels";
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -194,8 +195,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message: "Booking time restrictions have been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.bookingTimeRestrictionsHaveBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -221,8 +222,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message: "Tags requirement setting has been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.tagsRequirementSettingHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -248,8 +249,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message: "Auto-archive setting has been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.autoArchiveSettingHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -304,8 +305,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         }
 
         sendNotification({
-          title: "Settings updated",
-          message: "Auto-archive setting has been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.autoArchiveSettingHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -327,8 +328,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message: "Auto-archive days setting has been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.autoArchiveDaysSettingHas",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -348,8 +349,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Workspace updated",
-          message: "Your workspace has been updated successfully",
+          title: "toasts.settingsBookings.workspaceUpdated",
+          message: "toasts.settingsBookings.yourWorkspaceHasBeenUpdated",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -392,8 +393,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Schedule updated",
-          message: "Your weekly schedule has been updated successfully",
+          title: "toasts.settingsBookings.scheduleUpdated",
+          message: "toasts.settingsBookings.yourWeeklyScheduleHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -417,8 +418,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Override created",
-          message: "Working hours override has been created successfully",
+          title: "toasts.settingsBookings.overrideCreated",
+          message: "toasts.settingsBookings.workingHoursOverrideHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -441,8 +442,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         await deleteWorkingHoursOverride(overrideId, organizationId);
 
         sendNotification({
-          title: "Override deleted",
-          message: "Your working hours override has been deleted successfully",
+          title: "toasts.settingsBookings.overrideDeleted",
+          message: "toasts.settingsBookings.yourWorkingHoursOverrideHas",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -461,9 +462,9 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
+          title: "toasts.settingsBookings.settingsUpdated",
           message:
-            "Booking creator notification setting has been updated successfully",
+            "toasts.settingsBookings.bookingCreatorNotificationSettingHas",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -483,8 +484,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message: "Admin notification setting has been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.adminNotificationSettingHasBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -508,8 +509,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message: "Always-notify users have been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.alwaysNotifyUsersHaveBeen",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -549,8 +550,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message: "Explicit check-in settings have been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.explicitCheckInSettingsHave",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -590,8 +591,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message: "Explicit check-out settings have been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.explicitCheckOutSettingsHave",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -618,9 +619,8 @@ export async function action({ context, request }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Settings updated",
-          message:
-            "Progressive check-in counting setting has been updated successfully",
+          title: "toasts.settingsBookings.settingsUpdated",
+          message: "toasts.settingsBookings.progressiveCheckInCountingSetting",
           icon: { name: "success", variant: "success" },
           senderId: authSession.userId,
         });
@@ -643,6 +643,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
   }
 }
 export default function GeneralPage() {
+  const { t } = useTranslation();
   const { workingHours, bookingSettings } = useLoaderData<typeof loader>();
 
   return (
@@ -654,8 +655,7 @@ export default function GeneralPage() {
       <ExplicitCheckinSettings
         header={{
           title: EXPLICIT_REQUIREMENT_LABELS.CHECKIN.TITLE,
-          subHeading:
-            "Switch on a role to remove its one-click check-in. That role checks items in by scanning them or by selecting them from the list, on the web and on the phone. Only the workspace owner can change this setting.",
+          subHeading: t("settings.settingsBookings.switchOnARoleTo"),
         }}
         defaultValues={{
           requireExplicitCheckinForAdmin:
@@ -669,8 +669,7 @@ export default function GeneralPage() {
       <ExplicitCheckoutSettings
         header={{
           title: EXPLICIT_REQUIREMENT_LABELS.CHECKOUT.TITLE,
-          subHeading:
-            "Switch on a role to remove its one-click check-out. That role checks items out by scanning them or by selecting them from the list, on the web and on the phone. Only the workspace owner can change this setting.",
+          subHeading: t("settings.settingsBookings.switchOnARoleTo2"),
         }}
         defaultValues={{
           requireExplicitCheckoutForAdmin:
@@ -684,9 +683,8 @@ export default function GeneralPage() {
       <div>
         <ProgressiveCheckinSettings
           header={{
-            title: "Counting options",
-            subHeading:
-              "Choose how kits are counted when visualising booking check-in/out progress.",
+            title: t("settings.settingsBookings.countingOptions"),
+            subHeading: t("settings.settingsBookings.chooseHowKitsAreCounted"),
           }}
           defaultValue={bookingSettings.countKitsAsSingleUnit}
         />
@@ -695,9 +693,8 @@ export default function GeneralPage() {
       {/* Tags required settings form */}
       <TagsRequiredSettings
         header={{
-          title: "Tags requirement",
-          subHeading:
-            "Control whether users must add tags to their bookings. This helps with categorization and organization of bookings.",
+          title: t("settings.settingsBookings.tagsRequirement"),
+          subHeading: t("settings.settingsBookings.controlWhetherUsersMustAdd"),
         }}
         defaultValue={bookingSettings.tagsRequired}
       />
@@ -705,9 +702,10 @@ export default function GeneralPage() {
       {/* Auto-archive settings form */}
       <AutoArchiveSettings
         header={{
-          title: "Automation",
-          subHeading:
-            "Configure automatic actions for completed bookings to keep your workspace clean.",
+          title: t("settings.settingsBookings.automation"),
+          subHeading: t(
+            "settings.settingsBookings.configureAutomaticActionsForCompleted"
+          ),
         }}
         defaultAutoArchiveBookings={bookingSettings.autoArchiveBookings}
         defaultAutoArchiveExpiredReservations={
@@ -719,9 +717,10 @@ export default function GeneralPage() {
       {/* Time settings form */}
       <TimeSettings
         header={{
-          title: "Booking time restrictions",
-          subHeading:
-            "Control booking timing constraints including minimum advance notice and maximum booking duration.",
+          title: t("settings.settingsBookings.bookingTimeRestrictions"),
+          subHeading: t(
+            "settings.settingsBookings.controlBookingTimingConstraintsIncluding"
+          ),
         }}
         defaultBufferValue={bookingSettings.bufferStartTime}
         defaultMaxLengthValue={bookingSettings.maxBookingLength}
@@ -734,9 +733,10 @@ export default function GeneralPage() {
       <EnableWorkingHoursForm
         enabled={workingHours.enabled}
         header={{
-          title: "Working hours",
-          subHeading:
-            "Manage your workspace's working hours. This will allow you to limit when bookings' start and end times and dates.",
+          title: t("settings.settingsBookings.workingHours"),
+          subHeading: t(
+            "settings.settingsBookings.manageYourWorkspacesWorkingHours"
+          ),
         }}
       />
       {/* New weekly schedule form - only show if working hours are enabled */}

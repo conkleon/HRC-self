@@ -1,3 +1,4 @@
+import { Trans } from "react-i18next";
 import type { LoaderFunctionArgs } from "react-router";
 import { Link, Outlet, data } from "react-router";
 import { ErrorContent } from "~/components/errors";
@@ -32,7 +33,11 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/locations">Locations</Link>,
+  breadcrumb: () => (
+    <Link to="/locations">
+      <Trans i18nKey="locations.locations.locations" />
+    </Link>
+  ),
 };
 
 export default function LocationsPage() {

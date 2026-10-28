@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import type { AuditStatus } from "@prisma/client";
 import { AlertTriangleIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Form } from "react-router";
 import { useZorm } from "react-zorm";
 import { z } from "zod";
@@ -18,10 +19,13 @@ import { toIsoDateTimeToUserTimezone } from "~/utils/date-fns";
 import { AUDIT_ANY_PERFORMER_SENTENCE } from "~/utils/permissions/role-audience";
 
 export const EditAuditSchema = z.object({
-  name: z.string().trim().min(1, "Audit name is required"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "validation.editAuditDialog.auditNameIsRequired"),
   description: z
     .string()
-    .max(1000, "Description must be 1000 characters or fewer")
+    .max(1000, "validation.editAuditDialog.descriptionMustBe1000Characters")
     .optional(),
   dueDate: z.string().optional(),
   assignee: z.string().optional(),
@@ -54,6 +58,7 @@ export function EditAuditDialog({
   onClose,
   actionData,
 }: EditAuditDialogProps) {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   const zo = useZorm("EditAudit", EditAuditSchema);
 
@@ -108,10 +113,9 @@ export function EditAuditDialog({
         onClose={onClose}
         title={
           <div className="-mb-3 w-full pb-6">
-            <h3>Edit audit details</h3>
+            <h3>{t("audits.editAuditDialog.editAuditDetails")}</h3>
             <p className="text-gray-600">
-              Update the name, description, due date, and assignee of this
-              audit.
+              {t("audits.editAuditDialog.updateTheNameDescriptionDue")}
             </p>
           </div>
         }
@@ -126,8 +130,10 @@ export function EditAuditDialog({
             <div className="py-4 pr-6">
               <Input
                 name={nameField}
-                label="Audit name"
-                placeholder="Quarterly warehouse audit"
+                label={t("audits.editAuditDialog.auditName")}
+                placeholder={t(
+                  "audits.editAuditDialog.quarterlyWarehouseAudit"
+                )}
                 defaultValue={audit.name}
                 error={nameError || actionData?.error}
                 required
@@ -138,8 +144,8 @@ export function EditAuditDialog({
 
               <Input
                 name={descriptionField}
-                label="Description"
-                placeholder="Add context that will help auditors (optional)."
+                label={t("audits.editAuditDialog.description")}
+                placeholder={t("audits.editAuditDialog.addContextThatWillHelp")}
                 inputType="textarea"
                 rows={5}
                 defaultValue={audit.description || ""}
@@ -151,7 +157,7 @@ export function EditAuditDialog({
               <DateTimePicker
                 mode="datetime"
                 name={dueDateField}
-                label="Due date"
+                label={t("audits.editAuditDialog.dueDate")}
                 defaultValue={defaultDueDate}
                 error={dueDateError}
                 disabled={disabled}
@@ -165,11 +171,10 @@ export function EditAuditDialog({
                   <AlertTriangleIcon className="size-5 shrink-0 text-amber-600" />
                   <div>
                     <p className="text-sm font-medium text-amber-900">
-                      Active audit
+                      {t("audits.editAuditDialog.activeAudit")}
                     </p>
                     <p className="mt-1 text-sm text-amber-700">
-                      This audit is currently active. Changing the assignee may
-                      affect ongoing scans.
+                      {t("audits.editAuditDialog.thisAuditIsCurrentlyActive")}
                     </p>
                   </div>
                 </div>
@@ -179,10 +184,13 @@ export function EditAuditDialog({
             {/* Right column: Team member selector */}
             <div className="!border-r">
               <Separator className="md:hidden" />
-              <p className="p-3 pb-0 font-medium">Select assignee (optional)</p>
+              <p className="p-3 pb-0 font-medium">
+                {t("audits.editAuditDialog.selectAssigneeOptional")}
+              </p>
               <p className="border-b p-3">
-                {AUDIT_ANY_PERFORMER_SENTENCE} Choosing assignees also lets
-                those people perform it, including several at different times.
+                {t("audits.editAuditDialog.choosingAssigneesAlsoLetsThose", {
+                  AUDIT_ANY_PERFORMER_SENTENCE,
+                })}
               </p>
               <AuditTeamMemberSelector
                 error={assigneeError}
@@ -199,10 +207,10 @@ export function EditAuditDialog({
               onClick={onClose}
               disabled={disabled}
             >
-              Cancel
+              {t("audits.editAuditDialog.cancel")}
             </Button>
             <Button type="submit" disabled={disabled}>
-              {disabled ? "Saving..." : "Save changes"}
+              {disabled ? "Saving..." : t("audits.editAuditDialog.saveChanges")}
             </Button>
           </div>
         </Form>

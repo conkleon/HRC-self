@@ -1,0 +1,102 @@
+{
+  "relinkQrCodeDialog": {
+    "changeQrCode": "Αλλαγή κωδικού QR",
+    "currentCode": "Τρέχων κωδικός",
+    "newCode": "Νέος κωδικός",
+    "rescan": "Νέα σάρωση",
+    "link": "Σύνδεσμος",
+    "changeQrCode2": "Αλλαγή κωδικού QR",
+    "confirm": "Επιβεβαίωση",
+    "notLinkedYet": "Δεν έχει συνδεθεί ακόμη",
+    "scanAQrCodeTo": "Σαρώστε έναν κωδικό QR για σύνδεση...",
+    "areYouSureYouWant": "Είστε σίγουροι ότι θέλετε να αλλάξετε τον κωδικό του <0>{{itemName}}</0>; Ο τρέχων κωδικός θα αποσυνδεθεί."
+  },
+  "scanHistorySheet": {
+    "viewAllScans": "Προβολή όλων των σαρώσεων",
+    "scanHistory": "Ιστορικό σαρώσεων",
+    "notScannedYet": "Δεν έχει σαρωθεί ακόμη",
+    "loading": "Φόρτωση",
+    "tryAgain": "Δοκιμάστε ξανά",
+    "loadMore": "Φόρτωση περισσότερων",
+    "scannedBy": "Σαρώθηκε από",
+    "location": "Τοποθεσία",
+    "noLocation": "Χωρίς τοποθεσία",
+    "device": "Συσκευή"
+  },
+  "qridClaim": {
+    "unclaimedQrCode": "Αδιάθετος κωδικός QR",
+    "selectTheWorkspaceForWhich": "Επιλέξτε τον χώρο εργασίας για τον οποίο θέλετε να διεκδικήσετε τον κωδικό QR.",
+    "confirm": "Επιβεβαίωση",
+    "cancel": "Ακύρωση"
+  },
+  "qridLinkAsset": {
+    "clearAllFilters": "Καθαρισμός όλων των φίλτρων",
+    "categories": "Κατηγορίες",
+    "tags": "Ετικέτες",
+    "locations": "Τοποθεσίες",
+    "close": "Κλείσιμο",
+    "linkQrCodeWith": "Σύνδεση κωδικού QR με ‘{{title}}’",
+    "areYouSureThatYou": "Είστε σίγουροι ότι θέλετε να το κάνετε; Ο κωδικός QR που είναι τώρα συνδεδεμένος με αυτό το αντικείμενο θα αποσυνδεθεί. Μπορείτε πάντα να τον ξανασυνδέσετε.",
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "filterByCategory": "Φίλτρο κατά κατηγορία",
+    "filterByTags": "Φίλτρο κατά ετικέτες",
+    "filterByLocation": "Φίλτρο κατά τοποθεσία",
+    "imageOf": "Εικόνα του {{title}}",
+    "youHaventAddedAnyAssets": "Δεν έχετε προσθέσει ακόμη αντικείμενα.",
+    "whatAreYouWaitingFor": "Τι περιμένετε; Δημιουργήστε το πρώτο σας αντικείμενο τώρα!"
+  },
+  "qridLinkKit": {
+    "custodian": "Υπεύθυνος",
+    "close": "Κλείσιμο",
+    "linkQrCodeWith": "Σύνδεση κωδικού QR με ‘{{name}}’",
+    "areYouSureThatYou": "Είστε σίγουροι ότι θέλετε να το κάνετε; Ο κωδικός QR που είναι τώρα συνδεδεμένος με αυτό το σετ θα αποσυνδεθεί. Μπορείτε πάντα να τον ξανασυνδέσετε.",
+    "cancel": "Ακύρωση",
+    "confirm": "Επιβεβαίωση",
+    "filterByCustodian": "Φίλτρο κατά υπεύθυνο",
+    "searchTeamMembers": "Αναζήτηση μελών ομάδας",
+    "youHaventAddedAnyKits": "Δεν έχετε προσθέσει ακόμη σετ.",
+    "whatAreYouWaitingFor": "Τι περιμένετε; Δημιουργήστε το πρώτο σας σετ τώρα!"
+  },
+  "qridLink": {
+    "unlinkedQrCode": "Μη συνδεδεμένος κωδικός QR",
+    "createANewAssetAnd": "Δημιουργία νέου αντικειμένου και σύνδεση",
+    "createANewKitAnd": "Δημιουργία νέου σετ και σύνδεση",
+    "linkToExistingAssetKit": "Σύνδεση με υπάρχον αντικείμενο/σετ",
+    "cancel": "Ακύρωση",
+    "thanksForClaimingTheCode": "Ευχαριστούμε που διεκδικήσατε τον κωδικό. Τώρα συνδέστε τον με ένα σετ ή αντικείμενο.",
+    "thisCodeIsPartOf": "Αυτός ο κωδικός ανήκει στον χώρο σας αλλά δεν είναι συνδεδεμένος με αντικείμενο. Θέλετε να τον συνδέσετε;"
+  },
+  "qridSuccessfulLink": {
+    "succesfullyLinked": "Η σύνδεση έγινε",
+    "view": "Προβολή: {{type}}",
+    "goToScanner": "Μετάβαση στον σαρωτή",
+    "your00HasBeen": "Το {{type}} <0>{{normalizedName}}</0> συνδέθηκε με αυτόν τον κωδικό QR."
+  },
+  "qridContactOwner": {
+    "contactOwner": "Επικοινωνία με τον ιδιοκτήτη",
+    "assistTheOwnerBySharing": "Βοηθήστε τον ιδιοκτήτη αφήνοντας τα στοιχεία επικοινωνίας σας.",
+    "byLeavingYourContactInformation": "Αφήνοντας τα στοιχεία σας συμφωνείτε ότι ο ιδιοκτήτης του αντικειμένου μπορεί να επικοινωνήσει μαζί σας.",
+    "send": "Αποστολή",
+    "yourMessageHasBeenSent": "Το μήνυμά σας στάλθηκε",
+    "email": "Email",
+    "message": "Μήνυμα"
+  },
+  "qridNotLoggedIn": {
+    "thankYouForScanning": "Ευχαριστούμε για τη σάρωση",
+    "logIn": "Σύνδεση",
+    "contactOwner": "Επικοινωνία με τον ιδιοκτήτη",
+    "dontHaveAnAccount": "Δεν έχετε λογαριασμό;",
+    "signUp": "Εγγραφή",
+    "logInIfYouOwn": "Συνδεθείτε αν σας ανήκει αυτό το αντικείμενο. Αν έχει χαθεί, επικοινωνήστε με τον ιδιοκτήτη για να το αναφέρετε.",
+    "logInIfYouOwn2": "Συνδεθείτε αν σας ανήκει αυτό το αντικείμενο. Ο κωδικός δεν έχει διεκδικηθεί ακόμη."
+  },
+  "qridSelfCustody": {
+    "takeOrReturnAnItem": "Παραλαβή ή επιστροφή υλικού",
+    "staffMember": "Είστε μέλος του προσωπικού;",
+    "logIn": "Σύνδεση"
+  },
+  "route": {
+    "home": "Αρχική"
+  }
+}

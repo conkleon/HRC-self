@@ -17,6 +17,7 @@
  * @see {@link file://../../utils/http.server.ts} parseData — the FormData equivalent for web routes
  */
 import { z } from "zod";
+import { toEnglish } from "~/i18n/translate-message";
 import type { ErrorLabel } from "~/utils/error";
 import { ShelfError } from "~/utils/error";
 
@@ -65,7 +66,9 @@ export async function parseMobileBody<Schema extends z.ZodTypeAny>(
         cause,
         // Name the offending field so "Time zone must be a valid IANA zone"
         // reaches the client instead of a generic failure.
-        message: cause.errors[0]?.message ?? "Invalid request body.",
+        message: cause.errors[0]?.message
+          ? toEnglish(cause.errors[0].message)
+          : "Invalid request body.",
         label,
         status: 400,
         shouldBeCaptured: false,

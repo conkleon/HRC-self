@@ -4,6 +4,7 @@ import {
   auditAssetStatusLabel,
   isAuditCompleted,
 } from "@shelf/labels";
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -342,6 +343,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
 
 // react-doctor:no-giant-component — deferred for follow-up refactor
 export default function AuditOverview() {
+  const { t } = useTranslation();
   const {
     session,
     totalItems,
@@ -439,12 +441,14 @@ export default function AuditOverview() {
         {/* Left Column: Stats Cards */}
         <div className="flex-1">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Statistics</h2>
+            <h2 className="text-lg font-semibold">
+              {t("audits.auditsAuditidOverview.statistics")}
+            </h2>
             {currentFilter && currentFilter !== "ALL" && <ClearFilterButton />}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <StatCard
-              label="Expected"
+              label={t("audits.auditsAuditidOverview.expected")}
               value={expectedCount}
               filterType="EXPECTED"
               isActive={currentFilter === "EXPECTED"}
@@ -472,12 +476,14 @@ export default function AuditOverview() {
 
         {/* Right Column: Audit Information */}
         <div className="flex-1">
-          <h2 className="mb-4 text-lg font-semibold">Audit Information</h2>
+          <h2 className="mb-4 text-lg font-semibold">
+            {t("audits.auditsAuditidOverview.auditInformation")}
+          </h2>
           <Card className="mt-0 px-[-4] py-[-5] md:border">
             <ul className="item-information">
               <li className="w-full border-b-[1.1px] border-b-gray-100 p-4 last:border-b-0 md:flex">
                 <span className="w-2/5 text-[14px] font-medium text-gray-900">
-                  Status
+                  {t("audits.auditsAuditidOverview.status")}
                 </span>
                 <div className="mt-1 w-3/5 text-[14px] text-gray-600 md:mt-0">
                   <AuditStatusBadgeWithOverdue
@@ -488,7 +494,7 @@ export default function AuditOverview() {
               </li>
               <li className="w-full border-b-[1.1px] border-b-gray-100 p-4 last:border-b-0 md:flex">
                 <span className="w-2/5 text-[14px] font-medium text-gray-900">
-                  Created
+                  {t("audits.auditsAuditidOverview.created")}
                 </span>
                 <div className="mt-1 w-3/5 text-[14px] text-gray-600 md:mt-0">
                   <DateS date={session.createdAt} includeTime />
@@ -497,7 +503,7 @@ export default function AuditOverview() {
               {session.dueDate && (
                 <li className="w-full border-b-[1.1px] border-b-gray-100 p-4 last:border-b-0 md:flex">
                   <span className="w-2/5 text-[14px] font-medium text-gray-900">
-                    Due date
+                    {t("audits.auditsAuditidOverview.dueDate")}
                   </span>
                   <div className="mt-1 w-3/5 text-[14px] text-gray-600 md:mt-0">
                     <DateS date={session.dueDate} includeTime />
@@ -507,7 +513,7 @@ export default function AuditOverview() {
               {session.startedAt && (
                 <li className="w-full border-b-[1.1px] border-b-gray-100 p-4 last:border-b-0 md:flex">
                   <span className="w-2/5 text-[14px] font-medium text-gray-900">
-                    Started
+                    {t("audits.auditsAuditidOverview.started")}
                   </span>
                   <div className="mt-1 w-3/5 text-[14px] text-gray-600 md:mt-0">
                     <DateS date={session.startedAt} includeTime />
@@ -517,7 +523,7 @@ export default function AuditOverview() {
               {session.completedAt && (
                 <li className="w-full border-b-[1.1px] border-b-gray-100 p-4 last:border-b-0 md:flex">
                   <span className="w-2/5 text-[14px] font-medium text-gray-900">
-                    Completed
+                    {t("audits.auditsAuditidOverview.completed")}
                   </span>
                   <div className="mt-1 w-3/5 text-[14px] text-gray-600 md:mt-0">
                     <DateS date={session.completedAt} includeTime />
@@ -526,7 +532,7 @@ export default function AuditOverview() {
               )}
               <li className="w-full border-b-[1.1px] border-b-gray-100 p-4 last:border-b-0 md:flex">
                 <span className="w-2/5 text-[14px] font-medium text-gray-900">
-                  Created by
+                  {t("audits.auditsAuditidOverview.createdBy")}
                 </span>
                 <div className="mt-1 w-3/5 text-[14px] text-gray-600 md:mt-0">
                   <UserBadge
@@ -544,7 +550,7 @@ export default function AuditOverview() {
               </li>
               <li className="w-full border-b-[1.1px] border-b-gray-100 p-4 last:border-b-0 md:flex">
                 <span className="w-2/5 text-[14px] font-medium text-gray-900">
-                  Assigned to
+                  {t("audits.auditsAuditidOverview.assignedTo")}
                 </span>
                 <div className="mt-1 w-3/5 text-[14px] text-gray-600 md:mt-0">
                   <div className="flex flex-col gap-2">
@@ -565,7 +571,7 @@ export default function AuditOverview() {
                       ))
                     ) : (
                       <span className="flex items-center gap-1">
-                        Not assigned
+                        {t("audits.auditsAuditidOverview.notAssigned")}
                         <InfoTooltip
                           iconClassName="size-4"
                           content={
@@ -598,15 +604,12 @@ export default function AuditOverview() {
         */}
         <div className="flex-1">
           <h2 className="mb-4 text-lg font-semibold">
-            Findings{" "}
+            {t("audits.auditsAuditidOverview.findings")}{" "}
             <InfoTooltip
               iconClassName="size-4"
               content={
                 <p className="mb-3 text-sm text-gray-600">
-                  The condition notes and photos people recorded while auditing,
-                  grouped by the asset they were recorded against. Notes about
-                  the audit itself, such as a completion note, appear first.
-                  System activity lives on the Activity tab.
+                  {t("audits.auditsAuditidOverview.theConditionNotesAndPhotos")}
                 </p>
               }
             />
@@ -616,7 +619,7 @@ export default function AuditOverview() {
           {(generalNotes.length > 0 || generalImages.length > 0) && (
             <div className="mb-4">
               <h3 className="mb-2 text-sm font-medium text-gray-700">
-                About this audit
+                {t("audits.auditsAuditidOverview.aboutThisAudit")}
               </h3>
               <Card className="mt-0 md:border">
                 {generalNotes.map((note) => (
@@ -633,8 +636,9 @@ export default function AuditOverview() {
                       <MarkdownViewer content={note.content} />
                     </div>
                     <p className="mt-1 text-xs text-gray-500">
-                      {resolveUserDisplayName(note.user) || "Unknown"} &middot;{" "}
-                      <DateS date={note.createdAt} includeTime />
+                      {resolveUserDisplayName(note.user) ||
+                        t("audits.auditsAuditidOverview.unknown")}{" "}
+                      &middot; <DateS date={note.createdAt} includeTime />
                     </p>
                   </div>
                 ))}
@@ -646,7 +650,10 @@ export default function AuditOverview() {
                         key={image.id}
                         imageUrl={image.imageUrl}
                         thumbnailUrl={image.thumbnailUrl}
-                        alt={image.description || "General audit image"}
+                        alt={
+                          image.description ||
+                          t("audits.auditsAuditidOverview.generalAuditImage")
+                        }
                         withPreview
                         className="size-24 rounded border"
                         images={generalImages.map((img) => ({
@@ -685,7 +692,8 @@ export default function AuditOverview() {
                         />
                       </div>
                       <p className="mt-1 text-xs text-gray-500">
-                        {resolveUserDisplayName(note.user) || "Unknown"}{" "}
+                        {resolveUserDisplayName(note.user) ||
+                          t("audits.auditsAuditidOverview.unknown")}{" "}
                         &middot; <DateS date={note.createdAt} includeTime />
                       </p>
                     </div>
@@ -698,7 +706,9 @@ export default function AuditOverview() {
                           key={image.id}
                           imageUrl={image.imageUrl}
                           thumbnailUrl={image.thumbnailUrl}
-                          alt={`Photo of ${assetName}`}
+                          alt={t("audits.auditsAuditidOverview.photoOf", {
+                            assetName,
+                          })}
                           withPreview
                           className="size-24 rounded border"
                           images={images.map((img) => ({
@@ -721,7 +731,7 @@ export default function AuditOverview() {
           {!hasFindings && (
             <Card className="mt-0 md:border">
               <div className="px-4 py-6 text-center text-sm text-gray-500">
-                Nothing was recorded during this audit
+                {t("audits.auditsAuditidOverview.nothingWasRecordedDuringThis")}
               </div>
             </Card>
           )}
@@ -750,12 +760,14 @@ export default function AuditOverview() {
           headerChildren={
             <>
               {showAuditStatusColumn && (
-                <Th className="whitespace-nowrap">Audit Status</Th>
+                <Th className="whitespace-nowrap">
+                  {t("audits.auditsAuditidOverview.auditStatus")}
+                </Th>
               )}
-              <Th>Location</Th>
+              <Th>{t("audits.auditsAuditidOverview.location")}</Th>
               <CustodianHeader />
-              <Th>Category</Th>
-              <Th>Tags</Th>
+              <Th>{t("audits.auditsAuditidOverview.category")}</Th>
+              <Th>{t("audits.auditsAuditidOverview.tags")}</Th>
               {canRemoveAssets && <Th className="w-[60px]" />}
             </>
           }
@@ -772,6 +784,7 @@ export default function AuditOverview() {
 // `AssetListItem` body that lived here is removed in favour of the
 // extracted component so the route has one source of truth.
 function ClearFilterButton() {
+  const { t } = useTranslation();
   const [, setSearchParams] = useSearchParams();
 
   const handleClick = () => {
@@ -788,12 +801,13 @@ function ClearFilterButton() {
       className="text-sm "
       onClick={handleClick}
     >
-      View all
+      {t("audits.auditsAuditidOverview.viewAll")}
     </Button>
   );
 }
 
 function CustodianHeader() {
+  const { t } = useTranslation();
   const roles = useOrganizationRoles();
   const canReadCustody = userHasPermission({
     roles,
@@ -806,7 +820,7 @@ function CustodianHeader() {
   return (
     <Th>
       <div className="flex items-center gap-1">
-        Custodian
+        {t("audits.auditsAuditidOverview.custodian")}
         <InfoTooltip
           iconClassName="size-4"
           content="The team member currently in custody of this asset."

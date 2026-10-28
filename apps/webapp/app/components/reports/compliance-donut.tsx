@@ -8,6 +8,7 @@
  */
 
 import { DonutChart } from "@tremor/react";
+import { Trans, useTranslation } from "react-i18next";
 import { ClientOnly } from "remix-utils/client-only";
 
 import { tw } from "~/utils/tw";
@@ -35,6 +36,7 @@ export function ComplianceDonut({
   timeframeLabel,
   className,
 }: ComplianceDonutProps) {
+  const { t } = useTranslation();
   const total = onTime + late;
   const complianceRate = total > 0 ? Math.round((onTime / total) * 100) : 0;
 
@@ -54,7 +56,9 @@ export function ComplianceDonut({
           className
         )}
       >
-        <p className="text-sm text-gray-500">No completed bookings yet</p>
+        <p className="text-sm text-gray-500">
+          {t("reports.complianceDonut.noCompletedBookingsYet")}
+        </p>
       </div>
     );
   }
@@ -70,7 +74,7 @@ export function ComplianceDonut({
       <div className="border-b border-gray-100 px-4 py-3 md:px-6">
         <div className="flex flex-col gap-0.5">
           <h3 className="text-sm font-semibold text-gray-900">
-            Return Breakdown
+            {t("reports.complianceDonut.returnBreakdown")}
           </h3>
           {timeframeLabel && (
             <span className="text-xs text-gray-400">{timeframeLabel}</span>
@@ -116,18 +120,24 @@ export function ComplianceDonut({
           <div className="flex items-center gap-2">
             <span className="size-3 rounded-full bg-green-500" />
             <span className="text-sm text-gray-600">
-              <strong className="text-gray-900">{onTime}</strong> on-time
+              <Trans
+                t={t}
+                i18nKey="reports.complianceDonut.text00OnTime"
+                values={{ onTime }}
+                components={[<strong key="slot0" className="text-gray-900" />]}
+              />
             </span>
           </div>
           <div className="flex items-center gap-2">
             <span className="size-3 rounded-full bg-orange-500" />
             <span className="text-sm text-gray-600">
-              <strong className="text-gray-900">{late}</strong> late
+              <strong className="text-gray-900">{late}</strong>{" "}
+              {t("reports.complianceDonut.late")}
             </span>
           </div>
           <div className="mt-1 border-t border-gray-100 pt-2">
             <span className="text-xs text-gray-500">
-              {total} total completions
+              {t("reports.complianceDonut.totalCompletions", { total })}
             </span>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import type { PrintBatch, Prisma } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -116,10 +117,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
 }
 
 export default function Area51() {
+  const { t } = useTranslation();
   const { totalItems, batches } = useLoaderData<typeof loader>();
   return (
     <div>
-      <h1>Admin dashboard</h1>
+      <h1>{t("admin.qrs.adminDashboard")}</h1>
       <div className="mt-8 flex flex-1 flex-col md:mx-0 md:gap-2">
         <div className="flex gap-2">
           <GenerateBatchQr />
@@ -129,7 +131,9 @@ export default function Area51() {
         <Filters
           slots={{
             "left-of-search": <BatchFilter batches={batches} />,
-            "right-of-search": <div>Total codes: {totalItems}</div>,
+            "right-of-search": (
+              <div>{t("admin.qrs.totalCodes", { totalItems })}</div>
+            ),
           }}
         />
         <List
@@ -137,16 +141,18 @@ export default function Area51() {
           hideFirstHeaderColumn
           headerChildren={
             <>
-              <Th>QR id</Th>
-              <Th>Asset</Th>
-              <Th>Kit</Th>
-              <Th>Organization ID</Th>
-              <Th>User ID</Th>
+              <Th>{t("admin.qrs.qrId")}</Th>
+              <Th>{t("admin.qrs.asset")}</Th>
+              <Th>{t("admin.qrs.kit")}</Th>
+              <Th>{t("admin.qrs.organizationId")}</Th>
+              <Th>{t("admin.qrs.userId")}</Th>
               <Th>
-                <span title="Only available for batched codes">Printed</span>
+                <span title={t("admin.qrs.onlyAvailableForBatchedCodes")}>
+                  {t("admin.qrs.printed")}
+                </span>
               </Th>
-              <Th>Batch</Th>
-              <Th>Created at</Th>
+              <Th>{t("admin.qrs.batch")}</Th>
+              <Th>{t("admin.qrs.createdAt")}</Th>
             </>
           }
         />
@@ -190,77 +196,84 @@ const ListUserContent = ({
       batch: true;
     };
   }>;
-}) => (
-  <>
-    <Td className=" p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
-        <Link
-          target="_blank"
-          className="underline hover:text-gray-500"
-          to={`/qr/${item.id}`}
-        >
-          {item.id}
-        </Link>
-      </div>
-    </Td>
-    <Td className=" whitespace-normal p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
-        {item.asset ? <span>{item.asset.title}</span> : "N/A"}
-      </div>
-    </Td>
-    <Td className=" whitespace-normal p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
-        {item.kit ? <span>{item.kit.name}</span> : "N/A"}
-      </div>
-    </Td>
-    <Td className=" p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
-        {item.organization ? (
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Td className=" p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
           <Link
             target="_blank"
             className="underline hover:text-gray-500"
-            to={`/admin-dashboard/org/${item.organization.id}`}
+            to={`/qr/${item.id}`}
           >
-            {item.organization.name} ({item.organization.id})
+            {item.id}
           </Link>
-        ) : (
-          "N/A"
-        )}
-      </div>
-    </Td>
-    <Td className=" p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
-        {item.user ? (
-          <Link
-            target="_blank"
-            className="underline hover:text-gray-500"
-            to={`/admin-dashboard/${item.user.id}`}
-          >
-            {resolveUserDisplayName(item.user)} ({item.user.email})
-            <br /> ({item.user.id})
-          </Link>
-        ) : (
-          "N/A"
-        )}
-      </div>
-    </Td>
-    <Td className=" p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
-        {item?.batch ? (item.batch.printed ? "Yes" : "No") : "N/A"}
-      </div>
-    </Td>
-    <Td className=" p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
-        {item?.batch ? item.batch.name : "N/A"}
-      </div>
-    </Td>
-    <Td className=" p-0 md:p-0">
-      <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
-        {String(item.createdAt)}
-      </div>
-    </Td>
-  </>
-);
+        </div>
+      </Td>
+      <Td className=" whitespace-normal p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
+          {item.asset ? <span>{item.asset.title}</span> : "N/A"}
+        </div>
+      </Td>
+      <Td className=" whitespace-normal p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
+          {item.kit ? <span>{item.kit.name}</span> : "N/A"}
+        </div>
+      </Td>
+      <Td className=" p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
+          {item.organization ? (
+            <Link
+              target="_blank"
+              className="underline hover:text-gray-500"
+              to={`/admin-dashboard/org/${item.organization.id}`}
+            >
+              {item.organization.name} ({item.organization.id})
+            </Link>
+          ) : (
+            "N/A"
+          )}
+        </div>
+      </Td>
+      <Td className=" p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
+          {item.user ? (
+            <Link
+              target="_blank"
+              className="underline hover:text-gray-500"
+              to={`/admin-dashboard/${item.user.id}`}
+            >
+              {resolveUserDisplayName(item.user)} ({item.user.email})
+              <br /> ({item.user.id})
+            </Link>
+          ) : (
+            "N/A"
+          )}
+        </div>
+      </Td>
+      <Td className=" p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
+          {item?.batch
+            ? item.batch.printed
+              ? t("admin.qrs.yes")
+              : t("admin.qrs.no")
+            : "N/A"}
+        </div>
+      </Td>
+      <Td className=" p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
+          {item?.batch ? item.batch.name : "N/A"}
+        </div>
+      </Td>
+      <Td className=" p-0 md:p-0">
+        <div className="flex justify-between gap-3 p-4 md:justify-normal md:px-6">
+          {String(item.createdAt)}
+        </div>
+      </Td>
+    </>
+  );
+};
 
 export const ErrorBoundary = () => <ErrorContent />;
 
@@ -269,6 +282,7 @@ function BatchFilter({
 }: {
   batches: Pick<PrintBatch, "id" | "name" | "printed">[];
 }) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const disabled = isFormProcessing(navigation.state);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -295,7 +309,7 @@ function BatchFilter({
         disabled={disabled}
       >
         <SelectTrigger className="mt-2 px-3.5 py-2 text-left text-base text-gray-500 md:mt-0 md:max-w-fit">
-          <SelectValue placeholder={`Filter by batch number`} />
+          <SelectValue placeholder={t("admin.qrs.filterByBatchNumber")} />
         </SelectTrigger>
         <SelectContent
           position="popper"

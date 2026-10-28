@@ -349,15 +349,17 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Checked out",
+      title: "toasts.bookingsBookingidOverviewFulfilAndCheckout.checkedOut",
       message:
         remainingAssetCount > 0
-          ? `The scanned units are checked out. ${remainingAssetCount} more ${
-              remainingAssetCount === 1 ? "asset is" : "assets are"
-            } still to check out.`
-          : "Your booking has been checked out successfully",
+          ? "toasts.bookingsBookingidOverviewFulfilAndCheckout.theScannedUnitsAreChecked"
+          : "toasts.bookingsBookingidOverviewFulfilAndCheckout.yourBookingHasBeenChecked",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
+      values: {
+        remainingAssetCount,
+        count: remainingAssetCount,
+      },
     });
 
     return redirect(`/bookings/${bookingId}`);

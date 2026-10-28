@@ -8,6 +8,7 @@
  * @see {@link file://./import-users-dialog.tsx}
  */
 import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import type { z } from "zod";
 import {
   ROLE_LABELS,
@@ -35,6 +36,7 @@ export default function ImportUsersTable({
   title,
   users,
 }: ImportUsersTableProps) {
+  const { t } = useTranslation();
   return (
     <div
       className={tw(
@@ -49,10 +51,10 @@ export default function ImportUsersTable({
         <thead className="bg-gray-50 text-xs uppercase">
           <tr>
             <th scope="col" className="px-6 py-3">
-              Email
+              {t("settings.importUsersTable.email")}
             </th>
             <th scope="col" className="px-6 py-3">
-              Role
+              {t("settings.importUsersTable.role")}
             </th>
           </tr>
         </thead>

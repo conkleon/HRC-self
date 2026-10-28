@@ -36,11 +36,18 @@ import {
 import { requirePermission } from "~/utils/roles.server";
 
 export const AdjustBookingAssetQuantitySchema = z.object({
-  assetId: z.string().min(1, "Asset ID is required"),
+  assetId: z
+    .string()
+    .min(
+      1,
+      "validation.bookingsBookingidAdjustAssetQuantity.assetIdIsRequired"
+    ),
   quantity: z.coerce
     .number()
     .int()
-    .positive("Quantity must be a positive integer"),
+    .positive(
+      "validation.bookingsBookingidAdjustAssetQuantity.quantityMustBeAPositive"
+    ),
 });
 
 export async function action({ context, request, params }: ActionFunctionArgs) {
@@ -177,10 +184,12 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Quantity updated",
-      message: `Booked quantity for "${bookingAsset.asset.title}" set to ${quantity}.`,
+      title: "toasts.bookingsBookingidAdjustAssetQuantity.quantityUpdated",
+      message:
+        "toasts.bookingsBookingidAdjustAssetQuantity.bookedQuantityForSetTo",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { title: bookingAsset.asset.title, quantity },
     });
 
     return data(payload({ success: true }));

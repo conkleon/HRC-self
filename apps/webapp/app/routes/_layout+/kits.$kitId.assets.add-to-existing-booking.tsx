@@ -59,7 +59,8 @@ const updateBookingSchema = z.object({
     if (!val && val === "") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Please select a booking",
+        message:
+          "validation.kitsKitidAssetsAddToExistingBooking.pleaseSelectABooking",
       });
       return z.NEVER;
     }
@@ -296,14 +297,17 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Booking Updated",
-      message: `Your booking has been updated successfully.${
-        archivedMembersLeftOut > 0
-          ? ` ${archivedAssetsLeftOut(archivedMembersLeftOut)}`
-          : ""
-      }`,
+      title: "toasts.kitsKitidAssetsAddToExistingBooking.bookingUpdated",
+      message:
+        "toasts.kitsKitidAssetsAddToExistingBooking.yourBookingHasBeenUpdated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
+      values: {
+        archivedMembersLeftOut:
+          archivedMembersLeftOut > 0
+            ? ` ${archivedAssetsLeftOut(archivedMembersLeftOut)}`
+            : "",
+      },
     });
 
     return redirect(`/kits/${params.kitId}/assets`);

@@ -81,14 +81,20 @@ export function SpreadsheetPreview({
           a contradictory "0 changes across 2 assets". */}
       {totalChanges === 0 ? (
         <>
-          No changes to apply: {totalAssets} asset
-          {totalAssets !== 1 ? "s" : ""} need
-          {totalAssets === 1 ? "s" : ""} fixing
+          {t("assets.spreadsheetPreview.noChangesNeedFixing", {
+            count: totalAssets,
+          })}
         </>
       ) : (
         <>
-          {totalChanges} change{totalChanges !== 1 ? "s" : ""} across{" "}
-          {totalAssets} asset{totalAssets !== 1 ? "s" : ""}
+          {t("assets.spreadsheetPreview.changesAcrossAssets", {
+            changes: t("assets.previewDisplay.changes", {
+              count: totalChanges,
+            }),
+            assets: t("assets.previewDisplay.assetCount", {
+              count: totalAssets,
+            }),
+          })}
         </>
       )}
       {totalAssets > displayLimit && ` (showing first ${displayLimit})`}

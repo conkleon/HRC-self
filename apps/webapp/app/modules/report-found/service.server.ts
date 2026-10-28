@@ -1,9 +1,12 @@
 import type { Asset, Kit, Prisma, ReportFound, User } from "@prisma/client";
+import type { TFunction } from "i18next";
 import { db } from "~/database/db.server";
 import { sendEmail } from "~/emails/mail.server";
+import { getLocaleForEmail, getTForLocale } from "~/i18n/i18n.server";
 import { getAppName } from "~/modules/branding/instance-branding";
 import type { QR_SELECT_FOR_REPORT } from "~/routes/qr+/_public+/$qrId_.contact-owner";
 import { ShelfError } from "~/utils/error";
+import { Logger } from "~/utils/logger";
 import { normalizeQrData } from "~/utils/qr";
 
 export async function createReport({
@@ -48,7 +51,13 @@ export async function createReport({
   }
 }
 
-export function sendReportEmails({
+/**
+ * Emails a found-item report: the item's owner gets the reporter's message and
+ * address, and the reporter gets a confirmation. Each email is in its
+ * recipient's language. Never rejects: a failure is logged, because the report
+ * itself is already saved.
+ */
+export async function sendReportEmails({
   ownerEmail,
   message,
   reporterEmail,
@@ -64,38 +73,63 @@ export function sendReportEmails({
   const { item, type, normalizedName } = normalizeQrData(qr);
   const isUnlinked = !qr.assetId && !qr.kitId;
 
-  const subject = isUnlinked
-    ? "Reported unlinked qr found"
-    : `Reported ${type} found`;
+  /** Subject in a recipient's language: what was found. */
+  const subjectIn = (t: TFunction) => {
+    if (isUnlinked) return t("emails.reportFound.subjectQr");
+    return type === "kit"
+      ? t("emails.reportFound.subjectKit")
+      : t("emails.reportFound.subjectAsset");
+  };
+  const sentVia = (t: TFunction) =>
+    t("emails.reportFound.sentVia", { appName: getAppName() });
 
   try {
+    const [ownerT, reporterT] = await Promise.all(
+      [ownerEmail, reporterEmail].map(async (address) =>
+        getTForLocale(await getLocaleForEmail(address))
+      )
+    );
+
     /** Send email to owner */
+    const ownerLead = !item
+      ? ownerT("emails.reportFound.ownerQr", { qrId: qr.id })
+      : type === "kit"
+      ? ownerT("emails.reportFound.ownerKit", { name: normalizedName })
+      : ownerT("emails.reportFound.ownerAsset", { name: normalizedName });
     sendEmail({
       to: ownerEmail,
-      subject,
-      text: item
-        ? `Your ${type} ${normalizedName} has been reported found. The reason is: \n\n| ${message} \n\n For contact use this email: ${reporterEmail}\n\nEmail sent via ${getAppName()}\n\n`
-        : `The QR code own (${
-            qr.id
-          }) has been reported found. The reason is: \n\n| ${message} \n\n For contact use this email: ${reporterEmail}\n\nEmail sent via ${getAppName()}\n\n`,
+      subject: subjectIn(ownerT),
+      text: `${ownerLead}\n\n| ${message}\n\n${ownerT(
+        "emails.reportFound.contactAt",
+        { email: reporterEmail }
+      )}\n\n${sentVia(ownerT)}\n`,
     });
 
     /** Send email to reporter */
+    const thanks = !item
+      ? reporterT("emails.reportFound.reporterQr")
+      : type === "kit"
+      ? reporterT("emails.reportFound.reporterKit")
+      : reporterT("emails.reportFound.reporterAsset");
     sendEmail({
       to: reporterEmail,
-      subject,
-      text: item
-        ? `Thank you for contacting the owner of the ${type} you found. They have been notified of your message and will contact you if they are interested.\n\nEmail sent via ${getAppName()}\n\n`
-        : `Thank you for contacting the owner of the QR code you found. They have been notified of your message and will contact you if they are interested.\n\nEmail sent via ${getAppName()}\n\n`,
+      subject: subjectIn(reporterT),
+      text: `${thanks}\n\n${sentVia(reporterT)}\n`,
     });
-
-    return;
   } catch (cause) {
-    throw new ShelfError({
-      cause,
-      message: "Failed to send report emails",
-      additionalData: { ownerEmail, reporterEmail, item, type, normalizedName },
-      label: "Report",
-    });
+    Logger.error(
+      new ShelfError({
+        cause,
+        message: "Failed to send report emails",
+        additionalData: {
+          ownerEmail,
+          reporterEmail,
+          item,
+          type,
+          normalizedName,
+        },
+        label: "Report",
+      })
+    );
   }
 }

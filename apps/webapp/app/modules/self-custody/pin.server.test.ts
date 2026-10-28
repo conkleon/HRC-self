@@ -5,6 +5,7 @@
  * @see {@link file://./pin.server.ts}
  */
 import { describe, expect, it } from "vitest";
+import { toEnglish } from "~/i18n/translate-message";
 
 import { PinSchema, hashPin, verifyPin } from "./pin.server";
 
@@ -18,7 +19,9 @@ describe("PinSchema", () => {
     for (const pin of ["123", "123456789", "12a4"]) {
       const result = PinSchema.safeParse(pin);
       expect(result.success).toBe(false);
-      expect(result.error?.issues[0]?.message).toBe("Use 4 to 8 digits");
+      expect(toEnglish(result.error?.issues[0]?.message ?? "")).toBe(
+        "Use 4 to 8 digits"
+      );
     }
   });
 });

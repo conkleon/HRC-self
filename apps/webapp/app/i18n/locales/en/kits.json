@@ -61,7 +61,9 @@
     "kitInCustodyInherit": "This kit is currently in custody. Any assets you add will automatically inherit the kit's status.",
     "kitCheckedOutInherit": "This kit is currently checked out. Any assets you add will automatically inherit the kit's status.",
     "qtyChangedInKit_one": "You changed the quantity for 1 asset already in this kit. The custodian's allocation will be adjusted by the same amount when you confirm.",
-    "qtyChangedInKit_other": "You changed the quantity for {{count}} assets already in this kit. The custodian's allocation will be adjusted by the same amount when you confirm."
+    "qtyChangedInKit_other": "You changed the quantity for {{count}} assets already in this kit. The custodian's allocation will be adjusted by the same amount when you confirm.",
+    "youHaventAddedAnyAssets": "You haven't added any assets yet.",
+    "whatAreYouWaitingFor": "What are you waiting for? Create your first asset now!"
   },
   "kitsKitidAssetsReleaseCustody": {
     "releaseCustodyOfKit": "Release custody of kit",
@@ -77,7 +79,8 @@
     "location": "Location",
     "tags": "Tags",
     "inKit": "· {{inKit}} {{unit}} in kit",
-    "imageOf": "Image of {{title}}"
+    "imageOf": "Image of {{title}}",
+    "noArchivedAssetsInThis": "No archived assets in this kit"
   },
   "kitsKitidAssetsUpdateLocation": {
     "updateLocation": "Update location",
@@ -112,7 +115,9 @@
     "newKit2": "new kit",
     "filterByCustodian": "Filter by custodian",
     "searchTeamMembers": "Search team members",
-    "thisColumnShowsIfA": "This column shows if a user has custody of the asset either via direct assignment or via a booking. If you see <0>private</0> that means you don't have the permissions to see who has custody of the asset."
+    "thisColumnShowsIfA": "This column shows if a user has custody of the asset either via direct assignment or via a booking. If you see <0>private</0> that means you don't have the permissions to see who has custody of the asset.",
+    "noKitsYet": "No kits yet",
+    "kitsLetYouGroupRelated": "Kits let you group related assets together. Create a kit to bundle equipment that's typically used as a set."
   },
   "kitsNew": {
     "untitledKit": "Untitled kit"
@@ -146,7 +151,9 @@
     "confirm": "Confirm"
   },
   "bookingActionsDropdown": {
-    "book": "Book"
+    "book": "Book",
+    "createNewBooking": "Create new booking",
+    "addToExistingBooking": "Add to existing booking"
   },
   "kitImage": {
     "text1ImageS": "1 image(s)",
@@ -246,5 +253,8 @@
   },
   "kitStatusBadge": {
     "unavailableTitle": "This kit is not available for bookings because some of its assets are marked as unavailable"
+  },
+  "kits": {
+    "kits": "Kits"
   }
 }

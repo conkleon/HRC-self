@@ -31,9 +31,9 @@ export const AutoArchiveExpiredToggleSchema = z.object({
 export const AutoArchiveDaysSchema = z.object({
   autoArchiveDays: z.coerce
     .number()
-    .int("Must be a whole number")
-    .min(1, "Must be at least 1 day")
-    .max(365, "Cannot exceed 365 days"),
+    .int("validation.autoArchiveSettings.mustBeAWholeNumber")
+    .min(1, "validation.autoArchiveSettings.mustBeAtLeast1")
+    .max(365, "validation.autoArchiveSettings.cannotExceed365Days"),
 });
 
 export function AutoArchiveSettings({

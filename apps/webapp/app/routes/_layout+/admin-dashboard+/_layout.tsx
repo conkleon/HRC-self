@@ -1,3 +1,4 @@
+import { Trans } from "react-i18next";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, Outlet } from "react-router";
 import { ErrorContent } from "~/components/errors";
@@ -25,7 +26,11 @@ export async function loader({ context }: LoaderFunctionArgs) {
 export const meta = () => [{ title: appendToMetaTitle("Admin dashboard") }];
 
 export const handle = {
-  breadcrumb: () => <Link to="/admin-dashboard">Admin dashboard</Link>,
+  breadcrumb: () => (
+    <Link to="/admin-dashboard">
+      <Trans i18nKey="admin.layout.adminDashboard" />
+    </Link>
+  ),
 };
 
 const items = [

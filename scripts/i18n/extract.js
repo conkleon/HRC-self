@@ -24,11 +24,17 @@ const { Project, SyntaxKind, Node } = require("ts-morph");
 const ARGS = process.argv.slice(2);
 const WITH_PROPS = ARGS.includes("--props");
 const TRANS_MODE = ARGS.includes("--trans");
+/** --dry reports what would change without writing any file. */
+const DRY = ARGS.includes("--dry");
+const dryLog = [];
 const [AREA, LOCALES_DIR, REPORT_FILE, ...FILES] = ARGS.filter(
   (a) => !a.startsWith("--")
 );
 
 /** Tags that structure a page; a sentence never spans them. */
+/** Native form controls, which never go into a <Trans> slot. */
+const FORM_CONTROLS = new Set(["input", "select", "textarea", "option"]);
+
 const BLOCK_TAGS = new Set([
   "div",
   "p",
@@ -264,7 +270,33 @@ function enclosingComponent(node) {
   return null;
 }
 
+/** True when a function's body renders JSX. */
+const rendersJsx = (fn) =>
+  fn.getDescendantsOfKind(SyntaxKind.JsxElement).length +
+    fn.getDescendantsOfKind(SyntaxKind.JsxSelfClosingElement).length +
+    fn.getDescendantsOfKind(SyntaxKind.JsxFragment).length >
+  0;
+
+/**
+ * A React component (PascalCase and renders JSX) or a hook (useX). A
+ * PascalCase helper that renders nothing, such as a schema factory, is not
+ * one: it may run outside React, where a hook throws.
+ */
 function isComponent(fn) {
+  return isNamedComponent(fn) && (rendersJsx(fn) || /^use[A-Z]/.test(nameOf(fn) || ""));
+}
+
+/** The name a function is declared or assigned under. */
+function nameOf(fn) {
+  if (Node.isFunctionDeclaration(fn) || Node.isFunctionExpression(fn)) {
+    if (fn.getName()) return fn.getName();
+  }
+  let p = fn.getParent();
+  while (p && Node.isCallExpression(p)) p = p.getParent();
+  return p && Node.isVariableDeclaration(p) ? p.getName() : undefined;
+}
+
+function isNamedComponent(fn) {
   const upper = (n) => !!n && (/^[A-Z]/.test(n) || /^use[A-Z]/.test(n));
   if (Node.isFunctionDeclaration(fn)) return upper(fn.getName());
   if (Node.isFunctionExpression(fn) && upper(fn.getName())) return true;
@@ -371,6 +403,8 @@ function buildTrans(children, ctx) {
       // <code>/<kbd> are inline: their text travels inside the sentence.
       if (BLOCK_TAGS.has(tag) || ["pre", "style", "script"].includes(tag))
         return null;
+      // Form controls keep their own element; a label around one is not a sentence.
+      if (FORM_CONTROLS.has(tag)) return null;
       const idx = ctx.comps.length;
       const open = c.getOpeningElement().getText();
       // An anchor needs content for jsx-a11y; Trans replaces it with the translation.
@@ -382,7 +416,7 @@ function buildTrans(children, ctx) {
       msg += `<${idx}>${inner}</${idx}>`;
     } else if (Node.isJsxSelfClosingElement(c)) {
       const tag = c.getTagNameNode().getText();
-      if (BLOCK_TAGS.has(tag)) return null;
+      if (BLOCK_TAGS.has(tag) || FORM_CONTROLS.has(tag)) return null;
       const idx = ctx.comps.length;
       ctx.comps.push(c.getText());
       msg += `<${idx}></${idx}>`;
@@ -603,20 +637,23 @@ function main() {
       const trimmed = message.replace(/\s+/g, " ").trim();
       if (!looksLikeProse(trimmed.replace(/\{\{\w+\}\}/g, "x"))) continue;
       const comp = enclosingComponent(parent);
-      if (!comp) {
-        note(parent, "no-component", trimmed);
-        continue;
-      }
       const key = keyFor(trimmed);
-      const call = values.length
-        ? `t("${key}", { ${values.join(", ")} })`
-        : `t("${key}")`;
-      const text = `${lead ? '{" "}' : ""}{${call}}${trail ? '{" "}' : ""}`;
+      // Outside a component (a route `handle.breadcrumb`, a pure builder) there
+      // is no hook, but <Trans> reads the language from context when it renders.
+      const call = !comp
+        ? `<Trans i18nKey="${key}"${
+            values.length ? ` values={{ ${values.join(", ")} }}` : ""
+          } />`
+        : values.length
+          ? `{t("${key}", { ${values.join(", ")} })}`
+          : `{t("${key}")}`;
+      const text = `${lead ? '{" "}' : ""}${call}${trail ? '{" "}' : ""}`;
       edits.push({
         start: run[0].getStart(),
         end: run[run.length - 1].getEnd(),
         text,
         comp,
+        trans: !comp,
       });
       // JsxText getStart skips leading trivia, so use full start for text nodes
       if (Node.isJsxText(run[0]))
@@ -677,15 +714,18 @@ function main() {
       const trimmed = message.replace(/\s+/g, " ").trim();
       if (!looksLikeProse(trimmed.replace(/\{\{\w+\}\}/g, "x"))) continue;
       const comp = enclosingComponent(attr);
-      if (!comp) {
-        note(attr, "no-component", trimmed);
-        continue;
-      }
       const key = keyFor(trimmed);
-      const call = values.length
-        ? `t("${key}", { ${values.join(", ")} })`
-        : `t("${key}")`;
+      // Outside a component the prop gets a <Trans> element; the typecheck
+      // then flags any prop that really needs a string, for a manual fix.
+      const call = !comp
+        ? `<Trans i18nKey="${key}"${
+            values.length ? ` values={{ ${values.join(", ")} }}` : ""
+          } />`
+        : values.length
+          ? `t("${key}", { ${values.join(", ")} })`
+          : `t("${key}")`;
       edits.push({
+        trans: !comp,
         start: init.getStart(),
         end: init.getEnd(),
         text: `{${call}}`,
@@ -797,7 +837,7 @@ function main() {
     // A component that already binds `t` to something else is left alone.
     const okComps = new Set();
     for (const e of edits) {
-      if (okComps.has(e.comp)) continue;
+      if (!e.comp || okComps.has(e.comp)) continue;
       const usesTranslation = /useTranslation\(/.test(e.comp.getText());
       const tBound = e.comp
         .getDescendantsOfKind(SyntaxKind.Identifier)
@@ -808,7 +848,7 @@ function main() {
       }
       okComps.add(e.comp);
     }
-    const applied = edits.filter((e) => okComps.has(e.comp));
+    const applied = edits.filter((e) => !e.comp || okComps.has(e.comp));
     if (!applied.length) {
       project.removeSourceFile(sf);
       continue;
@@ -910,13 +950,22 @@ function main() {
     );
     for (const e of all)
       text = text.slice(0, e.start) + e.text + text.slice(e.end);
-    fs.writeFileSync(file, text);
+    if (!DRY) fs.writeFileSync(file, text);
     json[fileKey] = bucket;
+    if (DRY) {
+      for (const e of applied) {
+        dryLog.push(`${file}:${sf.getLineAndColumnAtPos(e.start).line} ${e.text}`);
+      }
+    }
     total += applied.length;
     project.removeSourceFile(sf);
   }
 
-  fs.writeFileSync(jsonPath, JSON.stringify(json, null, 2) + "\n");
+  if (DRY) {
+    for (const e of dryLog) console.log(e);
+  } else {
+    fs.writeFileSync(jsonPath, JSON.stringify(json, null, 2) + "\n");
+  }
   fs.appendFileSync(
     REPORT_FILE,
     report.join("\n") + (report.length ? "\n" : "")

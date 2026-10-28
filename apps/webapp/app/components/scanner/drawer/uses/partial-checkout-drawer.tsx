@@ -130,7 +130,8 @@ export const partialCheckoutAssetsSchema = z.object({
         if (!result.success) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Invalid checkout disposition payload",
+            message:
+              "validation.partialCheckoutDrawer.invalidCheckoutDispositionPayload",
           });
           return z.NEVER;
         }
@@ -138,7 +139,7 @@ export const partialCheckoutAssetsSchema = z.object({
       } catch {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "checkouts is not valid JSON",
+          message: "validation.partialCheckoutDrawer.checkoutsIsNotValidJson",
         });
         return z.NEVER;
       }

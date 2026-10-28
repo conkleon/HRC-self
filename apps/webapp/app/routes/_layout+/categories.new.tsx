@@ -71,8 +71,8 @@ export async function action({ context, request }: LoaderFunctionArgs) {
     });
 
     sendNotification({
-      title: "Category created",
-      message: "Your category has been created successfully",
+      title: "toasts.categoriesNew.categoryCreated",
+      message: "toasts.categoriesNew.yourCategoryHasBeenCreated",
       icon: { name: "success", variant: "success" },
       senderId: authSession.userId,
     });

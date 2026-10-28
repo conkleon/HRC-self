@@ -14,6 +14,7 @@
  * @see {@link file://./../../routes/_layout+/reports.$reportId.tsx}
  */
 
+import { useTranslation } from "react-i18next";
 import { tw } from "~/utils/tw";
 
 /** Props for {@link IdleThresholdSelector}. */
@@ -35,39 +36,40 @@ export function IdleThresholdSelector({
   onChange,
   disabled = false,
 }: Props) {
+  const { t } = useTranslation();
   const thresholds = [
-    { days: 30, label: "30 days" },
-    { days: 60, label: "60 days" },
-    { days: 90, label: "90 days" },
+    { days: 30, label: t("reports.idleThresholdSelector.text30Days") },
+    { days: 60, label: t("reports.idleThresholdSelector.text60Days") },
+    { days: 90, label: t("reports.idleThresholdSelector.text90Days") },
   ];
 
   return (
     <div className="flex items-center gap-3">
       <span id="idle-threshold-label" className="text-sm text-gray-600">
-        Unused for:
+        {t("reports.idleThresholdSelector.unusedFor")}
       </span>
       <div
         role="group"
         aria-labelledby="idle-threshold-label"
         className="flex items-center gap-1 rounded border border-gray-200 bg-white p-1"
       >
-        {thresholds.map((t) => (
+        {thresholds.map((threshold) => (
           <button
-            key={t.days}
+            key={threshold.days}
             type="button"
-            aria-pressed={value === t.days}
-            onClick={() => onChange(t.days)}
+            aria-pressed={value === threshold.days}
+            onClick={() => onChange(threshold.days)}
             disabled={disabled}
             className={tw(
               "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
               "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1",
               "disabled:cursor-not-allowed disabled:opacity-50",
-              value === t.days
+              value === threshold.days
                 ? "bg-primary-600 text-white"
                 : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
             )}
           >
-            {t.label}
+            {threshold.label}
           </button>
         ))}
       </div>

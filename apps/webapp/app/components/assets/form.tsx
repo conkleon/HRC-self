@@ -30,6 +30,7 @@ import { useAutoFocus } from "~/hooks/use-auto-focus";
 import { useCurrentOrganization } from "~/hooks/use-current-organization";
 import { useDiscardRemount } from "~/hooks/use-discard-remount";
 import { useTrackedFormRef } from "~/hooks/use-unsaved-changes";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { getPrimaryKit, isQuantityTracked } from "~/modules/asset/utils";
 import type {
   AssetEditLoaderData,
@@ -95,7 +96,7 @@ export const NewAssetFormSchema = z.object({
   // (the bulk action ignores `title` and uses `nameTemplate` instead).
   title: z
     .string()
-    .min(2, "Name is required")
+    .min(2, "validation.form.nameIsRequired")
     .transform((val) => val.trim()), // We trim to avoid white spaces at start and end
 
   description: assetDescriptionSchema.transform((val) => val.trim()),
@@ -156,9 +157,9 @@ export const NewAssetFormSchema = z.object({
     .transform((val) => (val === "" || val === undefined ? undefined : +val))
     .pipe(
       z
-        .number({ invalid_type_error: "Quantity must be a number" })
-        .int("Quantity must be a whole number")
-        .positive("Quantity is required and must be at least 1")
+        .number({ invalid_type_error: "validation.form.quantityMustBeANumber" })
+        .int("validation.form.quantityMustBeAWhole")
+        .positive("validation.form.quantityIsRequiredAndMust")
         .optional()
     ),
   // Zero is a real threshold, not a missing one: it means "alert when nothing is
@@ -171,9 +172,9 @@ export const NewAssetFormSchema = z.object({
     fieldName: "Min quantity",
   }).pipe(
     z
-      .number({ invalid_type_error: "Min quantity must be a number" })
-      .int("Min quantity must be a whole number")
-      .nonnegative("Min quantity cannot be negative")
+      .number({ invalid_type_error: "validation.form.minQuantityMustBeA" })
+      .int("validation.form.minQuantityMustBeA2")
+      .nonnegative("validation.form.minQuantityCannotBeNegative")
       .nullable()
   ),
   consumptionType: z
@@ -186,7 +187,7 @@ export const NewAssetFormSchema = z.object({
     .optional()
     .refine(
       (v) => !v || !/{%|%}/.test(v),
-      "Unit of measure may not contain Markdoc syntax (`{%` / `%}`)"
+      "validation.form.unitOfMeasureMayNot"
     ),
 });
 
@@ -207,17 +208,17 @@ export const NewAssetFormSchema = z.object({
  * server-side validation messages line up.
  */
 export const NewAssetBulkFormSchema = NewAssetFormSchema.extend({
-  assetModelId: z.string().min(1, "Please select an asset model"),
+  assetModelId: z.string().min(1, "validation.form.pleaseSelectAnAssetModel"),
   nameTemplate: z
     .string()
-    .min(1, "Name template is required")
+    .min(1, "validation.form.nameTemplateIsRequired")
     .transform((val) => val.trim()),
   count: requiredNumberFromString({ fieldName: "Count" }).pipe(
     z
-      .number({ invalid_type_error: "Count must be a number" })
-      .int("Count must be a whole number")
-      .min(2, "Count must be at least 2")
-      .max(100, "Count must be at most 100")
+      .number({ invalid_type_error: "validation.form.countMustBeANumber" })
+      .int("validation.form.countMustBeAWhole")
+      .min(2, "validation.form.countMustBeAtLeast")
+      .max(100, "validation.form.countMustBeAtMost")
   ),
 });
 
@@ -1789,6 +1790,7 @@ function ConsumptionTypeSelect({
   /** Called when a value is selected — used to clear external error state. */
   onSelect?: () => void;
 }) {
+  const translateError = useTranslateMessage();
   const [selected, setSelected] = useState<ConsumptionType | undefined>(
     initialValue
   );
@@ -1868,7 +1870,9 @@ function ConsumptionTypeSelect({
           </PopoverContent>
         </PopoverPortal>
       </Popover>
-      {error ? <p className="mt-1 text-sm text-error-500">{error}</p> : null}
+      {error ? (
+        <p className="mt-1 text-sm text-error-500">{translateError(error)}</p>
+      ) : null}
     </div>
   );
 }

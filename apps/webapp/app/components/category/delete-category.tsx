@@ -14,6 +14,7 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
 import type { Category } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 
 import {
@@ -70,6 +71,7 @@ export const DeleteCategory = ({
   category: Pick<Category, "name" | "id">;
   trigger?: ReactNode;
 }) => {
+  const { t } = useTranslation();
   const disabled = useDisabled();
 
   const defaultTrigger = (
@@ -80,7 +82,7 @@ export const DeleteCategory = ({
       type="button"
       className="text-[12px]"
       icon={"trash"}
-      title={"Delete"}
+      title={t("catalog.deleteCategory.delete2")}
       data-test-id="deleteCategoryButton"
     />
   );
@@ -111,6 +113,7 @@ function DeleteCategoryContent({
 }: {
   category: Pick<Category, "name" | "id">;
 }) {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   const confirm = useTypeToConfirm(category.name);
   // The field sits outside the form that submits; this links the two.
@@ -128,7 +131,9 @@ function DeleteCategoryContent({
         <span className="flex size-12 items-center justify-center rounded-full bg-error-50 p-2 text-error-600">
           <TrashIcon />
         </span>
-        <AlertDialogTitle>Delete {category.name}</AlertDialogTitle>
+        <AlertDialogTitle>
+          {t("catalog.deleteCategory.delete", { name: category.name })}
+        </AlertDialogTitle>
         <AlertDialogDescription>
           {usage
             ? `This category is used by ${usage}. They are kept, without this category.${
@@ -136,7 +141,7 @@ function DeleteCategoryContent({
                   ? " A custom field limited to only this category will then show on every asset."
                   : ""
               } This cannot be undone.`
-            : "This permanently deletes the category. This cannot be undone."}
+            : t("catalog.deleteCategory.thisPermanentlyDeletesTheCategory")}
         </AlertDialogDescription>
       </AlertDialogHeader>
 
@@ -153,7 +158,7 @@ function DeleteCategoryContent({
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button type="button" variant="secondary" disabled={disabled}>
-            Cancel
+            {t("catalog.deleteCategory.cancel")}
           </Button>
         </AlertDialogCancel>
         <Form id={formId} method="delete" action="/categories">
@@ -164,7 +169,7 @@ function DeleteCategoryContent({
             data-test-id="confirmDeleteCategoryButton"
             disabled={disabled || (needsTypedConfirm && !confirm.isConfirmed)}
           >
-            {disabled ? "Deleting..." : "Delete"}
+            {disabled ? "Deleting..." : t("catalog.deleteCategory.delete2")}
           </Button>
         </Form>
       </AlertDialogFooter>

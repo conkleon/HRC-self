@@ -2,6 +2,7 @@
 import { data, type Params } from "react-router";
 import { parseFormAny } from "react-zorm";
 import type { ZodType } from "zod";
+import { toEnglish } from "~/i18n/translate-message";
 import { isSelfReferer } from "./cancel-destination";
 import { sendNotification } from "./emitter/send-notification.server";
 import { SERVER_URL, URL_SHORTENER } from "./env";
@@ -188,7 +189,9 @@ export function parseData<Schema extends ZodType<any, any, any>>(
     );
 
     // Use the first validation error message as the main error message for better UX
-    const firstValidationError = Object.values(validationErrors)[0]?.message;
+    // Field messages may be translation keys; the main message stays English.
+    const firstKey = Object.values(validationErrors)[0]?.message;
+    const firstValidationError = firstKey ? toEnglish(firstKey) : undefined;
     const errorMessage =
       options?.message ||
       firstValidationError ||

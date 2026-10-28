@@ -14,6 +14,7 @@ import { wrapInList } from "prosemirror-schema-list";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
+import { useTranslation } from "react-i18next";
 import { CharacterCount } from "~/components/shared/character-count";
 import { createEditorSchema } from "~/modules/editor-v2/markdoc-utils";
 import { handleActivationKeyPress } from "~/utils/keyboard";
@@ -62,6 +63,7 @@ export const EditorV2 = forwardRef<HTMLTextAreaElement, EditorV2Props>(
     },
     ref
   ) {
+    const { t } = useTranslation();
     const { autoFocus: shouldAutoFocus, ...restTextareaProps } =
       textareaProps as typeof textareaProps & { autoFocus?: boolean };
 
@@ -266,7 +268,10 @@ export const EditorV2 = forwardRef<HTMLTextAreaElement, EditorV2Props>(
         />
         <div className="flex flex-col gap-1 text-xs text-gray-500">
           <span>
-            {label} supports Markdown and Markdoc. {HINT_TEXT}
+            {t("shared.editorV2.supportsMarkdownAndMarkdoc", {
+              label,
+              HINT_TEXT,
+            })}
           </span>
           {maxLength ? (
             <CharacterCount count={markdocValue.length} max={maxLength} />

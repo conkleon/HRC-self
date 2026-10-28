@@ -38,7 +38,7 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
 
 /** Zod schema for the claim JSON body. */
 const ClaimQrSchema = z.object({
-  qrId: z.string().min(1, "QR ID is required"),
+  qrId: z.string().min(1, "validation.qrClaim.qrIdIsRequired"),
 });
 
 /**

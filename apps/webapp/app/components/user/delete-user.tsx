@@ -11,6 +11,7 @@
  * @see {@link file://../../modules/user/service.server.ts} softDeleteUser
  */
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useActionData } from "react-router";
 import { Button } from "~/components/shared/button";
 
@@ -37,6 +38,7 @@ import { TrashIcon } from "../icons/library";
  * @param props.email - The account's email, which the admin types to confirm
  */
 export const DeleteUser = ({ email }: { email: string }) => {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   const actionData = useActionData<typeof action>();
   const [open, setOpen] = useState(false);
@@ -65,7 +67,7 @@ export const DeleteUser = ({ email }: { email: string }) => {
           variant="danger"
           className="mt-3"
         >
-          Delete user
+          {t("settings.deleteUser.deleteUser")}
         </Button>
       </AlertDialogTrigger>
 
@@ -78,22 +80,15 @@ export const DeleteUser = ({ email }: { email: string }) => {
               </span>
             </div>
             <AlertDialogTitle>
-              Are you sure you want to delete this user?
+              {t("settings.deleteUser.areYouSureYouWant")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This closes the account for good and cannot be reverted:
+              {t("settings.deleteUser.thisClosesTheAccountFor")}
             </AlertDialogDescription>
             <ul className="list-inside list-disc text-sm text-gray-600">
-              <li>
-                They can no longer sign in. Their name shows as "Deleted User",
-                and their contact details and profile picture are removed.
-              </li>
-              <li>
-                In workspaces where they are a member, their assets, bookings,
-                locations and other records move to the workspace owner, and
-                their access is removed.
-              </li>
-              <li>Workspaces they own are not deleted.</li>
+              <li>{t("settings.deleteUser.theyCanNoLongerSign")}</li>
+              <li>{t("settings.deleteUser.inWorkspacesWhereTheyAre")}</li>
+              <li>{t("settings.deleteUser.workspacesTheyOwnAreNot")}</li>
             </ul>
           </AlertDialogHeader>
 
@@ -110,7 +105,7 @@ export const DeleteUser = ({ email }: { email: string }) => {
             <div className="flex justify-center gap-2">
               <AlertDialogCancel asChild>
                 <Button variant="secondary" disabled={disabled} type="button">
-                  Cancel
+                  {t("settings.deleteUser.cancel")}
                 </Button>
               </AlertDialogCancel>
 
@@ -122,7 +117,7 @@ export const DeleteUser = ({ email }: { email: string }) => {
                 name="intent"
                 value="deleteUser"
               >
-                Confirm
+                {t("settings.deleteUser.confirm")}
               </Button>
             </div>
           </AlertDialogFooter>

@@ -12,6 +12,7 @@
  * @see {@link file://./prices.tsx}
  * @see {@link file://./../../routes/_layout+/account-details.subscription.tsx}
  */
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/shared/button";
 import type { PriceWithProduct } from "./prices";
 import { WorkspacePlanBadge } from "./workspace-plans-table";
@@ -79,6 +80,7 @@ export function OwnPlanOptions({
   showPersonalUpgrade?: boolean;
   onComparePlans: () => void;
 }) {
+  const { t } = useTranslation();
   const teamPrice = formatYearlyFrom(findYearlyPriceForTier(prices, "tier_2"));
   const plusPrice = formatYearlyFrom(findYearlyPriceForTier(prices, "tier_1"));
 
@@ -86,7 +88,7 @@ export function OwnPlanOptions({
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-gray-600">
-          You don't pay for any subscriptions yet. Want something of your own?
+          {t("settings.ownPlanOptions.youDontPayForAny")}
         </p>
         <Button
           type="button"
@@ -94,7 +96,7 @@ export function OwnPlanOptions({
           className="w-auto"
           onClick={onComparePlans}
         >
-          Compare all plans
+          {t("settings.ownPlanOptions.compareAllPlans")}
         </Button>
       </div>
 
@@ -102,17 +104,18 @@ export function OwnPlanOptions({
         <div className="flex flex-col gap-3 rounded border border-gray-300 bg-white p-4">
           <div className="flex items-center gap-2">
             <h4 className="font-semibold text-gray-900">
-              Start your own Team workspace
+              {t("settings.ownPlanOptions.startYourOwnTeamWorkspace")}
             </h4>
-            <WorkspacePlanBadge label="Team" />
+            <WorkspacePlanBadge label={"Team" as const} />
           </div>
           <p className="text-sm text-gray-600">
-            A new workspace that you own and pay for, with its own team members.
-            It doesn't change anything in {currentWorkspaceName}.
+            {t("settings.ownPlanOptions.aNewWorkspaceThatYou", {
+              currentWorkspaceName,
+            })}
           </p>
           <div className="mt-auto flex flex-wrap items-center gap-3">
             <Button type="button" variant="primary" onClick={onComparePlans}>
-              Start a Team workspace
+              {t("settings.ownPlanOptions.startATeamWorkspace")}
             </Button>
             {teamPrice ? (
               <span className="text-sm text-gray-500">{teamPrice}</span>
@@ -124,13 +127,14 @@ export function OwnPlanOptions({
           <div className="flex flex-col gap-3 rounded border border-gray-300 bg-white p-4">
             <div className="flex items-center gap-2">
               <h4 className="font-semibold text-gray-900">
-                Upgrade your personal workspace
+                {t("settings.ownPlanOptions.upgradeYourPersonalWorkspace")}
               </h4>
-              <WorkspacePlanBadge label="Plus" />
+              <WorkspacePlanBadge label={"Plus" as const} />
             </div>
             <p className="text-sm text-gray-600">
-              More features for the workspace only you use. Your access in{" "}
-              {currentWorkspaceName} stays the same.
+              {t("settings.ownPlanOptions.moreFeaturesForTheWorkspace", {
+                currentWorkspaceName,
+              })}
             </p>
             <div className="mt-auto flex flex-wrap items-center gap-3">
               <Button
@@ -138,7 +142,7 @@ export function OwnPlanOptions({
                 variant="secondary"
                 onClick={onComparePlans}
               >
-                Upgrade to Plus
+                {t("settings.ownPlanOptions.upgradeToPlus")}
               </Button>
               {plusPrice ? (
                 <span className="text-sm text-gray-500">{plusPrice}</span>

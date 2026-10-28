@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
 import { z } from "zod";
@@ -67,42 +68,47 @@ export const action = async ({ context, request }: ActionFunctionArgs) => {
 };
 
 export default function NewAnnouncement() {
+  const { t } = useTranslation();
   return (
     <div>
       <Form method="post" className="flex flex-col gap-4">
-        <Input label={"name"} name="name" required />
+        <Input label={t("admin.announcementsNew.name")} name="name" required />
         <div>
           <label
             className="mb-[6px] text-text-sm font-medium text-gray-700"
             htmlFor="content"
           >
-            Announcement Content
+            {t("admin.announcementsNew.announcementContent")}
           </label>
           <MarkdownEditor
             id="content"
             defaultValue=""
-            label="content"
+            label={t("admin.announcementsNew.content")}
             name="content"
-            placeholder={"Announcement content"}
+            placeholder={t("admin.announcementsNew.announcementContent2")}
             rows={4}
             className="rounded-b-none"
             required
           />
         </div>
-        <Input label={"Link"} name="link" required />
-        <Input label={"Link text"} name="linkText" required />
+        <Input label={t("admin.announcementsNew.link")} name="link" required />
+        <Input
+          label={t("admin.announcementsNew.linkText")}
+          name="linkText"
+          required
+        />
         <div className="">
           <label className="font-medium text-gray-700" htmlFor="published">
-            <span>Published</span>
+            <span>{t("admin.announcementsNew.published")}</span>
           </label>
           <div>
             <Switch id="published" name={`published`} defaultChecked={false} />
           </div>
         </div>
         <div className="flex gap-1">
-          <Button type="submit">Save</Button>
+          <Button type="submit">{t("admin.announcementsNew.save")}</Button>
           <Button to=".." variant="secondary">
-            Cancel
+            {t("admin.announcementsNew.cancel")}
           </Button>
         </div>
       </Form>

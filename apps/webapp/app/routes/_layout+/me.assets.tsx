@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { data, type LoaderFunctionArgs } from "react-router";
 import { AssetsList } from "~/components/assets/assets-index/assets-list";
 import { getUserAssetsTabLoaderData } from "~/modules/asset/service.server";
@@ -49,13 +50,14 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
 }
 
 export default function MyAssets() {
+  const { t } = useTranslation();
   return (
     <AssetsList
       disableTeamMemberFilter
       disableBulkActions
       customEmptyStateContent={{
-        title: "No assets",
-        text: "You have not created any assets yet and no assets are assigned to you.",
+        title: t("settings.meAssets.noAssets"),
+        text: t("settings.meAssets.youHaveNotCreatedAny"),
       }}
     />
   );

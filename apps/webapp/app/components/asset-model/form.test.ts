@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { toEnglish } from "~/i18n/translate-message";
 import { AssetModelFormSchema } from "./form";
 
 describe("AssetModelFormSchema", () => {
@@ -49,7 +50,9 @@ describe("AssetModelFormSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe("Name is required");
+      expect(toEnglish(result.error.issues[0].message ?? "")).toBe(
+        "Name is required"
+      );
     }
   });
 

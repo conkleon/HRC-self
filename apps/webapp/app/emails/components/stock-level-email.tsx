@@ -29,11 +29,14 @@ import {
   Text,
 } from "@react-email/components";
 import { config } from "~/config/shelf.config";
+import type { AppLocale } from "~/i18n/config";
+import { tForLocale } from "~/i18n/instance";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { CustomEmailFooter } from "./custom-footer";
 import { LogoForEmail } from "../logo";
 import {
   buildFactRows,
+  FACT_LABEL_KEYS,
   greeting,
   recipientFooter,
   segmentsToText,
@@ -44,6 +47,8 @@ import { styles } from "../styles";
 
 /** The facts one recipient's copy of either stock email is rendered from. */
 export type StockLevelEmailProps = {
+  /** The recipient's language; English when omitted. */
+  locale?: AppLocale;
   /** Who this copy goes to. Each recipient gets their own render. */
   recipient: {
     /** From `resolveUserGreetingName`; may be empty. */
@@ -138,7 +143,8 @@ export function StockLevelEmail({
   facts: StockLevelEmailProps;
 }) {
   const { emailPrimaryColor } = config;
-  const rows = buildFactRows(facts);
+  const t = tForLocale(facts.locale);
+  const rows = buildFactRows(facts, t);
 
   return (
     <Html>
@@ -154,7 +160,7 @@ export function StockLevelEmail({
 
         <div style={{ paddingTop: "8px" }}>
           <Text style={{ ...styles.p }}>
-            {greeting(facts.recipient.greetingName)}
+            {greeting(facts.recipient.greetingName, t)}
           </Text>
 
           <Text style={{ ...styles.h2 }}>{content.heading}</Text>
@@ -183,7 +189,7 @@ export function StockLevelEmail({
                       index < rows.length - 1 ? "1px solid #EAECF0" : "none",
                   }}
                 >
-                  <p style={labelStyle}>{row.label}</p>
+                  <p style={labelStyle}>{t(FACT_LABEL_KEYS[row.label])}</p>
                   <p style={valueStyle}>{row.value}</p>
                   {row.link ? (
                     <p style={valueStyle}>
@@ -206,7 +212,7 @@ export function StockLevelEmail({
               href={`${facts.serverUrl}/assets/${facts.assetId}/overview`}
               style={{ ...styles.button, textAlign: "center" as const }}
             >
-              Open asset
+              {t("emails.lowStock.openAsset")}
             </Button>
           </Section>
 
@@ -223,15 +229,18 @@ export function StockLevelEmail({
           </Text>
 
           <Text style={{ marginTop: "24px", ...styles.p }}>
-            The {getAppName()} Team
+            {t("emails.common.team", { appName: getAppName() })}
           </Text>
 
           <Text style={footerStyle}>
             <Segments
-              segments={recipientFooter({
-                email: facts.recipient.email,
-                organizationName: facts.organizationName,
-              })}
+              segments={recipientFooter(
+                {
+                  email: facts.recipient.email,
+                  organizationName: facts.organizationName,
+                },
+                t
+              )}
               boldStyle={{ color: "#101828", fontWeight: "600" }}
             />
           </Text>
@@ -260,27 +269,33 @@ export function stockLevelEmailText({
   content: Omit<StockLevelContent, "preview">;
   facts: StockLevelEmailProps;
 }) {
-  const factLines = buildFactRows(facts).flatMap((row) => [
-    `${row.label}: ${row.value}`,
+  const t = tForLocale(facts.locale);
+  const factLines = buildFactRows(facts, t).flatMap((row) => [
+    `${t(FACT_LABEL_KEYS[row.label])}: ${row.value}`,
     ...(row.link
       ? [`${row.link.text}: ${facts.serverUrl}${row.link.href}`]
       : []),
   ]);
   const footer = segmentsToText(
-    recipientFooter({
-      email: facts.recipient.email,
-      organizationName: facts.organizationName,
-    })
+    recipientFooter(
+      {
+        email: facts.recipient.email,
+        organizationName: facts.organizationName,
+      },
+      t
+    )
   );
 
   const blocks = [
-    greeting(facts.recipient.greetingName),
+    greeting(facts.recipient.greetingName, t),
     content.heading,
     segmentsToText(content.lead),
     ...(factLines.length > 0 ? [factLines.join("\n")] : []),
-    `Open asset: ${facts.serverUrl}/assets/${facts.assetId}/overview`,
+    `${t("emails.lowStock.openAsset")}: ${facts.serverUrl}/assets/${
+      facts.assetId
+    }/overview`,
     content.notice,
-    `The ${getAppName()} Team`,
+    t("emails.common.team", { appName: getAppName() }),
     footer,
     ...(facts.customEmailFooter ? [`---\n${facts.customEmailFooter}`] : []),
     `© ${new Date().getFullYear()} ${getAppName()}`,

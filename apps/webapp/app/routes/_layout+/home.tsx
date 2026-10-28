@@ -10,6 +10,7 @@
  * into the corresponding index page or report.
  */
 import { Prisma } from "@prisma/client";
+import { Trans } from "react-i18next";
 import type {
   MetaFunction,
   LoaderFunctionArgs,
@@ -445,7 +446,11 @@ export const meta: MetaFunction<typeof loader> = () => [
 export const links: LinksFunction = () => [{ rel: "stylesheet", href: styles }];
 
 export const handle = {
-  breadcrumb: () => <Link to="/home">Home</Link>,
+  breadcrumb: () => (
+    <Link to="/home">
+      <Trans i18nKey="shared.home.home" />
+    </Link>
+  ),
 };
 
 export default function HomePage() {

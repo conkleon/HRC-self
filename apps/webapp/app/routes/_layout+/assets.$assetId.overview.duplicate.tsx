@@ -93,7 +93,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
 const DuplicateAssetSchema = z.object({
   amountOfDuplicates: z.coerce
     .number()
-    .min(1, { message: "There should be at least 1 duplicate." })
+    .min(1, {
+      message: "validation.assetsAssetidOverviewDuplicate.thereShouldBeAtLeast",
+    })
     .max(MAX_DUPLICATES_ALLOWED, {
       message: `There can be a max of ${MAX_DUPLICATES_ALLOWED} duplicates created at a time.`,
     }),
@@ -151,10 +153,12 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: "Asset successfully duplicated",
-      message: `${asset.title} has been duplicated.`,
+      title:
+        "toasts.assetsAssetidOverviewDuplicate.assetSuccessfullyDuplicated",
+      message: "toasts.assetsAssetidOverviewDuplicate.hasBeenDuplicated",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { title: asset.title },
     });
 
     return redirect(

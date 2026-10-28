@@ -11,6 +11,7 @@
  * @see {@link file://./../inline-entity-creation-dialog/inline-entity-creation-dialog.tsx}
  */
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useZorm } from "react-zorm";
 import Input from "~/components/forms/input";
 import { Button } from "~/components/shared/button";
@@ -43,6 +44,7 @@ export function NewTeamMemberForm({
   onCancel,
   onSuccess,
 }: NewTeamMemberFormProps) {
+  const { t } = useTranslation();
   const zo = useZorm("InlineNewTeamMember", NewOrEditMemberSchema);
   const fetcher = useFetcherWithReset<typeof action>();
   const disabled = useDisabled(fetcher);
@@ -77,8 +79,8 @@ export function NewTeamMemberForm({
         ref={nameInputRef}
         name={zo.fields.name()}
         type="text"
-        label="Name"
-        placeholder="Enter team member’s name"
+        label={t("settings.newTeamMemberForm.name")}
+        placeholder={t("settings.newTeamMemberForm.enterTeamMembersName")}
         required
         data-dialog-initial-focus
         error={validationErrors?.name?.message || zo.errors.name()?.message}
@@ -99,10 +101,10 @@ export function NewTeamMemberForm({
           onClick={onCancel}
           disabled={disabled}
         >
-          Cancel
+          {t("settings.newTeamMemberForm.cancel")}
         </Button>
         <Button type="submit" size="sm" className="flex-1" disabled={disabled}>
-          {disabled ? "Creating..." : "Create"}
+          {disabled ? "Creating..." : t("settings.newTeamMemberForm.create")}
         </Button>
       </div>
 

@@ -115,7 +115,7 @@ export const ModelFiltersSchema = z.discriminatedUnion("name", [
             .every((s) =>
               Object.values(BookingStatus).includes(s.trim() as BookingStatus)
             ),
-        { message: "Invalid booking status" }
+        { message: "validation.modelFilters.invalidBookingStatus" }
       ),
   }),
   BasicModelFilters.extend({

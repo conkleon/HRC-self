@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef, ElementRef } from "react";
 import { OTPInput, OTPInputContext } from "input-otp";
 import { Minus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { tw } from "~/utils/tw";
 import { InnerLabel } from "./inner-label";
 
@@ -75,6 +76,7 @@ function ShelfOTP({
   error?: string;
   onComplete?: (otp: string) => void;
 }) {
+  const translateError = useTranslateMessage();
   const { t } = useTranslation();
   return (
     <div>
@@ -91,7 +93,9 @@ function ShelfOTP({
           </InputOTPGroup>
         </InputOTP>
       </label>
-      <div className="!mt-1  text-sm text-error-500">{error}</div>
+      <div className="!mt-1  text-sm text-error-500">
+        {translateError(error)}
+      </div>
     </div>
   );
 }

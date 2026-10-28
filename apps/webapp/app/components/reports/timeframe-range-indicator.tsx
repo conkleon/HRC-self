@@ -15,6 +15,7 @@
  * @see {@link file://./timeframe-picker.tsx}
  */
 
+import { useTranslation } from "react-i18next";
 import { DateS } from "~/components/shared/date";
 import type { ResolvedTimeframe } from "~/modules/reports/types";
 
@@ -34,6 +35,7 @@ type Props = {
  * UI dates must go through `DateS`).
  */
 export function TimeframeRangeIndicator({ timeframe }: Props) {
+  const { t } = useTranslation();
   const { from, to } = timeframe;
 
   // Calculate day count (inclusive of both start and end dates)
@@ -61,7 +63,10 @@ export function TimeframeRangeIndicator({ timeframe }: Props) {
       </span>
       <span className="text-gray-300">·</span>
       <span className="font-medium text-gray-600">
-        {dayCount} day{dayCount !== 1 ? "s" : ""}
+        {t("reports.timeframeRangeIndicator.day", {
+          dayCount,
+          count: dayCount,
+        })}
       </span>
     </span>
   );

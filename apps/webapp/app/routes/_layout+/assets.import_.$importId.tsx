@@ -8,6 +8,7 @@
  * @see {@link file://./../../modules/asset-import/service.server.ts}
  */
 import { useMemo } from "react";
+import { Trans } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -113,7 +114,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 export const handle = {
   breadcrumb: (match: { data?: { import?: { id?: string } } }) => (
     <Link to={`/assets/import/${match.data?.import?.id ?? ""}`}>
-      Import progress
+      <Trans i18nKey="assets.assetsImportImportid.importProgress" />
     </Link>
   ),
 };

@@ -13,6 +13,7 @@
  * @see {@link file://./language-region-form.tsx}
  */
 import type { TimeFormatPreference } from "@prisma/client";
+import { useTranslation } from "react-i18next";
 import { EnumPreferenceSelect } from "./enum-preference-select";
 
 /** One selectable time-format option. */
@@ -49,11 +50,12 @@ type TimeFormatSelectProps = {
  * @returns The time-format selector control
  */
 export function TimeFormatSelect(props: TimeFormatSelectProps) {
+  const { t } = useTranslation();
   return (
     <EnumPreferenceSelect
       {...props}
       options={OPTIONS}
-      ariaLabel="Time format options"
+      ariaLabel={t("settings.timeFormatSelect.timeFormatOptions")}
     />
   );
 }

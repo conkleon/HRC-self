@@ -24,6 +24,7 @@ import {
   deleteConfirmationMatches,
   deleteConfirmationTarget,
 } from "@shelf/labels";
+import { useTranslation } from "react-i18next";
 import Input from "~/components/forms/input";
 
 /**
@@ -75,6 +76,7 @@ export function TypeToConfirm({
   disabled,
   error,
 }: TypeToConfirmProps) {
+  const { t } = useTranslation();
   const hintId = useId();
 
   return (
@@ -87,7 +89,7 @@ export function TypeToConfirm({
         below.
       </p>
       <Input
-        label="Confirmation"
+        label={t("shared.typeToConfirm.confirmation")}
         name={DELETE_CONFIRMATION_FIELD}
         form={form}
         value={value}

@@ -257,7 +257,8 @@ export const partialCheckinAssetsSchema = z.object({
         if (!result.success) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Invalid checkin disposition payload",
+            message:
+              "validation.partialCheckinDrawer.invalidCheckinDispositionPayload",
           });
           return z.NEVER;
         }
@@ -265,7 +266,7 @@ export const partialCheckinAssetsSchema = z.object({
       } catch {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "checkins is not valid JSON",
+          message: "validation.partialCheckinDrawer.checkinsIsNotValidJson",
         });
         return z.NEVER;
       }
@@ -846,7 +847,7 @@ export default function PartialCheckinDrawer({
           {t("scanner.partialCheckinDrawer.alreadyBeenCheckedInFor")}
         </>
       ),
-      description: "These assets cannot be checked in again",
+      description: t("scanner.partialCheckinDrawer.theseAssetsCannotBeChecked"),
       onResolve: () => removeItemsFromList(qrIdsOfAlreadyCheckedInAssets),
     },
     {
@@ -860,8 +861,7 @@ export default function PartialCheckinDrawer({
           {t("scanner.partialCheckinDrawer.beenCheckedOutYetAnd")}
         </>
       ),
-      description:
-        "Only assets that were checked out can be checked back in. Check these out first.",
+      description: t("scanner.partialCheckinDrawer.onlyAssetsThatWereChecked"),
       onResolve: () => removeItemsFromList(qrIdsOfNeverCheckedOutAssets),
     },
     {
@@ -873,7 +873,7 @@ export default function PartialCheckinDrawer({
           {t("scanner.partialCheckinDrawer.alreadyBeenCheckedInFor")}
         </>
       ),
-      description: "All assets from these kits have already been checked in",
+      description: t("scanner.partialCheckinDrawer.allAssetsFromTheseKits"),
       onResolve: () => removeItemsFromList(qrIdsOfAlreadyCheckedInKits),
     },
     {
@@ -885,7 +885,7 @@ export default function PartialCheckinDrawer({
           {t("scanner.partialCheckinDrawer.alreadyCoveredByScannedKit")}
         </>
       ),
-      description: "Kit QR codes include all kit assets automatically",
+      description: t("scanner.partialCheckinDrawer.kitQrCodesIncludeAll"),
       onResolve: () => removeItemsFromList(qrIdsOfRedundantAssets),
     },
     {
@@ -922,8 +922,7 @@ export default function PartialCheckinDrawer({
           {t("scanner.partialCheckinDrawer.noQuantityEntered")}
         </>
       ),
-      description:
-        "Enter a returned / consumed / lost / damaged quantity — remove the scan, or click Check in on the pending row.",
+      description: t("scanner.partialCheckinDrawer.enterAReturnedConsumedLost"),
       onResolve: () => removeItemsFromList(qrIdsOfZeroDispositionQty),
     },
     {
@@ -937,8 +936,7 @@ export default function PartialCheckinDrawer({
           {t("scanner.partialCheckinDrawer.theRemainingQuantityOnThis")}
         </>
       ),
-      description:
-        "Reduce the entered values to match what's remaining — or remove the scan.",
+      description: t("scanner.partialCheckinDrawer.reduceTheEnteredValuesTo"),
       onResolve: () => removeItemsFromList(qrIdsOfOverReturnQty),
     },
   ];
@@ -1831,14 +1829,22 @@ function renderAlreadyReconciledAsset(asset: BookingExpectedAsset): ReactNode {
                 {asset.title}
               </span>
               <div className="flex flex-wrap items-center gap-1">
-                <span className={assetTypePillClass}>asset</span>
+                <span className={assetTypePillClass}>
+                  <Trans i18nKey="scanner.partialCheckinDrawer.asset" />
+                </span>
                 <AvailabilityBadge
-                  badgeText="Checked in"
-                  tooltipTitle="Already checked in"
+                  badgeText={
+                    <Trans i18nKey="scanner.partialCheckinDrawer.checkedIn" />
+                  }
+                  tooltipTitle={
+                    <Trans i18nKey="scanner.partialCheckinDrawer.alreadyCheckedIn" />
+                  }
                   tooltipContent={
-                    asset.kind === "QUANTITY_TRACKED"
-                      ? "All booked units for this quantity-tracked asset have already been reconciled on this booking."
-                      : "This asset was already checked in during a previous session."
+                    asset.kind === "QUANTITY_TRACKED" ? (
+                      <Trans i18nKey="scanner.partialCheckinDrawer.allBookedUnitsReconciled" />
+                    ) : (
+                      <Trans i18nKey="scanner.partialCheckinDrawer.alreadyCheckedInPreviousSession" />
+                    )
                   }
                   className="border-green-200 bg-green-50 text-green-700"
                 />

@@ -7,6 +7,7 @@ import {
   PopoverPortal,
   PopoverTrigger,
 } from "@radix-ui/react-popover";
+import { useTranslation } from "react-i18next";
 import { useNavigation } from "react-router";
 import { useAutoFocus } from "~/hooks/use-auto-focus";
 import { useModelFilters } from "~/hooks/use-model-filters";
@@ -101,6 +102,7 @@ export default function DynamicDropdown({
   filterSelection,
   ...hookProps
 }: Props) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const isSearching = isFormProcessing(navigation.state);
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
@@ -226,7 +228,7 @@ export default function DynamicDropdown({
                   className="whitespace-nowrap p-3 text-xs font-normal text-gray-500 hover:text-gray-600"
                   onClick={clearFilters}
                 >
-                  Clear filter
+                  {t("shared.dynamicDropdown.clearFilter")}
                 </Button>
               </When>
             </div>
@@ -285,7 +287,9 @@ export default function DynamicDropdown({
                   onClick={handleSelectAll}
                   onKeyDown={handleActivationKeyPress(handleSelectAll)}
                 >
-                  <span className="pr-2">Select all</span>
+                  <span className="pr-2">
+                    {t("shared.dynamicDropdown.selectAll")}
+                  </span>
                 </div>
               </When>
 
@@ -411,7 +415,7 @@ export default function DynamicDropdown({
                   onClick={getAllEntries}
                   className="flex w-full cursor-pointer select-none items-center justify-between px-6 py-3 text-sm font-medium text-gray-600 outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 hover:bg-gray-100 focus:bg-gray-100"
                 >
-                  Show all
+                  {t("shared.dynamicDropdown.showAll")}
                   <span>
                     {isSearching ? (
                       <Spinner className="size-4" />
@@ -438,7 +442,7 @@ export default function DynamicDropdown({
                 variant="secondary"
                 width="full"
               >
-                Done
+                {t("shared.dynamicDropdown.done")}
               </Button>
             </div>
           </PopoverContent>

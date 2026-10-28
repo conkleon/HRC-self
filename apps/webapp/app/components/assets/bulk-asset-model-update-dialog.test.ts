@@ -11,6 +11,7 @@
  * @see {@link file://./../../routes/api+/assets.bulk-update-asset-model.ts}
  */
 import { describe, expect, it } from "vitest";
+import { toEnglish } from "~/i18n/translate-message";
 import {
   BulkAssetModelActionSchema,
   BulkAssetModelUpdateSchema,
@@ -33,9 +34,9 @@ describe("bulk asset model schemas", () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.success ? null : result.error.issues[0]?.message).toBe(
-      "Please select an asset model"
-    );
+    expect(
+      toEnglish((result.success ? null : result.error.issues[0]?.message) ?? "")
+    ).toBe("Please select an asset model");
   });
 
   it("accepts a model id in both", () => {

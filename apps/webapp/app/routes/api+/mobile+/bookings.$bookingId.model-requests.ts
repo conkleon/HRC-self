@@ -47,16 +47,22 @@ import { enforceUserRateLimit } from "~/utils/rate-limit.server";
  * the ABSOLUTE reserved total (not a delta); the service upserts to it.
  */
 const UpsertSchema = z.object({
-  assetModelId: z.string().min(1, "Asset model ID is required"),
+  assetModelId: z
+    .string()
+    .min(1, "validation.bookingsBookingidModelRequests.assetModelIdIsRequired"),
   quantity: z.coerce
     .number()
     .int()
-    .positive("Quantity must be a positive integer"),
+    .positive(
+      "validation.bookingsBookingidModelRequests.quantityMustBeAPositive"
+    ),
 });
 
 /** DELETE body — which model reservation to cancel. */
 const DeleteSchema = z.object({
-  assetModelId: z.string().min(1, "Asset model ID is required"),
+  assetModelId: z
+    .string()
+    .min(1, "validation.bookingsBookingidModelRequests.assetModelIdIsRequired"),
 });
 
 /**

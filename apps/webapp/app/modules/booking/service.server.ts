@@ -48,6 +48,7 @@ import {
   kitsWithoutActiveAssetsRefusal,
 } from "@shelf/labels";
 import { isBefore } from "date-fns";
+import type { TFunction } from "i18next";
 import { DateTime } from "luxon";
 import { redirect } from "react-router";
 import z from "zod";
@@ -228,6 +229,7 @@ import {
   completedBookingEmailContent,
   deletedBookingEmailContent,
   extendBookingEmailContent,
+  getBookingEmailTranslators,
   resolveBookingEmailActor,
   revertedToDraftEmailContent,
   sendBookingUpdatedEmail,
@@ -311,7 +313,7 @@ const label: ErrorLabel = "Booking";
  *
  * @param recipients - Pre-resolved list from `getBookingNotificationRecipients()`
  * @param booking - The booking data used to render the email template
- * @param subject - Email subject line
+ * @param subject - Builds the subject line in a recipient's language
  * @param buildText - Builds the plain-text body from a recipient's resolved prefs
  *   and the actor, passed together so the text and HTML lines always agree
  * @param buildHeading - Builds the HTML heading from a recipient's resolved prefs
@@ -332,7 +334,8 @@ async function sendBookingEmailToAllRecipients({
 }: {
   recipients: NotificationRecipient[];
   booking: BookingForEmail;
-  subject: string;
+  /** Built per recipient, in their language. */
+  subject: (t: TFunction) => string;
   /** From `resolveBookingEmailActor`; `undefined` leaves the line out. */
   actor: BookingEmailActor | undefined;
   /**
@@ -341,13 +344,14 @@ async function sendBookingEmailToAllRecipients({
    * the same actor line as the HTML.
    */
   buildText: (textArgs: {
+    t: TFunction;
     prefs: ResolvedFormatPrefs;
     actor: BookingEmailActor | undefined;
     /** `false` for a recipient with no account; see `recipientCanOpenBooking` */
     showBookingLink: boolean;
   }) => string;
-  /** Built per recipient with their resolved prefs. */
-  buildHeading: (prefs: ResolvedFormatPrefs) => string;
+  /** Built per recipient with their resolved prefs and language. */
+  buildHeading: (prefs: ResolvedFormatPrefs, t: TFunction) => string;
   /** Acting user's hints — only the null-field fallback for recipients. */
   hints: ClientHint;
   templateProps?: {
@@ -358,7 +362,12 @@ async function sendBookingEmailToAllRecipients({
     modelRequests?: ReservationEmailModelRequest[];
   };
 }) {
+  const translatorFor = await getBookingEmailTranslators(
+    recipients.map((r) => r.email)
+  );
+
   for (const recipient of recipients) {
+    const { t, locale } = translatorFor(recipient.email);
     // Recipient prefs resolved from the ALREADY-LOADED row (raw pref fields on
     // NotificationRecipient); hints is the null-field fallback only. Pure —
     // no per-recipient DB fetch (avoids an N+1 in the fan-out).
@@ -366,8 +375,9 @@ async function sendBookingEmailToAllRecipients({
     const canOpenBooking = recipientCanOpenBooking(recipient);
 
     const html = await bookingUpdatesTemplateString({
+      locale,
       booking,
-      heading: buildHeading(recipientPrefs),
+      heading: buildHeading(recipientPrefs, t),
       actor,
       assetCount: booking._count.bookingAssets,
       prefs: recipientPrefs,
@@ -379,8 +389,9 @@ async function sendBookingEmailToAllRecipients({
 
     sendEmail({
       to: recipient.email,
-      subject,
+      subject: subject(t),
       text: buildText({
+        t,
         prefs: recipientPrefs,
         actor,
         showBookingLink: canOpenBooking,
@@ -2755,7 +2766,11 @@ export async function reserveBooking({
       await sendBookingEmailToAllRecipients({
         recipients,
         booking: bookingFound,
-        subject: `✅ Booking reserved (${bookingFound.name}) - ${getAppName()}`,
+        subject: (t) =>
+          t("emails.booking.subjectReserved", {
+            bookingName: bookingFound.name,
+            appName: getAppName(),
+          }),
         buildText: (textArgs) =>
           assetReservedEmailContent({
             ...textArgs,
@@ -2768,7 +2783,8 @@ export async function reserveBooking({
             customEmailFooter: bookingFound.organization.customEmailFooter,
             modelRequests: outstandingModelRequests,
           }),
-        buildHeading: () => `Booking reservation for ${custodian}`,
+        buildHeading: (_prefs, t) =>
+          t("emails.booking.reserved", { custodian }),
         hints,
         actor,
         templateProps: {
@@ -7019,9 +7035,11 @@ export async function checkinBooking({
       await sendBookingEmailToAllRecipients({
         recipients,
         booking: updatedBooking,
-        subject: `🎉 Booking complete (${
-          updatedBooking.name
-        }) - ${getAppName()}`,
+        subject: (t) =>
+          t("emails.booking.subjectCompleted", {
+            bookingName: updatedBooking.name,
+            appName: getAppName(),
+          }),
         buildText: (textArgs) =>
           completedBookingEmailContent({
             ...textArgs,
@@ -7033,8 +7051,8 @@ export async function checkinBooking({
             bookingId: updatedBooking.id,
             customEmailFooter: updatedBooking.organization.customEmailFooter,
           }),
-        buildHeading: () =>
-          `Your booking has been completed: "${updatedBooking.name}"`,
+        buildHeading: (_prefs, t) =>
+          t("emails.booking.completed", { bookingName: updatedBooking.name }),
         hints,
         actor,
       });
@@ -12444,7 +12462,11 @@ export async function cancelBooking({
       await sendBookingEmailToAllRecipients({
         recipients,
         booking,
-        subject: `❌ Booking cancelled (${booking.name}) - ${getAppName()}`,
+        subject: (t) =>
+          t("emails.booking.subjectCancelled", {
+            bookingName: booking.name,
+            appName: getAppName(),
+          }),
         buildText: (textArgs) =>
           cancelledBookingEmailContent({
             ...textArgs,
@@ -12457,8 +12479,8 @@ export async function cancelBooking({
             customEmailFooter: booking.organization.customEmailFooter,
             cancellationReason: cancellationReason || undefined,
           }),
-        buildHeading: () =>
-          `Your booking has been cancelled: "${booking.name}"`,
+        buildHeading: (_prefs, t) =>
+          t("emails.booking.cancelled", { bookingName: booking.name }),
         hints,
         actor,
         templateProps: {
@@ -12607,9 +12629,11 @@ export async function revertBookingToDraft({
         await sendBookingEmailToAllRecipients({
           recipients,
           booking: draftBooking,
-          subject: `↩️ Booking reverted to draft (${
-            draftBooking.name
-          }) - ${getAppName()}`,
+          subject: (t) =>
+            t("emails.booking.subjectReverted", {
+              bookingName: draftBooking.name,
+              appName: getAppName(),
+            }),
           buildText: (textArgs) =>
             revertedToDraftEmailContent({
               ...textArgs,
@@ -12621,8 +12645,10 @@ export async function revertBookingToDraft({
               bookingId: draftBooking.id,
               customEmailFooter: draftBooking.organization.customEmailFooter,
             }),
-          buildHeading: () =>
-            `Your booking has been reverted to draft: "${draftBooking.name}"`,
+          buildHeading: (_prefs, t) =>
+            t("emails.booking.revertedToDraft", {
+              bookingName: draftBooking.name,
+            }),
           hints,
           actor,
         });
@@ -13007,7 +13033,11 @@ export async function extendBooking({
       await sendBookingEmailToAllRecipients({
         recipients,
         booking: updatedBooking,
-        subject: `Booking extended (${updatedBooking.name}) - ${getAppName()}`,
+        subject: (t) =>
+          t("emails.booking.subjectExtended", {
+            bookingName: updatedBooking.name,
+            appName: getAppName(),
+          }),
         buildText: (textArgs) =>
           extendBookingEmailContent({
             ...textArgs,
@@ -13020,10 +13050,11 @@ export async function extendBooking({
             oldToDate: booking.to,
             customEmailFooter: updatedBooking.organization.customEmailFooter,
           }),
-        buildHeading: (prefs) =>
-          `Booking extended from ${formatDate(booking.to, prefs, {
-            includeTime: true,
-          })} to ${formatDate(newEndDate, prefs, { includeTime: true })}`,
+        buildHeading: (prefs, t) =>
+          t("emails.booking.extended", {
+            from: formatDate(booking.to, prefs, { includeTime: true }),
+            to: formatDate(newEndDate, prefs, { includeTime: true }),
+          }),
         hints,
         actor,
       });
@@ -14758,7 +14789,11 @@ export async function deleteBooking(
       await sendBookingEmailToAllRecipients({
         recipients,
         booking: b,
-        subject: `🗑️ Booking deleted (${b.name}) - ${getAppName()}`,
+        subject: (t) =>
+          t("emails.booking.subjectDeleted", {
+            bookingName: b.name,
+            appName: getAppName(),
+          }),
         buildText: (textArgs) =>
           deletedBookingEmailContent({
             ...textArgs,
@@ -14770,7 +14805,8 @@ export async function deleteBooking(
             bookingId: b.id,
             customEmailFooter: b.organization.customEmailFooter,
           }),
-        buildHeading: () => `Your booking has been deleted: "${b.name}"`,
+        buildHeading: (_prefs, t) =>
+          t("emails.booking.deleted", { bookingName: b.name }),
         hints,
         actor,
         templateProps: {
@@ -16328,7 +16364,11 @@ export async function bulkDeleteBookings({
         await sendBookingEmailToAllRecipients({
           recipients,
           booking: b,
-          subject: `🗑️ Booking deleted (${b.name}) - ${getAppName()}`,
+          subject: (t) =>
+            t("emails.booking.subjectDeleted", {
+              bookingName: b.name,
+              appName: getAppName(),
+            }),
           buildText: (textArgs) =>
             deletedBookingEmailContent({
               ...textArgs,
@@ -16339,7 +16379,8 @@ export async function bulkDeleteBookings({
               to: b.to as Date,
               bookingId: b.id,
             }),
-          buildHeading: () => `Your booking has been deleted: "${b.name}"`,
+          buildHeading: (_prefs, t) =>
+            t("emails.booking.deleted", { bookingName: b.name }),
           hints,
           actor,
           templateProps: {
@@ -16850,7 +16891,11 @@ export async function bulkCancelBookings({
         await sendBookingEmailToAllRecipients({
           recipients,
           booking: b,
-          subject: `❌ Booking cancelled (${b.name}) - ${getAppName()}`,
+          subject: (t) =>
+            t("emails.booking.subjectCancelled", {
+              bookingName: b.name,
+              appName: getAppName(),
+            }),
           buildText: (textArgs) =>
             cancelledBookingEmailContent({
               ...textArgs,
@@ -16862,7 +16907,8 @@ export async function bulkCancelBookings({
               bookingId: b.id,
               customEmailFooter: b.organization.customEmailFooter,
             }),
-          buildHeading: () => `Your booking has been cancelled: "${b.name}"`,
+          buildHeading: (_prefs, t) =>
+            t("emails.booking.cancelled", { bookingName: b.name }),
           hints,
           actor,
         });
@@ -19457,13 +19503,14 @@ export async function checkinAssets({
   const touchedCount = checkins?.length ?? assetIds?.length ?? 0;
   const plural = touchedCount === 1 ? "" : "s";
 
-  const notificationMessage = result.isComplete
-    ? `Successfully checked in ${touchedCount} asset${plural} and completed the booking.`
-    : `Successfully checked in ${touchedCount} asset${plural} from booking.`;
-
   sendNotification({
-    title: result.isComplete ? "Booking completed" : "Assets checked in",
-    message: notificationMessage,
+    title: result.isComplete
+      ? "toasts.serviceServer.bookingCompleted"
+      : "toasts.serviceServer.assetsCheckedIn",
+    message: result.isComplete
+      ? "toasts.serviceServer.checkedInAndCompleted"
+      : "toasts.serviceServer.checkedInFromBooking",
+    values: { count: touchedCount },
     icon: { name: "success", variant: "success" },
     senderId: authSession.userId,
   });
@@ -19762,17 +19809,14 @@ function respondToPartialCheckout({
   returnJson: boolean;
 }) {
   const count = result.checkedOutAssetCount;
-  const notificationMessage = result.isComplete
-    ? `Successfully checked out ${count} asset${
-        count > 1 ? "s" : ""
-      } and checked out the booking.`
-    : `Successfully checked out ${count} asset${
-        count > 1 ? "s" : ""
-      } from booking.`;
-
   sendNotification({
-    title: result.isComplete ? "Booking checked out" : "Assets checked out",
-    message: notificationMessage,
+    title: result.isComplete
+      ? "toasts.serviceServer.bookingCheckedOut"
+      : "toasts.serviceServer.assetsCheckedOut",
+    message: result.isComplete
+      ? "toasts.serviceServer.checkedOutWholeBooking"
+      : "toasts.serviceServer.checkedOutFromBooking",
+    values: { count },
     icon: { name: "success", variant: "success" },
     senderId: authSession.userId,
   });

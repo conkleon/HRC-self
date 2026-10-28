@@ -295,7 +295,7 @@ export function validateBarcodeValue(
 export const BarcodeSchema = z
   .object({
     type: z.nativeEnum(BarcodeType),
-    value: z.string().min(1, "Barcode value is required"),
+    value: z.string().min(1, "validation.validation.barcodeValueIsRequired"),
   })
   .superRefine((data, ctx) => {
     const error = validateBarcodeValue(data.type, data.value);

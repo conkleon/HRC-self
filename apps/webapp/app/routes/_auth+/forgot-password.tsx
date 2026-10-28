@@ -50,7 +50,7 @@ const ForgotPasswordSchema = z.object({
 
 const OtpSchema = z
   .object({
-    otp: z.string().min(6, "OTP is required."),
+    otp: z.string().min(6, "validation.forgotPassword.otpIsRequired"),
     email: z.string().transform((email) => email.toLowerCase()),
     password: passwordSchema("Password is too short. Minimum 8 characters."),
     confirmPassword: passwordSchema(
@@ -61,7 +61,7 @@ const OtpSchema = z
     if (password !== confirmPassword) {
       return ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Password and confirm password must match",
+        message: "validation.forgotPassword.passwordAndConfirmPasswordMust",
         path: ["confirmPassword"],
       });
     }

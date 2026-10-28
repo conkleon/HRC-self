@@ -11,6 +11,7 @@
  */
 
 import { AlertTriangle, Clock, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { DateS } from "~/components/shared/date";
@@ -33,6 +34,7 @@ export interface AtRiskBookingsProps {
  * Actionable: Users can click through to send reminders or extend bookings.
  */
 export function AtRiskBookings({ bookings, className }: AtRiskBookingsProps) {
+  const { t } = useTranslation();
   // Group by urgency
   const critical = bookings.filter((b) => b.hoursUntilDue <= 24);
   const warning = bookings.filter(
@@ -61,7 +63,9 @@ export function AtRiskBookings({ bookings, className }: AtRiskBookingsProps) {
                 totalAtRisk > 0 ? "text-orange-500" : "text-gray-400"
               )}
             />
-            <h3 className="text-sm font-semibold text-gray-900">Due Soon</h3>
+            <h3 className="text-sm font-semibold text-gray-900">
+              {t("reports.atRiskBookings.dueSoon")}
+            </h3>
             {totalAtRisk > 0 && (
               <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800">
                 {totalAtRisk}
@@ -69,7 +73,7 @@ export function AtRiskBookings({ bookings, className }: AtRiskBookingsProps) {
             )}
           </div>
           <span className="ml-6 text-xs text-gray-400">
-            Bookings ending in the next 3 days
+            {t("reports.atRiskBookings.bookingsEndingInTheNext")}
           </span>
         </div>
       </div>
@@ -81,9 +85,11 @@ export function AtRiskBookings({ bookings, className }: AtRiskBookingsProps) {
             <div className="flex size-10 items-center justify-center rounded-full bg-green-50">
               <Clock className="size-5 text-green-600" />
             </div>
-            <p className="text-sm font-medium text-gray-900">All clear!</p>
+            <p className="text-sm font-medium text-gray-900">
+              {t("reports.atRiskBookings.allClear")}
+            </p>
             <p className="text-xs text-gray-500">
-              No bookings at risk of becoming overdue
+              {t("reports.atRiskBookings.noBookingsAtRiskOf")}
             </p>
           </div>
         ) : (
@@ -91,7 +97,7 @@ export function AtRiskBookings({ bookings, className }: AtRiskBookingsProps) {
             {/* Critical - Ending Today */}
             {critical.length > 0 && (
               <RiskGroup
-                label="Ending Today"
+                label={t("reports.atRiskBookings.endingToday")}
                 bookings={critical}
                 variant="critical"
               />
@@ -100,7 +106,7 @@ export function AtRiskBookings({ bookings, className }: AtRiskBookingsProps) {
             {/* Warning - Ending Tomorrow */}
             {warning.length > 0 && (
               <RiskGroup
-                label="Ending Tomorrow"
+                label={t("reports.atRiskBookings.endingTomorrow")}
                 bookings={warning}
                 variant="warning"
               />
@@ -109,7 +115,7 @@ export function AtRiskBookings({ bookings, className }: AtRiskBookingsProps) {
             {/* Caution - Ending Soon */}
             {caution.length > 0 && (
               <RiskGroup
-                label="Ending in 2-3 Days"
+                label={t("reports.atRiskBookings.endingIn23Days")}
                 bookings={caution}
                 variant="caution"
               />
@@ -130,6 +136,7 @@ function RiskGroup({
   bookings: AtRiskBooking[];
   variant: "critical" | "warning" | "caution";
 }) {
+  const { t } = useTranslation();
   // Use darker text colors for better WCAG AA contrast (4.5:1 minimum)
   const variantStyles = {
     critical: {
@@ -177,20 +184,19 @@ function RiskGroup({
                   {booking.name}
                 </p>
                 <p className="text-xs text-gray-500">
-                  {booking.custodian || "No custodian"}
+                  {booking.custodian || t("reports.atRiskBookings.noCustodian")}
                   {booking.assetCount > 0 && (
                     <span>
                       {" "}
-                      · {booking.assetCount} asset
-                      {booking.assetCount !== 1 ? "s" : ""}
+                      {t("reports.atRiskBookings.asset", {
+                        assetCount: booking.assetCount,
+                        count: booking.assetCount,
+                      })}
                     </span>
                   )}
                   <span>
                     {" "}
-                    · Due{" "}
-                    {/* Due date + time in the user's resolved format prefs.
-                        `includeTime` shows the scheduled-end time, which is
-                        meaningful for a booking that ends later today. */}
+                    {t("reports.atRiskBookings.due")}{" "}
                     <DateS date={booking.scheduledEnd} includeTime />
                   </span>
                 </p>
@@ -205,7 +211,9 @@ function RiskGroup({
               to="/bookings?status=ONGOING"
               className="text-xs font-medium text-primary-600 hover:text-primary-700"
             >
-              View all {bookings.length} bookings →
+              {t("reports.atRiskBookings.viewAllBookings", {
+                bookingsCount: bookings.length,
+              })}
             </Link>
           </li>
         )}

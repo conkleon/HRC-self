@@ -86,8 +86,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Custom fields activated",
-          message: "Your custom fields have been activated successfully",
+          title: "toasts.customFieldsBulkActions.customFieldsActivated",
+          message: "toasts.customFieldsBulkActions.yourCustomFieldsHaveBeen",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });
@@ -114,8 +114,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         });
 
         sendNotification({
-          title: "Custom fields deactivated",
-          message: "Your custom fields have been deactivated successfully",
+          title: "toasts.customFieldsBulkActions.customFieldsDeactivated",
+          message: "toasts.customFieldsBulkActions.yourCustomFieldsHaveBeen2",
           icon: { name: "success", variant: "success" },
           senderId: userId,
         });

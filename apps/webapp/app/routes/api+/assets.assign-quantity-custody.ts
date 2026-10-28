@@ -29,12 +29,16 @@ import { requirePermission } from "~/utils/roles.server";
 
 /** Zod schema for validating the assign-quantity-custody form data */
 export const AssignQuantityCustodySchema = z.object({
-  assetId: z.string().min(1, "Asset ID is required"),
-  teamMemberId: z.string().min(1, "Team member is required"),
+  assetId: z
+    .string()
+    .min(1, "validation.assetsAssignQuantityCustody.assetIdIsRequired"),
+  teamMemberId: z
+    .string()
+    .min(1, "validation.assetsAssignQuantityCustody.teamMemberIsRequired"),
   quantity: z.coerce
     .number()
     .int()
-    .positive("Quantity must be a positive integer"),
+    .positive("validation.assetsAssignQuantityCustody.quantityMustBeAPositive"),
   note: z
     .string()
     .optional()
@@ -110,10 +114,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
     });
 
     sendNotification({
-      title: `${quantity} unit(s) assigned to ${teamMember.name}`,
-      message: "The quantity has been checked out successfully.",
+      title: "toasts.assetsAssignQuantityCustody.unitSAssignedTo",
+      message: "toasts.assetsAssignQuantityCustody.theQuantityHasBeenChecked",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { quantity, teamMember: teamMember.name },
     });
 
     return data(payload({ success: true }));

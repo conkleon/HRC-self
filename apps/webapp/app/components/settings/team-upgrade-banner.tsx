@@ -17,6 +17,7 @@
  * @see {@link file://./../../routes/api+/user.prefs.team-upgrade-banner.ts}
  */
 import { ChevronDownIcon, UsersIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { Button } from "~/components/shared/button";
 import { tw } from "~/utils/tw";
@@ -49,6 +50,7 @@ export function TeamUpgradeBanner({
   ctaLabel,
   collapsed,
 }: TeamUpgradeBannerProps) {
+  const { t } = useTranslation();
   // Keyed so `use-nprogress` can exclude it: the fold is instant on click, and
   // the global loading bar would tell the user to wait for something that has
   // already happened.
@@ -67,7 +69,7 @@ export function TeamUpgradeBanner({
         </div>
 
         <h3 className="min-w-0 flex-1 text-sm font-semibold text-gray-900">
-          Inviting people needs a Team workspace
+          {t("settings.teamUpgradeBanner.invitingPeopleNeedsATeam")}
         </h3>
 
         <fetcher.Form
@@ -85,8 +87,8 @@ export function TeamUpgradeBanner({
             aria-controls={DETAILS_ID}
             aria-label={
               isCollapsed
-                ? "Show why inviting people needs a Team workspace"
-                : "Hide why inviting people needs a Team workspace"
+                ? t("settings.teamUpgradeBanner.showWhyInvitingPeopleNeeds")
+                : t("settings.teamUpgradeBanner.hideWhyInvitingPeopleNeeds")
             }
             className="rounded p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
           >
@@ -117,8 +119,7 @@ export function TeamUpgradeBanner({
         )}
       >
         <p className="min-w-0 flex-1 text-sm text-gray-600">
-          Personal workspaces are for one person. Team workspaces add teammates,
-          shared custody, and bookings.
+          {t("settings.teamUpgradeBanner.personalWorkspacesAreForOne")}
         </p>
         <Button
           to={ctaTo}

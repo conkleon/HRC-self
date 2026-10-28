@@ -37,6 +37,7 @@ vi.mock("~/utils/env", () => ({
   BRAND_PRIMARY_COLOR: "",
   SERVER_URL: "https://assets.example.org",
   SUPPORT_EMAIL: "it@example.org",
+  DEFAULT_LOCALE: "en",
   SEND_ONBOARDING_EMAIL: false,
   ENABLE_PREMIUM_FEATURES: false,
   FREE_TRIAL_DAYS: "7",

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { TierId } from "@prisma/client";
 import type { Organization } from "@prisma/client";
+import { Trans, useTranslation } from "react-i18next";
 import type { LoaderFunctionArgs } from "react-router";
 import type { MetaFunction } from "react-router";
 import { useLoaderData } from "react-router";
@@ -127,6 +128,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 ];
 
 export default function WorkspacePage() {
+  const { t } = useTranslation();
   const {
     items: organizations,
     canCreateMoreOrganizations,
@@ -137,16 +139,23 @@ export default function WorkspacePage() {
 
   let upgradeMessage: string | ReactNode = (
     <>
-      You are currently able to have a maximum of {tierLimit.maxOrganizations}{" "}
-      workspaces. If you want to create more than{" "}
-      {tierLimit.maxOrganizations - 1} Team workspaces, please get in touch with{" "}
-      <CrispButton variant="link">sales</CrispButton>.
+      <Trans
+        t={t}
+        i18nKey="settings.accountDetailsWorkspaceIndex.maxWorkspaces"
+        values={{
+          max: tierLimit.maxOrganizations,
+          teamMax: tierLimit.maxOrganizations - 1,
+        }}
+        components={[<CrispButton key="slot0" variant="link" />]}
+      />
     </>
   );
   if (tier.id === TierId.free || tier.id === TierId.tier_1) {
     upgradeMessage = (
       <>
-        You cannot create a workspace on a {tier.name} subscription.{" "}
+        {t("settings.accountDetailsWorkspaceIndex.youCannotCreateAWorkspace", {
+          name: tier.name,
+        })}{" "}
         <UpgradeMessage />
       </>
     );
@@ -156,12 +165,16 @@ export default function WorkspacePage() {
     <div>
       <div className="w-full">
         <div className="mb-2.5 flex items-center justify-between bg-white md:rounded md:border md:border-gray-200 md:px-6 md:py-5">
-          <h2 className=" text-lg text-gray-900">Workspaces</h2>
+          <h2 className=" text-lg text-gray-900">
+            {t("settings.accountDetailsWorkspaceIndex.workspaces")}
+          </h2>
 
           <Button
             to="new"
             role="link"
-            aria-label="new workspace"
+            aria-label={t(
+              "settings.accountDetailsWorkspaceIndex.newWorkspace2"
+            )}
             data-test-id="createNewWorkspaceButton"
             variant="primary"
             disabled={
@@ -172,18 +185,22 @@ export default function WorkspacePage() {
                 : false
             }
           >
-            New workspace
+            {t("settings.accountDetailsWorkspaceIndex.newWorkspace")}
           </Button>
         </div>
         <div className="flex-1 overflow-x-auto rounded border bg-white">
           <Table>
             <ListHeader>
-              <Th className="whitespace-nowrap">Owner</Th>
-              <Th>Type</Th>
-              <Th>Assets</Th>
-              <Th>Locations</Th>
-              <Th className="whitespace-nowrap">Team members</Th>
-              <Th>Actions</Th>
+              <Th className="whitespace-nowrap">
+                {t("settings.accountDetailsWorkspaceIndex.owner")}
+              </Th>
+              <Th>{t("settings.accountDetailsWorkspaceIndex.type")}</Th>
+              <Th>{t("settings.accountDetailsWorkspaceIndex.assets")}</Th>
+              <Th>{t("settings.accountDetailsWorkspaceIndex.locations")}</Th>
+              <Th className="whitespace-nowrap">
+                {t("settings.accountDetailsWorkspaceIndex.teamMembers")}
+              </Th>
+              <Th>{t("settings.accountDetailsWorkspaceIndex.actions")}</Th>
             </ListHeader>
             <tbody>
               {organizations.map((org) => (
@@ -238,6 +255,7 @@ const OrganizationRow = ({
     };
   };
 }) => {
+  const { t } = useTranslation();
   const { currentOrganizationId, userId } = useLoaderData<typeof loader>();
   return (
     <>
@@ -266,14 +284,14 @@ const OrganizationRow = ({
                 {currentOrganizationId === item?.id ? (
                   <span className="ml-2">
                     <Badge color={"#0dec5d"} withDot={false}>
-                      current
+                      {t("settings.accountDetailsWorkspaceIndex.current")}
                     </Badge>
                   </span>
                 ) : null}
                 {item.enabledSso && (
                   <span className="ml-2">
                     <Badge color={"#3ba361"} withDot={false}>
-                      SSO enabled
+                      {t("settings.accountDetailsWorkspaceIndex.ssoEnabled")}
                     </Badge>
                   </span>
                 )}

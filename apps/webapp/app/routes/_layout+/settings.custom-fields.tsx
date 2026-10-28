@@ -1,4 +1,5 @@
 import { deleteConfirmationMatches } from "@shelf/labels";
+import { Trans } from "react-i18next";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, Link, Outlet } from "react-router";
 import { z } from "zod";
@@ -59,7 +60,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
         id: z.string(),
         confirmation: z
           .string()
-          .min(1, "Confirmation is required")
+          .min(1, "validation.settingsCustomFields.confirmationIsRequired")
           .transform((value) => value.trim()),
       }),
       { additionalData: { userId } }
@@ -88,10 +89,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
     await softDeleteCustomField({ id, organizationId });
 
     sendNotification({
-      title: "Custom field deleted",
-      message: `The custom field "${customField.name}" has been deleted. You can now create a new field with the same name if needed.`,
+      title: "toasts.settingsCustomFields.customFieldDeleted",
+      message: "toasts.settingsCustomFields.theCustomFieldHasBeen",
       icon: { name: "success", variant: "success" },
       senderId: userId,
+      values: { customField: customField.name },
     });
 
     return payload({ success: true });
@@ -102,7 +104,11 @@ export async function action({ context, request }: ActionFunctionArgs) {
 }
 
 export const handle = {
-  breadcrumb: () => <Link to="/settings/custom-fields">Custom Fields</Link>,
+  breadcrumb: () => (
+    <Link to="/settings/custom-fields">
+      <Trans i18nKey="settings.settingsCustomFields.customFields" />
+    </Link>
+  ),
 };
 
 // export const shouldRevalidate = () => false;

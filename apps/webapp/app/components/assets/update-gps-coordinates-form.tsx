@@ -40,9 +40,12 @@ export const UpdateGpsCoordinatesForm = ({
           // Error function
           () => {
             sendNotification({
-              title: "Location permissions blocked",
-              message:
-                "Please give your browser permission to access GPS coordinates.",
+              title: t(
+                "assets.updateGpsCoordinatesForm.locationPermissionsBlocked"
+              ),
+              message: t(
+                "assets.updateGpsCoordinatesForm.pleaseGiveYourBrowserPermission"
+              ),
               icon: { name: "trash", variant: "error" },
             });
             reject();

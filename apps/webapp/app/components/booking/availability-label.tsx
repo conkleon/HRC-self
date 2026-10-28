@@ -276,8 +276,8 @@ export function AvailabilityBadge({
   className,
   variant = "warning",
 }: {
-  badgeText: string;
-  tooltipTitle: string;
+  badgeText: ReactNode;
+  tooltipTitle: ReactNode;
   tooltipContent: string | ReactNode;
   className?: string;
   /**

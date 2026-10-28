@@ -1,5 +1,6 @@
 import { AuditStatus } from "@prisma/client";
 import { DateTime } from "luxon";
+import { useTranslation } from "react-i18next";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -331,6 +332,7 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
 }
 
 export default function AuditDetailsPage() {
+  const { t } = useTranslation();
   const {
     session,
     canSeeAllAudits,
@@ -409,7 +411,9 @@ export default function AuditDetailsPage() {
                 variant={"secondary"}
                 type={"button"}
               >
-                {hasScans ? "Continue scanning" : "Start scanning"}
+                {hasScans
+                  ? t("audits.auditsAuditid.continueScanning")
+                  : t("audits.auditsAuditid.startScanning")}
               </Button>
             )}
 

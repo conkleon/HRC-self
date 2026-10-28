@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import type { RenderableTreeNodes } from "@markdoc/markdoc";
 import type { Update, UserUpdateRead } from "@prisma/client";
 import { ExternalLinkIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useFetcher } from "react-router";
 import { MarkdownViewer } from "~/components/markdown/markdown-viewer";
 import { Badge } from "~/components/shared/badge";
@@ -19,6 +20,7 @@ interface UpdateTimelineItemProps {
 }
 
 export function UpdateTimelineItem({ update }: UpdateTimelineItemProps) {
+  const { t } = useTranslation();
   const isUnread = update.userReads.length === 0;
   const itemRef = useRef<HTMLDivElement>(null);
   const hasTrackedView = useRef(false);
@@ -71,7 +73,9 @@ export function UpdateTimelineItem({ update }: UpdateTimelineItemProps) {
         </div>
         {isUnread && (
           <div className="mt-3">
-            <Badge color="#3B82F6">New</Badge>
+            <Badge color="#3B82F6">
+              {t("settings.updateTimelineItem.new")}
+            </Badge>
           </div>
         )}
       </div>
@@ -127,10 +131,12 @@ export function UpdateTimelineItem({ update }: UpdateTimelineItemProps) {
                   { method: "POST", action: "/api/updates" }
                 );
               }}
-              aria-label={`Learn more about ${update.title}`}
+              aria-label={t("settings.updateTimelineItem.learnMoreAbout", {
+                title: update.title,
+              })}
               className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 transition-colors hover:text-blue-700 hover:underline"
             >
-              Learn more
+              {t("settings.updateTimelineItem.learnMore")}
               <ExternalLinkIcon className="size-4" />
             </a>
           </div>
