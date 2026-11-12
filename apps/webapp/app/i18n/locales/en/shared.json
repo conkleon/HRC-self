@@ -538,5 +538,8 @@
   },
   "home": {
     "home": "Home"
+  },
+  "launchSplash": {
+    "loading": "Loading {{appName}}"
   }
 }

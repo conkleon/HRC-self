@@ -538,5 +538,8 @@
   },
   "home": {
     "home": "Αρχική"
+  },
+  "launchSplash": {
+    "loading": "Φόρτωση {{appName}}"
   }
 }

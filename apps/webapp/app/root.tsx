@@ -21,6 +21,7 @@ import {
 } from "react-router";
 import { helpSiteUrl } from "~/utils/help-site";
 import { ErrorContent } from "./components/errors";
+import { LaunchSplash } from "./components/layout/launch-splash";
 import BlockInteractions from "./components/layout/maintenance-mode";
 import { SidebarTrigger } from "./components/layout/sidebar/sidebar";
 import { Clarity } from "./components/marketing/clarity";
@@ -52,6 +53,7 @@ import {
   detectFormatPrefsForPersistence,
   getClientHint,
 } from "./utils/client-hints";
+import { getCookie } from "./utils/cookies.server";
 import { resolveFormatPrefs } from "./utils/date-format";
 import type { ResolvedFormatPrefs } from "./utils/date-format";
 import { DEFAULT_LOCALE, getBrowserEnv, MAINTENANCE_MODE } from "./utils/env";
@@ -63,6 +65,10 @@ import {
   HYDRATION_WATCHDOG_SCRIPT,
   markHydrated,
 } from "./utils/hydration-watchdog";
+import {
+  LAUNCH_SPLASH_COOKIE,
+  shouldShowLaunchSplash,
+} from "./utils/launch-splash";
 import { useNonce } from "./utils/nonce-provider";
 import { isAdmin } from "./utils/roles.server";
 import { manifestHrefFor } from "./utils/route-manifest";
@@ -160,6 +166,10 @@ export const loader = async ({ request, context }: LoaderFunctionArgs) => {
   return payload({
     env: getBrowserEnv(),
     branding: getInstanceBranding(),
+    // First page load of this browser session: render the launch splash.
+    showLaunchSplash: shouldShowLaunchSplash(
+      getCookie(LAUNCH_SPLASH_COOKIE, request.headers)
+    ),
     maintenanceMode: MAINTENANCE_MODE && !admin,
     locale,
     requestInfo: {
@@ -305,6 +315,11 @@ export function Layout({ children }: { children: ReactNode }) {
               </Button>
             </BlockInteractions>
           </div>
+
+          <LaunchSplash
+            show={data?.showLaunchSplash ?? false}
+            branding={branding}
+          />
 
           <noscript>
             <BlockInteractions
