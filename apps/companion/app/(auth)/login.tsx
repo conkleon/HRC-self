@@ -26,8 +26,10 @@ import {
   subscribeToServerChange,
 } from "@/lib/server";
 import ConnectServerSheet from "@/components/connect-server-sheet";
-import ShelfIcon from "@/components/brand/shelf-icon";
-import ShelfWordmark from "@/components/brand/shelf-wordmark";
+import HrcEmblem, {
+  HRC_APP_NAME,
+  HRC_ORGANIZATION_NAME,
+} from "@/components/brand/hrc-emblem";
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
@@ -256,9 +258,17 @@ export default function LoginScreen() {
         >
           {/* ── Brand Section ─────────────────────────────────────── */}
           <View style={styles.brand}>
-            <ShelfIcon size={72} />
+            <HrcEmblem size={88} />
             <View style={styles.wordmarkWrap}>
-              <ShelfWordmark width={100} color={colors.foreground} />
+              <Text
+                style={[styles.appName, { color: colors.foreground }]}
+                accessibilityRole="header"
+              >
+                {HRC_APP_NAME}
+              </Text>
+              <Text style={[styles.orgName, { color: colors.muted }]}>
+                {HRC_ORGANIZATION_NAME}
+              </Text>
             </View>
             {/* Only for a non-cloud server: on Shelf Cloud the chip would be
                 noise on every user's login screen. It is also the only place a
@@ -501,6 +511,19 @@ const useStyles = createStyles((colors, shadows) => ({
   },
   wordmarkWrap: {
     marginTop: spacing.md,
+    alignItems: "center",
+  },
+  appName: {
+    fontSize: 24,
+    fontWeight: "700",
+    letterSpacing: -0.3,
+  },
+  orgName: {
+    marginTop: 2,
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 1.1,
+    textTransform: "uppercase",
   },
   // borderLight/gray700 is the pair the DRAFT status badge already uses, so it
   // is theme-aware and vetted for WCAG 2.1 AA contrast in light and dark.

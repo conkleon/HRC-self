@@ -1,103 +1,185 @@
 /**
- * Animated splash overlay — plays a branded entrance animation on app launch.
+ * Animated splash overlay: the branded entrance shown on app launch.
  *
- * Three-phase animation sequence:
- *  1. Fade in (0–300ms): Icon scales 0.8→1.0 with opacity 0→1, orange background
- *  2. Hold  (300–900ms): Wordmark fades in below icon (opacity 0→1, translateY 10→0)
- *  3. Reveal (900–1300ms): Overlay fades out + scales up slightly, revealing content beneath
+ * It picks up exactly where the native launch screen leaves off (white
+ * background, Red Cross emblem in the centre, see `expo-splash-screen` in
+ * `app.json`), so the hand-off from native to JS is invisible.
  *
- * Respects `useReducedMotion()` — skips animation entirely when enabled.
- * Uses `position: 'absolute'` overlay (same pattern as OfflineBanner) to avoid
- * reserving layout space.
+ * Sequence:
+ *  1. Emblem (0-500ms): springs from 0.85 to 1.0 scale while fading in.
+ *  2. Title (350-900ms): app name, then the organisation name, rise into place.
+ *  3. Waiting: while auth resolves, red rings ripple out from the emblem and an
+ *     indeterminate bar runs along the bottom.
+ *  4. Reveal (450ms): once the intro has played AND auth is ready, the overlay
+ *     fades out and the emblem grows slightly, revealing the app beneath.
+ *
+ * Respects `useReducedMotion()`: everything renders in place, still, and the
+ * overlay disappears as soon as auth is ready. Uses an absolute overlay (same
+ * pattern as OfflineBanner) so it reserves no layout space.
+ *
+ * @see {@link file://./../app/_layout.tsx}
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Animated, StyleSheet, View } from "react-native";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
 
-import ShelfIcon from "@/components/brand/shelf-icon";
-import ShelfWordmark from "@/components/brand/shelf-wordmark";
+import HrcEmblem, {
+  HRC_APP_NAME as APP_NAME,
+  HRC_ORGANIZATION_NAME as ORGANIZATION_NAME,
+  HRC_RED as BRAND_RED,
+} from "@/components/brand/hrc-emblem";
 import { useReducedMotion } from "@/lib/a11y";
 
-// ── Brand color ──────────────────────────────────────────────────────────────
-const SHELF_ORANGE = "#FF7809";
+// ── Colors ───────────────────────────────────────────────────────────────────
+/** Must match the native splash `backgroundColor` in app.json. */
+const SPLASH_BACKGROUND = "#FFFFFF";
+const TITLE_COLOR = "#101828";
+/** gray-500: WCAG AA 5.0:1 on white. */
+const SUBTITLE_COLOR = "#576274";
+const TRACK_COLOR = "#F2F4F7";
+
+// ── Layout ───────────────────────────────────────────────────────────────────
+const EMBLEM_SIZE = 132;
+const PROGRESS_TRACK_WIDTH = 140;
+const PROGRESS_BAR_WIDTH = 48;
 
 // ── Timing (ms) ──────────────────────────────────────────────────────────────
-const PHASE1_DURATION = 300;
-const PHASE2_DURATION = 600;
-const PHASE3_DURATION = 400;
+const EMBLEM_DURATION = 500;
+const TITLE_DELAY = 350;
+const TITLE_DURATION = 450;
+const SUBTITLE_STAGGER = 100;
+const RIPPLE_DURATION = 1800;
+const PROGRESS_DURATION = 1100;
+const REVEAL_DURATION = 450;
 
 type AnimatedSplashProps = {
-  /** When true, auth state has resolved — trigger the reveal (phase 3). */
+  /** When true, auth state has resolved: trigger the reveal. */
   isReady: boolean;
   /** Called after the reveal animation finishes. Parent should unmount this component. */
   onComplete: () => void;
 };
 
+/**
+ * Builds a looping ripple: a ring that grows from the emblem's edge and fades.
+ *
+ * @param value - Animated value driven from 0 to 1 on each cycle
+ * @param delay - Start offset so two rings alternate instead of overlapping
+ * @returns A looping animation; the caller starts and stops it
+ */
+function rippleLoop(value: Animated.Value, delay: number) {
+  return Animated.loop(
+    Animated.sequence([
+      Animated.delay(delay),
+      Animated.timing(value, {
+        toValue: 1,
+        duration: RIPPLE_DURATION,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(value, {
+        toValue: 0,
+        duration: 0,
+        useNativeDriver: true,
+      }),
+    ])
+  );
+}
+
+/**
+ * Full-screen launch overlay with the HRC emblem, app name and a progress
+ * indicator. See the file header for the animation sequence.
+ */
 export default function AnimatedSplash({
   isReady,
   onComplete,
 }: AnimatedSplashProps) {
   const reduceMotion = useReducedMotion();
+  const insets = useSafeAreaInsets();
 
   // ── Animated values ──────────────────────────────────────────────────────
-  const iconOpacity = useRef(new Animated.Value(0)).current;
-  const iconScale = useRef(new Animated.Value(0.8)).current;
-  const wordmarkOpacity = useRef(new Animated.Value(0)).current;
-  const wordmarkTranslateY = useRef(new Animated.Value(10)).current;
-  const overlayOpacity = useRef(new Animated.Value(1)).current;
-  const overlayScale = useRef(new Animated.Value(1)).current;
+  // why: the still (reduced-motion) frame and the end of the intro are the
+  // same, so values start at their intro "from" state and are snapped to 1
+  // when motion is reduced.
+  const emblemIn = useRef(new Animated.Value(0)).current;
+  const titleIn = useRef(new Animated.Value(0)).current;
+  const subtitleIn = useRef(new Animated.Value(0)).current;
+  const rippleA = useRef(new Animated.Value(0)).current;
+  const rippleB = useRef(new Animated.Value(0)).current;
+  const progress = useRef(new Animated.Value(0)).current;
+  const reveal = useRef(new Animated.Value(0)).current;
 
-  // Track whether phases 1+2 have finished so we can gate phase 3.
+  // Gates the reveal: the intro always plays in full before the overlay leaves.
   const [introComplete, setIntroComplete] = useState(false);
   const hasStartedReveal = useRef(false);
 
-  // ── Phase 1 + 2: play on mount ──────────────────────────────────────────
+  // ── Intro + waiting loops: play on mount ────────────────────────────────
   useEffect(() => {
-    // Hide the native splash screen now that our animated overlay is visible.
+    // The overlay now covers the screen with the same frame as the native
+    // launch screen, so hiding the native one shows no change.
     SplashScreen.hideAsync().catch(() => {});
 
     if (reduceMotion) {
-      // Skip all animation — jump straight to completion.
+      emblemIn.setValue(1);
+      titleIn.setValue(1);
+      subtitleIn.setValue(1);
       setIntroComplete(true);
       return;
     }
 
-    // Phase 1: icon fade in + scale
-    Animated.parallel([
-      Animated.timing(iconOpacity, {
+    const intro = Animated.parallel([
+      Animated.spring(emblemIn, {
         toValue: 1,
-        duration: PHASE1_DURATION,
+        friction: 6,
+        tension: 60,
         useNativeDriver: true,
       }),
-      Animated.timing(iconScale, {
-        toValue: 1,
-        duration: PHASE1_DURATION,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      // Phase 2: wordmark slides in
-      Animated.parallel([
-        Animated.timing(wordmarkOpacity, {
+      Animated.sequence([
+        Animated.delay(TITLE_DELAY),
+        Animated.stagger(SUBTITLE_STAGGER, [
+          Animated.timing(titleIn, {
+            toValue: 1,
+            duration: TITLE_DURATION,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          Animated.timing(subtitleIn, {
+            toValue: 1,
+            duration: TITLE_DURATION,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+        ]),
+      ]),
+    ]);
+
+    const waiting = Animated.parallel([
+      rippleLoop(rippleA, EMBLEM_DURATION),
+      rippleLoop(rippleB, EMBLEM_DURATION + RIPPLE_DURATION / 2),
+      Animated.loop(
+        Animated.timing(progress, {
           toValue: 1,
-          duration: PHASE2_DURATION,
+          duration: PROGRESS_DURATION,
+          easing: Easing.inOut(Easing.quad),
           useNativeDriver: true,
-        }),
-        Animated.timing(wordmarkTranslateY, {
-          toValue: 0,
-          duration: PHASE2_DURATION,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        setIntroComplete(true);
-      });
-    });
+        })
+      ),
+    ]);
+
+    intro.start(() => setIntroComplete(true));
+    waiting.start();
+
+    return () => {
+      intro.stop();
+      waiting.stop();
+    };
     // why: animation values from useRef (Animated.Value) are stable; listing them adds
     // noise without changing behavior
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduceMotion]);
 
-  // ── Phase 3: reveal (after intro + auth ready) ──────────────────────────
+  // ── Reveal (after intro + auth ready) ───────────────────────────────────
   useEffect(() => {
     if (!introComplete || !isReady || hasStartedReveal.current) return;
     hasStartedReveal.current = true;
@@ -107,18 +189,12 @@ export default function AnimatedSplash({
       return;
     }
 
-    Animated.parallel([
-      Animated.timing(overlayOpacity, {
-        toValue: 0,
-        duration: PHASE3_DURATION,
-        useNativeDriver: true,
-      }),
-      Animated.timing(overlayScale, {
-        toValue: 1.05,
-        duration: PHASE3_DURATION,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
+    Animated.timing(reveal, {
+      toValue: 1,
+      duration: REVEAL_DURATION,
+      easing: Easing.in(Easing.cubic),
+      useNativeDriver: true,
+    }).start(() => {
       onComplete();
     });
     // why: animation values are stable refs; onComplete is invoked once on reveal end
@@ -126,43 +202,106 @@ export default function AnimatedSplash({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [introComplete, isReady, reduceMotion]);
 
+  // ── Derived styles ───────────────────────────────────────────────────────
+  const emblemStyle = {
+    opacity: emblemIn,
+    transform: [
+      {
+        scale: Animated.multiply(
+          emblemIn.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0.85, 1],
+          }),
+          reveal.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] })
+        ),
+      },
+    ],
+  };
+
+  const riseIn = (value: Animated.Value) => ({
+    opacity: value,
+    transform: [
+      {
+        translateY: value.interpolate({
+          inputRange: [0, 1],
+          outputRange: [12, 0],
+        }),
+      },
+    ],
+  });
+
+  const rippleStyle = (value: Animated.Value) => ({
+    opacity: value.interpolate({
+      inputRange: [0, 0.15, 1],
+      outputRange: [0, 0.35, 0],
+    }),
+    transform: [
+      {
+        scale: value.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, 1.7],
+        }),
+      },
+    ],
+  });
+
+  const progressBarStyle = {
+    transform: [
+      {
+        translateX: progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [-PROGRESS_BAR_WIDTH, PROGRESS_TRACK_WIDTH],
+        }),
+      },
+    ],
+  };
+
   return (
     <Animated.View
       style={[
         styles.overlay,
         {
-          opacity: overlayOpacity,
-          transform: [{ scale: overlayScale }],
+          opacity: reveal.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, 0],
+          }),
         },
       ]}
       pointerEvents={isReady && introComplete ? "none" : "auto"}
-      accessibilityLabel="Loading Shelf"
+      accessibilityLabel={`Loading ${APP_NAME}`}
       accessibilityRole="progressbar"
     >
       <View style={styles.content}>
-        <Animated.View
-          style={{
-            opacity: iconOpacity,
-            transform: [{ scale: iconScale }],
-          }}
-        >
-          <ShelfIcon
-            size={96}
-            iconBgColor="transparent"
-            iconShelfsColor="#FFFFFF"
-          />
-        </Animated.View>
+        <View style={styles.emblemFrame}>
+          {!reduceMotion && (
+            <>
+              <Animated.View style={[styles.ripple, rippleStyle(rippleA)]} />
+              <Animated.View style={[styles.ripple, rippleStyle(rippleB)]} />
+            </>
+          )}
+          <Animated.View style={emblemStyle}>
+            <HrcEmblem size={EMBLEM_SIZE} />
+          </Animated.View>
+        </View>
 
-        <Animated.View
-          style={{
-            opacity: wordmarkOpacity,
-            transform: [{ translateY: wordmarkTranslateY }],
-            marginTop: 16,
-          }}
-        >
-          <ShelfWordmark width={110} color="#FFFFFF" />
+        <Animated.Text style={[styles.title, riseIn(titleIn)]}>
+          {APP_NAME}
+        </Animated.Text>
+        <Animated.View style={[styles.subtitleRow, riseIn(subtitleIn)]}>
+          <View style={styles.subtitleRule} />
+          <Text style={styles.subtitle}>{ORGANIZATION_NAME}</Text>
+          <View style={styles.subtitleRule} />
         </Animated.View>
       </View>
+
+      {!reduceMotion && (
+        <View
+          style={[styles.progressTrack, { bottom: insets.bottom + 56 }]}
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Animated.View style={[styles.progressBar, progressBarStyle]} />
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -170,12 +309,67 @@ export default function AnimatedSplash({
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: SHELF_ORANGE,
+    backgroundColor: SPLASH_BACKGROUND,
     justifyContent: "center",
     alignItems: "center",
     zIndex: 999,
   },
   content: {
     alignItems: "center",
+    paddingHorizontal: 24,
+  },
+  emblemFrame: {
+    width: EMBLEM_SIZE,
+    height: EMBLEM_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 28,
+  },
+  ripple: {
+    position: "absolute",
+    width: EMBLEM_SIZE,
+    height: EMBLEM_SIZE,
+    borderRadius: EMBLEM_SIZE / 2,
+    borderWidth: 2,
+    borderColor: BRAND_RED,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+    letterSpacing: -0.4,
+    color: TITLE_COLOR,
+  },
+  subtitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 8,
+  },
+  subtitleRule: {
+    width: 16,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: BRAND_RED,
+  },
+  subtitle: {
+    marginHorizontal: 10,
+    fontSize: 13,
+    fontWeight: "600",
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+    color: SUBTITLE_COLOR,
+  },
+  progressTrack: {
+    position: "absolute",
+    width: PROGRESS_TRACK_WIDTH,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: TRACK_COLOR,
+    overflow: "hidden",
+  },
+  progressBar: {
+    width: PROGRESS_BAR_WIDTH,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: BRAND_RED,
   },
 });

@@ -915,7 +915,7 @@ const useStyles = createStyles((colors) => ({
     paddingVertical: spacing.md,
   },
   submitButtonDisabled: {
-    backgroundColor: colors.primaryLight || "rgba(239, 104, 32, 0.4)",
+    backgroundColor: colors.primaryLight || "rgba(207, 0, 12, 0.4)",
   },
   submitButtonText: {
     fontSize: fontSize.md,

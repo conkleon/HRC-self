@@ -4,6 +4,12 @@
  * Both objects share the same keys so they can be swapped at runtime
  * via the ThemeProvider. Status-badge and shadow maps are also duplicated
  * per theme for convenience.
+ *
+ * The brand tokens are the webapp's palette for this instance's accent
+ * (`BRAND_PRIMARY_COLOR="#CF000C"`, expanded by `generatePrimaryPalette` in
+ * `apps/webapp/app/utils/brand-palette.ts`): `primary` is shade 600,
+ * `primaryLight` 400 and `primaryBg` 50. Change the accent there and here
+ * together, or the two apps stop matching.
  */
 import {
   AUDIT_ASSET_STATUS_TONES,
@@ -14,16 +20,14 @@ import {
 // ────────────────────────────── Light palette ──────────────────────────────
 
 export const lightColors = {
-  // Brand — Shelf orange
-  primary: "#EF6820",
-  primaryLight: "#F38744",
-  primaryBg: "#FEF6EE",
+  // Brand — Red Cross red, the webapp's primary palette
+  primary: "#CF000C",
+  primaryLight: "#DB4049",
+  primaryBg: "#FCF0F0",
   primaryForeground: "#FFFFFF",
-  // Accessible orange for ORANGE TEXT on light surfaces. `primary` itself
-  // is only ~3.1:1 on white (fine for icons/large graphics, fails the
-  // 4.5:1 bar for body text), so small brand-tinted labels must use this
-  // deeper shade instead. WCAG AA 5.4:1 on white.
-  primaryText: "#B54708",
+  // Token for BRAND-COLOURED TEXT. The brand red is dark enough to be its own
+  // text colour: WCAG AA 5.7:1 on white and 5.2:1 on `primaryBg`.
+  primaryText: "#CF000C",
 
   // Neutrals — Gray scale from webapp
   white: "#FFFFFF",
@@ -79,13 +83,14 @@ export const lightColors = {
   buttonSecondaryBorder: "#D0D5DD",
   buttonGhostText: "#475467",
 
-  // Icons — neutral defaults (use primary only for key brand moments)
+  // Icons — neutral by default; a selected item takes the brand colour, as
+  // the webapp's active sidebar item does
   iconDefault: "#667085",
-  iconActive: "#344054",
+  iconActive: "#CF000C",
 
-  // Filters — neutral pill colors
+  // Filters — neutral pills; the selected one is brand red (white on it 5.7:1)
   filterPillBg: "#F2F4F7",
-  filterPillActiveBg: "#344054",
+  filterPillActiveBg: "#CF000C",
   filterPillActiveText: "#FFFFFF",
 
   // Progress — green instead of orange
@@ -101,14 +106,14 @@ export type Colors = { [K in keyof typeof lightColors]: string };
 // ────────────────────────────── Dark palette ───────────────────────────────
 
 export const darkColors: Colors = {
-  // Brand — slightly brighter orange for dark backgrounds
-  primary: "#FF8C42",
-  primaryLight: "#FFA566",
-  primaryBg: "#2A1B0E",
+  // Brand — the same red for fills (white on it 5.7:1), with a lighter tint
+  // for text: the base red is only ~3.3:1 on the dark surfaces
+  primary: "#CF000C",
+  primaryLight: "#DB4049",
+  primaryBg: "#34171E",
   primaryForeground: "#FFFFFF",
-  // Brand orange is already legible as text on the dark surfaces
-  // (~7:1 on #161B22), so the text token matches `primary` here.
-  primaryText: "#FF8C42",
+  // Webapp shade 300; 6.5:1 on #161B22 and 5.8:1 on `primaryBg`.
+  primaryText: "#E78086",
 
   // Neutrals — GitHub-style dark palette
   white: "#161B22", // "white" becomes the card/surface color in dark mode
@@ -160,14 +165,14 @@ export const darkColors: Colors = {
   buttonSecondaryBorder: "#344054",
   buttonGhostText: "#98A2B3",
 
-  // Icons — neutral defaults
+  // Icons — neutral by default; a selected item takes the brand text tint
   iconDefault: "#98A2B3",
-  iconActive: "#D0D5DD",
+  iconActive: "#E78086",
 
-  // Filters — neutral pill colors
+  // Filters — neutral pills; the selected one is brand red (white on it 5.7:1)
   filterPillBg: "#1D2939",
-  filterPillActiveBg: "#D0D5DD",
-  filterPillActiveText: "#1D2939",
+  filterPillActiveBg: "#CF000C",
+  filterPillActiveText: "#FFFFFF",
 
   // Progress — green
   progressBar: "#4CAF50",

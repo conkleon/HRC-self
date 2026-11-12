@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Shelf",
+    "name": "H.R.C. Assets",
     "slug": "shelf-companion",
     "version": "1.6.0",
     "orientation": "portrait",
@@ -20,9 +20,9 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#FF7809"
+        "backgroundColor": "#FFFFFF"
       },
-      "package": "com.shelf.companion",
+      "package": "org.hrclifeguards.assets",
       "allowBackup": false,
       "permissions": [
         "android.permission.CAMERA",
@@ -43,9 +43,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FF7809",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/images/hrc-emblem.png",
+          "imageWidth": 180
         }
       ],
       [

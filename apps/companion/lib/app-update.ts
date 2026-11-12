@@ -3,7 +3,11 @@
  *
  * A Shelf server advertises `minCompanionVersion` on `/api/mobile/config`. When
  * this build is older, discovery refuses to connect and the login screen offers
- * a store link instead of letting the user hit a wall of confusing 4xx errors.
+ * an update link instead of letting the user hit a wall of confusing 4xx errors.
+ *
+ * On Android the app is not on Google Play: the server hands out its own APK at
+ * `/app-downloads/android` (the webapp's "Download the app" dialog), so the
+ * update link points there.
  *
  * Kept separate from `lib/server/*` because it touches Expo and React Native,
  * which the pure contract module must not.
@@ -13,6 +17,7 @@
  */
 import { Linking, Platform } from "react-native";
 import Constants from "expo-constants";
+import { getActiveServer } from "./server/active-server";
 
 /**
  * iOS App Store id for Shelf Companion.
@@ -20,12 +25,8 @@ import Constants from "expo-constants";
  */
 const IOS_APP_STORE_ID = "6765639874";
 
-/**
- * Android package name.
- * Must match `android.package` in `app.json` and the webapp's
- * `config.companionAndroidPackageName`.
- */
-const ANDROID_PACKAGE = "com.shelf.companion";
+/** Where a Shelf server serves the Android installer; see `app-downloads.$platform.ts`. */
+const ANDROID_DOWNLOAD_PATH = "/app-downloads/android";
 
 /**
  * This build's version string.
@@ -48,22 +49,30 @@ export function getAppVersion(): string {
 }
 
 /**
- * Opens this app's store listing so the user can update.
+ * Opens where the user gets a newer build: the App Store listing on iOS, and
+ * the active server's APK download on Android. The browser asks the user to
+ * sign in to the web app first if they are not already.
  *
- * Never throws — a failure to open the store must not break the screen that
+ * The Android link always targets the ACTIVE server. When a newer server
+ * refuses a connection, that server is not active yet, so the link offers the
+ * current server's build; both are this instance's server in practice.
+ *
+ * Never throws — a failure to open the link must not break the screen that
  * called it; the user can still update manually.
  *
- * @returns Resolves once the store has been opened, or immediately on failure.
+ * @returns Resolves once the link has been opened, or immediately on failure.
  */
 export async function openAppStore(): Promise<void> {
   const url =
     Platform.OS === "ios"
       ? `https://apps.apple.com/app/id${IOS_APP_STORE_ID}`
-      : `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
+      : `${getActiveServer().baseUrl}${ANDROID_DOWNLOAD_PATH}`;
   try {
-    // why: Linking.openURL, NOT the in-app browser — a store listing must open
-    // in the real App Store / Play Store app to offer an Update button. This is
-    // also not a claimed deep-link host, so there is no re-entry loop risk.
+    // why: Linking.openURL, NOT the in-app browser. The App Store listing must
+    // open in the App Store app to offer an Update button, and the APK must
+    // download in the system browser so Android offers to install it. The
+    // download path is not among the App Link paths the app claims
+    // (app.config.js), so it cannot bounce back into the app.
     await Linking.openURL(url);
   } catch {
     // Non-fatal by design.

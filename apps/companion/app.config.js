@@ -14,6 +14,11 @@
  * `$(APP_LINK_HOST)` in `ios/Shelf/Shelf.entitlements`, so set it in the
  * environment of every iOS build as well.
  *
+ * `DISABLE_OTA_UPDATES=1` turns expo-updates off for a build. Set it for any
+ * installer built outside this project's EAS account (a self-hosted APK): the
+ * `updates.url` in `app.json` belongs to that EAS project, and such a build
+ * must only ever run the JavaScript it shipped with.
+ *
  * @see {@link file://./app.json}
  * @see {@link file://./lib/deep-links.ts}
  */
@@ -41,7 +46,12 @@ function resolveAppLinkHost() {
   }
 }
 
-module.exports = ({ config }) => {
+module.exports = ({ config: baseConfig }) => {
+  const config =
+    process.env.DISABLE_OTA_UPDATES === "1"
+      ? { ...baseConfig, updates: { ...baseConfig.updates, enabled: false } }
+      : baseConfig;
+
   const host = resolveAppLinkHost();
   if (!host) return config;
 

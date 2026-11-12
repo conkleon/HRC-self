@@ -37,7 +37,7 @@ export const config: Config = {
   mobileActivityDebounceMs: 60 * 60 * 1000,
   // Companion Android package; declared as the App Links target by the
   // assetlinks.json route. Must match apps/companion/app.json android.package.
-  companionAndroidPackageName: "com.shelf.companion",
+  companionAndroidPackageName: "org.hrclifeguards.assets",
   geocoding: {
     userAgent: GEOCODING_USER_AGENT || "Self-hosted Asset Management System",
   },
