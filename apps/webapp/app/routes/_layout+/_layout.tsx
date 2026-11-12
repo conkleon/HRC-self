@@ -29,6 +29,7 @@ import {
   CommandPaletteRoot,
 } from "~/components/layout/command-palette";
 import AppSidebar from "~/components/layout/sidebar/app-sidebar";
+import { DownloadAppDialog } from "~/components/layout/sidebar/download-app-nav-item";
 import {
   SidebarInset,
   SidebarProvider,
@@ -44,6 +45,7 @@ import { MissingPaymentMethodBanner } from "~/components/subscription/missing-pa
 import { NoSubscription } from "~/components/subscription/no-subscription";
 import { UnpaidInvoiceBanner } from "~/components/subscription/unpaid-invoice-banner";
 import { config } from "~/config/shelf.config";
+import { getAppDownloads } from "~/modules/app-downloads/app-downloads.server";
 import { getActiveAssetImport } from "~/modules/asset-import/service.server";
 import type {
   AssetImportNoticePayload,
@@ -342,6 +344,8 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
         canUseBookings: canUseBookings(currentOrganization),
         canUseAudits: canUseAudits(currentOrganization),
         unreadUpdatesCount,
+        // Companion installers in APP_DOWNLOADS_DIR; empty hides the sidebar entry.
+        appDownloads: getAppDownloads(),
         // Explicit annotation keeps the loader's inferred type small.
         activeAssetImport: activeAssetImport as
           | AssetImportStatusPayload
@@ -499,6 +503,9 @@ export default function App() {
             open={feedbackModalOpen}
             onClose={() => setFeedbackModalOpen(false)}
           />
+          {/* Rendered here, not in the sidebar: the mobile sidebar sheet
+              unmounts as it closes and would take the dialog with it. */}
+          <DownloadAppDialog />
         </SidebarInset>
       </SidebarProvider>
     </CommandPaletteRoot>

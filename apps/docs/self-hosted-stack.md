@@ -207,6 +207,31 @@ on the self-service pages is a separate counter and is never relaxed. A blocked
 request answers `429 Too many requests`; `docker compose logs shelf | grep "Rate limit"`
 shows which limiter fired.
 
+### Companion app downloads
+
+The sidebar shows a **Download the app** button while an installer is in
+`deploy/downloads/`. It opens a dialog where members pick their phone's
+operating system and download the installer. Only signed-in members can
+download it.
+
+| File          | Platform                                                              |
+| ------------- | --------------------------------------------------------------------- |
+| `android.apk` | Android. Downloaded as `<APP_NAME>.apk`, for example `HRC-Assets.apk` |
+
+iPhone is listed as "Not available yet": iOS does not install apps from a
+downloaded file.
+
+To publish a new build, replace the file:
+
+```bash
+cp ~/app-release.apk deploy/downloads/android.apk
+```
+
+No restart is needed. The folder is read on every page load, and the dialog
+shows each file's size and when it was last replaced. The folder is mounted
+into the container as `APP_DOWNLOADS_DIR=/downloads`; outside Docker, point
+`APP_DOWNLOADS_DIR` at any absolute folder path.
+
 ### Admin dashboard (Studio)
 
 Studio has no login of its own, so it is published on the server's loopback

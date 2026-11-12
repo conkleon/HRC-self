@@ -52,11 +52,16 @@ services:
       SMTP_FROM: ${SMTP_SENDER_NAME} <${SMTP_SENDER_EMAIL}>
       # Branding images (icon.*, favicon.ico, login-bg.*) from deploy/branding.
       BRANDING_DIR: /branding
+      # Companion app installers (android.apk) from deploy/downloads, offered
+      # in the sidebar's "Download the app" dialog. Read on every request, so
+      # replacing the file needs no restart.
+      APP_DOWNLOADS_DIR: /downloads
       # Scales every Shelf request rate limit. Volunteers often share one
       # public IP (station Wi-Fi, carrier NAT), so this stack runs at 10x.
       RATE_LIMIT_MULTIPLIER: ${RATE_LIMIT_MULTIPLIER:-10}
     volumes:
       - ./branding:/branding:ro
+      - ./downloads:/downloads:ro
     # Shelf calls Supabase server-side through the public SUPABASE_PUBLIC_URL
     # (the same URL it hands to browsers). Setting SUPABASE_HOST in .env pins
     # that hostname to the Docker host, so those calls go straight to the

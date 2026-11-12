@@ -30,6 +30,10 @@ tsconfig.tsbuildinfo
 deploy/branding/*
 !deploy/branding/.gitkeep
 
+# Companion app installers offered from the sidebar stay on the server too
+deploy/downloads/*
+!deploy/downloads/.gitkeep
+
 # Claude Code development notes (local only)
 .claude-notes/
 

@@ -5,6 +5,7 @@ import {
   BellIcon,
   BoxesIcon,
   CalendarRangeIcon,
+  DownloadIcon,
   ChartLineIcon,
   ClipboardCheckIcon,
   FileBarChartIcon,
@@ -68,7 +69,7 @@ type ButtonNavItem = BaseNavItem & {
    * Buttons the sidebar renders with their own component. Matched by id, never
    * by `title`, because titles are translated.
    */
-  id?: "updates" | "feedback";
+  id?: "updates" | "feedback" | "download-app";
   onClick: () => void;
 };
 
@@ -88,8 +89,13 @@ export type NavItem =
  */
 export function useSidebarNavItems() {
   const { t } = useTranslation();
-  const { isAdmin, canUseBookings, subscription, unreadUpdatesCount } =
-    useLoaderData<typeof loader>();
+  const {
+    isAdmin,
+    canUseBookings,
+    subscription,
+    unreadUpdatesCount,
+    appDownloads,
+  } = useLoaderData<typeof loader>();
   const roles = useOrganizationRoles();
   const currentOrganization = useCurrentOrganization();
   const isPersonalOrganization = isPersonalOrg(currentOrganization);
@@ -307,6 +313,17 @@ export function useSidebarNavItems() {
       title: t("nav.useSidebarNavItems.qrScanner"),
       to: "/scanner",
       Icon: ScanBarcodeIcon,
+    },
+    {
+      type: "button",
+      id: "download-app",
+      title: t("nav.useSidebarNavItems.downloadTheApp"),
+      Icon: DownloadIcon,
+      // Shown only while the operator has put an installer in APP_DOWNLOADS_DIR.
+      hidden: appDownloads.length === 0,
+      onClick: () => {
+        // Handled by DownloadAppNavItem in sidebar-nav.tsx
+      },
     },
     {
       type: "button",

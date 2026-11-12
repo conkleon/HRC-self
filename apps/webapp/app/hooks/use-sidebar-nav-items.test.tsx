@@ -7,6 +7,7 @@
  */
 import type { OrganizationRoles } from "@prisma/client";
 import { renderHook } from "@testing-library/react";
+import { useLoaderData } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useOrganizationRoles } from "./use-organization-roles";
 import type { NavItem } from "./use-sidebar-nav-items";
@@ -22,6 +23,7 @@ vi.mock("react-router", async () => {
       canUseBookings: true,
       subscription: null,
       unreadUpdatesCount: 0,
+      appDownloads: [],
     })),
   };
 });
@@ -116,5 +118,38 @@ describe("useSidebarNavItems", () => {
 
   it("a membership holding ADMIN beside SELF_SERVICE sees what ADMIN sees", () => {
     expect(sidebarFor(["SELF_SERVICE", "ADMIN"])).toEqual(ADMIN_VIEW);
+  });
+
+  describe("Download the app", () => {
+    function bottomTitles(appDownloads: unknown[]): string[] {
+      vi.mocked(useOrganizationRoles).mockReturnValue(["BASE"]);
+      vi.mocked(useLoaderData).mockReturnValue({
+        isAdmin: false,
+        canUseBookings: true,
+        subscription: null,
+        unreadUpdatesCount: 0,
+        appDownloads,
+      });
+      return titles(
+        renderHook(() => useSidebarNavItems()).result.current.bottomMenuItems
+      );
+    }
+
+    it("is hidden while the instance serves no installer", () => {
+      expect(bottomTitles([])).not.toContain("Download the app");
+    });
+
+    it("shows for every role once an installer is present", () => {
+      expect(
+        bottomTitles([
+          {
+            platform: "android",
+            url: "/app-downloads/android",
+            sizeBytes: 1,
+            updatedAt: "2026-11-01T10:00:00.000Z",
+          },
+        ])
+      ).toContain("Download the app");
+    });
   });
 });

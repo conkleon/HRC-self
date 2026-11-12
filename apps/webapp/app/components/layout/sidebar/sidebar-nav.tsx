@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import FeedbackNavItem from "~/components/feedback/feedback-nav-item";
 import type { NavItem } from "~/hooks/use-sidebar-nav-items";
 import ChildNavItem from "./child-nav-item";
+import DownloadAppNavItem from "./download-app-nav-item";
 import ParentNavItem from "./parent-nav-item";
 import {
   SidebarGroup,
@@ -95,6 +96,10 @@ function NavItemRenderer({
       // Special handling for Feedback button
       if (navItem.id === "feedback") {
         return <FeedbackNavItem />;
+      }
+
+      if (navItem.id === "download-app") {
+        return <DownloadAppNavItem />;
       }
 
       return (

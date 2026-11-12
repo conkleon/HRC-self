@@ -77,7 +77,8 @@
     "qrScanner": "QR Scanner",
     "updates": "Updates",
     "questionsFeedback": "Questions/Feedback",
-    "invitingUsersTeamOnly": "Inviting users is available on Team workspaces"
+    "invitingUsersTeamOnly": "Inviting users is available on Team workspaces",
+    "downloadTheApp": "Download the app"
   },
   "commandPaletteButton": {
     "quickFind": "Quick find",
@@ -103,5 +104,17 @@
     "searchAcrossAllAssetsAudits": "Search across all assets, audits, kits, and locations",
     "searchAcrossAllAssetsAudits2": "Search across all assets, audits, kits, bookings, locations, and team members",
     "text00Searching": "<0></0> Searching..."
+  },
+  "downloadAppNavItem": {
+    "title": "Download the {{appName}} app",
+    "description": "Scan QR codes and manage assets from your phone.",
+    "chooseYourDevice": "Choose your phone's operating system",
+    "android": "Android",
+    "ios": "iPhone (iOS)",
+    "updated": "Updated",
+    "notAvailableYet": "Not available yet",
+    "androidInstallNote": "After the download finishes, open the file to install it. Your phone may ask you to allow installing apps from this source.",
+    "cancel": "Cancel",
+    "downloadFor": "Download for {{os}}"
   }
 }

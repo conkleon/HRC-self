@@ -88,6 +88,7 @@ declare global {
       APP_NAME: string;
       BRAND_PRIMARY_COLOR: string;
       BRANDING_DIR: string;
+      APP_DOWNLOADS_DIR: string;
       HELP_SITE_URL: string;
       LABEL_STORE_URL: string;
       DEFAULT_LOCALE: string;
@@ -331,6 +332,19 @@ export const BRAND_PRIMARY_COLOR = getEnv("BRAND_PRIMARY_COLOR", {
  * @see {@link file://./../modules/branding/instance-branding.server.ts}
  */
 export const BRANDING_DIR = getEnv("BRANDING_DIR", {
+  isSecret: true,
+  isRequired: false,
+});
+
+/**
+ * Absolute path of the folder holding the companion app installers offered in
+ * the sidebar's "Download the app" dialog (`android.apk`). Server side only:
+ * the browser receives the download URL, never the folder path. The folder is
+ * read on every request, so replacing a file needs no restart.
+ *
+ * @see {@link file://./../modules/app-downloads/app-downloads.server.ts}
+ */
+export const APP_DOWNLOADS_DIR = getEnv("APP_DOWNLOADS_DIR", {
   isSecret: true,
   isRequired: false,
 });
