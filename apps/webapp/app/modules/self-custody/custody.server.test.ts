@@ -683,6 +683,21 @@ describe("selfReturnCustody", () => {
     );
   });
 
+  it("quotes the volunteer's note under the return note and sends it to managers", async () => {
+    await selfReturnCustody({
+      organizationId: ORG,
+      workspaceName: "Hellenic Red Cross",
+      assetId: "asset-1",
+      note: "Battery is low",
+    });
+    expect(tx.note.create.mock.calls[0][0].data.content).toBe(
+      "**Maria P.** returned the item via self-service scan.\n\n> Battery is low"
+    );
+    expect(sendSelfCustodyAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "returned", note: "Battery is low" })
+    );
+  });
+
   it("returns an item held by a registered user under their display name", async () => {
     tx.custody.findMany.mockResolvedValue([
       {

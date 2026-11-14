@@ -17,7 +17,12 @@ import { Form, Link, useLocation } from "react-router";
 
 import { Button } from "~/components/shared/button";
 import { useDisabled } from "~/hooks/use-disabled";
-import { FormError, ItemCard, StaffOnlyNotice } from "./self-custody-steps";
+import {
+  FormError,
+  ItemCard,
+  ReturnNoteField,
+  StaffOnlyNotice,
+} from "./self-custody-steps";
 import type { SelfCustodyItem } from "./self-custody-steps";
 
 /** The URL parameters that carry a scanned code. */
@@ -153,7 +158,10 @@ export function ScannedItemPanel({
   );
 }
 
-/** The take or return form, posting the scanned code rather than an id. */
+/**
+ * The take or return form, posting the scanned code rather than an id. A
+ * return also offers a note for staff.
+ */
 function ScanActionForm({
   intent,
   scanned,
@@ -165,6 +173,7 @@ function ScanActionForm({
   memberId: string;
   label: string;
 }) {
+  const { t } = useTranslation();
   const disabled = useDisabled();
   return (
     <Form method="post">
@@ -172,8 +181,11 @@ function ScanActionForm({
       <input type="hidden" name="code" value={scanned.code} />
       <input type="hidden" name="codeType" value={scanned.codeType} />
       <input type="hidden" name="teamMemberId" value={memberId} />
+      {intent === "scan-return" ? (
+        <ReturnNoteField idPrefix="scan-return" className="mb-3" />
+      ) : null}
       <Button type="submit" disabled={disabled} className="w-full max-w-full">
-        {disabled ? "Saving..." : label}
+        {disabled ? t("custody.selfCustodySteps.saving") : label}
       </Button>
     </Form>
   );

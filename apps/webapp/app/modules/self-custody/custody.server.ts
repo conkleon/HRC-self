@@ -38,6 +38,7 @@ import { assertTeamMemberBelongsToOrg } from "~/utils/org-validation.server";
 import { resolveTeamMemberName } from "~/utils/user";
 import { sendSelfCustodyAlert } from "./notify.server";
 import { offeredAssetMatch } from "./offer.server";
+import { returnNoteSuffix } from "./return-note";
 import type { SelfCustodyOffer } from "./offer.server";
 
 /** The item or kit card on the self-service page. */
@@ -522,6 +523,8 @@ export async function selfTakeCustody({
  * @param args.holderTeamMemberId - When set, only custody held by this team
  *   member is released: the browse list returns the volunteer's own items only
  * @param args.source - Scan or browse list; defaults to scan
+ * @param args.note - The volunteer's note on the item, quoted under the
+ *   return note and sent to the managers
  * @returns The item's title and the name of whoever held it
  * @throws {ShelfError} 400 for an item staff must handle, 403 for an item held
  *   by someone other than `holderTeamMemberId`, 404 for an unknown item, 409
@@ -533,8 +536,10 @@ export async function selfReturnCustody({
   assetId,
   holderTeamMemberId,
   source = "scan",
+  note,
 }: SelfCustodyActionArgs & {
   holderTeamMemberId?: string;
+  note?: string;
 }): Promise<SelfCustodyResult> {
   const result = await db.$transaction(async (tx) => {
     const asset = await tx.asset.findFirst({
@@ -627,7 +632,9 @@ export async function selfReturnCustody({
       data: {
         content: `**${stripMarkdocDelimiters(
           volunteerName
-        )}** returned the item ${NOTE_CHANNEL[source]}.`,
+        )}** returned the item ${NOTE_CHANNEL[source]}.${returnNoteSuffix(
+          note
+        )}`,
         type: "UPDATE",
         asset: { connect: { id: assetId } },
       },
@@ -647,6 +654,7 @@ export async function selfReturnCustody({
     assetId,
     kind: "returned",
     source,
+    note,
     assetTitle: result.assetTitle,
     volunteerName: result.volunteerName,
     volunteerTeamMemberId: result.holderId,

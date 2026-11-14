@@ -177,7 +177,8 @@
     "receiptTaken": "You took {{assetTitle}} into your custody from {{workspaceName}}. Please return it when you are done.",
     "receiptReturned": "You returned {{assetTitle}} to {{workspaceName}}. It is no longer in your custody.",
     "notYou": "If this wasn't you, please tell a staff member of the workspace.",
-    "receiptWhy": "You receive this because this email address is saved for you in {{workspaceName}}."
+    "receiptWhy": "You receive this because this email address is saved for you in {{workspaceName}}.",
+    "theirNote": "Their note"
   },
   "reminder": {
     "title": "Asset Reminder Notice",

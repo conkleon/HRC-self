@@ -20,7 +20,8 @@
   "scanCode": {
     "scanACode": "Scan a code",
     "scanAnItemOrKit": "Scan an item or kit",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "cantReadCode": "This code can't be read. Try again, or pick the item from the list."
   },
   "addShortcut": {
     "theFirstTimeYouOpen": "The first time you open the shortcut, you may need to enter the PIN again.",
@@ -60,7 +61,16 @@
     "showWhatIsInThis": "Show what is in this kit",
     "nothingAvailableMatchesYourSearch": "Nothing available matches your search.",
     "nothingIsAvailableToTake": "Nothing is available to take right now.",
-    "available": "Available"
+    "available": "Available",
+    "unitsAvailable": "{{count}} available",
+    "youHaveUnits": "You have {{count}}",
+    "usedHint": "Enter how many you are bringing back. The rest are recorded as used.",
+    "updating": "Updating...",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "kindAll": "All",
+    "kindItems": "Items",
+    "kindKits": "Kits"
   },
   "selfCustodySteps": {
     "location": "Location: {{locationName}}",
@@ -83,7 +93,30 @@
     "returnThisItem": "Return this item",
     "thisItemCantBeHandled": "This item can't be handled here.",
     "kitOfItems_one": "Kit of {{count}} item",
-    "kitOfItems_other": "Kit of {{count}} items"
+    "kitOfItems_other": "Kit of {{count}} items",
+    "checking": "Checking...",
+    "saving": "Saving...",
+    "takeItem": "Take {{item}}",
+    "continueAs": "Continue as {{name}}",
+    "takeItemAs": "Take {{item}} as {{name}}",
+    "done": "Done.",
+    "thanks": "Thanks.",
+    "nowInCustodyOf": "{{item}} is now in the custody of {{name}}.",
+    "isReturned": "{{item}} is returned.",
+    "unsupportedNotLinked": "This code is not linked to an item yet.",
+    "unsupportedArchived": "This item is out of service.",
+    "unsupportedQuantityTracked": "This item is counted in stock and is handed out by staff.",
+    "unsupportedKitMember": "This item is part of a kit and goes out with it. Scan the kit's code to take the whole kit.",
+    "unsupportedKitCustody": "This item went out as part of a kit. Scan the kit's code to return the whole kit.",
+    "unsupportedCheckedOut": "This item is booked out. Please return it to staff.",
+    "unsupportedUnavailable": "This item is not available right now, for example because it is being repaired.",
+    "unsupportedKitEmpty": "This kit has no items in it.",
+    "unsupportedKitCheckedOut": "This kit is booked out. Please return it to staff.",
+    "unsupportedKitItemOut": "An item in this kit is out with someone else.",
+    "unsupportedKitUnavailable": "This kit is not available right now, for example because an item in it is being repaired.",
+    "addANote": "Add a note",
+    "noteForStaff": "Note for staff (optional)",
+    "noteForStaffHint": "For example, something broken or missing. Staff will see it on the item."
   },
   "settingsSelfService": {
     "selfServiceCustody": "Self-service custody",

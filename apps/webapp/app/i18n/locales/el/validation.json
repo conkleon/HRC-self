@@ -417,5 +417,8 @@
   "languageRegionForm": {
     "timeZoneIsRequired": "Η ζώνη ώρας είναι υποχρεωτική",
     "invalidTimeZone": "Μη έγκυρη ζώνη ώρας"
+  },
+  "selfCustody": {
+    "returnNoteTooLong": "Η σημείωση μπορεί να έχει έως 500 χαρακτήρες"
   }
 }

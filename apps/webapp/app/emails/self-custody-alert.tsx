@@ -4,7 +4,7 @@
  * Sent to every member whose role has `notifications.selfCustodyAlerts`
  * (Owner, Administrator, Manager) when a volunteer takes or returns an item on
  * a public self-service page: by scanning its QR code, or from the workspace's
- * browse list.
+ * browse list. A return carries the volunteer's note, when they left one.
  *
  * @see {@link file://./../modules/self-custody/notify.server.ts}
  */
@@ -34,6 +34,8 @@ export type SelfCustodyAlertProps = {
   workspaceName: string;
   /** How the volunteer reached the item. Defaults to "scan". */
   source?: "scan" | "list";
+  /** The volunteer's note on a return; null or omitted when they left none. */
+  note?: string | null;
 };
 
 /**
@@ -82,7 +84,7 @@ export function selfCustodyAlertText(props: SelfCustodyAlertProps): string {
   return `${emailGreeting(t, props.firstName ?? "")}
 
 ${summary(t, props)}
-
+${props.note ? `\n${t("emails.selfCustody.theirNote")}:\n${props.note}\n` : ""}
 ${t("emails.selfCustody.workspace")}: ${props.workspaceName}
 ${t("emails.selfCustody.viewItem")}: ${props.assetUrl}
 
@@ -110,6 +112,25 @@ function SelfCustodyAlertTemplate(props: SelfCustodyAlertProps) {
           </Text>
 
           <Text style={{ ...styles.p }}>{summary(t, props)}</Text>
+
+          {props.note ? (
+            <div
+              style={{
+                backgroundColor: "#FFF8E1",
+                border: "1px solid #FFE082",
+                borderRadius: "6px",
+                padding: "12px 16px",
+                marginBottom: "16px",
+              }}
+            >
+              <Text style={{ ...styles.p, margin: 0 }}>
+                <strong>{t("emails.selfCustody.theirNote")}</strong>
+              </Text>
+              <Text style={{ ...styles.p, margin: 0, whiteSpace: "pre-wrap" }}>
+                {props.note}
+              </Text>
+            </div>
+          ) : null}
 
           <Text style={{ ...styles.p }}>
             {t("emails.selfCustody.workspace")}:{" "}

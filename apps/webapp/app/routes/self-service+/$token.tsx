@@ -118,6 +118,7 @@ import {
   selfReturnQuantity,
   selfTakeQuantity,
 } from "~/modules/self-custody/quantity.server";
+import { ReturnNoteSchema } from "~/modules/self-custody/return-note";
 import { NewVolunteerSchema } from "~/modules/self-custody/schemas";
 import {
   isUnlocked,
@@ -508,12 +509,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
       : null;
 
     if (intent === "return") {
+      const { note } = parseData(formData, ReturnNoteSchema, {
+        additionalData: context,
+        shouldBeCaptured: false,
+      });
       const result =
         "kitId" in target
           ? await selfReturnKitCustody({
               ...workspace,
               kitId: target.kitId,
               holderTeamMemberId: volunteer.id,
+              note,
             })
           : units !== null
           ? await selfReturnQuantity({
@@ -521,12 +527,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
               assetId: target.assetId,
               holderTeamMemberId: volunteer.id,
               returned: units,
+              note,
             })
           : await selfReturnCustody({
               ...workspace,
               assetId: target.assetId,
               source: "list",
               holderTeamMemberId: volunteer.id,
+              note,
             });
       return data(payload({ done: { kind: "returned" as const, ...result } }));
     }
@@ -619,17 +627,23 @@ async function scanAction(
     if (state.kind !== "in-custody") {
       throw refuse(400, "This is not in anyone's custody.", context);
     }
+    const { note } = parseData(formData, ReturnNoteSchema, {
+      additionalData: context,
+      shouldBeCaptured: false,
+    });
     const result =
       item.kind === "kit"
         ? await selfReturnKitCustody({
             ...workspace,
             kitId: item.id,
             holderTeamMemberId: volunteer.id,
+            note,
           })
         : await selfReturnCustody({
             ...workspace,
             assetId: item.id,
             holderTeamMemberId: volunteer.id,
+            note,
           });
     return data(payload({ done: { kind: "returned" as const, ...result } }));
   }

@@ -66,6 +66,25 @@ describe("self-custody alert email", () => {
     expect(html).not.toContain("into their custody");
   });
 
+  it("shows the volunteer's note on a return, in both versions", async () => {
+    const returned = {
+      ...base,
+      kind: "returned" as const,
+      note: "Front brake <loose>",
+    };
+    const html = await selfCustodyAlertHtml(returned);
+    expect(html).toContain("Their note");
+    expect(html).toContain("Front brake &lt;loose&gt;");
+    expect(selfCustodyAlertText(returned)).toContain(
+      "Their note:\nFront brake <loose>"
+    );
+  });
+
+  it("leaves the note out when there is none", async () => {
+    expect(await selfCustodyAlertHtml(base)).not.toContain("Their note");
+    expect(selfCustodyAlertText(base)).not.toContain("Their note");
+  });
+
   it("escapes a volunteer name that contains HTML", async () => {
     const html = await selfCustodyAlertHtml({
       ...base,

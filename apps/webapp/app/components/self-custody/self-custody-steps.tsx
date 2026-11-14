@@ -2,20 +2,22 @@
  * Self-Service Custody Steps
  *
  * The screens a volunteer moves through on the public self-service pages:
- * PIN entry, picking or adding their name, confirming a take or a return,
- * and the result. Presentational only; every form posts to the route's
+ * PIN entry, picking or adding their name, confirming a take or a return
+ * (with an optional note for staff), and the result. Presentational only; every form posts to the route's
  * action, which decides everything on the server.
  *
  * @see {@link file://./../../routes/qr+/_public+/$qrId_.self-custody.tsx}
  * @see {@link file://./../../routes/self-service+/$token.tsx}
  */
-import { useId, useReducer, useRef } from "react";
+import { useId, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Form, useFetcher } from "react-router";
 
 import Input from "~/components/forms/input";
 import { Button } from "~/components/shared/button";
+import { useAutoFocus } from "~/hooks/use-auto-focus";
 import { useDisabled } from "~/hooks/use-disabled";
+import { MAX_RETURN_NOTE_LENGTH } from "~/modules/self-custody/return-note";
 
 /** A volunteer as the search returns them. */
 type Volunteer = { id: string; name: string };
@@ -92,7 +94,9 @@ export function PinForm({ error }: ErrorProps) {
         {t("custody.selfCustodySteps.askYourTeamLeaderFor")}
       </p>
       <Button type="submit" disabled={disabled} className="w-full max-w-full">
-        {disabled ? "Checking..." : t("custody.selfCustodySteps.continue")}
+        {disabled
+          ? t("custody.selfCustodySteps.checking")
+          : t("custody.selfCustodySteps.continue")}
       </Button>
     </Form>
   );
@@ -205,9 +209,9 @@ export function VolunteerPicker({
           className="mb-3 w-full max-w-full"
         >
           {disabled
-            ? "Saving..."
+            ? t("custody.selfCustodySteps.saving")
             : itemTitle
-            ? `Take ${itemTitle}`
+            ? t("custody.selfCustodySteps.takeItem", { item: itemTitle })
             : t("custody.selfCustodySteps.continue")}
         </Button>
         <Button
@@ -274,7 +278,9 @@ export function VolunteerPicker({
             disabled={disabled}
             className="w-full max-w-full"
           >
-            {`Continue as ${state.selected.name}`}
+            {t("custody.selfCustodySteps.continueAs", {
+              name: state.selected.name,
+            })}
           </Button>
         </Form>
       ) : state.selected ? (
@@ -287,8 +293,11 @@ export function VolunteerPicker({
             className="w-full max-w-full"
           >
             {disabled
-              ? "Saving..."
-              : `Take ${itemTitle} as ${state.selected.name}`}
+              ? t("custody.selfCustodySteps.saving")
+              : t("custody.selfCustodySteps.takeItemAs", {
+                  item: itemTitle,
+                  name: state.selected.name,
+                })}
           </Button>
         </Form>
       ) : null}
@@ -329,9 +338,10 @@ export function ReturnPanel({
       <p className="mb-4 text-gray-700">
         {t("custody.selfCustodySteps.heldBy")} <strong>{holderName}</strong>.
       </p>
+      <ReturnNoteField idPrefix="return" className="mb-4" />
       <Button type="submit" disabled={disabled} className="w-full max-w-full">
         {disabled
-          ? "Saving..."
+          ? t("custody.selfCustodySteps.saving")
           : isKit
           ? t("custody.selfCustodySteps.returnThisKit")
           : t("custody.selfCustodySteps.returnThisItem")}
@@ -340,24 +350,84 @@ export function ReturnPanel({
   );
 }
 
-/** Why an item or kit is referred to staff, in the volunteer's words. */
+/**
+ * The optional note a volunteer leaves for staff when returning, posted as
+ * `note`. Folded behind "Add a note" so a plain return stays one tap; once
+ * opened it stays open, so nothing typed is lost.
+ *
+ * @param props.idPrefix - Makes the field's ids unique on a page with many returns
+ * @param props.form - Id of the form the note belongs to, when the field is
+ *   rendered outside it
+ * @param props.className - Spacing around the field
+ */
+export function ReturnNoteField({
+  idPrefix,
+  form,
+  className,
+}: {
+  idPrefix: string;
+  form?: string;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const ref = useAutoFocus<HTMLTextAreaElement>({ when: open });
+  const id = `${idPrefix}-note`;
+  const hintId = `${idPrefix}-note-hint`;
+
+  if (!open) {
+    return (
+      <div className={className}>
+        <Button
+          type="button"
+          variant="link"
+          onClick={() => setOpen(true)}
+          className="min-h-[44px]"
+        >
+          {t("custody.selfCustodySteps.addANote")}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="text-sm font-medium text-gray-700">
+        {t("custody.selfCustodySteps.noteForStaff")}
+      </label>
+      <p id={hintId} className="mb-1 text-sm text-gray-600">
+        {t("custody.selfCustodySteps.noteForStaffHint")}
+      </p>
+      <textarea
+        ref={ref}
+        id={id}
+        name="note"
+        form={form}
+        rows={3}
+        maxLength={MAX_RETURN_NOTE_LENGTH}
+        aria-describedby={hintId}
+        className="w-full rounded-[4px] border border-gray-300 bg-white px-3 py-2 text-[16px] text-gray-900 shadow focus:border-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-100"
+      />
+    </div>
+  );
+}
+
+/**
+ * Why an item or kit is referred to staff, in the volunteer's words: the
+ * translation key per unsupported reason from the server.
+ */
 const UNSUPPORTED_COPY: Record<string, string> = {
-  "not-linked": "This code is not linked to an item yet.",
-  archived: "This item is out of service.",
-  "quantity-tracked":
-    "This item is counted in stock and is handed out by staff.",
-  "kit-member":
-    "This item is part of a kit and goes out with it. Scan the kit's code to take the whole kit.",
-  "kit-custody":
-    "This item went out as part of a kit. Scan the kit's code to return the whole kit.",
-  "checked-out": "This item is booked out. Please return it to staff.",
-  unavailable:
-    "This item is not available right now, for example because it is being repaired.",
-  "kit-empty": "This kit has no items in it.",
-  "kit-checked-out": "This kit is booked out. Please return it to staff.",
-  "kit-item-out": "An item in this kit is out with someone else.",
-  "kit-unavailable":
-    "This kit is not available right now, for example because an item in it is being repaired.",
+  "not-linked": "custody.selfCustodySteps.unsupportedNotLinked",
+  archived: "custody.selfCustodySteps.unsupportedArchived",
+  "quantity-tracked": "custody.selfCustodySteps.unsupportedQuantityTracked",
+  "kit-member": "custody.selfCustodySteps.unsupportedKitMember",
+  "kit-custody": "custody.selfCustodySteps.unsupportedKitCustody",
+  "checked-out": "custody.selfCustodySteps.unsupportedCheckedOut",
+  unavailable: "custody.selfCustodySteps.unsupportedUnavailable",
+  "kit-empty": "custody.selfCustodySteps.unsupportedKitEmpty",
+  "kit-checked-out": "custody.selfCustodySteps.unsupportedKitCheckedOut",
+  "kit-item-out": "custody.selfCustodySteps.unsupportedKitItemOut",
+  "kit-unavailable": "custody.selfCustodySteps.unsupportedKitUnavailable",
 };
 
 /** Reasons the volunteer can solve themselves, by scanning the kit instead. */
@@ -373,8 +443,10 @@ export function StaffOnlyNotice({ reason }: { reason: string }) {
   return (
     <div className="text-left">
       <p className="mb-2 text-gray-700">
-        {UNSUPPORTED_COPY[reason] ??
-          t("custody.selfCustodySteps.thisItemCantBeHandled")}
+        {t(
+          UNSUPPORTED_COPY[reason] ??
+            "custody.selfCustodySteps.thisItemCantBeHandled"
+        )}
       </p>
       {KIT_SCAN_REASONS.has(reason) ? null : (
         <p className="text-gray-700">
@@ -405,12 +477,17 @@ export function DoneNotice({
   return (
     <div role="status" className="text-left">
       <p className="mb-2 text-lg font-semibold text-gray-900">
-        {kind === "taken" ? "Done." : "Thanks."}
+        {kind === "taken"
+          ? t("custody.selfCustodySteps.done")
+          : t("custody.selfCustodySteps.thanks")}
       </p>
       <p className="mb-4 text-gray-700">
         {kind === "taken"
-          ? `${assetTitle} is now in the custody of ${volunteerName}.`
-          : `${assetTitle} is returned.`}
+          ? t("custody.selfCustodySteps.nowInCustodyOf", {
+              item: assetTitle,
+              name: volunteerName,
+            })
+          : t("custody.selfCustodySteps.isReturned", { item: assetTitle })}
       </p>
       <p className="text-sm text-gray-600">
         {t("custody.selfCustodySteps.youCanCloseThisPage")}

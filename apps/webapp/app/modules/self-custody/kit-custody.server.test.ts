@@ -348,6 +348,22 @@ describe("selfReturnKitCustody", () => {
     );
   });
 
+  it("quotes the volunteer's note under every item's return note", async () => {
+    await selfReturnKitCustody({
+      ...workspace,
+      kitId: "kit-1",
+      holderTeamMemberId: "tm-1",
+      note: "Gauze pack torn",
+    });
+
+    for (const { content } of tx.note.createMany.mock.calls[0][0].data) {
+      expect(content).toMatch(/\n\n> Gauze pack torn$/);
+    }
+    expect(sendSelfCustodyAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ kitId: "kit-1", note: "Gauze pack torn" })
+    );
+  });
+
   it("records one self-service release event and note per item", async () => {
     await giveBack();
 

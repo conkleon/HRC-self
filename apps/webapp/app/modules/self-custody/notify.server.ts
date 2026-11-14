@@ -49,6 +49,8 @@ type SelfCustodyAlert = {
   /** The volunteer who took or returned it: the team member whose custody changed */
   volunteerTeamMemberId: string;
   source: NonNullable<SelfCustodyAlertProps["source"]>;
+  /** The volunteer's note on a return, for the managers. */
+  note?: string;
 } & ({ assetId: string; kitId?: never } | { kitId: string; assetId?: never });
 
 /**
@@ -88,6 +90,7 @@ async function alertManagers(alert: SelfCustodyAlert): Promise<void> {
         volunteerName: alert.volunteerName,
         workspaceName: alert.workspaceName,
         source: alert.source,
+        note: alert.note ?? null,
       };
 
       sendEmail({

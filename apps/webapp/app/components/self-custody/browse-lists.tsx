@@ -30,6 +30,7 @@ import { AssetsIcon } from "~/components/icons/library";
 import { Button } from "~/components/shared/button";
 import { useDisabled } from "~/hooks/use-disabled";
 import { tw } from "~/utils/tw";
+import { ReturnNoteField } from "./self-custody-steps";
 
 /** A row of either list: a single item or a kit. */
 export type BrowseItem = {
@@ -89,11 +90,11 @@ export type BrowseFilterOptions = {
 /** How long typing pauses before the list reloads. */
 const SEARCH_DEBOUNCE_MS = 300;
 
-/** Choices of the kind filter, in display order. */
-const KIND_OPTIONS: { value: BrowseListFilters["kind"]; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "item", label: "Items" },
-  { value: "kit", label: "Kits" },
+/** Choices of the kind filter, in display order, with their label keys. */
+const KIND_OPTIONS: { value: BrowseListFilters["kind"]; labelKey: string }[] = [
+  { value: "all", labelKey: "custody.browseLists.kindAll" },
+  { value: "item", labelKey: "custody.browseLists.kindItems" },
+  { value: "kit", labelKey: "custody.browseLists.kindKits" },
 ];
 
 /** No filter at all: the Available tab as first opened. */
@@ -330,7 +331,8 @@ function UnitsField({
 /**
  * One kit or item with its action button, which posts `intent`, the target
  * (`kitId` or `assetId`) and the volunteer. A quantity-tracked item also
- * posts `units` (see {@link UnitsField}).
+ * posts `units` (see {@link UnitsField}), and a return can carry a note for
+ * staff, rendered under the row and tied to the form by its id.
  */
 function ItemRow({
   item,
@@ -352,21 +354,22 @@ function ItemRow({
       : null,
     item.units
       ? intent === "take"
-        ? `${item.units.count} available`
-        : `You have ${item.units.count}`
+        ? t("custody.browseLists.unitsAvailable", { count: item.units.count })
+        : t("custody.browseLists.youHaveUnits", { count: item.units.count })
       : null,
     item.locationName,
     item.categoryName,
   ].filter((detail): detail is string => Boolean(detail));
   const usedHint =
     item.units?.oneWay && intent === "return"
-      ? "Enter how many you are bringing back. The rest are recorded as used."
+      ? t("custody.browseLists.usedHint")
       : null;
   const hintId = usedHint ? `units-hint-${item.id}` : undefined;
   // Only a kit with something in it can be opened.
   const contents = item.contents?.length ? item.contents : null;
   const [open, setOpen] = useState(false);
   const contentsId = `kit-contents-${intent}-${item.id}`;
+  const formId = `${intent}-${item.kind}-${item.id}`;
 
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 text-left">
@@ -414,7 +417,11 @@ function ItemRow({
           </p>
         ) : null}
       </div>
-      <Form method="post" className="ml-auto flex shrink-0 items-end gap-2">
+      <Form
+        id={formId}
+        method="post"
+        className="ml-auto flex shrink-0 items-end gap-2"
+      >
         <input type="hidden" name="intent" value={intent} />
         <input
           type="hidden"
@@ -440,6 +447,13 @@ function ItemRow({
           {label}
         </Button>
       </Form>
+      {intent === "return" ? (
+        <ReturnNoteField
+          idPrefix={formId}
+          form={formId}
+          className="w-full basis-full"
+        />
+      ) : null}
       {contents && open ? (
         <ul
           id={contentsId}
@@ -620,7 +634,7 @@ function OfferedFilters({
       <fieldset>
         <legend className="sr-only">{t("custody.browseLists.show")}</legend>
         <div className="grid grid-cols-3 gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
-          {KIND_OPTIONS.map(({ value, label }) => (
+          {KIND_OPTIONS.map(({ value, labelKey }) => (
             <label
               key={value}
               className="flex min-h-[40px] cursor-pointer items-center justify-center rounded-md text-sm font-medium text-gray-600 has-[:checked]:bg-white has-[:checked]:text-gray-900 has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-300"
@@ -632,7 +646,7 @@ function OfferedFilters({
                 defaultChecked={filters.kind === value}
                 className="sr-only"
               />
-              {label}
+              {t(labelKey)}
             </label>
           ))}
         </div>
@@ -737,10 +751,8 @@ export function OfferedItems({
         )}
       >
         {reloading
-          ? "Updating..."
-          : `${list.totalCount} ${
-              list.totalCount === 1 ? "result" : "results"
-            }`}
+          ? t("custody.browseLists.updating")
+          : t("custody.browseLists.results", { count: list.totalCount })}
       </p>
 
       <div className={tw(reloading && "opacity-60 transition-opacity")}>

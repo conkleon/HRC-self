@@ -51,6 +51,7 @@ import {
   recordFailedPin,
 } from "~/modules/self-custody/lockout.server";
 import { verifyPin } from "~/modules/self-custody/pin.server";
+import { ReturnNoteSchema } from "~/modules/self-custody/return-note";
 import { NewVolunteerSchema } from "~/modules/self-custody/schemas";
 import {
   isUnlocked,
@@ -177,14 +178,23 @@ export async function action({ request, params }: ActionFunctionArgs) {
       if (state.kind !== "in-custody") {
         throw refuse(400, "This item is not in anyone's custody.", context);
       }
+      const { note } = parseData(formData, ReturnNoteSchema, {
+        additionalData: context,
+        shouldBeCaptured: false,
+      });
       const result =
         state.item.kind === "kit"
           ? await selfReturnKitCustody({
               ...target,
               kitId: state.item.id,
               source: "scan",
+              note,
             })
-          : await selfReturnCustody({ ...target, assetId: state.item.id });
+          : await selfReturnCustody({
+              ...target,
+              assetId: state.item.id,
+              note,
+            });
       return data(payload({ done: { kind: "returned" as const, ...result } }));
     }
 

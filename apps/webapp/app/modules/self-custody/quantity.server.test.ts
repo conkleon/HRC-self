@@ -299,6 +299,28 @@ describe("selfReturnQuantity", () => {
     });
   });
 
+  it("quotes the volunteer's note under the return note", async () => {
+    heldAsset([3], ConsumptionType.TWO_WAY);
+
+    await selfReturnQuantity({
+      ...WORKSPACE,
+      assetId: "q1",
+      holderTeamMemberId: "tm-1",
+      returned: 3,
+      note: "One roll is wet",
+    });
+
+    expect(db.note.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        content:
+          "**Maria P** returned **3** unit(s) from the self-service list.\n\n> One roll is wet",
+      }),
+    });
+    expect(sendSelfCustodyAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ note: "One roll is wet" })
+    );
+  });
+
   it("accepts nothing back for a consumable that was all used", async () => {
     heldAsset([4], ConsumptionType.ONE_WAY);
 

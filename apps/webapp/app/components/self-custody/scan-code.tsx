@@ -75,7 +75,7 @@ function ScanBody({ onDone }: { onDone: () => void }) {
   }: OnCodeDetectionSuccessProps) {
     setPaused(true);
     if (detectionError || !type) {
-      setError(detectionError ?? "This is not a code Shelf can read.");
+      setError(detectionError ?? t("custody.scanCode.cantReadCode"));
       return;
     }
     void navigate(

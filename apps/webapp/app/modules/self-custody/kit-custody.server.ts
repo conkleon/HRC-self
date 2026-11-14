@@ -41,6 +41,7 @@ import {
 import type { SelfCustodyResult, SelfCustodySource } from "./custody.server";
 import { sendSelfCustodyAlert } from "./notify.server";
 import type { SelfCustodyOffer } from "./offer.server";
+import { returnNoteSuffix } from "./return-note";
 
 /** Arguments shared by kit take and return. */
 type SelfKitCustodyArgs = {
@@ -237,6 +238,8 @@ export async function selfTakeKitCustody({
  *   refused, never released: the browse list returns the volunteer's own kits
  *   only. A QR scan leaves it unset, so whoever has the kit can return it
  * @param args.source - Scan or browse list; defaults to list
+ * @param args.note - The volunteer's note, quoted under the return note of
+ *   every item the kit gave them and sent to the managers
  * @returns The kit's name and the name of whoever held it
  * @throws {ShelfError} 403 for a kit held by someone other than
  *   `holderTeamMemberId`, 404 for an unknown kit, 409 when nobody holds it
@@ -248,8 +251,10 @@ export async function selfReturnKitCustody({
   kitId,
   holderTeamMemberId,
   source = "list",
+  note,
 }: SelfKitCustodyArgs & {
   holderTeamMemberId?: string;
+  note?: string;
 }): Promise<SelfCustodyResult> {
   const result = await db.$transaction(async (tx) => {
     const kit = await tx.kit.findFirst({
@@ -368,7 +373,9 @@ export async function selfReturnKitCustody({
           content: `**${who}** returned their ${notePhrase(
             assetById.get(row.assetId),
             row.quantity ?? null
-          )} via kit **${kitName}** ${NOTE_CHANNEL[source]}.`,
+          )} via kit **${kitName}** ${NOTE_CHANNEL[source]}.${returnNoteSuffix(
+            note
+          )}`,
           type: "UPDATE" as const,
           assetId: row.assetId,
         })),
@@ -385,6 +392,7 @@ export async function selfReturnKitCustody({
     kitId,
     kind: "returned",
     source,
+    note,
     volunteerTeamMemberId: holderId,
     ...done,
   });

@@ -417,5 +417,8 @@
   "languageRegionForm": {
     "timeZoneIsRequired": "Time zone is required",
     "invalidTimeZone": "Invalid time zone"
+  },
+  "selfCustody": {
+    "returnNoteTooLong": "Keep the note to 500 characters or fewer"
   }
 }

@@ -41,6 +41,7 @@ import type { SelfCustodyResult } from "./custody.server";
 import { sendSelfCustodyAlert } from "./notify.server";
 import { offeredAssetMatch } from "./offer.server";
 import type { SelfCustodyOffer } from "./offer.server";
+import { returnNoteSuffix } from "./return-note";
 
 /**
  * Units of each quantity-tracked asset that can be handed out right now:
@@ -246,6 +247,8 @@ export async function selfTakeQuantity({
  *
  * @param args.holderTeamMemberId - The volunteer; only their own units are released
  * @param args.returned - Units brought back
+ * @param args.note - The volunteer's note, quoted under the return note and
+ *   sent to the managers
  * @returns The units and the volunteer's name, for the confirmation
  * @throws {ShelfError} 400 for a count out of range or an item staff must
  *   handle, 404 for an unknown item, 409 when the volunteer holds no units
@@ -256,9 +259,11 @@ export async function selfReturnQuantity({
   assetId,
   holderTeamMemberId,
   returned,
+  note,
 }: SelfQuantityArgs & {
   holderTeamMemberId: string;
   returned: number;
+  note?: string;
 }): Promise<SelfCustodyResult> {
   const context = { organizationId, assetId, holderTeamMemberId, returned };
   const asset = await db.asset.findFirst({
@@ -328,9 +333,10 @@ export async function selfReturnQuantity({
     organizationId,
     assetId,
     note:
-      used > 0
+      (used > 0
         ? `${name} returned **${returned}** unit(s) and used **${used}** ${NOTE_CHANNEL.list}.`
-        : `${name} returned **${returned}** unit(s) ${NOTE_CHANNEL.list}.`,
+        : `${name} returned **${returned}** unit(s) ${NOTE_CHANNEL.list}.`) +
+      returnNoteSuffix(note),
   });
   alertManagers({
     organizationId,
@@ -338,6 +344,7 @@ export async function selfReturnQuantity({
     assetId,
     kind: "returned",
     volunteerTeamMemberId: holderTeamMemberId,
+    note,
     ...result,
   });
   return result;
@@ -441,6 +448,8 @@ function alertManagers(alert: {
   assetTitle: string;
   volunteerName: string;
   volunteerTeamMemberId: string;
+  /** The volunteer's note on a return. */
+  note?: string;
 }) {
   void sendSelfCustodyAlert({ ...alert, source: "list" });
 }
