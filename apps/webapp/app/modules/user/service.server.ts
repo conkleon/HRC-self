@@ -9,6 +9,7 @@
  * @see {@link file://./utils.server.ts}
  * @see {@link file://./../invite/service.server.ts}
  */
+import { createId } from "@paralleldrive/cuid2";
 import type {
   Organization,
   TierId,
@@ -299,7 +300,7 @@ export async function findUserByEmail(email: User["email"]) {
  * @param params.organizationId - Organization they hold access to
  * @param params.name - Display name for a record that has to be created
  */
-async function ensureUserTeamMember(
+export async function ensureUserTeamMember(
   tx: Omit<ExtendedPrismaClient, ITXClientDenyList>,
   {
     userId,
@@ -1047,6 +1048,216 @@ export async function updateUserFromSSO(
   }
 }
 
+/**
+ * Creates a user row and their personal workspace inside an existing
+ * transaction. Shared by the Supabase/email signup path and RCD V2 SSO
+ * provisioning so both get the same defaults, categories, team member and
+ * asset index settings.
+ */
+async function createUserWithPersonalOrg(
+  tx: Omit<ExtendedPrismaClient, ITXClientDenyList>,
+  payload: {
+    email: User["email"];
+    userId: User["id"];
+    username: string;
+    organizationId?: Organization["id"];
+    roles?: OrganizationRoles[];
+    firstName?: User["firstName"];
+    lastName?: User["lastName"];
+    displayName?: User["displayName"];
+    isSSO?: boolean;
+    sso?: boolean;
+    onboarded?: boolean;
+    createdWithInvite?: boolean;
+    formatPrefs?: DetectedFormatPrefs;
+    skipPersonalOrg?: boolean;
+    forcePersonalOrg?: boolean;
+  }
+) {
+  const {
+    email,
+    userId,
+    username,
+    organizationId,
+    roles,
+    firstName,
+    lastName,
+    displayName,
+    isSSO,
+    sso,
+    onboarded,
+    createdWithInvite,
+    formatPrefs,
+    skipPersonalOrg,
+    forcePersonalOrg,
+  } = payload;
+
+  /**
+   * We only create a personal org if the signup is not disabled
+   * and the caller hasn't opted out (e.g. SCIM provisioning).
+   * `forcePersonalOrg` is for external SSO provisioning where a personal
+   * workspace is always expected regardless of signup settings.
+   */
+  const shouldCreatePersonalOrg =
+    forcePersonalOrg || (!skipPersonalOrg && !config.disableSignup);
+
+  const user = await tx.user.create({
+    data: {
+      email,
+      id: userId,
+      username,
+      firstName,
+      lastName,
+      ...(displayName !== undefined && { displayName }),
+      createdWithInvite,
+      // Stamp browser-detected date/time/week/timezone prefs when supplied.
+      // `{...undefined}` is a no-op, so unset prefs leave the columns null.
+      ...formatPrefs,
+      roles: {
+        connect: {
+          name: Roles["USER"],
+        },
+      },
+
+      ...(shouldCreatePersonalOrg && {
+        organizations: {
+          create: [
+            {
+              name: "Personal",
+              hasSequentialIdsMigrated: true, // New personal organizations don't need migration
+              categories: {
+                create: defaultUserCategories.map((c) => ({
+                  ...c,
+                  userId,
+                })),
+              },
+              /**
+               * Creating a teamMember when a new organization/workspace is created
+               * so that the owner appear in the list by default
+               */
+              members: {
+                create: {
+                  name: [
+                    ...[firstName, lastName].filter(Boolean),
+                    "(Owner)",
+                  ].join(" "),
+                  user: { connect: { id: userId } },
+                },
+              },
+              // Creating asset index settings for new users' personal org
+              assetIndexSettings: {
+                create: {
+                  mode: AssetIndexMode.ADVANCED,
+                  columns: defaultFields,
+                  user: {
+                    connect: {
+                      id: userId,
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      }),
+      ...(isSSO && {
+        // When user is coming from SSO, we set them as onboarded as we already have their first and last name and they dont need a password.
+        onboarded: true,
+        sso: true,
+      }),
+      ...(onboarded !== undefined && { onboarded }),
+      ...(sso !== undefined && { sso }),
+    },
+    select: {
+      ...USER_WITH_SSO_DETAILS_SELECT,
+      organizations: {
+        select: {
+          id: true,
+        },
+      },
+    },
+  });
+
+  /**
+   * Creating an organization for the user
+   * 1. For the personal org
+   * 2. For the org that the user is being attached to
+   */
+  await Promise.all([
+    shouldCreatePersonalOrg && // We only create a personal org for non-SSO users
+      createUserOrgAssociation(tx, {
+        userId: user.id,
+        organizationIds: [user.organizations[0].id],
+        roles: [OrganizationRoles.OWNER],
+      }),
+    organizationId &&
+      roles?.length &&
+      createUserOrgAssociation(tx, {
+        userId: user.id,
+        organizationIds: [organizationId],
+        roles,
+      }),
+  ]);
+
+  return user;
+}
+
+export async function createUserFromRcd({
+  email,
+  firstName,
+  lastName,
+  displayName,
+  formatPrefs,
+  subject,
+}: {
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  displayName?: string | null;
+  formatPrefs?: DetectedFormatPrefs;
+  subject: string;
+}) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const userId = createId();
+
+  try {
+    return await db.$transaction(
+      async (tx) => {
+        const user = await createUserWithPersonalOrg(tx, {
+          email: normalizedEmail,
+          userId,
+          username: randomUsernameFromEmail(normalizedEmail),
+          firstName: firstName || undefined,
+          lastName: lastName || undefined,
+          displayName: displayName || undefined,
+          formatPrefs,
+          sso: false,
+          onboarded: true,
+          forcePersonalOrg: true,
+        });
+
+        await tx.externalIdentity.create({
+          data: {
+            provider: "rcd",
+            subject,
+            userId: user.id,
+          },
+        });
+
+        return user;
+      },
+      { maxWait: 6000, timeout: 10000 }
+    );
+  } catch (cause) {
+    throw new ShelfError({
+      cause,
+      message: "We had trouble while creating your account. Please try again.",
+      additionalData: { email: normalizedEmail, subject },
+      label: "Auth",
+    });
+  }
+}
+
 export async function createUser(
   payload: Pick<
     AuthSession & { username: string },
@@ -1084,112 +1295,22 @@ export async function createUser(
     signupIntent,
   } = payload;
 
-  /**
-   * We only create a personal org if the signup is not disabled
-   * and the caller hasn't opted out (e.g. SCIM provisioning)
-   */
-  const shouldCreatePersonalOrg = !skipPersonalOrg && !config.disableSignup;
-
   try {
     const createdUser = await db.$transaction(
-      async (tx) => {
-        const user = await tx.user.create({
-          data: {
-            email,
-            id: userId,
-            username,
-            firstName,
-            lastName,
-            createdWithInvite,
-            // Stamp browser-detected date/time/week/timezone prefs when supplied.
-            // `{...undefined}` is a no-op, so unset prefs leave the columns null.
-            ...formatPrefs,
-            roles: {
-              connect: {
-                name: Roles["USER"],
-              },
-            },
-
-            ...(shouldCreatePersonalOrg && {
-              organizations: {
-                create: [
-                  {
-                    name: "Personal",
-                    hasSequentialIdsMigrated: true, // New personal organizations don't need migration
-                    categories: {
-                      create: defaultUserCategories.map((c) => ({
-                        ...c,
-                        userId,
-                      })),
-                    },
-                    /**
-                     * Creating a teamMember when a new organization/workspace is created
-                     * so that the owner appear in the list by default
-                     */
-                    members: {
-                      create: {
-                        name: [
-                          ...[firstName, lastName].filter(Boolean),
-                          "(Owner)",
-                        ].join(" "),
-                        user: { connect: { id: userId } },
-                      },
-                    },
-                    // Creating asset index settings for new users' personal org
-                    assetIndexSettings: {
-                      create: {
-                        mode: AssetIndexMode.ADVANCED,
-                        columns: defaultFields,
-                        user: {
-                          connect: {
-                            id: userId,
-                          },
-                        },
-                      },
-                    },
-                  },
-                ],
-              },
-            }),
-            ...(isSSO && {
-              // When user is coming from SSO, we set them as onboarded as we already have their first and last name and they dont need a password.
-              onboarded: true,
-              sso: true,
-            }),
-          },
-          select: {
-            ...USER_WITH_SSO_DETAILS_SELECT,
-            organizations: {
-              select: {
-                id: true,
-              },
-            },
-          },
-        });
-
-        /**
-         * Creating an organization for the user
-         * 1. For the personal org
-         * 2. For the org that the user is being attached to
-         */
-        await Promise.all([
-          shouldCreatePersonalOrg && // We only create a personal org for non-SSO users
-            createUserOrgAssociation(tx, {
-              userId: user.id,
-              organizationIds: [user.organizations[0].id],
-              roles: [OrganizationRoles.OWNER],
-            }),
-          organizationId &&
-            roles?.length &&
-            createUserOrgAssociation(tx, {
-              userId: user.id,
-              organizationIds: [organizationId],
-              roles,
-            }),
-        ]);
-
-        return user;
-      },
+      async (tx) =>
+        createUserWithPersonalOrg(tx, {
+          email,
+          userId,
+          username,
+          organizationId,
+          roles,
+          firstName,
+          lastName,
+          isSSO,
+          createdWithInvite,
+          formatPrefs,
+          skipPersonalOrg,
+        }),
       { maxWait: 6000, timeout: 10000 }
     );
 

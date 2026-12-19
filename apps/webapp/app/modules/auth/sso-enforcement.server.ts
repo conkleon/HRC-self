@@ -55,7 +55,9 @@
  * @see {@link file://./sso-conversion.server.ts} account conversion, which uses `userOwnsLinkedSsoWorkspace`
  * @see {@link file://./../../utils/sso.server.ts} checkDomainSSOStatus
  */
+import { config } from "~/config/shelf.config";
 import { db } from "~/database/db.server";
+import { isRcdLinkedUser } from "~/modules/auth/shelf-auth-identity.server";
 import {
   caseInsensitiveEmailFilter,
   normalizeInviteEmail,
@@ -72,8 +74,13 @@ import { checkDomainSSOStatus } from "~/utils/sso.server";
  * - `sso_domain`: the address is on a domain configured for SSO, and either
  *   has no account, or the domain enforces SSO login and the account is not
  *   an unconverted owner of the domain's SSO workspace.
+ * - `rcd_account`: the account is linked to RCD V2 and signs in through RCD V2
+ *   while that integration is enabled.
  */
-export type LegacyLoginRefusalReason = "sso_account" | "sso_domain";
+export type LegacyLoginRefusalReason =
+  | "sso_account"
+  | "sso_domain"
+  | "rcd_account";
 
 /** The outcome of `getLegacyLoginDecision`. */
 export type LegacyLoginDecision =
@@ -196,6 +203,13 @@ async function decideLegacyLogin(
   // A converted account has no password or email identity left, whatever its
   // domain, so it is refused before the domain is even looked up.
   if (user?.sso) return { allowed: false, reason: "sso_account" };
+
+  // An account linked to RCD V2 signs in through RCD V2 while that integration
+  // is enabled. Checked before the domain lookup so its reason is explicit
+  // (the companion bridge expects `rcd_account` rather than a domain refusal).
+  if (config.enableRcdV2Sso && user && (await isRcdLinkedUser(user.id))) {
+    return { allowed: false, reason: "rcd_account" };
+  }
 
   const { isConfiguredForSSO, linkedOrganizations } =
     await checkDomainSSOStatus(email);
@@ -321,6 +335,10 @@ export async function assertEmailChangeAllowed({
 export const SSO_REQUIRED_MESSAGE =
   "This email address signs in with single sign-on. Please use Login with SSO.";
 
+/** The message shown for an account that signs in through RCD V2. */
+export const RCD_ACCOUNT_REQUIRED_MESSAGE =
+  "This account signs in with RCD V2. Please sign in from RCD V2.";
+
 /**
  * Builds the error a refused address is shown once it has authenticated (or
  * holds an invite token), so the web forms, the invite page and the companion
@@ -337,7 +355,10 @@ export function createSsoRequiredError(
     cause: null,
     status: 403,
     title: "Single sign-on required",
-    message: SSO_REQUIRED_MESSAGE,
+    message:
+      reason === "rcd_account"
+        ? RCD_ACCOUNT_REQUIRED_MESSAGE
+        : SSO_REQUIRED_MESSAGE,
     label: "Auth",
     shouldBeCaptured: false,
     additionalData: { reason },

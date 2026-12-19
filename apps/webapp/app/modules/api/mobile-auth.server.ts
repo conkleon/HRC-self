@@ -2,6 +2,7 @@ import type {
   AssetType,
   ConsumptionType,
   OrganizationRoles,
+  Prisma,
 } from "@prisma/client";
 import { db } from "~/database/db.server";
 import { getSupabaseAdmin } from "~/integrations/supabase/client";
@@ -15,6 +16,7 @@ import {
   refreshExpiredAssetImages,
 } from "~/modules/asset/service.server";
 import { revokeAllSessions } from "~/modules/auth/service.server";
+import { findShelfUserIdForAuthUser } from "~/modules/auth/shelf-auth-identity.server";
 import {
   createSsoRequiredError,
   getLegacyLoginDecisionForUser,
@@ -34,6 +36,37 @@ import {
 } from "~/utils/subscription.server";
 import { scopeMobileAssetCustodyToViewer } from "./mobile-custody-visibility.server";
 import { recordMobileActivity } from "./mobile-usage.server";
+
+/**
+ * Fields every mobile route needs from the authenticated Shelf user.
+ */
+const MOBILE_USER_SELECT = {
+  id: true,
+  email: true,
+  firstName: true,
+  lastName: true,
+  displayName: true,
+  profilePicture: true,
+  onboarded: true,
+  // Date/time format preferences (raw, nullable). Surfaced on
+  // `/api/mobile/me` so the companion renders every date/time in the user's
+  // chosen format + timezone instead of device-local. Resolved client-side
+  // via `resolveFormatPrefs` (@shelf/datetime) with a device-hint fallback.
+  dateFormat: true,
+  timeFormat: true,
+  weekStart: true,
+  timeZone: true,
+  deletedAt: true,
+  lastMobileActiveAt: true,
+  sso: true,
+} satisfies Prisma.UserSelect;
+
+async function findMobileUserById(userId: string) {
+  return db.user.findUnique({
+    where: { id: userId },
+    select: MOBILE_USER_SELECT,
+  });
+}
 
 /**
  * Validates a Supabase JWT from the Authorization header and returns the
@@ -80,33 +113,19 @@ export async function requireMobileAuth(request: Request) {
     });
   }
 
-  // The Shelf user shares its id with the auth user, so the verified token's
-  // subject identifies the account. Never resolve by email: a separate auth
+  // The Shelf user shares its id with the auth user for ordinary accounts, so
+  // the verified token's subject identifies the account. An RCD V2 account has
+  // a bridged auth user with a different id, resolved through its `shelf_auth`
+  // ExternalIdentity link instead. Never resolve by email: a separate auth
   // user can hold the same address (a non-SSO account beside an SSO one), and
   // its session must not act as the Shelf account.
-  const user = await db.user.findUnique({
-    where: { id: authUser.id },
-    select: {
-      id: true,
-      email: true,
-      firstName: true,
-      lastName: true,
-      displayName: true,
-      profilePicture: true,
-      onboarded: true,
-      // Date/time format preferences (raw, nullable). Surfaced on
-      // `/api/mobile/me` so the companion renders every date/time in the user's
-      // chosen format + timezone instead of device-local. Resolved client-side
-      // via `resolveFormatPrefs` (@shelf/datetime) with a device-hint fallback.
-      dateFormat: true,
-      timeFormat: true,
-      weekStart: true,
-      timeZone: true,
-      deletedAt: true,
-      lastMobileActiveAt: true,
-      sso: true,
-    },
-  });
+  let user = await findMobileUserById(authUser.id);
+  if (!user) {
+    const linkedShelfUserId = await findShelfUserIdForAuthUser(authUser.id);
+    user = linkedShelfUserId
+      ? await findMobileUserById(linkedShelfUserId)
+      : null;
+  }
 
   // A session whose auth user has no Shelf account is not a Shelf sign-in.
   // 401 sends the companion back to its login screen.
@@ -140,7 +159,10 @@ export async function requireMobileAuth(request: Request) {
       userId: user.id,
       email: user.email,
     });
-    if (!decision.allowed) {
+    // An RCD V2 account is expected to use its bridged session here: the
+    // RCD-only refusal is how that account's other legacy paths are blocked,
+    // not a reason to reject the companion sign-in that RCD itself started.
+    if (!decision.allowed && decision.reason !== "rcd_account") {
       await revokeAllSessions(token);
       throw createSsoRequiredError(decision.reason);
     }

@@ -125,6 +125,7 @@ const validBody = {
   mobileApiVersion: 1,
   ssoEnabled: true,
   passwordLoginEnabled: true,
+  rcdSsoUrl: "https://rcd.hrclifeguards.org",
 };
 
 test("parseServerConfigResponse accepts a well-formed body", () => {
@@ -142,7 +143,46 @@ test("parseServerConfigResponse accepts a well-formed body", () => {
     isCloud: false,
     ssoEnabled: true,
     passwordLoginEnabled: true,
+    rcdSsoUrl: "https://rcd.hrclifeguards.org",
   });
+});
+
+test("parseServerConfigResponse defaults rcdSsoUrl to null when absent", () => {
+  const { rcdSsoUrl: _r, ...withoutRcd } = validBody;
+  const result = parseServerConfigResponse(
+    withoutRcd,
+    "https://acme.i.shelf.nu",
+    false
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.ok && result.config.rcdSsoUrl, null);
+});
+
+test("parseServerConfigResponse normalises a trailing slash on rcdSsoUrl", () => {
+  const result = parseServerConfigResponse(
+    { ...validBody, rcdSsoUrl: "https://rcd.hrclifeguards.org/" },
+    "https://acme.i.shelf.nu",
+    false
+  );
+  assert.equal(
+    result.ok && result.config.rcdSsoUrl,
+    "https://rcd.hrclifeguards.org"
+  );
+});
+
+test("parseServerConfigResponse rejects an unusable rcdSsoUrl", () => {
+  for (const patch of [
+    { rcdSsoUrl: "http://rcd.hrclifeguards.org" },
+    { rcdSsoUrl: "https://" },
+    { rcdSsoUrl: 42 },
+  ]) {
+    const result = parseServerConfigResponse(
+      { ...validBody, ...patch },
+      "https://acme.i.shelf.nu",
+      false
+    );
+    assert.equal(result.ok, false, JSON.stringify(patch));
+  }
 });
 
 test("parseServerConfigResponse rejects a plaintext supabase URL", () => {
@@ -440,6 +480,7 @@ const baseServer = {
   isCloud: false,
   ssoEnabled: true,
   passwordLoginEnabled: true,
+  rcdSsoUrl: null,
 };
 
 test("classifyServerChange reports none for an identical config", () => {
@@ -682,6 +723,13 @@ test("classifyServerChange treats a capability change as a credentials refresh",
     classifyServerChange(baseServer, {
       ...baseServer,
       passwordLoginEnabled: false,
+    }),
+    "credentials"
+  );
+  assert.equal(
+    classifyServerChange(baseServer, {
+      ...baseServer,
+      rcdSsoUrl: "https://rcd.hrclifeguards.org",
     }),
     "credentials"
   );

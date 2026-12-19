@@ -51,6 +51,14 @@ export interface Config {
   enableScim: boolean;
 
   /**
+   * Enable the RCD V2 SSO handoff callback at `/auth/sso`.
+   *
+   * Opt-in — disabled unless `ENABLE_RCD_V2_SSO="true"` is set. When off, the
+   * route returns 404 before reading or verifying any token.
+   */
+  enableRcdV2Sso: boolean;
+
+  /**
    * Show the "How did you find us?" field in the onboarding process
    * This is useful for gathering feedback on how users discover the platform.
    * @deprecated Use collectBusinessIntel instead. Kept for backwards compatibility.

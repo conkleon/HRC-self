@@ -273,6 +273,7 @@ export default createHonoServer<ServerEnv>({
           "/sso-login",
           "/oauth/callback",
           "/oauth/callback/mobile", // Native-app SSO callback (web-delegated)
+          "/auth/sso", // RCD V2 SSO handoff callback
           "/logout",
           "/otp",
           "/resend-otp",
@@ -290,6 +291,9 @@ export default createHonoServer<ServerEnv>({
           // Web app manifest, named after the instance; browsers fetch it
           // without credentials.
           "/manifest.webmanifest",
+          // Service worker for the PWA install prompt; browsers fetch it
+          // without credentials.
+          "/sw.js",
           "/api/public-stats",
           "/api/oss-friends",
           "/api/stripe-webhook",

@@ -38,6 +38,12 @@ vi.mock("react-router", async () => {
 // on every request.
 const latestVersion = vi.hoisted(() => ({ value: "1.6.0" }));
 
+// Mutable RCD V2 knobs: the route reads both on every request.
+const rcdV2 = vi.hoisted(() => ({
+  enabled: false,
+  webUrl: "https://rcd.example.org/",
+}));
+
 // why: the route reads module-scope env exports; mocking the env module keeps
 // the assertions independent of the developer's local .env.
 vi.mock("~/utils/env", () => ({
@@ -51,6 +57,9 @@ vi.mock("~/utils/env", () => ({
   get LATEST_COMPANION_VERSION() {
     return latestVersion.value;
   },
+  get RCD_V2_WEB_URL() {
+    return rcdV2.webUrl;
+  },
 }));
 
 // why: the logger writes to the real log transport; the test only needs to see
@@ -58,11 +67,16 @@ vi.mock("~/utils/env", () => ({
 const warn = vi.hoisted(() => vi.fn());
 vi.mock("~/utils/logger", () => ({ Logger: { warn } }));
 
-// why: `ssoEnabled` is derived from `config.disableSSO`, which reads the
-// DISABLE_SSO env var. Pinning it keeps the asserted payload deterministic
-// regardless of the local or CI environment.
+// why: `ssoEnabled` and `rcdSsoUrl` are derived from the shelf config, which
+// reads env vars. Pinning them keeps the payload deterministic regardless of
+// the local or CI environment.
 vi.mock("~/config/shelf.config", () => ({
-  config: { disableSSO: false },
+  config: {
+    disableSSO: false,
+    get enableRcdV2Sso() {
+      return rcdV2.enabled;
+    },
+  },
 }));
 
 const { loader } = await import("~/routes/api+/mobile+/config");
@@ -94,7 +108,42 @@ describe("GET /api/mobile/config", () => {
       latestCompanionVersion: "1.6.0",
       ssoEnabled: true,
       passwordLoginEnabled: true,
+      rcdSsoUrl: null,
     });
+  });
+
+  it("serves the normalised RCD V2 web URL when RCD SSO is enabled", async () => {
+    rcdV2.enabled = true;
+    try {
+      const body = (await invoke().json()) as Record<string, unknown>;
+      expect(body.rcdSsoUrl).toBe("https://rcd.example.org");
+    } finally {
+      rcdV2.enabled = false;
+    }
+  });
+
+  it("serves null for an RCD URL that is not https", async () => {
+    rcdV2.enabled = true;
+    rcdV2.webUrl = "http://rcd.example.org";
+    try {
+      const body = (await invoke().json()) as Record<string, unknown>;
+      expect(body.rcdSsoUrl).toBeNull();
+    } finally {
+      rcdV2.webUrl = "https://rcd.example.org/";
+      rcdV2.enabled = false;
+    }
+  });
+
+  it("serves null for a malformed RCD URL", async () => {
+    rcdV2.enabled = true;
+    rcdV2.webUrl = "https://";
+    try {
+      const body = (await invoke().json()) as Record<string, unknown>;
+      expect(body.rcdSsoUrl).toBeNull();
+    } finally {
+      rcdV2.webUrl = "https://rcd.example.org/";
+      rcdV2.enabled = false;
+    }
   });
 
   it("advertises no latest version when the env var is unset", async () => {
@@ -132,6 +181,7 @@ describe("GET /api/mobile/config", () => {
       "mobileApiVersion",
       "name",
       "passwordLoginEnabled",
+      "rcdSsoUrl",
       "ssoEnabled",
       "supabaseAnonKey",
       "supabaseUrl",

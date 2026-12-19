@@ -42,12 +42,13 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { isAuthApiError } from "@supabase/supabase-js";
-import type { AuthSession } from "@server/session";
+import type { SupabaseAuthSession } from "@server/session";
 import { db } from "~/database/db.server";
 import { SESSION_SECRET } from "~/utils/env";
 import type { ErrorLabel } from "~/utils/error";
 import { isLikeShelfError, ShelfError } from "~/utils/error";
 import { refreshAccessToken } from "./service.server";
+import { isAuthUserLinkedToShelfUser } from "./shelf-auth-identity.server";
 
 const label: ErrorLabel = "Auth";
 
@@ -315,7 +316,7 @@ export async function createMobileAuthCode({
 export async function redeemMobileAuthCode(
   code: string,
   codeVerifier?: string
-): Promise<AuthSession> {
+): Promise<SupabaseAuthSession> {
   try {
     if (!code) {
       throw new ShelfError({
@@ -372,7 +373,7 @@ export async function redeemMobileAuthCode(
       : null;
     if (!refreshToken) throw invalidCodeError();
 
-    let session: AuthSession;
+    let session: SupabaseAuthSession;
     try {
       session = await refreshAccessToken(refreshToken);
     } catch (cause) {
@@ -392,9 +393,16 @@ export async function redeemMobileAuthCode(
       });
     }
 
-    // The code was minted for the Shelf user the SSO sign-in resolved to, whose
-    // id is the SSO auth user's. A session for any other auth user is refused.
-    if (session.userId !== userId) throw invalidCodeError();
+    // The code was minted for the Shelf user the sign-in resolved to. For an
+    // ordinary or Supabase SSO account the auth user shares that id; an RCD V2
+    // account is bridged to a separate auth user recorded in its `shelf_auth`
+    // ExternalIdentity link. Accept either, refuse any unrelated auth user.
+    if (
+      session.userId !== userId &&
+      !(await isAuthUserLinkedToShelfUser(session.userId, userId))
+    ) {
+      throw invalidCodeError();
+    }
 
     return session;
   } catch (cause) {

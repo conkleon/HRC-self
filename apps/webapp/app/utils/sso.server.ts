@@ -1,6 +1,6 @@
 import type { Organization, SsoDetails } from "@prisma/client";
 import { isAuthApiError } from "@supabase/supabase-js";
-import type { AuthSession } from "@server/session";
+import type { SupabaseAuthSession } from "@server/session";
 import { db } from "~/database/db.server";
 import {
   deleteAuthAccount,
@@ -100,7 +100,7 @@ async function findAuthUserOrNull(userId: string) {
  *   domain's provider, or the domain has none
  */
 async function assertSessionHoldsDomainProviderIdentity(
-  authSession: AuthSession,
+  authSession: SupabaseAuthSession,
   matchedUserId: string
 ): Promise<void> {
   const domain = authSession.email.split("@")[1]?.toLowerCase() ?? "";
@@ -494,7 +494,7 @@ export async function resolveUserAndOrgForSsoCallback({
   contactInfo,
   formatPrefs,
 }: {
-  authSession: AuthSession;
+  authSession: SupabaseAuthSession;
   /**
    * Names from {@link getSsoClaimsForAuthUser}; null when no SSO identity
    * carries them. An existing account then keeps its stored names, and a new

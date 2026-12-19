@@ -47,6 +47,7 @@ export const CLOUD_SERVER: ServerConfig = {
   isCloud: true,
   ssoEnabled: true,
   passwordLoginEnabled: true,
+  rcdSsoUrl: null,
 };
 
 let activeServer: ServerConfig = CLOUD_SERVER;
@@ -149,6 +150,24 @@ export async function hydrateActiveServer(): Promise<void> {
       return;
     }
 
+    // Optional: absent/null means the RCD V2 handoff is not offered. A string
+    // must still be an https URL with a host, or the whole record is untrusted.
+    let rcdSsoUrl: string | null = null;
+    if (parsed.rcdSsoUrl !== undefined && parsed.rcdSsoUrl !== null) {
+      if (
+        typeof parsed.rcdSsoUrl !== "string" ||
+        !parsed.rcdSsoUrl.startsWith("https://") ||
+        !hasUsableHttpsHost(parsed.rcdSsoUrl)
+      ) {
+        if (__DEV__)
+          console.error(
+            "[Server] persisted config rejected; using Shelf Cloud"
+          );
+        return;
+      }
+      rcdSsoUrl = normalizeBaseUrl(parsed.rcdSsoUrl);
+    }
+
     activeServer = {
       baseUrl: normalizeBaseUrl(parsed.baseUrl),
       supabaseUrl: normalizeBaseUrl(parsed.supabaseUrl),
@@ -159,6 +178,7 @@ export async function hydrateActiveServer(): Promise<void> {
       // explicit `false` hides a sign-in method.
       ssoEnabled: parsed.ssoEnabled !== false,
       passwordLoginEnabled: parsed.passwordLoginEnabled !== false,
+      rcdSsoUrl,
     };
     try {
       rebuildSupabase(activeServer);

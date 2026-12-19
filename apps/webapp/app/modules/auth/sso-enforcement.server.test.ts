@@ -11,9 +11,9 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// why: DISABLE_SSO is read from the environment once at import time; the
-// getter lets each test switch it without re-importing the module.
-const env = vi.hoisted(() => ({ disableSso: false }));
+// why: DISABLE_SSO and the RCD flag are read once at import time; the getters
+// let each test switch them without re-importing the module.
+const env = vi.hoisted(() => ({ disableSso: false, enableRcdV2Sso: false }));
 vi.mock("~/utils/env", async (importOriginal) => {
   const actual = await importOriginal<typeof EnvModule>();
   return {
@@ -23,12 +23,20 @@ vi.mock("~/utils/env", async (importOriginal) => {
     },
   };
 });
+vi.mock("~/config/shelf.config", () => ({
+  config: {
+    get enableRcdV2Sso() {
+      return env.enableRcdV2Sso;
+    },
+  },
+}));
 
 // why: the user lookup and the ownership counts need a database; each test
 // sets the rows they return.
 vi.mock("~/database/db.server", () => ({
   db: {
     user: { findMany: vi.fn(), findUnique: vi.fn() },
+    externalIdentity: { findFirst: vi.fn() },
     organization: { count: vi.fn() },
     userOrganization: { count: vi.fn() },
   },
@@ -50,6 +58,7 @@ import {
   getLegacyLoginDecision,
   getLegacyLoginDecisionForUser,
   isSsoDomainEmail,
+  RCD_ACCOUNT_REQUIRED_MESSAGE,
   SSO_EMAIL_CHANGE_REFUSED_MESSAGE,
 } from "./sso-enforcement.server";
 
@@ -146,10 +155,12 @@ function givenOwnership({
 beforeEach(() => {
   vi.resetAllMocks();
   env.disableSso = false;
+  env.enableRcdV2Sso = false;
   givenUsers([]);
   givenUserById(null);
   givenDomainIsSso(false);
   givenOwnership({ ownedOrgs: 0, ownerMemberships: 0 });
+  vi.mocked(db.externalIdentity.findFirst).mockResolvedValue(null);
 });
 
 describe("getLegacyLoginDecision", () => {
@@ -397,6 +408,62 @@ describe("getLegacyLoginDecision", () => {
       reason: "sso_account",
     });
   });
+
+  it("refuses an RCD-linked account when RCD V2 SSO is enabled", async () => {
+    env.enableRcdV2Sso = true;
+    givenUsers([standardUser]);
+    vi.mocked(db.externalIdentity.findFirst).mockResolvedValue({
+      id: "rcd-identity",
+    } as never);
+
+    await expect(getLegacyLoginDecision(EMAIL)).resolves.toEqual({
+      allowed: false,
+      reason: "rcd_account",
+    });
+    expect(db.externalIdentity.findFirst).toHaveBeenCalledWith({
+      where: { provider: "rcd", userId: standardUser.id },
+      select: { id: true },
+    });
+    // Explicit RCD reason, decided before any domain lookup.
+    expect(checkDomainSSOStatus).not.toHaveBeenCalled();
+  });
+
+  it("allows an RCD-linked account when RCD V2 SSO is disabled", async () => {
+    givenUsers([standardUser]);
+    vi.mocked(db.externalIdentity.findFirst).mockResolvedValue({
+      id: "rcd-identity",
+    } as never);
+
+    await expect(getLegacyLoginDecision(EMAIL)).resolves.toEqual({
+      allowed: true,
+    });
+    expect(db.externalIdentity.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("does not refuse a standard account with no RCD identity", async () => {
+    env.enableRcdV2Sso = true;
+    givenUsers([standardUser]);
+
+    await expect(getLegacyLoginDecision(EMAIL)).resolves.toEqual({
+      allowed: true,
+    });
+    expect(db.externalIdentity.findFirst).toHaveBeenCalledWith({
+      where: { provider: "rcd", userId: standardUser.id },
+      select: { id: true },
+    });
+  });
+
+  it("keeps SSO accounts on sso_account without checking RCD identity", async () => {
+    env.enableRcdV2Sso = true;
+    givenUsers([{ ...standardUser, sso: true }]);
+    givenDomainIsSso(true);
+
+    await expect(getLegacyLoginDecision(EMAIL)).resolves.toEqual({
+      allowed: false,
+      reason: "sso_account",
+    });
+    expect(db.externalIdentity.findFirst).not.toHaveBeenCalled();
+  });
 });
 
 describe("createSsoRequiredError", () => {
@@ -412,6 +479,20 @@ describe("createSsoRequiredError", () => {
       shouldBeCaptured: false,
       additionalData: { reason: "sso_domain" },
     });
+  });
+
+  it("gives the RCD refusal its own explicit message", () => {
+    const error = createSsoRequiredError("rcd_account");
+
+    expect(error).toMatchObject({
+      status: 403,
+      shouldBeCaptured: false,
+      message: RCD_ACCOUNT_REQUIRED_MESSAGE,
+      additionalData: { reason: "rcd_account" },
+    });
+    expect(error.message).not.toBe(
+      "This email address signs in with single sign-on. Please use Login with SSO."
+    );
   });
 });
 
@@ -492,6 +573,22 @@ describe("getLegacyLoginDecisionForUser", () => {
       getLegacyLoginDecisionForUser({ userId: "user-1", email: EMAIL })
     ).resolves.toEqual({ allowed: true });
     expect(db.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("refuses an RCD-linked account by its id when RCD V2 SSO is enabled", async () => {
+    env.enableRcdV2Sso = true;
+    givenUserById({ id: "user-1", sso: false });
+    vi.mocked(db.externalIdentity.findFirst).mockResolvedValue({
+      id: "rcd-identity",
+    } as never);
+
+    await expect(
+      getLegacyLoginDecisionForUser({ userId: "user-1", email: EMAIL })
+    ).resolves.toEqual({ allowed: false, reason: "rcd_account" });
+    expect(db.externalIdentity.findFirst).toHaveBeenCalledWith({
+      where: { provider: "rcd", userId: "user-1" },
+      select: { id: true },
+    });
   });
 });
 

@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/auth-context";
 import { fontSize, spacing, borderRadius } from "@/lib/constants";
 import { useTheme } from "@/lib/theme-context";
 import { createStyles } from "@/lib/create-styles";
-import { signInViaWeb } from "@/lib/web-auth";
+import { signInViaRcd, signInViaWeb } from "@/lib/web-auth";
 import { getApiBaseUrl } from "@/lib/api";
 import {
   disconnectFromServer,
@@ -42,6 +42,7 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSsoSubmitting, setIsSsoSubmitting] = useState(false);
+  const [isRcdSubmitting, setIsRcdSubmitting] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [isConnectVisible, setIsConnectVisible] = useState(false);
   /** Immediate lock for the reset link — state cannot block a same-tick retap. */
@@ -75,23 +76,25 @@ export default function LoginScreen() {
   const autoSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
-   * Mirrors `isSsoSubmitting` so deferred callers (the auto-submit timer) can
-   * read the CURRENT value rather than the one captured when they were armed.
+   * Mirrors the web-auth submitting flags so deferred callers (the auto-submit
+   * timer) can read the CURRENT value rather than the one captured when they
+   * were armed.
    */
-  const isSsoSubmittingRef = useRef(false);
-  isSsoSubmittingRef.current = isSsoSubmitting;
+  const isWebAuthSubmittingRef = useRef(false);
+  isWebAuthSubmittingRef.current = isSsoSubmitting || isRcdSubmitting;
 
   useEffect(() => {
-    // isSsoSubmitting is a dependency so that starting SSO re-runs this effect
-    // and its cleanup CANCELS a pending auto-submit timer. Without it the timer
-    // survives, and the 500ms-later callback carries the isSsoSubmitting=false
-    // captured by the render that armed it — so the guard inside handleLogin
-    // reads a stale false and signs in underneath the SSO exchange.
+    // Web-auth submitting flags are dependencies so that starting SSO/RCD
+    // re-runs this effect and its cleanup CANCELS a pending auto-submit timer.
+    // Without it the timer survives, and the 500ms-later callback carries the
+    // stale `false` captured by the render that armed it — so the guard inside
+    // handleLogin reads a stale false and signs in underneath the exchange.
     if (
       !email.trim() ||
       !password ||
       isSubmitting ||
       isSsoSubmitting ||
+      isRcdSubmitting ||
       isResetting
     )
       return;
@@ -107,7 +110,14 @@ export default function LoginScreen() {
     // why: handleLogin is defined inline below and recreated each render; including it
     // in deps would cause the effect to re-fire on every keystroke
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [email, password, isSubmitting, isSsoSubmitting, isResetting]);
+  }, [
+    email,
+    password,
+    isSubmitting,
+    isSsoSubmitting,
+    isRcdSubmitting,
+    isResetting,
+  ]);
 
   const handleLogin = async () => {
     Keyboard.dismiss();
@@ -118,7 +128,7 @@ export default function LoginScreen() {
     // starting mid-SSO would switch servers under the in-flight exchange.
     // Read through the ref, not the state: a deferred caller (the auto-submit
     // timer) holds the value from the render that created this closure.
-    if (isSsoSubmittingRef.current || resetPendingRef.current) return;
+    if (isWebAuthSubmittingRef.current || resetPendingRef.current) return;
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
@@ -168,6 +178,36 @@ export default function LoginScreen() {
     }
   };
 
+  const handleRcdLogin = async () => {
+    Keyboard.dismiss();
+    setError(null);
+
+    // why: clear the autofill counters before flipping the flag. Otherwise a
+    // FAILED RCD sign-in flips isRcdSubmitting back to false, the auto-submit
+    // effect re-runs with the counts still at {1,1}, and the user gets a
+    // surprise password sign-in 500ms after choosing RCD.
+    changeCountRef.current = { email: 0, password: 0 };
+
+    setIsRcdSubmitting(true);
+    // Opens RCD V2's mobile handoff in the system browser; resolves once the
+    // app receives the callback and installs the session (or the user cancels).
+    const { error: rcdError } = await signInViaRcd();
+    setIsRcdSubmitting(false);
+    if (rcdError) {
+      // Same Android handling as handleSsoLogin: the auth-callback route covers
+      // this screen while the exchange runs, so replace it with login carrying
+      // the error instead of setting state the user cannot see.
+      if (Platform.OS === "android") {
+        router.replace({
+          pathname: "/(auth)/login",
+          params: { error: rcdError },
+        });
+      } else {
+        setError(rcdError);
+      }
+    }
+  };
+
   /**
    * Opens the web password-reset flow in an in-app browser — the same
    * `WebBrowser` session the SSO button uses, so the web takes over *inside* the
@@ -179,7 +219,7 @@ export default function LoginScreen() {
   const handleForgotPassword = async () => {
     Keyboard.dismiss();
     setError(null);
-    if (isSubmitting || isSsoSubmitting) return;
+    if (isSubmitting || isSsoSubmitting || isRcdSubmitting) return;
     // why: the ref is what actually serializes. Presenting the in-app browser
     // is async with no visible feedback until it appears, which is exactly when
     // a user taps again — and a state flag cannot block a second tap in the
@@ -219,7 +259,8 @@ export default function LoginScreen() {
   // more use than a form that cannot work.
   const showPassword = server.passwordLoginEnabled;
   const showSso = server.ssoEnabled;
-  const offersNothing = !showPassword && !showSso;
+  const showRcd = server.rcdSsoUrl !== null;
+  const offersNothing = !showPassword && !showSso && !showRcd;
 
   /**
    * Returns the app to Shelf Cloud.
@@ -313,7 +354,9 @@ export default function LoginScreen() {
                   returnKeyType="next"
                   onSubmitEditing={() => passwordRef.current?.focus()}
                   blurOnSubmit={false}
-                  editable={!isSubmitting && !isSsoSubmitting}
+                  editable={
+                    !isSubmitting && !isSsoSubmitting && !isRcdSubmitting
+                  }
                   accessibilityLabel="Email"
                 />
 
@@ -341,7 +384,9 @@ export default function LoginScreen() {
                   textContentType="password"
                   returnKeyType="go"
                   onSubmitEditing={handleLogin}
-                  editable={!isSubmitting && !isSsoSubmitting}
+                  editable={
+                    !isSubmitting && !isSsoSubmitting && !isRcdSubmitting
+                  }
                   accessibilityLabel="Password"
                 />
               </>
@@ -371,11 +416,19 @@ export default function LoginScreen() {
                   testID="forgot-password-link"
                   style={[
                     styles.forgotLink,
-                    (isSubmitting || isSsoSubmitting || isResetting) &&
+                    (isSubmitting ||
+                      isSsoSubmitting ||
+                      isRcdSubmitting ||
+                      isResetting) &&
                       styles.buttonDisabled,
                   ]}
                   onPress={handleForgotPassword}
-                  disabled={isSubmitting || isSsoSubmitting || isResetting}
+                  disabled={
+                    isSubmitting ||
+                    isSsoSubmitting ||
+                    isRcdSubmitting ||
+                    isResetting
+                  }
                   activeOpacity={0.7}
                   accessibilityLabel="Forgot your password? Reset it on the web"
                   accessibilityRole="link"
@@ -387,11 +440,19 @@ export default function LoginScreen() {
                   testID="sign-in-button"
                   style={[
                     styles.button,
-                    (isSubmitting || isSsoSubmitting || isResetting) &&
+                    (isSubmitting ||
+                      isSsoSubmitting ||
+                      isRcdSubmitting ||
+                      isResetting) &&
                       styles.buttonDisabled,
                   ]}
                   onPress={handleLogin}
-                  disabled={isSubmitting || isSsoSubmitting || isResetting}
+                  disabled={
+                    isSubmitting ||
+                    isSsoSubmitting ||
+                    isRcdSubmitting ||
+                    isResetting
+                  }
                   activeOpacity={0.8}
                   accessibilityLabel={
                     isSubmitting ? "Signing in" : "Sign in to your account"
@@ -422,11 +483,19 @@ export default function LoginScreen() {
                   testID="sso-sign-in-button"
                   style={[
                     styles.ssoButton,
-                    (isSubmitting || isSsoSubmitting || isResetting) &&
+                    (isSubmitting ||
+                      isSsoSubmitting ||
+                      isRcdSubmitting ||
+                      isResetting) &&
                       styles.buttonDisabled,
                   ]}
                   onPress={handleSsoLogin}
-                  disabled={isSubmitting || isSsoSubmitting || isResetting}
+                  disabled={
+                    isSubmitting ||
+                    isSsoSubmitting ||
+                    isRcdSubmitting ||
+                    isResetting
+                  }
                   activeOpacity={0.8}
                   accessibilityLabel="Sign in with SSO"
                   accessibilityRole="button"
@@ -435,6 +504,47 @@ export default function LoginScreen() {
                     <ActivityIndicator color={colors.primary} />
                   ) : (
                     <Text style={styles.ssoButtonText}>Sign in with SSO</Text>
+                  )}
+                </TouchableOpacity>
+              </>
+            )}
+
+            {showRcd && (
+              <>
+                {/* The divider only separates two things. */}
+                {(showPassword || showSso) && (
+                  <View style={styles.divider}>
+                    <View style={styles.dividerLine} />
+                    <Text style={styles.dividerText}>or</Text>
+                    <View style={styles.dividerLine} />
+                  </View>
+                )}
+
+                <TouchableOpacity
+                  testID="rcd-sign-in-button"
+                  style={[
+                    styles.ssoButton,
+                    (isSubmitting ||
+                      isSsoSubmitting ||
+                      isRcdSubmitting ||
+                      isResetting) &&
+                      styles.buttonDisabled,
+                  ]}
+                  onPress={handleRcdLogin}
+                  disabled={
+                    isSubmitting ||
+                    isSsoSubmitting ||
+                    isRcdSubmitting ||
+                    isResetting
+                  }
+                  activeOpacity={0.8}
+                  accessibilityLabel="Sign in with RCD"
+                  accessibilityRole="button"
+                >
+                  {isRcdSubmitting ? (
+                    <ActivityIndicator color={colors.primary} />
+                  ) : (
+                    <Text style={styles.ssoButtonText}>Sign in with RCD</Text>
                   )}
                 </TouchableOpacity>
               </>
@@ -452,7 +562,10 @@ export default function LoginScreen() {
               }
               style={[
                 styles.connectLink,
-                (isSubmitting || isSsoSubmitting || isResetting) &&
+                (isSubmitting ||
+                  isSsoSubmitting ||
+                  isRcdSubmitting ||
+                  isResetting) &&
                   styles.buttonDisabled,
               ]}
               onPress={
@@ -460,7 +573,12 @@ export default function LoginScreen() {
                   ? () => setIsConnectVisible(true)
                   : handleDisconnect
               }
-              disabled={isSubmitting || isSsoSubmitting || isResetting}
+              disabled={
+                isSubmitting ||
+                isSsoSubmitting ||
+                isRcdSubmitting ||
+                isResetting
+              }
               activeOpacity={0.7}
               accessibilityLabel={
                 server.isCloud

@@ -27,6 +27,9 @@ import { recordMobileActivity } from "./mobile-usage.server";
 vi.mock("~/database/db.server", () => ({
   db: {
     user: { findUnique: vi.fn() },
+    // why: an RCD V2 companion session authenticates as a bridged Supabase auth
+    // user whose `shelf_auth` ExternalIdentity link resolves the Shelf account.
+    externalIdentity: { findUnique: vi.fn() },
     // why: `getMobileAssetForViewer` reads the asset row, and a re-signed photo
     // is written back with a guarded `updateMany`; both are asserted below.
     asset: { findUnique: vi.fn(), updateMany: vi.fn() },
@@ -449,6 +452,7 @@ describe("requireMobileAuth", () => {
   // assertions read only its own call, not calls accumulated by earlier suites.
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(db.externalIdentity.findUnique).mockResolvedValue(null);
     vi.mocked(getLegacyLoginDecisionForUser).mockResolvedValue({
       allowed: true,
     });
@@ -514,6 +518,87 @@ describe("requireMobileAuth", () => {
     });
     const lastCall = (db.user.findUnique as unknown as Mock).mock.calls.at(-1);
     expect(lastCall?.[0].where).toEqual({ id: "twin-auth-user" });
+    // It consulted the shelf_auth link, never the email.
+    expect(db.externalIdentity.findUnique).toHaveBeenCalledWith({
+      where: {
+        provider_subject: { provider: "shelf_auth", subject: "twin-auth-user" },
+      },
+      select: { userId: true },
+    });
+    expect(recordMobileActivity).not.toHaveBeenCalled();
+  });
+
+  it("resolves an RCD-linked Shelf user when the auth user id differs", async () => {
+    const authUser = { id: "rcd-auth-user", email: BASE_ROW.email };
+    const getUser = vi.fn().mockResolvedValue({
+      data: { user: authUser },
+      error: null,
+    });
+    vi.mocked(getSupabaseAdmin).mockReturnValue({
+      auth: { getUser },
+    } as unknown as ReturnType<typeof getSupabaseAdmin>);
+    (db.user.findUnique as unknown as Mock).mockReset();
+    (db.user.findUnique as unknown as Mock)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ ...BASE_ROW, sso: false });
+    vi.mocked(db.externalIdentity.findUnique).mockResolvedValue({
+      id: "identity-1",
+      provider: "shelf_auth",
+      subject: "rcd-auth-user",
+      userId: BASE_ROW.id,
+    } as never);
+
+    const request = new Request("https://shelf.test/api/mobile/me", {
+      headers: { Authorization: "Bearer valid-token" },
+    });
+
+    const { user } = await requireMobileAuth(request);
+
+    expect(user.id).toBe(BASE_ROW.id);
+    expect((db.user.findUnique as unknown as Mock).mock.calls).toEqual([
+      [expect.objectContaining({ where: { id: "rcd-auth-user" } })],
+      [expect.objectContaining({ where: { id: BASE_ROW.id } })],
+    ]);
+    expect(db.externalIdentity.findUnique).toHaveBeenCalledWith({
+      where: {
+        provider_subject: { provider: "shelf_auth", subject: "rcd-auth-user" },
+      },
+      select: { userId: true },
+    });
+    expect(recordMobileActivity).toHaveBeenCalledWith(
+      BASE_ROW.id,
+      BASE_ROW.lastMobileActiveAt
+    );
+  });
+
+  it("refuses with 401 an auth user whose shelf_auth link points at no Shelf user", async () => {
+    const getUser = vi.fn().mockResolvedValue({
+      data: { user: { id: "orphan-auth", email: BASE_ROW.email } },
+      error: null,
+    });
+    vi.mocked(getSupabaseAdmin).mockReturnValue({
+      auth: { getUser },
+    } as unknown as ReturnType<typeof getSupabaseAdmin>);
+    (db.user.findUnique as unknown as Mock).mockReset();
+    (db.user.findUnique as unknown as Mock).mockResolvedValue(null);
+    vi.mocked(db.externalIdentity.findUnique).mockResolvedValue({
+      id: "identity-1",
+      provider: "shelf_auth",
+      subject: "orphan-auth",
+      userId: "missing-shelf-user",
+    } as never);
+
+    const request = new Request("https://shelf.test/api/mobile/me", {
+      headers: { Authorization: "Bearer valid-token" },
+    });
+
+    await expect(requireMobileAuth(request)).rejects.toMatchObject({
+      status: 401,
+    });
+    expect((db.user.findUnique as unknown as Mock).mock.calls).toEqual([
+      [expect.objectContaining({ where: { id: "orphan-auth" } })],
+      [expect.objectContaining({ where: { id: "missing-shelf-user" } })],
+    ]);
     expect(recordMobileActivity).not.toHaveBeenCalled();
   });
 
@@ -555,6 +640,19 @@ describe("requireMobileAuth", () => {
       userId: "user-1",
       email: "jane@acme.com",
     });
+    expect(revokeAllSessions).not.toHaveBeenCalled();
+    expect(user.id).toBe("user-1");
+  });
+
+  it("lets an RCD-linked account through without refusing its bridged session", async () => {
+    vi.mocked(getLegacyLoginDecisionForUser).mockResolvedValue({
+      allowed: false,
+      reason: "rcd_account",
+    });
+    const request = signedInAs({ ...BASE_ROW, sso: false });
+
+    const { user } = await requireMobileAuth(request);
+
     expect(revokeAllSessions).not.toHaveBeenCalled();
     expect(user.id).toBe("user-1");
   });

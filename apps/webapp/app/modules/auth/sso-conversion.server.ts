@@ -42,7 +42,7 @@
  * @see {@link file://./../../utils/sso.server.ts} resolveUserAndOrgForSsoCallback
  * @see {@link file://./../../routes/_layout+/admin-dashboard+/sso-conversion.tsx}
  */
-import type { AuthSession } from "@server/session";
+import type { SupabaseAuthSession } from "@server/session";
 import { db } from "~/database/db.server";
 import { getAuthUserById } from "~/modules/auth/service.server";
 import {
@@ -519,7 +519,7 @@ export async function reconcileDuplicateSsoLogin({
   authSession,
   existingUser,
 }: {
-  authSession: AuthSession;
+  authSession: SupabaseAuthSession;
   existingUser: { id: string; email: string; sso: boolean };
 }): Promise<void> {
   const duplicateUserId = authSession.userId;

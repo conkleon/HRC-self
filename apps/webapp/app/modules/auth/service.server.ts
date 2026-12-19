@@ -3,7 +3,7 @@ import {
   isAuthApiError,
   isAuthRetryableFetchError,
 } from "@supabase/supabase-js";
-import type { AuthSession } from "@server/session";
+import type { SupabaseAuthSession } from "@server/session";
 import { config } from "~/config/shelf.config";
 import { db } from "~/database/db.server";
 import { getSupabaseAdmin } from "~/integrations/supabase/client";
@@ -136,7 +136,7 @@ export async function revokeAllSessions(accessToken: string): Promise<void> {
  * @throws {ShelfError} If the decision fails (the session is already revoked)
  */
 export async function refuseAuthenticatedLegacySession(
-  authSession: Pick<AuthSession, "email" | "accessToken"> & {
+  authSession: Pick<SupabaseAuthSession, "email" | "accessToken"> & {
     userId?: string;
   }
 ): Promise<LegacyLoginRefusalReason | null> {
@@ -333,7 +333,7 @@ export async function resendVerificationEmail(email: string) {
  *   wrapped Supabase failure
  */
 export async function signInWithEmail(email: string, password: string) {
-  let authSession: AuthSession;
+  let authSession: SupabaseAuthSession;
   try {
     const { data, error } = await getSupabaseAdmin().auth.signInWithPassword({
       email,
@@ -748,7 +748,7 @@ export async function validateSession(token: string) {
 
 export async function refreshAccessToken(
   refreshToken?: string
-): Promise<AuthSession> {
+): Promise<SupabaseAuthSession> {
   try {
     if (!refreshToken) {
       throw new ShelfError({
@@ -791,7 +791,7 @@ export async function refreshAccessToken(
   }
 }
 
-export async function verifyAuthSession(authSession: AuthSession) {
+export async function verifyAuthSession(authSession: SupabaseAuthSession) {
   try {
     const authAccount = await getAuthResponseByAccessToken(
       authSession.accessToken
@@ -823,7 +823,7 @@ export async function verifyAuthSession(authSession: AuthSession) {
  *   and for a refused address; otherwise a wrapped verification failure
  */
 export async function verifyOtpAndSignin(email: string, otp: string) {
-  let authSession: AuthSession;
+  let authSession: SupabaseAuthSession;
   try {
     const { data, error } = await getSupabaseAdmin().auth.verifyOtp({
       email,

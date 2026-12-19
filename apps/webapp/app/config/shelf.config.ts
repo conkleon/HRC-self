@@ -8,6 +8,7 @@ import {
   DISABLE_SIGNUP,
   DISABLE_SSO,
   ENABLE_PREMIUM_FEATURES,
+  ENABLE_RCD_V2_SSO,
   ENABLE_SCIM,
   FREE_TRIAL_DAYS,
   GEOCODING_USER_AGENT,
@@ -23,6 +24,7 @@ export const config: Config = {
   disableSignup: DISABLE_SIGNUP || false,
   disableSSO: DISABLE_SSO || false,
   enableScim: ENABLE_SCIM || false,
+  enableRcdV2Sso: ENABLE_RCD_V2_SSO || false,
 
   logoPath: {
     fullLogo: "/static/images/logo-full-color(x2).png",

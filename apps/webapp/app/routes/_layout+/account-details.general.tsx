@@ -8,6 +8,7 @@ import type {
 import { data, redirect, useLoaderData } from "react-router";
 
 import { z } from "zod";
+import { isRcdAuthSession } from "@server/session";
 import { Card } from "~/components/shared/card";
 import { createChangeEmailSchema } from "~/components/user/change-email";
 import {
@@ -141,6 +142,24 @@ export async function action({ context, request }: ActionFunctionArgs) {
       await request.clone().formData(),
       IntentSchema
     );
+
+    if (
+      isRcdAuthSession(authSession) &&
+      (intent === "resetPassword" ||
+        intent === "deleteUser" ||
+        intent === "initiateEmailChange" ||
+        intent === "verifyEmailChange")
+    ) {
+      throw new ShelfError({
+        cause: null,
+        status: 403,
+        title: "Account managed by RCD V2",
+        message:
+          "This account is managed by RCD V2. Please manage your password, email address and account settings in RCD V2.",
+        label: "Auth",
+        shouldBeCaptured: false,
+      });
+    }
 
     // Then parse the full payload with the correct schema
     const parsedData = parseData(

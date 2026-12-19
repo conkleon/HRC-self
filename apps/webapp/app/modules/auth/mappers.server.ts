@@ -1,4 +1,4 @@
-import type { AuthSession } from "@server/session";
+import type { SupabaseAuthSession as SupabaseSessionShape } from "@server/session";
 import type { SupabaseAuthSession } from "~/integrations/supabase/types";
 
 import type { ErrorLabel } from "~/utils/error";
@@ -8,7 +8,7 @@ const label: ErrorLabel = "Auth";
 
 export function mapAuthSession(
   supabaseAuthSession: SupabaseAuthSession
-): AuthSession {
+): SupabaseSessionShape {
   if (!supabaseAuthSession.user.email) {
     throw new ShelfError({
       cause: null,
@@ -20,6 +20,7 @@ export function mapAuthSession(
     });
   }
   return {
+    provider: "supabase",
     accessToken: supabaseAuthSession.access_token,
     refreshToken: supabaseAuthSession.refresh_token,
     userId: supabaseAuthSession.user.id,

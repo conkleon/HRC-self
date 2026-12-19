@@ -19,7 +19,7 @@ import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { getApiBaseUrl } from "./api";
-import { getServerVersion } from "./server";
+import { getActiveServer, getServerVersion } from "./server";
 import { getSupabase } from "./supabase";
 
 /** Deeplink the web SSO callback redirects to once it has a code for the app. */
@@ -91,34 +91,30 @@ async function createPkcePair(): Promise<{
   return { verifier, challenge: base64ToBase64Url(digestBase64) };
 }
 
-/**
- * Runs the full web-delegated SSO sign-in and installs the resulting session.
- *
- * Opens the web SSO page in the system browser, waits for the `shelf://`
- * callback, exchanges the returned single-use code for a fresh session, and
- * calls `getSupabase().auth.setSession` (which fires `onAuthStateChange`, so the
- * existing auth context navigates the user into the app).
- *
- * Runs entirely against the ACTIVE server: it serves the SSO page, mints the
- * code and redeems it. Which server that is was decided earlier and explicitly,
- * by `resolveServerForDomain` — this function takes no part in choosing one and
- * never switches, which is what keeps the whole flow on a single host.
- *
- * Never throws — failures are returned as `{ error }` for the caller to display.
- *
- * @returns `{ error: null }` on success or user cancellation, otherwise
- *   `{ error: <message> }`.
- */
-export async function signInViaWeb(): Promise<SsoSignInResult> {
-  // Captured once, deliberately: re-reading this after the browser round trip
-  // would be correct today but silently wrong if anything switched servers
-  // mid-flow. The authorization code is only valid on the server that minted it.
-  const baseUrl = getApiBaseUrl();
-  // Snapshot alongside it: the exchange below can take up to 15s, during which
-  // another entry point could switch servers. Installing a session minted by
-  // server A into server B's client would burn the single-use code for nothing.
-  const serverVersionAtStart = getServerVersion();
+/** Inputs to the browser + PKCE + code-exchange flow shared by both SSO paths. */
+type PkceExchangeOptions = {
+  /**
+   * Builds the browser start URL from the freshly generated PKCE challenge.
+   * A builder rather than a string because the challenge must be created
+   * inside the flow and cannot be known by the caller beforehand.
+   */
+  startUrl: (challenge: string) => string;
+  /** Active server base URL that redeems the code at `/api/mobile/exchange`. */
+  baseUrl: string;
+  /** Server version captured before the browser round trip. */
+  serverVersionAtStart: number;
+};
 
+/**
+ * Runs the browser-delegated PKCE flow and exchanges the returned code for a
+ * session on the active server. Shared by the Shelf SSO (`signInViaWeb`) and
+ * RCD V2 handoff (`signInViaRcd`) entry points; only the start URL differs.
+ */
+async function runPkceExchange({
+  startUrl,
+  baseUrl,
+  serverVersionAtStart,
+}: PkceExchangeOptions): Promise<SsoSignInResult> {
   try {
     // PKCE (S256): generate a verifier now and send only its challenge to the
     // web SSO start, so the server binds the challenge to the minted code. The
@@ -126,12 +122,10 @@ export async function signInViaWeb(): Promise<SsoSignInResult> {
     // intercepted `shelf://` code is useless without it (this closes the Android
     // custom-scheme deeplink interception risk).
     const { verifier, challenge } = await createPkcePair();
-    const startUrl = `${baseUrl}/sso-login?platform=mobile&code_challenge=${encodeURIComponent(
-      challenge
-    )}`;
+    const url = startUrl(challenge);
 
     const result = await WebBrowser.openAuthSessionAsync(
-      startUrl,
+      url,
       AUTH_CALLBACK_URL
     );
 
@@ -141,6 +135,12 @@ export async function signInViaWeb(): Promise<SsoSignInResult> {
     }
 
     const { queryParams } = Linking.parse(result.url);
+    const callbackError =
+      typeof queryParams?.error === "string" ? queryParams.error : null;
+    if (callbackError) {
+      return { error: callbackError };
+    }
+
     const code =
       typeof queryParams?.code === "string" ? queryParams.code : null;
     if (!code) {
@@ -199,4 +199,74 @@ export async function signInViaWeb(): Promise<SsoSignInResult> {
           : "Something went wrong during sign-in.",
     };
   }
+}
+
+/**
+ * Runs the full web-delegated SSO sign-in and installs the resulting session.
+ *
+ * Opens the web SSO page in the system browser, waits for the `shelf://`
+ * callback, exchanges the returned single-use code for a fresh session, and
+ * calls `getSupabase().auth.setSession` (which fires `onAuthStateChange`, so the
+ * existing auth context navigates the user into the app).
+ *
+ * Runs entirely against the ACTIVE server: it serves the SSO page, mints the
+ * code and redeems it. Which server that is was decided earlier and explicitly,
+ * by `resolveServerForDomain` — this function takes no part in choosing one and
+ * never switches, which is what keeps the whole flow on a single host.
+ *
+ * Never throws — failures are returned as `{ error }` for the caller to display.
+ *
+ * @returns `{ error: null }` on success or user cancellation, otherwise
+ *   `{ error: <message> }`.
+ */
+export async function signInViaWeb(): Promise<SsoSignInResult> {
+  // Captured once, deliberately: re-reading this after the browser round trip
+  // would be correct today but silently wrong if anything switched servers
+  // mid-flow. The authorization code is only valid on the server that minted it.
+  const baseUrl = getApiBaseUrl();
+  // Snapshot alongside it: the exchange below can take up to 15s, during which
+  // another entry point could switch servers. Installing a session minted by
+  // server A into server B's client would burn the single-use code for nothing.
+  const serverVersionAtStart = getServerVersion();
+
+  return runPkceExchange({
+    startUrl: (challenge) =>
+      `${baseUrl}/sso-login?platform=mobile&code_challenge=${encodeURIComponent(
+        challenge
+      )}`,
+    baseUrl,
+    serverVersionAtStart,
+  });
+}
+
+/**
+ * Signs in an RCD V2 user by bouncing through the RCD V2 web app's mobile
+ * handoff page, which signs in there and forwards to this Shelf server's
+ * `/auth/sso?platform=mobile&code_challenge=...` endpoint. That endpoint mints
+ * the same single-use, PKCE-bound code the Shelf SSO flow produces, which we
+ * exchange against the ACTIVE server here.
+ *
+ * Never throws — failures are returned as `{ error }` for the caller to display.
+ *
+ * @returns `{ error: null }` on success or user cancellation, otherwise
+ *   `{ error: <message> }`.
+ */
+export async function signInViaRcd(): Promise<SsoSignInResult> {
+  const baseUrl = getApiBaseUrl();
+  const serverVersionAtStart = getServerVersion();
+  // Captured alongside the server version: the login screen only offers this
+  // when advertised, but the flow itself must not act on a server without it.
+  const rcdSsoUrl = getActiveServer().rcdSsoUrl;
+  if (!rcdSsoUrl) {
+    return { error: "RCD sign-in is not available for this server." };
+  }
+
+  return runPkceExchange({
+    startUrl: (challenge) =>
+      `${rcdSsoUrl}/#/mobile-handoff?target=assets&platform=mobile&code_challenge=${encodeURIComponent(
+        challenge
+      )}`,
+    baseUrl,
+    serverVersionAtStart,
+  });
 }

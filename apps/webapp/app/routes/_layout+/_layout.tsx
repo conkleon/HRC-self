@@ -17,6 +17,7 @@ import {
   useLoaderData,
 } from "react-router";
 import { useHydrated } from "remix-utils/use-hydrated";
+import { isRcdAuthSession } from "@server/session";
 import { AtomsResetHandler } from "~/atoms/atoms-reset-handler";
 import { feedbackModalOpenAtom } from "~/atoms/feedback";
 import { AssetImportNotice } from "~/components/assets/assets-index/asset-import-notice";
@@ -187,7 +188,7 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
     // Every session of the account is revoked server-side, not only this
     // cookie: the refresh-token row is the auth boundary, so a session left
     // open in another browser would otherwise keep refreshing.
-    if (!user.sso) {
+    if (!isRcdAuthSession(authSession) && !user.sso) {
       const decision = await getLegacyLoginDecisionForUser({
         userId: user.id,
         email: user.email,

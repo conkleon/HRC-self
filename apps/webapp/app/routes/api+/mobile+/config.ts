@@ -25,6 +25,7 @@ import {
   INSTANCE_NAME,
   LATEST_COMPANION_VERSION,
   MIN_COMPANION_VERSION,
+  RCD_V2_WEB_URL,
   SUPABASE_ANON_PUBLIC,
   SUPABASE_URL,
 } from "~/utils/env";
@@ -63,6 +64,38 @@ function companionVersionFromEnv(name: string, value: string): string | null {
 }
 
 /**
+ * Normalises an RCD V2 web base URL: trims, accepts only an absolute https URL
+ * with a host and no query/fragment, and strips trailing slashes so callers can
+ * append paths. Returns null for anything malformed.
+ */
+function normalizeBaseUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("https://")) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (!parsed.hostname || parsed.search || parsed.hash) return null;
+
+  return trimmed.replace(/\/+$/, "");
+}
+
+/**
+ * Where the companion app sends a user whose Shelf account is linked to RCD V2
+ * so they can sign in there. Null unless RCD V2 SSO is enabled and a valid
+ * https URL is configured; never an arbitrary origin.
+ */
+function rcdSsoUrlFromEnv(): string | null {
+  if (!config.enableRcdV2Sso) return null;
+  if (!RCD_V2_WEB_URL || !RCD_V2_WEB_URL.startsWith("https://")) return null;
+  return normalizeBaseUrl(RCD_V2_WEB_URL);
+}
+
+/**
  * GET /api/mobile/config
  *
  * @param _args - React Router loader args. Unused: the response describes the
@@ -94,5 +127,9 @@ export function loader(_args: LoaderFunctionArgs) {
     // organisation), not an instance-level one, so this is always true today.
     // It exists so the app can hide the password fields when that changes.
     passwordLoginEnabled: true,
+    // Base URL of the RCD V2 web app when its SSO handoff is enabled, so the
+    // companion can bounce an RCD-linked account to RCD V2 to sign in. Null
+    // when the integration is off or the configured URL is not https.
+    rcdSsoUrl: rcdSsoUrlFromEnv(),
   });
 }

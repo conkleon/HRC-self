@@ -34,6 +34,11 @@ export type ServerConfig = {
    */
   ssoEnabled: boolean;
   passwordLoginEnabled: boolean;
+  /**
+   * Base URL of the RCD V2 web app when its mobile handoff is enabled, or null
+   * when unavailable. Lets the login screen offer "Sign in with RCD".
+   */
+  rcdSsoUrl: string | null;
 };
 
 /**
@@ -464,6 +469,7 @@ export function parseServerConfigResponse(
     minCompanionVersion,
     ssoEnabled,
     passwordLoginEnabled,
+    rcdSsoUrl,
   } = json as {
     name?: unknown;
     supabaseUrl?: unknown;
@@ -472,6 +478,7 @@ export function parseServerConfigResponse(
     minCompanionVersion?: unknown;
     ssoEnabled?: unknown;
     passwordLoginEnabled?: unknown;
+    rcdSsoUrl?: unknown;
   };
 
   if (
@@ -498,6 +505,23 @@ export function parseServerConfigResponse(
     return { ok: false, reason: "unsupported_version" };
   }
 
+  // Absent/null means the RCD V2 handoff is not offered. Any other value must
+  // be a usable https origin: the app will open it in a browser, so a user
+  // should never be sent to a plaintext or host-less URL.
+  let normalizedRcdSsoUrl: string | null = null;
+  if (rcdSsoUrl !== undefined && rcdSsoUrl !== null) {
+    if (typeof rcdSsoUrl !== "string") {
+      return { ok: false, reason: "malformed" };
+    }
+    if (!rcdSsoUrl.startsWith("https://")) {
+      return { ok: false, reason: "insecure" };
+    }
+    if (!hasUsableHttpsHost(rcdSsoUrl)) {
+      return { ok: false, reason: "malformed" };
+    }
+    normalizedRcdSsoUrl = normalizeBaseUrl(rcdSsoUrl);
+  }
+
   return {
     ok: true,
     // Absent or non-string is treated as "no minimum" — an older server that
@@ -515,6 +539,7 @@ export function parseServerConfigResponse(
       // Only an explicit `false` disables a method — see the type.
       ssoEnabled: ssoEnabled !== false,
       passwordLoginEnabled: passwordLoginEnabled !== false,
+      rcdSsoUrl: normalizedRcdSsoUrl,
     },
   };
 }
@@ -568,7 +593,8 @@ export function classifyServerChange(
     current.supabaseAnonKey === next.supabaseAnonKey &&
     current.name === next.name &&
     current.ssoEnabled === next.ssoEnabled &&
-    current.passwordLoginEnabled === next.passwordLoginEnabled;
+    current.passwordLoginEnabled === next.passwordLoginEnabled &&
+    current.rcdSsoUrl === next.rcdSsoUrl;
   return sameCredentials ? "none" : "credentials";
 }
 

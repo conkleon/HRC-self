@@ -141,6 +141,9 @@ model User {
   // Org-scoped SCIM external IDs (one per org, managed by the org's identity provider)
   scimExternalIds UserScimExternalId[]
 
+  // External identity links (e.g. RCD V2 SSO subject -> Shelf user)
+  externalIdentities ExternalIdentity[]
+
   // Role change audit log
   roleChangesReceived  RoleChangeLog[] @relation("roleChangeTarget")
   roleChangesPerformed RoleChangeLog[] @relation("roleChangeActor")
@@ -1072,6 +1075,9 @@ model Organization {
   userId   String
   currency Currency @default(USD)
 
+  // RCD V2 department mapped to this workspace (one TEAM workspace per department)
+  externalDepartmentId String? @unique
+
   members TeamMember[]
   assets  Asset[]
   assetKits AssetKit[]
@@ -1306,6 +1312,23 @@ model UserScimExternalId {
   // so it must be unique within an org and safe to resolve `/Users/{id}` against.
   @@unique([organizationId, scimExternalId])
   @@index([organizationId])
+}
+
+/**
+ * Link between an external identity provider subject and a Shelf user.
+ * Currently used by the RCD V2 SSO handoff (`provider = "rcd"`).
+ */
+model ExternalIdentity {
+  id        String   @id @default(cuid())
+  provider  String
+  subject   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([provider, subject])
+  @@index([userId])
 }
 
 // Tier Ids are used to identify tiers (products) in Stripe. They must be predictable in our model.

@@ -10,6 +10,7 @@ export const supabaseAuthSession = {
 };
 
 export const authSession = {
+  provider: "supabase",
   refreshToken: "valid",
   accessToken: "valid",
   userId: USER_ID,

@@ -1,7 +1,8 @@
 import { createCookieSessionStorage } from "react-router";
 import { env } from "~/utils/env";
 
-export type AuthSession = {
+export type SupabaseAuthSession = {
+  provider?: "supabase";
   accessToken: string;
   refreshToken: string;
   userId: string;
@@ -9,6 +10,26 @@ export type AuthSession = {
   expiresIn: number;
   expiresAt: number;
 };
+
+export type RcdAuthSession = {
+  provider: "rcd";
+  userId: string;
+  email: string;
+  /** Epoch seconds */
+  expiresAt: number;
+};
+
+export type AuthSession = SupabaseAuthSession | RcdAuthSession;
+
+export function isRcdAuthSession(auth: AuthSession): auth is RcdAuthSession {
+  return auth.provider === "rcd";
+}
+
+export function isSupabaseAuthSession(
+  auth: AuthSession
+): auth is SupabaseAuthSession {
+  return auth.provider !== "rcd";
+}
 
 export const authSessionKey = "auth";
 

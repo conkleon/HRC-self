@@ -2,6 +2,7 @@ import { createMiddleware } from "hono/factory";
 import { pathToRegexp } from "path-to-regexp";
 import { getSession } from "remix-hono/session";
 
+import { validateRcdV2Session } from "~/modules/auth/rcd-sso.server";
 import {
   refreshAccessToken,
   validateSession,
@@ -12,7 +13,7 @@ import { safeRedirect } from "~/utils/http.server";
 import { isQrId } from "~/utils/id";
 import { Logger } from "~/utils/logger";
 import type { FlashData, SessionData } from "./session";
-import { authSessionKey } from "./session";
+import { authSessionKey, isRcdAuthSession } from "./session";
 
 /**
  * Ensure host headers for React Router CSRF protection
@@ -103,6 +104,29 @@ export function protect({
 
       return c.redirect(`${onFailRedirectTo}?redirectTo=${c.req.path}`);
     }
+
+    if (isRcdAuthSession(auth)) {
+      const isValidRcdSession = await validateRcdV2Session(auth);
+
+      if (!isValidRcdSession) {
+        session.flash(
+          "errorMessage",
+          "Session might have expired. Please log in again."
+        );
+        session.unset(authSessionKey);
+        Logger.error(
+          new ShelfError({
+            cause: null,
+            message: "Session might have expired. Please log in again.",
+            label: "Auth",
+            shouldBeCaptured: false,
+          })
+        );
+        return c.redirect(`${onFailRedirectTo}?redirectTo=${c.req.path}`);
+      }
+      return next();
+    }
+
     const isValidSession = await validateSession(auth.refreshToken);
 
     if (!isValidSession) {
@@ -159,7 +183,7 @@ export function refreshSession() {
     const session = getSession<SessionData, FlashData>(c);
     const auth = session.get(authSessionKey);
 
-    if (!auth || !isExpiringSoon(auth.expiresAt)) {
+    if (!auth || isRcdAuthSession(auth) || !isExpiringSoon(auth.expiresAt)) {
       return next();
     }
 

@@ -58,6 +58,10 @@ declare global {
       DISABLE_SIGNUP: string;
       DISABLE_SSO: string;
       ENABLE_SCIM: string;
+      ENABLE_RCD_V2_SSO: string;
+      RCD_V2_SSO_VERIFY_URL: string;
+      RCD_V2_SSO_SECRET: string;
+      RCD_V2_WEB_URL: string;
       INVITE_TOKEN_SECRET: string;
       SMTP_PWD: string;
       SMTP_HOST: string;
@@ -532,6 +536,45 @@ export const ENABLE_SCIM =
     isSecret: false,
     isRequired: false,
   }) === "true" || false;
+
+/**
+ * Opt-in flag for the RCD V2 SSO handoff. When false, `/auth/sso` returns 404
+ * before reading or verifying any token.
+ *
+ * Server-side only — intentionally absent from `getBrowserEnv()`. The route
+ * reads it through `config.enableRcdV2Sso`.
+ */
+export const ENABLE_RCD_V2_SSO =
+  getEnv("ENABLE_RCD_V2_SSO", {
+    isSecret: false,
+    isRequired: false,
+  }) === "true" || false;
+
+/**
+ * Server-to-server verification endpoint and shared secret for RCD V2 SSO
+ * handoff tokens. Not required at boot: a deployment that leaves the feature
+ * off must still start, and the RCD module validates them only when a token
+ * is actually verified.
+ */
+export const RCD_V2_SSO_VERIFY_URL = getEnv("RCD_V2_SSO_VERIFY_URL", {
+  isSecret: true,
+  isRequired: false,
+});
+export const RCD_V2_SSO_SECRET = getEnv("RCD_V2_SSO_SECRET", {
+  isSecret: true,
+  isRequired: false,
+});
+
+/**
+ * Public base URL of the RCD V2 web app (e.g. `https://rcd.example.org`).
+ * Non-secret: served to the companion app on `/api/mobile/config` as
+ * `rcdSsoUrl` when RCD V2 SSO is enabled, so a user with an RCD account can be
+ * sent to RCD V2 to complete sign-in. Only an https base URL is published.
+ */
+export const RCD_V2_WEB_URL = getEnv("RCD_V2_WEB_URL", {
+  isSecret: false,
+  isRequired: false,
+});
 
 export const DEFAULT_SSO_DOMAIN =
   getEnv("DEFAULT_SSO_DOMAIN", {

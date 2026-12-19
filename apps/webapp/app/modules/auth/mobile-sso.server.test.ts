@@ -17,8 +17,15 @@ const dbMocks = vi.hoisted(() => ({
   update: vi.fn(),
   deleteMany: vi.fn(),
 }));
+
+// why: redemption checks the `shelf_auth` ExternalIdentity link for an RCD V2
+// account whose auth user id differs from the Shelf user id.
+const identityMocks = vi.hoisted(() => ({
+  findUnique: vi.fn(),
+}));
+
 vi.mock("~/database/db.server", () => {
-  const db = { mobileAuthCode: dbMocks };
+  const db = { mobileAuthCode: dbMocks, externalIdentity: identityMocks };
   // The transaction client is the same mocked model, so assertions read one set
   // of calls whichever client the code used.
   return {
@@ -58,6 +65,7 @@ function authApiError(status: number, code?: string) {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  identityMocks.findUnique.mockResolvedValue(null);
 });
 
 /**
@@ -314,7 +322,31 @@ describe("redeemMobileAuthCode", () => {
     ).rejects.toMatchObject({ status: 500 });
   });
 
-  it("refuses a session that belongs to another auth user", async () => {
+  it("accepts a session for an auth user linked to the minted Shelf user", async () => {
+    const { code } = await mintedCode();
+    vi.mocked(refreshAccessToken).mockResolvedValue({
+      ...REFRESHED,
+      userId: "rcd-auth-user",
+    });
+    identityMocks.findUnique.mockResolvedValue({
+      id: "identity-1",
+      provider: "shelf_auth",
+      subject: "rcd-auth-user",
+      userId: USER_ID,
+    });
+
+    const session = await redeemMobileAuthCode(code, TEST_VERIFIER);
+
+    expect(session.userId).toBe("rcd-auth-user");
+    expect(identityMocks.findUnique).toHaveBeenCalledWith({
+      where: {
+        provider_subject: { provider: "shelf_auth", subject: "rcd-auth-user" },
+      },
+      select: { userId: true },
+    });
+  });
+
+  it("refuses a session that belongs to another, unrelated auth user", async () => {
     const { code } = await mintedCode();
     vi.mocked(refreshAccessToken).mockResolvedValue({
       ...REFRESHED,
@@ -323,7 +355,16 @@ describe("redeemMobileAuthCode", () => {
 
     await expect(
       redeemMobileAuthCode(code, TEST_VERIFIER)
-    ).rejects.toMatchObject({ status: 400 });
+    ).rejects.toMatchObject({
+      status: 400,
+      message: "Invalid or expired authorization code",
+    });
+    expect(identityMocks.findUnique).toHaveBeenCalledWith({
+      where: {
+        provider_subject: { provider: "shelf_auth", subject: "someone-else" },
+      },
+      select: { userId: true },
+    });
   });
 
   it("wraps a database failure in a captured 500", async () => {
