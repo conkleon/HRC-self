@@ -20,6 +20,10 @@ import {
 /** The permission each admin area needs. */
 export const ADMIN_AREA_GATES = {
   home: { entity: PermissionEntity.dashboard, action: PermissionAction.read },
+  people: {
+    entity: PermissionEntity.teamMember,
+    action: PermissionAction.read,
+  },
   categories: {
     entity: PermissionEntity.category,
     action: PermissionAction.read,

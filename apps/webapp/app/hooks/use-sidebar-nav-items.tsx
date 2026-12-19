@@ -19,6 +19,7 @@ import {
   ScanBarcodeIcon,
   SettingsIcon,
   TagsIcon,
+  UsersIcon,
   UsersRoundIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -193,6 +194,13 @@ export function useSidebarNavItems() {
       to: "/my-equipment",
       Icon: Backpack,
       hidden: !showMyEquipment,
+    },
+    {
+      type: "child",
+      title: t("nav.useSidebarNavItems.people"),
+      to: "/people",
+      Icon: UsersIcon,
+      hidden: isPersonalOrganization || !can("people"),
     },
     {
       type: "child",

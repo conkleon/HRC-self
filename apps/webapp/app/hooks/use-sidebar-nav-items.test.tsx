@@ -67,6 +67,7 @@ const ADMIN_VIEW = [
   "Home",
   "Assets",
   "My equipment",
+  "People",
   "Kits",
   "Categories",
   "Tags",
@@ -165,6 +166,19 @@ describe("useSidebarNavItems", () => {
         selfCustodyEnabled: true,
       } as never);
       expect(sidebarFor(["OWNER"])).not.toContain("My equipment");
+    });
+  });
+
+  describe("People", () => {
+    it("shows for a Manager via teamMember:read", () => {
+      expect(sidebarFor(["MANAGER"])).toContain("People");
+    });
+
+    it("is hidden in a personal workspace", () => {
+      vi.mocked(useCurrentOrganization).mockReturnValue({
+        type: "PERSONAL",
+      } as never);
+      expect(sidebarFor(["OWNER"])).not.toContain("People");
     });
   });
 
