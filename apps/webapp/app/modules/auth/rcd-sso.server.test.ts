@@ -14,6 +14,7 @@ import {
   RCD_IDENTITY_PROVIDER,
   RCD_SESSION_TTL_SECONDS,
   RCD_V2_CLAIMS_SCHEMA,
+  resetRcdV2TokenCache,
   resolveRcdV2User,
   setRcdLandingOrganization,
   syncRcdDepartmentWorkspaces,
@@ -136,6 +137,7 @@ function mockFetchResponse({
 beforeEach(() => {
   vi.resetAllMocks();
   vi.unstubAllGlobals();
+  resetRcdV2TokenCache();
   configState.disablePersonalWorkspace = false;
   dbMocks.externalIdentity.findUnique.mockResolvedValue(null);
   dbMocks.externalIdentity.create.mockResolvedValue({});
@@ -229,6 +231,127 @@ describe("verifyRcdV2Token", () => {
       status: 503,
       shouldBeCaptured: true,
     });
+  });
+
+  it("serves a repeated verification of the same token from the short-lived cache", async () => {
+    const fetchMock = mockFetchResponse({
+      body: { valid: true, claims: CLAIMS_INPUT },
+    });
+
+    const first = await verifyRcdV2Token("replayed-token");
+    const second = await verifyRcdV2Token("replayed-token");
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(second).toEqual(first);
+  });
+
+  it("coalesces concurrent verifications of the same token into one fetch", async () => {
+    let resolveResponse!: (response: Response) => void;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveResponse = resolve;
+        })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = verifyRcdV2Token("concurrent-token");
+    const second = verifyRcdV2Token("concurrent-token");
+
+    resolveResponse({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ valid: true, claims: CLAIMS_INPUT }),
+    } as unknown as Response);
+
+    const [firstClaims, secondClaims] = await Promise.all([first, second]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(secondClaims).toEqual(firstClaims);
+  });
+
+  it("does not cache failures so a retry fetches the token again", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        json: () => Promise.resolve({ valid: false }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ valid: true, claims: CLAIMS_INPUT }),
+      } as unknown as Response);
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(verifyRcdV2Token("retry-token")).rejects.toMatchObject({
+      status: 401,
+    });
+
+    const verified = await verifyRcdV2Token("retry-token");
+    expect(verified.sub).toBe("42");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps different tokens in separate cache entries", async () => {
+    const fetchMock = mockFetchResponse({
+      body: { valid: true, claims: CLAIMS_INPUT },
+    });
+
+    await verifyRcdV2Token("token-a");
+    await verifyRcdV2Token("token-b");
+    await verifyRcdV2Token("token-a");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("refetches the same token after the replay cache TTL expires", async () => {
+    // why: lru-cache captures the global performance object at module load and
+    // reads performance.now() for TTLs; fake timers replace the global but not
+    // that captured reference, so the clock is driven via the object's method.
+    const cachePerformance = performance;
+    let now = cachePerformance.now();
+    const nowSpy = vi
+      .spyOn(cachePerformance, "now")
+      .mockImplementation(() => now);
+    try {
+      const fetchMock = mockFetchResponse({
+        body: { valid: true, claims: CLAIMS_INPUT },
+      });
+
+      await verifyRcdV2Token("ttl-token");
+      await verifyRcdV2Token("ttl-token");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      // why: lru-cache debounces performance.now() for 1ms; let that reset
+      // timer fire before advancing the mocked clock.
+      await new Promise((resolve) => setTimeout(resolve, 5));
+
+      now += 120_001;
+
+      await verifyRcdV2Token("ttl-token");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  it("caches only the verified claims, never the raw token or response envelope", async () => {
+    mockFetchResponse({
+      body: {
+        valid: true,
+        claims: CLAIMS_INPUT,
+        token: "raw-secret-token",
+      },
+    });
+
+    const first = await verifyRcdV2Token("raw-secret-token");
+    const second = await verifyRcdV2Token("raw-secret-token");
+
+    expect(second).toEqual(first);
+    expect(second).not.toHaveProperty("valid");
+    expect(second).not.toHaveProperty("token");
+    expect(JSON.stringify(second)).not.toContain("raw-secret-token");
   });
 });
 

@@ -112,12 +112,10 @@ schedulerService
 /**
  * Handle errors that are not handled by a loader or action try/catch block.
  *
- * If this happen, you will have Sentry logs with a `Unhandled` tag and `unhandled.remix.server` as origin.
- *
+ * Logs the normalized ShelfError through Logger.error (which also reports it to
+ * Sentry) without leaking query-string secrets.
  */
-export const handleError = Sentry.createSentryHandleError({
-  logErrors: false,
-});
+export { handleError } from "./utils/handle-error.server";
 
 const ABORT_DELAY = 5000;
 

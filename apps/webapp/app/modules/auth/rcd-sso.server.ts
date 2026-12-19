@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
 import {
   AssetIndexMode,
   OrganizationRoles,
   OrganizationType,
 } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
+import { LRUCache } from "lru-cache";
 import { z } from "zod";
 import type { RcdAuthSession } from "@server/session";
 import { db } from "~/database/db.server";
@@ -29,6 +31,8 @@ export const RCD_IDENTITY_PROVIDER = "rcd";
 export const RCD_SESSION_TTL_SECONDS = 12 * 60 * 60;
 
 const RCD_VERIFY_TIMEOUT_MS = 10_000;
+const RCD_SSO_REPLAY_TTL_MS = 120_000;
+const RCD_SSO_REPLAY_MAX_ENTRIES = 1000;
 const RCD_SSO_LABEL = "Auth" as const;
 
 export const RCD_DEPARTMENT_ROLES = ["missionAdmin", "volunteer"] as const;
@@ -112,16 +116,29 @@ function deletedUserError(userId: string) {
   });
 }
 
+const verificationCache = new LRUCache<string, RcdV2Claims>({
+  max: RCD_SSO_REPLAY_MAX_ENTRIES,
+  ttl: RCD_SSO_REPLAY_TTL_MS,
+  ttlAutopurge: true,
+  updateAgeOnGet: false,
+});
+
+const inFlightVerifications = new Map<string, Promise<RcdV2Claims>>();
+
+function hashRcdToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
 /**
- * Verifies an RCD V2 SSO handoff token with the RCD V2 backend. The token is
- * single-use on the RCD side, so this call consumes it.
+ * Performs the outbound verification call for an RCD V2 SSO handoff token. The
+ * token is single-use on the RCD side, so this call consumes it.
  *
  * Invalid, replayed or expired tokens and malformed verify responses are
  * expected outcomes (401, not captured). Only configuration and transport
  * failures are captured. The token is never placed in an error, its data or
  * logs.
  */
-export async function verifyRcdV2Token(token: string): Promise<RcdV2Claims> {
+async function requestRcdV2Verification(token: string): Promise<RcdV2Claims> {
   const verifyUrl = RCD_V2_SSO_VERIFY_URL;
   const secret = RCD_V2_SSO_SECRET;
 
@@ -188,6 +205,44 @@ export async function verifyRcdV2Token(token: string): Promise<RcdV2Claims> {
   }
 
   return parsed.data.claims;
+}
+
+/**
+ * Briefly memoizes successful verifications and coalesces concurrent calls for
+ * the same token: RCD tokens are single-use, so a retried or concurrently
+ * fetched `/auth/sso` request must not fail the second lookup. Failures are
+ * never cached, and keying by token hash keeps raw tokens out of memory keys.
+ */
+export async function verifyRcdV2Token(token: string): Promise<RcdV2Claims> {
+  const key = hashRcdToken(token);
+
+  const cached = verificationCache.get(key);
+  if (cached) {
+    return cached;
+  }
+
+  const pending = inFlightVerifications.get(key);
+  if (pending) {
+    return pending;
+  }
+
+  const verification = requestRcdV2Verification(token)
+    .then((claims) => {
+      verificationCache.set(key, claims);
+      return claims;
+    })
+    .finally(() => {
+      inFlightVerifications.delete(key);
+    });
+
+  inFlightVerifications.set(key, verification);
+  return verification;
+}
+
+/** Test-only: clears the verification cache and any pending verifications. */
+export function resetRcdV2TokenCache() {
+  verificationCache.clear();
+  inFlightVerifications.clear();
 }
 
 async function findLinkedUser(

@@ -14,6 +14,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Mutable per-test state driving the mocked hooks
 let mockRouteError: unknown;
 let mockUser: { id: string } | undefined;
+let mockPathname: string;
 
 // why: useRouteError/useLocation need a data router; we drive them per test
 vi.mock("react-router", async () => {
@@ -21,7 +22,7 @@ vi.mock("react-router", async () => {
   return {
     ...actual,
     useRouteError: () => mockRouteError,
-    useLocation: () => ({ pathname: "/kits" }),
+    useLocation: () => ({ pathname: mockPathname }),
   };
 });
 
@@ -79,6 +80,10 @@ vi.mock("./error-404-handler", () => ({
 // Extracting ErrorContent to its own module would turn index.tsx into a true
 // barrel and flag all ~44 route consumers instead. Advisory-only; left as-is.
 import { ErrorContent } from "./index";
+
+beforeEach(() => {
+  mockPathname = "/kits";
+});
 
 /** The Back-to-home/Reload link buttons need a router context to render */
 function renderErrorContent() {
@@ -245,6 +250,23 @@ describe("ErrorContent report-an-issue", () => {
       screen.getByText(/Something went wrong while fetching the kit/)
     ).toBeTruthy();
     expect(screen.getByText(/trace_789/)).toBeTruthy();
+  });
+
+  it("hides Reload page on /auth/sso while keeping Back to home", () => {
+    mockPathname = "/auth/sso";
+    mockRouteError = buildRouteError({ status: 500 });
+    renderErrorContent();
+
+    expect(screen.queryByRole("link", { name: /reload page/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /back to home/i })).toBeTruthy();
+  });
+
+  it("keeps Reload page on other routes", () => {
+    mockPathname = "/kits";
+    mockRouteError = buildRouteError({ status: 500 });
+    renderErrorContent();
+
+    expect(screen.getByRole("link", { name: /reload page/i })).toBeTruthy();
   });
 
   it("hides the report UI instead of blanking the page when the modal crashes", async () => {

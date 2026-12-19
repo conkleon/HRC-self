@@ -176,6 +176,11 @@ export const ErrorContent = ({ className }: ErrorContentProps) => {
   const loc = useLocation();
   const response = useRouteError();
 
+  /* RCD SSO handoff page: reloading re-submits the single-use token in the
+   * query string, which RCD already consumed, guaranteeing another failure. */
+  const isRcdSsoRoute =
+    loc.pathname === "/auth/sso" || loc.pathname === "/auth/sso/";
+
   /* Present when the authenticated app layout rendered (child-route errors).
    * That is also the only case where /api/feedback can accept a report, so
    * the "Report this issue" button is gated on it. */
@@ -408,9 +413,11 @@ export const ErrorContent = ({ className }: ErrorContentProps) => {
         actions={
           <>
             <BackHomeButton />
-            <Button to={loc.pathname} reloadDocument>
-              {t("shared.index.reloadPage")}
-            </Button>
+            {isRcdSsoRoute ? null : (
+              <Button to={loc.pathname} reloadDocument>
+                {t("shared.index.reloadPage")}
+              </Button>
+            )}
             {user && !reportBroken ? (
               <Button
                 type="button"
