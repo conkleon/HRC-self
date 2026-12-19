@@ -82,6 +82,9 @@ vi.mock("~/database/db.server", () => {
       count: vi.fn().mockResolvedValue(0),
     },
     assetKit: { findMany: dbMocks.assetKitFindMany },
+    // None of these fixtures are vehicles, so the odometer batch validator
+    // sees no vehicle rows to ask readings for.
+    vehicle: { findMany: vi.fn().mockResolvedValue([]) },
     teamMember: { findFirst: dbMocks.teamMemberFindFirst },
     custody: {
       deleteMany: dbMocks.custodyDeleteMany,

@@ -248,6 +248,7 @@ describe("listOfferedItems", () => {
           units: null,
           contents: null,
           imageUrl: null,
+          vehicle: null,
         },
       ],
       page: 1,
@@ -298,6 +299,7 @@ describe("listOfferedItems", () => {
         { id: "a9", title: "Splint", quantity: null, imageUrl: null },
       ],
       imageUrl: null,
+      vehicle: null,
     });
     expect(db.kit.findMany).toHaveBeenCalledWith(
       expect.objectContaining({

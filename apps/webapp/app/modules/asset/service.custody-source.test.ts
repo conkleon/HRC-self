@@ -285,6 +285,10 @@ const { tables, fakeDb, counter } = vi.hoisted(() => {
       // Units out on bookings per location: none in these scenarios.
       findMany: async () => [],
     },
+    // Vehicle assets are individually tracked; these scenarios run on pools.
+    vehicle: {
+      findUnique: async () => null,
+    },
     teamMember: {
       findFirst: async ({ where }: { where: Row }) =>
         tables.teamMember.find((t) => t.id === where.id) ?? null,
