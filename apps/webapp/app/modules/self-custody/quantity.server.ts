@@ -155,6 +155,7 @@ function refuse(
  * @param args.teamMemberId - The volunteer, already proven to be an NRM of the workspace
  * @param args.quantity - Units to take, a whole number of at least 1
  * @param args.requiredOffer - What the workspace offers; the item must be in it
+ * @param args.actorUserId - Signed-in user performing the action, when there is one
  * @returns The units and the volunteer's name, for the confirmation
  * @throws {ShelfError} 400 for an item that is not offered or not
  *   quantity-tracked, or more units than are free; 404 for an unknown item
@@ -166,10 +167,12 @@ export async function selfTakeQuantity({
   teamMemberId,
   quantity,
   requiredOffer,
+  actorUserId = null,
 }: SelfQuantityArgs & {
   teamMemberId: string;
   quantity: number;
   requiredOffer: SelfCustodyOffer;
+  actorUserId?: string | null;
 }): Promise<SelfCustodyResult> {
   const context = { organizationId, assetId, teamMemberId, quantity };
   if (!Number.isInteger(quantity) || quantity < 1) {
@@ -207,7 +210,7 @@ export async function selfTakeQuantity({
     assetId,
     teamMemberId,
     quantity,
-    userId: null,
+    userId: actorUserId,
     organizationId,
     // The volunteer is the custodian; nobody chooses one for them.
     custodyAssign: "anyone",
@@ -249,6 +252,7 @@ export async function selfTakeQuantity({
  * @param args.returned - Units brought back
  * @param args.note - The volunteer's note, quoted under the return note and
  *   sent to the managers
+ * @param args.actorUserId - Signed-in user performing the action, when there is one
  * @returns The units and the volunteer's name, for the confirmation
  * @throws {ShelfError} 400 for a count out of range or an item staff must
  *   handle, 404 for an unknown item, 409 when the volunteer holds no units
@@ -260,10 +264,12 @@ export async function selfReturnQuantity({
   holderTeamMemberId,
   returned,
   note,
+  actorUserId = null,
 }: SelfQuantityArgs & {
   holderTeamMemberId: string;
   returned: number;
   note?: string;
+  actorUserId?: string | null;
 }): Promise<SelfCustodyResult> {
   const context = { organizationId, assetId, holderTeamMemberId, returned };
   const asset = await db.asset.findFirst({
@@ -310,7 +316,7 @@ export async function selfReturnQuantity({
     teamMemberId: holderTeamMemberId,
     quantity,
     consumed: used,
-    userId: null,
+    userId: actorUserId,
     organizationId,
     // `teamMemberId` is the volunteer, so only their own units are released.
     custodyAssign: "anyone",

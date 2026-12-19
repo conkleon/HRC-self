@@ -287,6 +287,20 @@ describe("selfTakeKitCustody", () => {
       expect.objectContaining({ source: "scan" })
     );
   });
+
+  it("records the signed-in actor on every assigned item when one is given", async () => {
+    await selfTakeKitCustody({
+      ...workspace,
+      kitId: "kit-1",
+      teamMemberId: "tm-1",
+      requiredOffer: OFFER,
+      actorUserId: "user-1",
+    });
+
+    for (const event of vi.mocked(recordEvents).mock.calls[0][0]) {
+      expect(event.actorUserId).toBe("user-1");
+    }
+  });
 });
 
 describe("selfReturnKitCustody", () => {
@@ -443,5 +457,18 @@ describe("selfReturnKitCustody", () => {
         volunteerTeamMemberId: "tm-other",
       })
     );
+  });
+
+  it("records the signed-in actor on every released item when one is given", async () => {
+    await selfReturnKitCustody({
+      ...workspace,
+      kitId: "kit-1",
+      holderTeamMemberId: "tm-1",
+      actorUserId: "user-1",
+    });
+
+    for (const event of vi.mocked(recordEvents).mock.calls[0][0]) {
+      expect(event.actorUserId).toBe("user-1");
+    }
   });
 });

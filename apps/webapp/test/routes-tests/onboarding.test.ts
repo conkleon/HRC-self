@@ -39,6 +39,7 @@ vi.mock("~/config/shelf.config", () => ({
   config: {
     collectBusinessIntel: true,
     sendOnboardingEmail: false,
+    disablePersonalWorkspace: false,
   },
 }));
 
@@ -103,6 +104,7 @@ describe("onboarding action validation", () => {
     createdWithInvite: false,
     onboarded: false,
     companyName: null,
+    userOrganizations: [{ organizationId: "org-personal" }],
   } as any;
 
   const context = {

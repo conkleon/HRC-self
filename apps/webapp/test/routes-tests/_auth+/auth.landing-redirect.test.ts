@@ -4,9 +4,10 @@
  *
  * Password login, the SSO callback and the SSO start page all fall back to
  * `/`, never to a fixed page. `/` picks the landing page from the member's
- * role (`/bookings` for a Manager, `/assets` for an Owner or Administrator),
- * so a fixed fallback here would land every role on the same page. An
- * explicit `redirectTo` still wins.
+ * role (`/my-equipment` for an Owner, Administrator or Base member,
+ * `/bookings` for a Manager, `/assets` for Self service; a global admin lands
+ * on `/my-equipment`), so a fixed fallback here would land every role on the
+ * same page. An explicit `redirectTo` still wins.
  *
  * @see {@link file://./../../../app/routes/_auth+/login.tsx}
  * @see {@link file://./../../../app/routes/_auth+/oauth.callback.tsx}
@@ -23,7 +24,11 @@ vi.mock("~/database/db.server", () => ({ db: {} }));
 // why: pin the SSO kill-switch so the assertions do not depend on DISABLE_SSO
 // in the local environment.
 vi.mock("~/config/shelf.config", () => ({
-  config: { disableSSO: false, disableSignup: false },
+  config: {
+    disableSSO: false,
+    disableSignup: false,
+    disablePersonalWorkspace: false,
+  },
 }));
 
 // why: a default SSO domain would short-circuit the SSO start page before the
@@ -66,6 +71,15 @@ vi.mock("~/modules/organization/context.server", () => ({
   setSelectedOrganizationIdCookie: vi.fn(),
 }));
 
+// why: login checks whether the member has any workspace before selecting one;
+// each test sets the answer.
+vi.mock("~/modules/organization/service.server", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("~/modules/organization/service.server")
+  >()),
+  hasAnyOrganization: vi.fn(),
+}));
+
 const login = await import("~/routes/_auth+/login");
 const oauthCallback = await import("~/routes/_auth+/oauth.callback");
 const ssoLogin = await import("~/routes/_auth+/sso-login");
@@ -76,6 +90,9 @@ const { getSsoClaimsForAuthUser, resolveUserAndOrgForSsoCallback } =
   await import("~/utils/sso.server");
 const { getSelectedOrganization, setSelectedOrganizationIdCookie } =
   await import("~/modules/organization/context.server");
+const { hasAnyOrganization } = await import(
+  "~/modules/organization/service.server"
+);
 
 /**
  * An unsigned access token whose `amr` claim records an SSO sign-in. The
@@ -114,6 +131,7 @@ beforeEach(() => {
   vi.mocked(setSelectedOrganizationIdCookie).mockResolvedValue(
     "selected-organization-id=org-1; Path=/"
   );
+  vi.mocked(hasAnyOrganization).mockResolvedValue(true);
 });
 
 describe("already signed in", () => {
@@ -186,6 +204,37 @@ describe("password login", () => {
   it("keeps the page the link asked for", async () => {
     expect(locationOf(await postLogin("/bookings/booking-1"))).toBe(
       "/bookings/booking-1"
+    );
+  });
+
+  it("sends a member with no workspace to / without selecting one", async () => {
+    vi.mocked(signInWithEmail).mockResolvedValue(authSession as never);
+    vi.mocked(hasAnyOrganization).mockResolvedValue(false);
+    const setSession = vi.fn();
+
+    const result = await login.action(
+      createActionArgs({
+        request: new Request("http://localhost/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            email: "manager@acme.com",
+            password: "correct-password",
+            redirectTo: "/bookings/booking-1",
+          }),
+        }),
+        context: { isAuthenticated: false, setSession } as never,
+      })
+    );
+
+    expect(locationOf(result)).toBe("/");
+    expect(setSession).toHaveBeenCalledWith(authSession);
+    expect(getSelectedOrganization).not.toHaveBeenCalled();
+    expect(setSelectedOrganizationIdCookie).not.toHaveBeenCalled();
+    expect((result as Response).headers.getSetCookie()).not.toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("selected-organization-id="),
+      ])
     );
   });
 });

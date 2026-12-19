@@ -19,6 +19,7 @@ import {
   USER_ID,
   USER_PASSWORD,
 } from "@mocks/user";
+import type * as ShelfConfigModule from "~/config/shelf.config";
 import { db, type ExtendedPrismaClient } from "~/database/db.server";
 import { captureServerEvent } from "~/integrations/posthog/client.server";
 
@@ -70,6 +71,21 @@ vitest.mock("~/integrations/posthog/client.server", () => ({
 vitest.mock("~/modules/asset-index-settings/service.server", () => ({
   ensureAssetIndexModeForRole: vitest.fn().mockResolvedValue(undefined),
 }));
+
+const configState = vitest.hoisted(() => ({ disablePersonalWorkspace: false }));
+
+// why: the flag is read at call time; tests toggle it without reloading modules.
+vitest.mock("~/config/shelf.config", async (importOriginal) => {
+  const actual = await importOriginal<typeof ShelfConfigModule>();
+  return {
+    config: {
+      ...actual.config,
+      get disablePersonalWorkspace() {
+        return configState.disablePersonalWorkspace;
+      },
+    },
+  };
+});
 
 const username = `test-user-${USER_ID}`;
 
@@ -316,6 +332,34 @@ describe(createUserAccountForTesting.name, () => {
     expect(result).toEqual(authSession);
     expect(fetchAuthAdminUserAPI.size).toEqual(1);
     expect(fetchAuthTokenAPI.size).toEqual(1);
+  });
+});
+
+describe("createUser with DISABLE_PERSONAL_WORKSPACE", () => {
+  afterEach(() => {
+    configState.disablePersonalWorkspace = false;
+  });
+
+  it("omits the personal workspace and its membership when the flag is on", async () => {
+    configState.disablePersonalWorkspace = true;
+    vitest.clearAllMocks();
+    // @ts-expect-error missing vitest type
+    db.$transaction.mockImplementation((callback) => callback(db));
+    // @ts-expect-error missing vitest type
+    db.user.create.mockResolvedValue({
+      id: USER_ID,
+      email: USER_EMAIL,
+      username,
+      organizations: [],
+    });
+
+    await createUser({ userId: USER_ID, email: USER_EMAIL, username });
+
+    const createCall = vitest.mocked(db.user.create).mock.calls[0]?.[0] as {
+      data: Record<string, unknown>;
+    };
+    expect(createCall.data).not.toHaveProperty("organizations");
+    expect(db.userOrganization.upsert).not.toHaveBeenCalled();
   });
 });
 

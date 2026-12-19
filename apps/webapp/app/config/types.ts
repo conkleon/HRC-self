@@ -37,6 +37,13 @@ export interface Config {
   disableSignup: boolean;
 
   /**
+   * Disable automatic personal-workspace creation on signup and block
+   * non-admin users from creating new workspaces. Global Shelf admins retain
+   * the ability to create workspaces, including before they have a membership.
+   */
+  disablePersonalWorkspace: boolean;
+
+  /**
    * Disable SSO
    */
   disableSSO: boolean;

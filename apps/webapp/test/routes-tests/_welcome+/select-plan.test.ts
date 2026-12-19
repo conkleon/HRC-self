@@ -11,9 +11,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getAuditAddonPrices } from "~/modules/audit/addon.server";
 import { getBarcodeAddonPrices } from "~/modules/barcode/addon.server";
+import {
+  getUserOrganizations,
+  isSsoUser,
+} from "~/modules/organization/service.server";
 import { getUserByID } from "~/modules/user/service.server";
 import { loader } from "~/routes/_welcome+/select-plan";
-import { requirePermission } from "~/utils/roles.server";
+import { isAdmin, requirePermission } from "~/utils/roles.server";
 import {
   getStripeCustomer,
   getStripePricesForTrialPlanSelection,
@@ -38,9 +42,16 @@ vi.mock("~/modules/barcode/addon.server", () => ({
 vi.mock("~/modules/user/service.server", () => ({
   getUserByID: vi.fn(),
 }));
+// why: the loader checks visible workspace membership before the permission
+// gate; each test sets the membership and admin answer.
+vi.mock("~/modules/organization/service.server", () => ({
+  getUserOrganizations: vi.fn(),
+  isSsoUser: vi.fn(),
+}));
 // why: the permission gate is not under test here
 vi.mock("~/utils/roles.server", () => ({
   requirePermission: vi.fn(),
+  isAdmin: vi.fn(),
 }));
 
 // why: mocking Remix's data() so the loader result is a readable Response
@@ -74,6 +85,11 @@ describe("select-plan loader — the plan intent handed over by onboarding", () 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(requirePermission).mockResolvedValue({} as never);
+    vi.mocked(isAdmin).mockResolvedValue(false);
+    vi.mocked(getUserOrganizations).mockResolvedValue([
+      { organization: { type: "TEAM" } },
+    ] as never);
+    vi.mocked(isSsoUser).mockResolvedValue(false);
     vi.mocked(getUserByID).mockResolvedValue({
       id: "user-123",
       customerId: null,
@@ -127,5 +143,40 @@ describe("select-plan loader — the plan intent handed over by onboarding", () 
     );
 
     expect((await response.json()).planIntent).toBeNull();
+  });
+
+  it("sends a non-SSO account with no workspace to /workspace-pending", async () => {
+    vi.mocked(getUserOrganizations).mockResolvedValue([] as never);
+
+    const response = await load("http://localhost:3000/select-plan");
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe("/workspace-pending");
+    expect(requirePermission).not.toHaveBeenCalled();
+  });
+
+  it("sends a non-admin SSO account with no team workspace to /sso-pending-assignment", async () => {
+    vi.mocked(getUserOrganizations).mockResolvedValue([
+      { organization: { type: "PERSONAL" } },
+    ] as never);
+    vi.mocked(isSsoUser).mockResolvedValue(true);
+
+    const response = await load("http://localhost:3000/select-plan");
+
+    expect(response.headers.get("Location")).toBe("/sso-pending-assignment");
+    expect(requirePermission).not.toHaveBeenCalled();
+  });
+
+  it("sends an admin SSO account with no team workspace to /workspace-pending", async () => {
+    vi.mocked(getUserOrganizations).mockResolvedValue([
+      { organization: { type: "PERSONAL" } },
+    ] as never);
+    vi.mocked(isSsoUser).mockResolvedValue(true);
+    vi.mocked(isAdmin).mockResolvedValue(true);
+
+    const response = await load("http://localhost:3000/select-plan");
+
+    expect(response.headers.get("Location")).toBe("/workspace-pending");
+    expect(requirePermission).not.toHaveBeenCalled();
   });
 });

@@ -7,6 +7,7 @@ import {
   getSelectedOrganization,
   setSelectedOrganizationIdCookie,
 } from "~/modules/organization/context.server";
+import { hasAnyOrganization } from "~/modules/organization/service.server";
 import { createUser, findUserById } from "~/modules/user/service.server";
 import { generateUniqueUsername } from "~/modules/user/utils.server";
 import { detectFormatPrefsFromHints } from "~/utils/date-format";
@@ -31,6 +32,11 @@ vitest.mock("~/modules/user/utils.server", () => ({
 vitest.mock("~/modules/organization/context.server", () => ({
   getSelectedOrganization: vitest.fn(),
   setSelectedOrganizationIdCookie: vitest.fn(),
+}));
+// why: the action checks whether the account has any workspace before
+// selecting one; each test sets the answer.
+vitest.mock("~/modules/organization/service.server", () => ({
+  hasAnyOrganization: vitest.fn(),
 }));
 // why: importing the otp route transitively loads ~/database/db.server, whose
 // module-level `void db.$connect()` rejects with P1001 in a DB-less test env and
@@ -57,13 +63,16 @@ const DETECTED = {
  * signup path only reads `context.isAuthenticated` (false → proceeds) and calls
  * `context.setSession` after creating the session.
  */
-function actionArgs(request: Request): ActionFunctionArgs {
+function actionArgs(
+  request: Request,
+  context: Partial<ActionFunctionArgs["context"]> = {}
+): ActionFunctionArgs {
   return {
     request,
     // why: the action calls context.setSession(authSession) after signup, so the
     // stub must provide it. These tests assert on createUser (the detection
     // wiring), not on setSession, so its calls are intentionally not asserted.
-    context: { isAuthenticated: false, setSession: vitest.fn() },
+    context: { isAuthenticated: false, setSession: vitest.fn(), ...context },
     params: {},
   } as ActionFunctionArgs;
 }
@@ -88,6 +97,8 @@ describe("otp action — format pref detection", () => {
     });
     // @ts-expect-error missing vitest type
     setSelectedOrganizationIdCookie.mockResolvedValue("org-cookie");
+    // @ts-expect-error missing vitest type
+    hasAnyOrganization.mockResolvedValue(true);
     // @ts-expect-error missing vitest type
     detectFormatPrefsFromHints.mockReturnValue(DETECTED);
   });
@@ -168,6 +179,8 @@ describe("otp action — account resolution", () => {
     // @ts-expect-error missing vitest type
     setSelectedOrganizationIdCookie.mockResolvedValue("org-cookie");
     // @ts-expect-error missing vitest type
+    hasAnyOrganization.mockResolvedValue(true);
+    // @ts-expect-error missing vitest type
     detectFormatPrefsFromHints.mockReturnValue(DETECTED);
   });
 
@@ -228,5 +241,28 @@ describe("otp action — account resolution", () => {
 
     expect(response).not.toBeInstanceOf(Response);
     expect(findUserById).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends an account with no workspace to / without selecting an organization", async () => {
+    // @ts-expect-error missing vitest type
+    findUserById.mockResolvedValue({ id: USER_ID, onboarded: true });
+    // @ts-expect-error missing vitest type
+    hasAnyOrganization.mockResolvedValue(false);
+    const setSession = vitest.fn();
+
+    const response = (await action(
+      actionArgs(otpRequest(USER_EMAIL), { setSession })
+    )) as Response;
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe("/");
+    expect(setSession).toHaveBeenCalled();
+    expect(getSelectedOrganization).not.toHaveBeenCalled();
+    expect(setSelectedOrganizationIdCookie).not.toHaveBeenCalled();
+    expect(response.headers.getSetCookie()).not.toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("selected-organization-id="),
+      ])
+    );
   });
 });

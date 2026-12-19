@@ -119,6 +119,21 @@ describe("ROLE_POLICIES", () => {
     assert.equal(manager.workspaceOverride, null);
   });
 
+  test("the landing page map sends members to their role's home", () => {
+    assert.deepEqual(
+      Object.fromEntries(
+        ORGANIZATION_ROLES.map((role) => [role, ROLE_POLICIES[role].ui.landing])
+      ),
+      {
+        OWNER: "/my-equipment",
+        ADMIN: "/my-equipment",
+        MANAGER: "/bookings",
+        SELF_SERVICE: "/assets",
+        BASE: "/my-equipment",
+      }
+    );
+  });
+
   test("the Manager differs from an Administrator only where the spec says", () => {
     const manager = ROLE_POLICIES.MANAGER;
     assert.equal(manager.rank, 3);

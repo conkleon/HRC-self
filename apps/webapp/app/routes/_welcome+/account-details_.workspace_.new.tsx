@@ -17,6 +17,7 @@ import {
   NewWorkspaceFormSchema,
   WorkspaceForm,
 } from "~/components/workspace/form";
+import { config } from "~/config/shelf.config";
 
 import { sendEmail } from "~/emails/mail.server";
 import { linkAuditAddonToOrganization } from "~/modules/audit/addon.server";
@@ -36,6 +37,7 @@ import { makeShelfError, ShelfError } from "~/utils/error";
 import { isMaxFileSizeError } from "~/utils/form-data-parse-errors.server";
 import { assertIsPost, payload, error, parseData } from "~/utils/http.server";
 import { Logger } from "~/utils/logger";
+import { requireAdmin } from "~/utils/roles.server";
 import { getOrCreateCustomerId } from "~/utils/stripe.server";
 import { assertUserCanCreateMoreOrganizations } from "~/utils/subscription.server";
 
@@ -44,12 +46,20 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
   const { userId } = authSession;
 
   try {
-    const { organizationId } = await getSelectedOrganization({
-      userId,
-      request,
-    });
+    let organizationId: string | null = null;
 
-    await assertUserCanCreateMoreOrganizations(userId);
+    if (config.disablePersonalWorkspace) {
+      // With personal workspaces disabled only Shelf admins may create one,
+      // and they may do so before belonging to any organization.
+      await requireAdmin(userId);
+    } else {
+      ({ organizationId } = await getSelectedOrganization({
+        userId,
+        request,
+      }));
+
+      await assertUserCanCreateMoreOrganizations(userId);
+    }
 
     const header: HeaderData = {
       title: `New workspace`,
@@ -75,9 +85,15 @@ export async function action({ context, request }: ActionFunctionArgs) {
   const { userId } = authSession;
 
   try {
+    if (config.disablePersonalWorkspace) {
+      await requireAdmin(userId);
+    }
+
     assertIsPost(request);
 
-    await assertUserCanCreateMoreOrganizations(userId);
+    if (!config.disablePersonalWorkspace) {
+      await assertUserCanCreateMoreOrganizations(userId);
+    }
 
     /** Here we need to clone the request as we need 2 different streams:
      * 1. Access form data for creating asset

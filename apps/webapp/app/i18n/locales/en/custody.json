@@ -6,6 +6,12 @@
     "firstTellUsWhoYou": "First, tell us who you are.",
     "home": "Home"
   },
+  "myEquipment": {
+    "title": "My equipment",
+    "disabledTitle": "Self-service is turned off",
+    "disabledDescription": "Turn on self-service custody to let members take and return equipment here.",
+    "openSettings": "Open self-service settings"
+  },
   "scannedItem": {
     "scanned": "Scanned",
     "close": "Close",
@@ -114,6 +120,7 @@
     "unsupportedKitCheckedOut": "This kit is booked out. Please return it to staff.",
     "unsupportedKitItemOut": "An item in this kit is out with someone else.",
     "unsupportedKitUnavailable": "This kit is not available right now, for example because an item in it is being repaired.",
+    "unsupportedNotOffered": "This item is not offered for self-service in this workspace.",
     "addANote": "Add a note",
     "noteForStaff": "Note for staff (optional)",
     "noteForStaffHint": "For example, something broken or missing. Staff will see it on the item."

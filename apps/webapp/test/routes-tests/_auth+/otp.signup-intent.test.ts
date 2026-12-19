@@ -20,6 +20,7 @@ import {
   getSelectedOrganization,
   setSelectedOrganizationIdCookie,
 } from "~/modules/organization/context.server";
+import { hasAnyOrganization } from "~/modules/organization/service.server";
 import {
   readSignupIntent,
   serializeSignupIntent,
@@ -48,6 +49,11 @@ vi.mock("~/modules/user/utils.server", () => ({
 vi.mock("~/modules/organization/context.server", () => ({
   getSelectedOrganization: vi.fn(),
   setSelectedOrganizationIdCookie: vi.fn(),
+}));
+// why: the action checks whether the account has any workspace before
+// selecting one; each test sets the answer.
+vi.mock("~/modules/organization/service.server", () => ({
+  hasAnyOrganization: vi.fn(),
 }));
 // why: importing the otp route transitively loads ~/database/db.server, whose
 // module-level connect rejects in a DB-less test env.
@@ -112,6 +118,7 @@ describe("otp action — confirming the code", () => {
     vi.mocked(setSelectedOrganizationIdCookie).mockResolvedValue(
       "selected-organization-id=org"
     );
+    vi.mocked(hasAnyOrganization).mockResolvedValue(true);
   });
 
   it("lands on the role landing page and sets only the workspace cookie without an intent", async () => {
@@ -219,5 +226,21 @@ describe("otp action — confirming the code", () => {
     )) as Response;
 
     expect(response.headers.get("Location")).toBe("/");
+  });
+
+  it("sends an account with no workspace to / whatever the redirectTo, keeping the intent", async () => {
+    vi.mocked(hasAnyOrganization).mockResolvedValue(false);
+    const intent = { plan: "team" as const, redirectTo: "/qr/abc" };
+
+    const response = (await action(
+      confirmArgs(await intentCookie(intent))
+    )) as Response;
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe("/");
+    expect(hasAnyOrganization).toHaveBeenCalledWith({ userId: USER_ID });
+    expect(getSelectedOrganization).not.toHaveBeenCalled();
+    expect(setSelectedOrganizationIdCookie).not.toHaveBeenCalled();
+    await expect(signupIntentSetBy(response)).resolves.toEqual(intent);
   });
 });

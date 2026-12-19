@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useMemo } from "react";
 import {
   AlarmClockIcon,
+  Backpack,
   BellIcon,
   BoxesIcon,
   CalendarRangeIcon,
@@ -30,6 +31,11 @@ import { LABEL_STORE_URL } from "~/utils/env";
 import { isPersonalOrg } from "~/utils/organization";
 import type { AdminArea } from "~/utils/permissions/admin-areas";
 import { canSeeAdminArea } from "~/utils/permissions/admin-areas";
+import {
+  PermissionAction,
+  PermissionEntity,
+  roleHasPermission,
+} from "~/utils/permissions/permission.data";
 import {
   visibleSettingsTabs,
   visibleTeamTabs,
@@ -114,6 +120,15 @@ export function useSidebarNavItems() {
   }).map((tab) => tab.to);
   const showTeam = teamTabsAnyWorkspace.length > 0;
   const showWorkspaceSettings = settingsTabs.some((tab) => tab !== "team");
+  const orgAdmin = roleHasPermission({
+    roles,
+    entity: PermissionEntity.generalSettings,
+    action: PermissionAction.update,
+  });
+  const showMyEquipment =
+    Boolean(currentOrganization) &&
+    !isPersonalOrganization &&
+    (isAdmin || orgAdmin || Boolean(currentOrganization?.selfCustodyEnabled));
 
   const bookingDisabled = useMemo(() => {
     if (canUseBookings) {
@@ -171,6 +186,13 @@ export function useSidebarNavItems() {
       title: t("nav.useSidebarNavItems.assets"),
       to: "/assets",
       Icon: PackageOpenIcon,
+    },
+    {
+      type: "child",
+      title: t("nav.useSidebarNavItems.myEquipment"),
+      to: "/my-equipment",
+      Icon: Backpack,
+      hidden: !showMyEquipment,
     },
     {
       type: "child",

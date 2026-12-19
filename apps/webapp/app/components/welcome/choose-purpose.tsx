@@ -1,5 +1,5 @@
-import type React from "react";
 import { useReducer } from "react";
+import type { ReactNode } from "react";
 import type { Currency } from "@prisma/client";
 import { CheckIcon, UserIcon, UsersIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -83,7 +83,7 @@ type AddonPrices = {
   year: PriceWithProduct | null;
 };
 
-const PLAN_ICONS: Record<SignupPlan, React.ReactNode> = {
+const PLAN_ICONS: Record<SignupPlan, ReactNode> = {
   personal: (
     <div className="flex size-10 items-center justify-center rounded-lg bg-gray-100">
       <UserIcon className="size-5 text-gray-600" />
@@ -156,7 +156,8 @@ export function ChoosePurpose({
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(choosePurposeReducer, {
     ...INITIAL_CHOOSE_PURPOSE_STATE,
-    selectedPlan: defaultSelectedPlan,
+    selectedPlan:
+      defaultSelectedPlan ?? (config.disablePersonalWorkspace ? "team" : null),
   });
   const {
     selectedPlan,
@@ -236,28 +237,33 @@ export function ChoosePurpose({
           {t("onboarding.choosePurpose.selectAPlan")}
         </h4>
         <div className="grid w-full grid-cols-2 gap-4">
-          {(Object.keys(PLAN_DETAILS) as Array<SignupPlan>).map((planKey) => {
-            const plan = PLAN_DETAILS[planKey];
-            const isSelected = selectedPlan === planKey;
-            return (
-              <PlanCard
-                key={planKey}
-                planKey={planKey}
-                onSelect={(key) => {
-                  // Reducer also resets addon toggles when plan changes
-                  dispatch({ type: "select_plan", plan: key });
-                }}
-                selected={isSelected}
-                description={plan.description}
-                title={plan.title}
-                chipLabel={plan.chip}
-                badgeLabel={plan.badge}
-                icon={PLAN_ICONS[planKey]}
-              />
-            );
-          })}
+          {(Object.keys(PLAN_DETAILS) as Array<SignupPlan>)
+            .filter(
+              (planKey) =>
+                !config.disablePersonalWorkspace || planKey !== "personal"
+            )
+            .map((planKey) => {
+              const plan = PLAN_DETAILS[planKey];
+              const isSelected = selectedPlan === planKey;
+              return (
+                <PlanCard
+                  key={planKey}
+                  planKey={planKey}
+                  onSelect={(key) => {
+                    // Reducer also resets addon toggles when plan changes
+                    dispatch({ type: "select_plan", plan: key });
+                  }}
+                  selected={isSelected}
+                  description={plan.description}
+                  title={plan.title}
+                  chipLabel={plan.chip}
+                  badgeLabel={plan.badge}
+                  icon={PLAN_ICONS[planKey]}
+                />
+              );
+            })}
         </div>
-        {PLAN_DETAILS.personal.helper ? (
+        {!config.disablePersonalWorkspace && PLAN_DETAILS.personal.helper ? (
           <p className="mt-1 w-full text-sm text-gray-500">
             {PLAN_DETAILS.personal.helper}
           </p>
@@ -549,7 +555,7 @@ function PlanCard({
   description: string;
   chipLabel: string;
   badgeLabel?: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
 }) {
   return (
     <Card

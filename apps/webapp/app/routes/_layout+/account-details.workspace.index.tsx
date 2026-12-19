@@ -17,7 +17,9 @@ import { Image } from "~/components/shared/image";
 import { UserBadge } from "~/components/shared/user-badge";
 import { Table, Td, Th } from "~/components/table";
 import { WorkspaceActionsDropdown } from "~/components/workspace/workspace-actions-dropdown";
+import { config } from "~/config/shelf.config";
 import { db } from "~/database/db.server";
+import { useIsShelfAdmin } from "~/hooks/use-is-shelf-admin";
 import { useUserData } from "~/hooks/use-user-data";
 import { getSelectedOrganization } from "~/modules/organization/context.server";
 import { getUserTierLimit } from "~/modules/tier/service.server";
@@ -136,6 +138,8 @@ export default function WorkspacePage() {
     tierLimit,
   } = useLoaderData<typeof loader>();
   const user = useUserData();
+  const isShelfAdmin = useIsShelfAdmin();
+  const canCreateWorkspace = !config.disablePersonalWorkspace || isShelfAdmin;
 
   let upgradeMessage: string | ReactNode = (
     <>
@@ -178,7 +182,13 @@ export default function WorkspacePage() {
             data-test-id="createNewWorkspaceButton"
             variant="primary"
             disabled={
-              !canCreateMoreOrganizations
+              !canCreateWorkspace
+                ? {
+                    reason: t(
+                      "settings.accountDetailsWorkspaceIndex.onlyAdminsCanCreateWorkspaces"
+                    ),
+                  }
+                : !canCreateMoreOrganizations
                 ? {
                     reason: upgradeMessage,
                   }

@@ -56,6 +56,7 @@ declare global {
       STRIPE_WEBHOOK_ENDPOINT_SECRET: string;
       ENABLE_PREMIUM_FEATURES: string;
       DISABLE_SIGNUP: string;
+      DISABLE_PERSONAL_WORKSPACE: string;
       DISABLE_SSO: string;
       ENABLE_SCIM: string;
       ENABLE_RCD_V2_SSO: string;
@@ -510,6 +511,21 @@ export const FREE_TRIAL_DAYS =
 
 export const DISABLE_SIGNUP =
   getEnv("DISABLE_SIGNUP", {
+    isSecret: false,
+    isRequired: false,
+  }) === "true" || false;
+
+/**
+ * Disable automatic personal-workspace creation on signup and self-service
+ * team-workspace creation for non-admin users. Global Shelf admins keep the
+ * ability to create workspaces, including before any membership exists.
+ *
+ * Server-side only — intentionally absent from `getBrowserEnv()`. Surfaces
+ * that need it in the browser read it through `config.disablePersonalWorkspace`
+ * in a loader.
+ */
+export const DISABLE_PERSONAL_WORKSPACE =
+  getEnv("DISABLE_PERSONAL_WORKSPACE", {
     isSecret: false,
     isRequired: false,
   }) === "true" || false;

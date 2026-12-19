@@ -58,6 +58,7 @@ vi.mock("~/config/shelf.config", () => ({
   config: {
     collectBusinessIntel: true,
     sendOnboardingEmail: false,
+    disablePersonalWorkspace: false,
   },
 }));
 
@@ -98,7 +99,7 @@ const USER = {
   lastName: "Doe",
   createdWithInvite: false,
   onboarded: false,
-  userOrganizations: [],
+  userOrganizations: [{ organizationId: "org-123" }],
 };
 
 const context = {
@@ -253,6 +254,21 @@ describe("onboarding action — consuming the signup intent", () => {
         signupPlan: undefined,
       })
     );
+  });
+
+  it("sends a user with no workspace to /workspace-pending and clears the intent", async () => {
+    vi.mocked(getUserByID).mockResolvedValue({
+      ...USER,
+      userOrganizations: [],
+    } as never);
+
+    const response = await submit(
+      onboardingRequest({ cookie: await intentCookie(TEAM_TRIAL_INTENT) })
+    );
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe("/workspace-pending");
+    expect(signupIntentCookieSetBy(response)).toContain("Max-Age=0");
   });
 
   it("sends an invited user to their role's page whatever the link said", async () => {

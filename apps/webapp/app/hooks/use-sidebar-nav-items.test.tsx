@@ -9,6 +9,7 @@ import type { OrganizationRoles } from "@prisma/client";
 import { renderHook } from "@testing-library/react";
 import { useLoaderData } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useCurrentOrganization } from "./use-current-organization";
 import { useOrganizationRoles } from "./use-organization-roles";
 import type { NavItem } from "./use-sidebar-nav-items";
 import { useSidebarNavItems } from "./use-sidebar-nav-items";
@@ -65,6 +66,7 @@ const ADMIN_VIEW = [
   "Asset management",
   "Home",
   "Assets",
+  "My equipment",
   "Kits",
   "Categories",
   "Tags",
@@ -100,6 +102,70 @@ const RESTRICTED_VIEW = [
 describe("useSidebarNavItems", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useCurrentOrganization).mockReturnValue({
+      type: "TEAM",
+    } as never);
+    vi.mocked(useLoaderData).mockReturnValue({
+      isAdmin: false,
+      canUseBookings: true,
+      subscription: null,
+      unreadUpdatesCount: 0,
+      appDownloads: [],
+    } as never);
+  });
+
+  describe("My equipment", () => {
+    function hasMyEquipment() {
+      return sidebarFor(["BASE"]).includes("My equipment");
+    }
+
+    it("shows for a Base member when self-service is enabled", () => {
+      vi.mocked(useCurrentOrganization).mockReturnValue({
+        type: "TEAM",
+        selfCustodyEnabled: true,
+      } as never);
+      expect(hasMyEquipment()).toBe(true);
+    });
+
+    it("hides for a Base member when self-service is disabled", () => {
+      vi.mocked(useCurrentOrganization).mockReturnValue({
+        type: "TEAM",
+        selfCustodyEnabled: false,
+      } as never);
+      expect(hasMyEquipment()).toBe(false);
+    });
+
+    it("shows for owners and admins even when self-service is disabled, to reach setup", () => {
+      vi.mocked(useCurrentOrganization).mockReturnValue({
+        type: "TEAM",
+        selfCustodyEnabled: false,
+      } as never);
+      expect(sidebarFor(["OWNER"])).toContain("My equipment");
+      expect(sidebarFor(["ADMIN"])).toContain("My equipment");
+    });
+
+    it("shows for a global admin even when the org role is restricted and self-service is off", () => {
+      vi.mocked(useCurrentOrganization).mockReturnValue({
+        type: "TEAM",
+        selfCustodyEnabled: false,
+      } as never);
+      vi.mocked(useLoaderData).mockReturnValue({
+        isAdmin: true,
+        canUseBookings: true,
+        subscription: null,
+        unreadUpdatesCount: 0,
+        appDownloads: [],
+      } as never);
+      expect(sidebarFor(["SELF_SERVICE"])).toContain("My equipment");
+    });
+
+    it("is hidden in a personal workspace", () => {
+      vi.mocked(useCurrentOrganization).mockReturnValue({
+        type: "PERSONAL",
+        selfCustodyEnabled: true,
+      } as never);
+      expect(sidebarFor(["OWNER"])).not.toContain("My equipment");
+    });
   });
 
   it.each([[["OWNER"]], [["ADMIN"]]] as OrganizationRoles[][][])(

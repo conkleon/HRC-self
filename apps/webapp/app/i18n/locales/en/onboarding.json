@@ -82,5 +82,12 @@
     "youDontCurrentlyHaveAccess": "You don't currently have access to any workspace in {{appName}}. This usually means your administrator hasn't assigned you to one yet.",
     "contactYourItAdministratorTo": "Contact your IT administrator to request access. Once they've updated your group assignments, log out and log back in for the changes to take effect.",
     "logOut": "Log out"
+  },
+  "workspacePending": {
+    "noWorkspaceYet": "No workspace yet",
+    "youDontCurrentlyHaveAccess": "You don't currently have access to any workspace in {{appName}}.",
+    "askAnAdministratorToInvite": "Ask an administrator to invite you to a workspace.",
+    "createWorkspace": "Create workspace",
+    "logOut": "Log out"
   }
 }

@@ -7,6 +7,7 @@
 import { OrganizationRoles, OrganizationType, Roles } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as ShelfConfigModule from "~/config/shelf.config";
 import type * as EnvModule from "~/utils/env";
 import {
   createRcdV2Session,
@@ -33,6 +34,22 @@ vi.mock("~/utils/env", async (importOriginal) => {
     ...actual,
     RCD_V2_SSO_VERIFY_URL: "http://rcd-v2.test/api/auth/sso/verify",
     RCD_V2_SSO_SECRET: "test-sso-secret",
+  };
+});
+
+const configState = vi.hoisted(() => ({ disablePersonalWorkspace: false }));
+
+// why: RCD provisioning forces a personal workspace regardless of the flag;
+// toggling it proves the override holds with the flag on.
+vi.mock("~/config/shelf.config", async (importOriginal) => {
+  const actual = await importOriginal<typeof ShelfConfigModule>();
+  return {
+    config: {
+      ...actual.config,
+      get disablePersonalWorkspace() {
+        return configState.disablePersonalWorkspace;
+      },
+    },
   };
 });
 
@@ -119,6 +136,7 @@ function mockFetchResponse({
 beforeEach(() => {
   vi.resetAllMocks();
   vi.unstubAllGlobals();
+  configState.disablePersonalWorkspace = false;
   dbMocks.externalIdentity.findUnique.mockResolvedValue(null);
   dbMocks.externalIdentity.create.mockResolvedValue({});
   dbMocks.user.findMany.mockResolvedValue([]);
@@ -414,6 +432,40 @@ describe("resolveRcdV2User", () => {
     expect(serialized).not.toContain("missionAdmin");
     expect(serialized).not.toContain("Samaritan");
     expect(serialized).not.toContain('"isAdmin"');
+  });
+
+  it("still creates a personal workspace with DISABLE_PERSONAL_WORKSPACE on because RCD forces it", async () => {
+    configState.disablePersonalWorkspace = true;
+    dbMocks.user.create.mockImplementation(
+      ({ data }: { data: { id: string; email: string } }) =>
+        Promise.resolve({
+          id: data.id,
+          email: data.email,
+          organizations: [{ id: "personal-org-id" }],
+        })
+    );
+
+    await resolveRcdV2User({ claims: claims() });
+
+    const createCall = dbMocks.user.create.mock.calls[0]?.[0] as {
+      data: Record<string, unknown> & {
+        id: string;
+        organizations: { create: Array<Record<string, unknown>> };
+      };
+    };
+    expect(createCall.data.organizations.create).toHaveLength(1);
+    expect(createCall.data.organizations.create[0]).toMatchObject({
+      name: "Personal",
+    });
+    expect(dbMocks.userOrganization.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: {
+          userId: createCall.data.id,
+          organizationId: "personal-org-id",
+          roles: [OrganizationRoles.OWNER],
+        },
+      })
+    );
   });
 
   it("falls back to splitting the name claim when forename/surname are absent", async () => {

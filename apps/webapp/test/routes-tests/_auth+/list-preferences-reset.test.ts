@@ -25,7 +25,11 @@ vi.mock("~/database/db.server", () => ({ db: {} }));
 // why: pin the SSO kill-switch so the callback runs whatever DISABLE_SSO is
 // set to locally.
 vi.mock("~/config/shelf.config", () => ({
-  config: { disableSSO: false, disableSignup: false },
+  config: {
+    disableSSO: false,
+    disableSignup: false,
+    disablePersonalWorkspace: false,
+  },
 }));
 
 // why: signing in and refreshing a session are Supabase calls.
@@ -65,6 +69,7 @@ vi.mock("~/modules/organization/service.server", async (importOriginal) => ({
   >()),
   getUserOrganizations: vi.fn(),
   isSsoUser: vi.fn(),
+  hasAnyOrganization: vi.fn(),
 }));
 
 const logout = await import("~/routes/_auth+/logout");
@@ -77,7 +82,7 @@ const { getSsoClaimsForAuthUser, resolveUserAndOrgForSsoCallback } =
   await import("~/utils/sso.server");
 const { getSelectedOrganization, setSelectedOrganizationIdCookie } =
   await import("~/modules/organization/context.server");
-const { getUserOrganizations, isSsoUser } = await import(
+const { getUserOrganizations, isSsoUser, hasAnyOrganization } = await import(
   "~/modules/organization/service.server"
 );
 
@@ -151,6 +156,7 @@ beforeEach(() => {
   vi.mocked(getSelectedOrganization).mockResolvedValue({
     organizationId: "org-1",
   } as never);
+  vi.mocked(hasAnyOrganization).mockResolvedValue(true);
 });
 
 describe("signing out", () => {

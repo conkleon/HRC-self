@@ -1,7 +1,12 @@
 import { useMemo, useState } from "react";
 import type { Currency, Prisma } from "@prisma/client";
 import { useTranslation } from "react-i18next";
-import { data, type LoaderFunctionArgs, type MetaFunction } from "react-router";
+import {
+  data,
+  redirect,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from "react-router";
 import { useLoaderData } from "react-router";
 import { Form } from "~/components/custom-form";
 import { ShelfSymbolLogo } from "~/components/marketing/logos";
@@ -20,6 +25,10 @@ import { useSearchParams } from "~/hooks/search-params";
 import { getAuditAddonPrices } from "~/modules/audit/addon.server";
 import { getBarcodeAddonPrices } from "~/modules/barcode/addon.server";
 import { getAppName } from "~/modules/branding/instance-branding";
+import {
+  getUserOrganizations,
+  isSsoUser,
+} from "~/modules/organization/service.server";
 import { parsePlanIntentFromSearchParams } from "~/modules/signup-intent/schema";
 import { getUserByID } from "~/modules/user/service.server";
 import type { BillingInterval } from "~/utils/addon-price";
@@ -32,7 +41,7 @@ import {
   PermissionAction,
   PermissionEntity,
 } from "~/utils/permissions/permission.data";
-import { requirePermission } from "~/utils/roles.server";
+import { isAdmin, requirePermission } from "~/utils/roles.server";
 import type { CustomerWithSubscriptions } from "~/utils/stripe.server";
 import {
   getStripeCustomer,
@@ -49,6 +58,19 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
   const { userId } = authSession;
 
   try {
+    const userOrganizations = await getUserOrganizations({ userId });
+    const isSSO = await isSsoUser({ userId, userOrganizations });
+    const visibleOrganizations = isSSO
+      ? userOrganizations.filter((uo) => uo.organization.type !== "PERSONAL")
+      : userOrganizations;
+
+    if (visibleOrganizations.length === 0) {
+      const userIsAdmin = isSSO ? await isAdmin(context) : false;
+      return redirect(
+        isSSO && !userIsAdmin ? "/sso-pending-assignment" : "/workspace-pending"
+      );
+    }
+
     await requirePermission({
       userId,
       request,
@@ -294,7 +316,9 @@ export default function SelectPlan() {
           })}
         </fieldset>
 
-        {arrivedWithTeamIntent ? <PersonalWorkspaceEscapeLink /> : null}
+        {arrivedWithTeamIntent && !config.disablePersonalWorkspace ? (
+          <PersonalWorkspaceEscapeLink />
+        ) : null}
 
         <section className="space-y-4">
           <div>

@@ -80,6 +80,7 @@ function notePhrase(
  * @param args.requiredOffer - When set, the kit must be offered by tag (every
  *   active item tagged) or by location: the browse list offers those kits only
  * @param args.source - Scan or browse list; defaults to list
+ * @param args.actorUserId - Signed-in user performing the action, when there is one
  * @returns The kit's name and the volunteer's name
  * @throws {ShelfError} 400 for a kit staff must handle (not offered, an
  *   item out, a booking holding it), 404 for an unknown kit, 409 when someone
@@ -92,9 +93,11 @@ export async function selfTakeKitCustody({
   teamMemberId,
   requiredOffer,
   source = "list",
+  actorUserId = null,
 }: SelfKitCustodyArgs & {
   teamMemberId: string;
   requiredOffer?: SelfCustodyOffer;
+  actorUserId?: string | null;
 }): Promise<SelfCustodyResult> {
   const result = await db.$transaction(async (tx) => {
     await assertTeamMemberBelongsToOrg({ teamMemberId, organizationId }, tx);
@@ -182,7 +185,7 @@ export async function selfTakeKitCustody({
           const asset = assetById.get(row.assetId);
           return {
             organizationId,
-            actorUserId: null,
+            actorUserId,
             action: "CUSTODY_ASSIGNED" as const,
             entityType: "ASSET" as const,
             entityId: row.assetId,
@@ -240,6 +243,7 @@ export async function selfTakeKitCustody({
  * @param args.source - Scan or browse list; defaults to list
  * @param args.note - The volunteer's note, quoted under the return note of
  *   every item the kit gave them and sent to the managers
+ * @param args.actorUserId - Signed-in user performing the action, when there is one
  * @returns The kit's name and the name of whoever held it
  * @throws {ShelfError} 403 for a kit held by someone other than
  *   `holderTeamMemberId`, 404 for an unknown kit, 409 when nobody holds it
@@ -252,9 +256,11 @@ export async function selfReturnKitCustody({
   holderTeamMemberId,
   source = "list",
   note,
+  actorUserId = null,
 }: SelfKitCustodyArgs & {
   holderTeamMemberId?: string;
   note?: string;
+  actorUserId?: string | null;
 }): Promise<SelfCustodyResult> {
   const result = await db.$transaction(async (tx) => {
     const kit = await tx.kit.findFirst({
@@ -349,7 +355,7 @@ export async function selfReturnKitCustody({
           const asset = assetById.get(row.assetId);
           return {
             organizationId,
-            actorUserId: null,
+            actorUserId,
             action: "CUSTODY_RELEASED" as const,
             entityType: "ASSET" as const,
             entityId: row.assetId,

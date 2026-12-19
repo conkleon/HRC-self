@@ -5,6 +5,7 @@ This file contains configuration options that are used to adjust and disable cer
 ```ts
 // shelf.config.ts
 import {
+  DISABLE_PERSONAL_WORKSPACE,
   DISABLE_SIGNUP,
   DISABLE_SSO,
   ENABLE_PREMIUM_FEATURES,
@@ -18,6 +19,7 @@ export const config: Config = {
   enablePremiumFeatures: ENABLE_PREMIUM_FEATURES || false,
   freeTrialDays: Number(FREE_TRIAL_DAYS || 7),
   disableSignup: DISABLE_SIGNUP || false,
+  disablePersonalWorkspace: DISABLE_PERSONAL_WORKSPACE || false,
   disableSSO: DISABLE_SSO || false,
   logoPath: {
     fullLogo: "/static/images/logo-full-color(x2).png",
@@ -112,6 +114,21 @@ Prevents new users from signing up to your Shelf instance. Useful for closed/pri
 disableSignup: true;
 ```
 
+### disablePersonalWorkspace
+
+Stops self-signup from automatically creating a personal workspace and blocks
+non-admin authenticated users from creating new workspaces. Global Shelf
+`Roles.ADMIN` users can still create workspaces, including before they belong to
+any workspace.
+
+**Default value:** `false`  
+**Environment variable:** `DISABLE_PERSONAL_WORKSPACE`
+
+```ts
+// Stop personal workspace creation and restrict workspace creation to admins
+disablePersonalWorkspace: true;
+```
+
 ### disableSSO
 
 Disables Single Sign-On functionality even if SSO providers are configured.
@@ -182,6 +199,7 @@ SEND_ONBOARDING_EMAIL=true
 ENABLE_PREMIUM_FEATURES=false
 FREE_TRIAL_DAYS=14
 DISABLE_SIGNUP=false
+DISABLE_PERSONAL_WORKSPACE=false
 DISABLE_SSO=false
 ENABLE_SCIM=false
 COLLECT_BUSINESS_INTEL=true

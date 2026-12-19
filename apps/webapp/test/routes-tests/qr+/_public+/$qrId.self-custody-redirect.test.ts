@@ -1,15 +1,24 @@
 // @vitest-environment node
 /**
  * Public QR page (`/qr/:qrId`): where an anonymous scan goes when the
- * workspace has self-service custody turned on.
+ * workspace has self-service custody turned on, and where a logged-in Base
+ * member's scan goes when the workspace offers it.
  *
  * @see {@link file://./../../../../app/routes/qr+/_public+/$qrId.tsx}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockGetQr, mockEnabled } = vi.hoisted(() => ({
+const { mockGetQr, mockEnabled, state } = vi.hoisted(() => ({
   mockGetQr: vi.fn(),
   mockEnabled: vi.fn(),
+  state: {
+    roles: ["MANAGER"] as string[],
+    organization: {
+      id: "org-1",
+      type: "TEAM" as "TEAM" | "PERSONAL",
+      selfCustodyEnabled: false,
+    },
+  },
 }));
 
 // why: the QR lookup reads the database.
@@ -29,9 +38,9 @@ vi.mock("~/modules/scan/service.server", () => ({
 
 // why: the caller's workspaces are read from the database.
 vi.mock("~/modules/organization/service.server", () => ({
-  getUserOrganizations: vi
-    .fn()
-    .mockResolvedValue([{ organization: { id: "org-1", type: "TEAM" } }]),
+  getUserOrganizations: vi.fn(async () => [
+    { organization: state.organization, roles: state.roles },
+  ]),
 }));
 
 // why: the workspace cookie is signed; its value is not under test.
@@ -65,6 +74,12 @@ beforeEach(() => {
     organizationId: "org-1",
   });
   mockEnabled.mockResolvedValue(true);
+  state.roles = ["MANAGER"];
+  state.organization = {
+    id: "org-1",
+    type: "TEAM",
+    selfCustodyEnabled: false,
+  };
 });
 
 describe("anonymous scan with self-service custody", () => {
@@ -96,5 +111,73 @@ describe("anonymous scan with self-service custody", () => {
     const response = await open({ signedIn: true });
     expect(response.headers.get("Location")).toMatch(/^\/assets\/asset-1/);
     expect(mockEnabled).not.toHaveBeenCalled();
+  });
+});
+
+describe("logged-in Base member scan", () => {
+  const baseWithSelfCustody = () => {
+    state.roles = ["BASE"];
+    state.organization = {
+      id: "org-1",
+      type: "TEAM",
+      selfCustodyEnabled: true,
+    };
+  };
+
+  it("sends a Base member to /my-equipment with the scanned QR", async () => {
+    baseWithSelfCustody();
+    const response = await open({ signedIn: true });
+    expect(response.headers.get("Location")).toBe(
+      "/my-equipment?scan=qr-1&scanType=qr"
+    );
+    expect(response.headers.get("Set-Cookie")).toBe("org=org-1");
+    expect(mockEnabled).not.toHaveBeenCalled();
+  });
+
+  it("keeps the workspace context for a scanned kit too", async () => {
+    baseWithSelfCustody();
+    mockGetQr.mockResolvedValue({
+      id: "qr-1",
+      assetId: null,
+      kitId: "kit-1",
+      organizationId: "org-1",
+    });
+    const response = await open({ signedIn: true });
+    expect(response.headers.get("Location")).toBe(
+      "/my-equipment?scan=qr-1&scanType=qr"
+    );
+  });
+
+  it("keeps the asset page when self-service is off for the workspace", async () => {
+    state.roles = ["BASE"];
+    state.organization = {
+      id: "org-1",
+      type: "TEAM",
+      selfCustodyEnabled: false,
+    };
+    const response = await open({ signedIn: true });
+    expect(response.headers.get("Location")).toMatch(/^\/assets\/asset-1/);
+  });
+
+  it("keeps the asset page in a personal workspace", async () => {
+    state.roles = ["BASE"];
+    state.organization = {
+      id: "org-1",
+      type: "PERSONAL",
+      selfCustodyEnabled: true,
+    };
+    const response = await open({ signedIn: true });
+    expect(response.headers.get("Location")).toMatch(/^\/assets\/asset-1/);
+  });
+
+  it("keeps non-Base roles on the regular asset page", async () => {
+    state.roles = ["MANAGER"];
+    state.organization = {
+      id: "org-1",
+      type: "TEAM",
+      selfCustodyEnabled: true,
+    };
+    const response = await open({ signedIn: true });
+    expect(response.headers.get("Location")).toMatch(/^\/assets\/asset-1/);
   });
 });

@@ -25,6 +25,7 @@ vi.mock("~/utils/env", async (importOriginal) => {
 });
 vi.mock("~/config/shelf.config", () => ({
   config: {
+    disablePersonalWorkspace: false,
     get enableRcdV2Sso() {
       return env.enableRcdV2Sso;
     },

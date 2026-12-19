@@ -234,6 +234,26 @@ describe("selfTakeQuantity", () => {
     ).rejects.toMatchObject({ status: 400 });
     expect(db.asset.findFirst).not.toHaveBeenCalled();
   });
+
+  it("records the signed-in actor when one is given", async () => {
+    vi.mocked(db.asset.findFirst).mockResolvedValue({
+      title: "Bandages",
+      quantity: 20,
+    } as never);
+
+    await selfTakeQuantity({
+      ...WORKSPACE,
+      assetId: "q1",
+      teamMemberId: "tm-1",
+      quantity: 3,
+      requiredOffer: BY_TAG,
+      actorUserId: "user-1",
+    });
+
+    expect(checkOutQuantity).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "user-1" })
+    );
+  });
 });
 
 /** The asset `selfReturnQuantity` reads, with the volunteer's custody rows. */
@@ -381,5 +401,21 @@ describe("selfReturnQuantity", () => {
         returned: 1,
       })
     ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("records the signed-in actor when one is given", async () => {
+    heldAsset([3], ConsumptionType.TWO_WAY);
+
+    await selfReturnQuantity({
+      ...WORKSPACE,
+      assetId: "q1",
+      holderTeamMemberId: "tm-1",
+      returned: 1,
+      actorUserId: "user-1",
+    });
+
+    expect(releaseQuantity).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "user-1" })
+    );
   });
 });

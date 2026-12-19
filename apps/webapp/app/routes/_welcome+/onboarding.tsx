@@ -519,6 +519,10 @@ export async function action({ context, request }: ActionFunctionArgs) {
       headers.push(...(await clearSignupIntentHeaders()));
     }
 
+    if (existingUser.userOrganizations.length === 0) {
+      return redirect("/workspace-pending", { headers });
+    }
+
     return redirect(
       resolveOnboardingDestination({
         redirectViaInvite,

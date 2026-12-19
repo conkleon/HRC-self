@@ -26,6 +26,7 @@ import {
   getSelectedOrganization,
   setSelectedOrganizationIdCookie,
 } from "~/modules/organization/context.server";
+import { hasAnyOrganization } from "~/modules/organization/service.server";
 import {
   readSignupIntent,
   signupIntentHeaders,
@@ -158,6 +159,23 @@ export async function action({ context, request }: ActionFunctionArgs) {
 
         // Setting the auth session and redirecting to the role's landing page
         context.setSession(authSession);
+
+        const hasOrganizations = await hasAnyOrganization({
+          userId: authSession.userId,
+        });
+
+        if (!hasOrganizations) {
+          // No workspace can be selected yet; `/` sends the account to the
+          // pending-workspace page instead.
+          return redirect("/", {
+            headers: [
+              ...(await expireListPreferenceCookies(request, {
+                event: "sign-in",
+              })),
+              ...(await signupIntentHeaders(signupIntent)),
+            ],
+          });
+        }
 
         const { organizationId } = await getSelectedOrganization({
           userId: authSession.userId,

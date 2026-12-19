@@ -17,6 +17,7 @@ import { getAppName } from "~/modules/branding/instance-branding";
 import { getUserOrganizations } from "~/modules/organization/service.server";
 import { getUserByID } from "~/modules/user/service.server";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
+import { isAdmin } from "~/utils/roles.server";
 
 export const meta: MetaFunction = () => [
   { title: appendToMetaTitle("Workspace Assignment Pending") },
@@ -45,6 +46,12 @@ export async function loader({ context }: LoaderFunctionArgs) {
 
   if (teamOrgs.length > 0) {
     return redirect("/");
+  }
+
+  // Global admins with no team workspace can create one from the
+  // workspace-pending page instead of waiting for an assignment.
+  if (await isAdmin(context)) {
+    return redirect("/workspace-pending");
   }
 
   return null;

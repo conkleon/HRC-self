@@ -34,6 +34,7 @@ async function loadSubscriptionModule(enablePremium: boolean) {
   vi.doMock("~/config/shelf.config", () => ({
     config: {
       enablePremiumFeatures: enablePremium,
+      disablePersonalWorkspace: false,
     },
   }));
 

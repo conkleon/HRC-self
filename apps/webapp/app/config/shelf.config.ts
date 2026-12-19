@@ -5,6 +5,7 @@ import {
 import {
   BRAND_PRIMARY_COLOR,
   COLLECT_BUSINESS_INTEL,
+  DISABLE_PERSONAL_WORKSPACE,
   DISABLE_SIGNUP,
   DISABLE_SSO,
   ENABLE_PREMIUM_FEATURES,
@@ -22,6 +23,7 @@ export const config: Config = {
   enablePremiumFeatures: ENABLE_PREMIUM_FEATURES || false,
   freeTrialDays: Number(FREE_TRIAL_DAYS || 7),
   disableSignup: DISABLE_SIGNUP || false,
+  disablePersonalWorkspace: DISABLE_PERSONAL_WORKSPACE || false,
   disableSSO: DISABLE_SSO || false,
   enableScim: ENABLE_SCIM || false,
   enableRcdV2Sso: ENABLE_RCD_V2_SSO || false,

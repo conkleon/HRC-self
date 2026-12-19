@@ -13,9 +13,11 @@
  *
  * @see {@link file://./../../../app/routes/_layout+/_layout.tsx}
  */
+import { Roles } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { revokeAllSessions } from "~/modules/auth/service.server";
 import { getLegacyLoginDecisionForUser } from "~/modules/auth/sso-enforcement.server";
+import { getSelectedOrganization } from "~/modules/organization/context.server";
 import { getUserByID } from "~/modules/user/service.server";
 import { loader } from "~/routes/_layout+/_layout";
 
@@ -41,6 +43,13 @@ vi.mock("~/modules/user/service.server", () => ({
 // why: importing the route loads ~/database/db.server, whose module-level
 // connect rejects in a DB-less test env; nothing here reaches a query.
 vi.mock("~/database/db.server", () => ({ db: {} }));
+
+// why: the zero-membership guard must return before resolving a workspace;
+// the spy pins that no organization query runs.
+vi.mock("~/modules/organization/context.server", () => ({
+  getSelectedOrganization: vi.fn(),
+  setSelectedOrganizationIdCookie: vi.fn(),
+}));
 
 // why: the per-page cookie is parsed alongside the user fetch and is
 // irrelevant to the guard.
@@ -81,6 +90,16 @@ async function load() {
   } as unknown as Parameters<typeof loader>[0])) as Response;
   return { response, destroySession };
 }
+
+/** The onboarded state the zero-membership guard runs against. */
+const ONBOARDED_USER = {
+  ...USER,
+  onboarded: true,
+  customerId: null,
+  sso: false,
+  roles: [],
+  userOrganizations: [],
+};
 
 describe("_layout loader SSO session guard", () => {
   beforeEach(() => {
@@ -132,5 +151,46 @@ describe("_layout loader SSO session guard", () => {
     expect(revokeAllSessions).not.toHaveBeenCalled();
     expect(destroySession).not.toHaveBeenCalled();
     expect(response.headers.get("Location")).toBe("/onboarding");
+  });
+});
+
+describe("_layout loader zero-membership guard", () => {
+  it("sends a global admin with zero memberships to /workspace-pending", async () => {
+    vi.mocked(getUserByID).mockResolvedValue({
+      ...ONBOARDED_USER,
+      roles: [{ id: "role-admin", name: Roles.ADMIN }],
+    } as never);
+
+    const { response } = await load();
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe("/workspace-pending");
+    expect(getSelectedOrganization).not.toHaveBeenCalled();
+  });
+
+  it("sends a non-admin non-SSO user with zero memberships to /workspace-pending", async () => {
+    vi.mocked(getUserByID).mockResolvedValue({
+      ...ONBOARDED_USER,
+      sso: false,
+      roles: [{ id: "role-user", name: Roles.USER }],
+    } as never);
+
+    const { response } = await load();
+
+    expect(response.headers.get("Location")).toBe("/workspace-pending");
+    expect(getSelectedOrganization).not.toHaveBeenCalled();
+  });
+
+  it("sends a non-admin SSO user with zero memberships to /sso-pending-assignment", async () => {
+    vi.mocked(getUserByID).mockResolvedValue({
+      ...ONBOARDED_USER,
+      sso: true,
+      roles: [{ id: "role-user", name: Roles.USER }],
+    } as never);
+
+    const { response } = await load();
+
+    expect(response.headers.get("Location")).toBe("/sso-pending-assignment");
+    expect(getSelectedOrganization).not.toHaveBeenCalled();
   });
 });

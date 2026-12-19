@@ -655,6 +655,7 @@
     "ssoEnabled": "SSO enabled",
     "youCannotCreateAWorkspace": "You cannot create a workspace on a {{name}} subscription.",
     "newWorkspace2": "new workspace",
+    "onlyAdminsCanCreateWorkspaces": "Only platform administrators can create new workspaces on this instance.",
     "maxWorkspaces": "You are currently able to have a maximum of {{max}} workspaces. If you want to create more than {{teamMax}} Team workspaces, please get in touch with <0>sales</0>."
   },
   "meNotes": {

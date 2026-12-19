@@ -34,6 +34,7 @@ import {
   getSelectedOrganization,
   setSelectedOrganizationIdCookie,
 } from "~/modules/organization/context.server";
+import { hasAnyOrganization } from "~/modules/organization/service.server";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
 import { expireListPreferenceCookies, setCookie } from "~/utils/cookies.server";
 import {
@@ -155,6 +156,20 @@ export async function action({ context, request }: ActionFunctionArgs) {
           return redirect(`/otp?email=${encodeURIComponent(email)}&mode=login`);
         }
         const { userId } = authSession;
+
+        if (!(await hasAnyOrganization({ userId }))) {
+          // A user with no workspace has no organization to select; `/` sends
+          // them to the pending-workspace page.
+          context.setSession(authSession);
+
+          return redirect("/", {
+            headers: [
+              ...(await expireListPreferenceCookies(request, {
+                event: "sign-in",
+              })),
+            ],
+          });
+        }
 
         /**
          * The only reason we need to do this is because of the initial login

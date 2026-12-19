@@ -217,6 +217,17 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
       return redirect("/onboarding");
     }
 
+    const isAdmin = user.roles.some((role) => role.name === Roles["ADMIN"]);
+
+    // An onboarded user with no memberships has no organization to resolve.
+    // Send them to the pending page that explains next steps — global admins
+    // get a way to create the first workspace from there.
+    if (user.userOrganizations.length === 0) {
+      return redirect(
+        !isAdmin && user.sso ? "/sso-pending-assignment" : "/workspace-pending"
+      );
+    }
+
     // Org resolution runs after the onboarding guard — safe now since
     // we know the user is onboarded and should have org membership.
     const {
@@ -230,12 +241,14 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
       request,
     });
 
-    // SSO user with no team orgs — redirect to a friendly pending page
+    // SSO user with no team orgs — redirect to a friendly pending page.
+    // A global admin is routed to the workspace-pending page, which offers
+    // workspace creation.
     if (noVisibleOrganizations) {
-      return redirect("/sso-pending-assignment");
+      return redirect(
+        isAdmin ? "/workspace-pending" : "/sso-pending-assignment"
+      );
     }
-
-    const isAdmin = user?.roles.some((role) => role.name === Roles["ADMIN"]);
 
     // Get current user's organization role for updates filtering
     const currentOrganizationUserRoles = user?.userOrganizations.find(

@@ -9,6 +9,7 @@ import { redirect } from "react-router";
 import { getSelectedOrganization } from "~/modules/organization/context.server";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
 import { ROLE_POLICIES, resolveRole } from "~/utils/permissions/role-access";
+import { isAdmin } from "~/utils/roles.server";
 
 export const meta = () => [{ title: appendToMetaTitle("Home") }];
 
@@ -24,13 +25,19 @@ export const loader = async ({ context, request }: LoaderFunctionArgs) => {
 
   try {
     const { userId } = context.getSession();
-    const { organizationId, userOrganizations } = await getSelectedOrganization(
-      { userId, request }
-    );
-    const roles = userOrganizations.find(
+    const { organizationId, userOrganizations, noVisibleOrganizations } =
+      await getSelectedOrganization({ userId, request });
+    const membership = userOrganizations.find(
       (o) => o.organization.id === organizationId
-    )?.roles;
-    return redirect(ROLE_POLICIES[resolveRole(roles)].ui.landing);
+    );
+    if (!organizationId || noVisibleOrganizations || !membership) {
+      return redirect("/assets");
+    }
+    const landing = ROLE_POLICIES[resolveRole(membership.roles)].ui.landing;
+    if (landing !== "/my-equipment" && (await isAdmin(context))) {
+      return redirect("/my-equipment");
+    }
+    return redirect(landing);
   } catch {
     return redirect("/assets");
   }

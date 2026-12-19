@@ -104,7 +104,7 @@ type RolePolicyShape = {
   };
   ui: {
     /** Where `/` sends the user. */
-    landing: "/assets" | "/bookings";
+    landing: "/assets" | "/bookings" | "/my-equipment";
     /** Asset index mode before the user saves a preference. */
     defaultAssetIndexMode: "SIMPLE" | "ADVANCED";
     /** The advanced asset index is available. */
@@ -185,7 +185,7 @@ export const ROLE_POLICIES: Record<OrganizationRole, RolePolicy> = {
       selfCustodyAlerts: true,
     },
     ui: {
-      landing: "/assets",
+      landing: "/my-equipment",
       defaultAssetIndexMode: "ADVANCED",
       advancedAssetIndex: true,
     },
@@ -228,7 +228,7 @@ export const ROLE_POLICIES: Record<OrganizationRole, RolePolicy> = {
       selfCustodyAlerts: true,
     },
     ui: {
-      landing: "/assets",
+      landing: "/my-equipment",
       defaultAssetIndexMode: "ADVANCED",
       advancedAssetIndex: true,
     },
@@ -364,7 +364,7 @@ export const ROLE_POLICIES: Record<OrganizationRole, RolePolicy> = {
       selfCustodyAlerts: false,
     },
     ui: {
-      landing: "/assets",
+      landing: "/my-equipment",
       defaultAssetIndexMode: "SIMPLE",
       advancedAssetIndex: false,
     },

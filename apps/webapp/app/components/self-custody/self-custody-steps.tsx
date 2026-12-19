@@ -428,6 +428,7 @@ const UNSUPPORTED_COPY: Record<string, string> = {
   "kit-checked-out": "custody.selfCustodySteps.unsupportedKitCheckedOut",
   "kit-item-out": "custody.selfCustodySteps.unsupportedKitItemOut",
   "kit-unavailable": "custody.selfCustodySteps.unsupportedKitUnavailable",
+  "not-offered": "custody.selfCustodySteps.unsupportedNotOffered",
 };
 
 /** Reasons the volunteer can solve themselves, by scanning the kit instead. */

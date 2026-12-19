@@ -38,8 +38,8 @@ import { assertTeamMemberBelongsToOrg } from "~/utils/org-validation.server";
 import { resolveTeamMemberName } from "~/utils/user";
 import { sendSelfCustodyAlert } from "./notify.server";
 import { offeredAssetMatch } from "./offer.server";
-import { returnNoteSuffix } from "./return-note";
 import type { SelfCustodyOffer } from "./offer.server";
+import { returnNoteSuffix } from "./return-note";
 
 /** The item or kit card on the self-service page. */
 export type SelfCustodyTarget = {
@@ -65,7 +65,8 @@ export type SelfCustodyUnsupportedReason =
   | "kit-empty"
   | "kit-checked-out"
   | "kit-item-out"
-  | "kit-unavailable";
+  | "kit-unavailable"
+  | "not-offered";
 
 /** What the self-service page offers for a scanned code. */
 export type SelfCustodyState =
@@ -115,9 +116,10 @@ const ASSET_STATE_SELECT = {
   availableToBook: true,
   assetLocations: {
     where: { assetKitId: null },
-    select: { location: { select: { name: true } } },
+    select: { locationId: true, location: { select: { name: true } } },
     take: 1,
   },
+  tags: { select: { id: true } },
   assetKits: { select: { id: true }, take: 1 },
   custody: {
     select: {
@@ -135,12 +137,20 @@ const KIT_STATE_SELECT = {
   id: true,
   name: true,
   status: true,
+  locationId: true,
   location: { select: { name: true } },
   custody: { select: { custodian: { select: CUSTODIAN_SELECT } } },
   assetKits: {
     where: { asset: { archivedAt: null } },
     select: {
-      asset: { select: { type: true, status: true, availableToBook: true } },
+      asset: {
+        select: {
+          type: true,
+          status: true,
+          availableToBook: true,
+          tags: { select: { id: true } },
+        },
+      },
     },
   },
 } as const;
@@ -198,16 +208,21 @@ export async function getSelfCustodyState({ qrId }: { qrId: string }): Promise<{
  * @param args.organizationId - The workspace of the browse link (server-resolved)
  * @param args.code - The QR id, barcode value or sequential id the scanner read
  * @param args.codeType - How the scanner classified the code
+ * @param args.requiredOffer - When set, an item or kit the offer does not cover
+ *   resolves to unsupported `not-offered`; public scans omit it and accept any
+ *   eligible item or kit
  * @returns The state, or null when no item or kit of this workspace carries the code
  */
 export async function getScannedCodeState({
   organizationId,
   code,
   codeType,
+  requiredOffer,
 }: {
   organizationId: string;
   code: string;
   codeType: ScannedCodeType;
+  requiredOffer?: SelfCustodyOffer;
 }): Promise<SelfCustodyState | null> {
   const select = {
     asset: { select: ASSET_STATE_SELECT },
@@ -220,7 +235,7 @@ export async function getScannedCodeState({
       where: { organizationId, sequentialId: code },
       select: ASSET_STATE_SELECT,
     });
-    return asset ? stateOf({ asset, kit: null }) : null;
+    return asset ? stateOf({ asset, kit: null }, requiredOffer) : null;
   }
 
   const row =
@@ -230,7 +245,7 @@ export async function getScannedCodeState({
           where: { value: code, organizationId },
           select,
         });
-  return row && (row.asset || row.kit) ? stateOf(row) : null;
+  return row && (row.asset || row.kit) ? stateOf(row, requiredOffer) : null;
 }
 
 /** The asset row `ASSET_STATE_SELECT` returns. */
@@ -242,7 +257,8 @@ type AssetStateRow = {
   status: AssetStatus;
   archivedAt: Date | null;
   availableToBook: boolean;
-  assetLocations: { location: { name: string } }[];
+  assetLocations: { locationId: string; location: { name: string } }[];
+  tags?: { id: string }[];
   assetKits: { id: string }[];
   custody: {
     kitCustodyId: string | null;
@@ -255,25 +271,62 @@ type KitStateRow = {
   id: string;
   name: string;
   status: KitStatus;
+  locationId?: string | null;
   location: { name: string } | null;
   custody: { custodian: Parameters<typeof resolveTeamMemberName>[0] } | null;
   assetKits: {
-    asset: { type: AssetType; status: AssetStatus; availableToBook: boolean };
+    asset: {
+      type: AssetType;
+      status: AssetStatus;
+      availableToBook: boolean;
+      tags?: { id: string }[];
+    };
   }[];
 };
 
+/** Whether an item matches the workspace's offer, by tag or by location. */
+function assetOffered(asset: AssetStateRow, offer: SelfCustodyOffer) {
+  if (offer.tagId && asset.tags?.some((tag) => tag.id === offer.tagId)) {
+    return true;
+  }
+  return asset.assetLocations.some((entry) =>
+    offer.locationIds.includes(entry.locationId)
+  );
+}
+
+/** Whether a kit matches the offer: stored at an offered location, or every active item tagged. */
+function kitOffered(kit: KitStateRow, offer: SelfCustodyOffer) {
+  if (
+    kit.locationId &&
+    offer.locationIds.length > 0 &&
+    offer.locationIds.includes(kit.locationId)
+  ) {
+    return true;
+  }
+  if (!offer.tagId) return false;
+  return kit.assetKits.every(
+    ({ asset }) => asset.tags?.some((tag) => tag.id === offer.tagId)
+  );
+}
+
 /** Maps the code's item or kit to what the page may offer. */
-function stateOf(row: {
-  asset: AssetStateRow | null;
-  kit: KitStateRow | null;
-}): SelfCustodyState {
-  if (row.asset) return assetStateOf(row.asset);
-  if (row.kit) return kitStateOf(row.kit);
+function stateOf(
+  row: {
+    asset: AssetStateRow | null;
+    kit: KitStateRow | null;
+  },
+  requiredOffer?: SelfCustodyOffer
+): SelfCustodyState {
+  if (row.asset) return assetStateOf(row.asset, requiredOffer);
+  if (row.kit) return kitStateOf(row.kit, requiredOffer);
   return { kind: "unsupported", item: null, reason: "not-linked" };
 }
 
 /** What the page may offer for a single item. */
-function assetStateOf(asset: AssetStateRow): SelfCustodyState {
+function assetStateOf(
+  asset: AssetStateRow,
+  requiredOffer?: SelfCustodyOffer
+): SelfCustodyState {
   const card: SelfCustodyTarget = {
     kind: "asset",
     id: asset.id,
@@ -303,6 +356,9 @@ function assetStateOf(asset: AssetStateRow): SelfCustodyState {
     };
   }
   if (!asset.availableToBook) return refer("unavailable");
+  if (requiredOffer && !assetOffered(asset, requiredOffer)) {
+    return refer("not-offered");
+  }
   return { kind: "available", item: card };
 }
 
@@ -311,7 +367,10 @@ function assetStateOf(asset: AssetStateRow): SelfCustodyState {
  * `offeredKitWhere`, which `selfTakeKitCustody` re-checks inside its
  * transaction, so this only decides what to show.
  */
-function kitStateOf(kit: KitStateRow): SelfCustodyState {
+function kitStateOf(
+  kit: KitStateRow,
+  requiredOffer?: SelfCustodyOffer
+): SelfCustodyState {
   const card: SelfCustodyTarget = {
     kind: "kit",
     id: kit.id,
@@ -346,6 +405,9 @@ function kitStateOf(kit: KitStateRow): SelfCustodyState {
   }
   if (items.some((a) => !a.availableToBook)) return refer("kit-unavailable");
   if (kit.status !== KitStatus.AVAILABLE) return refer("kit-unavailable");
+  if (requiredOffer && !kitOffered(kit, requiredOffer)) {
+    return refer("not-offered");
+  }
   return { kind: "available", item: card };
 }
 
@@ -396,6 +458,7 @@ export const eventMeta = (source: SelfCustodySource): Record<string, string> =>
  *   tag or location) can be claimed: the browse list offers those items only,
  *   and the claim enforces it
  * @param args.source - Scan or browse list; defaults to scan
+ * @param args.actorUserId - Signed-in user performing the action, when there is one
  * @returns The item's title and the volunteer's name
  * @throws {ShelfError} 400 for a team member of another workspace or an item
  *   staff must handle, 404 for an unknown item, 409 when someone took it first
@@ -407,9 +470,11 @@ export async function selfTakeCustody({
   teamMemberId,
   requiredOffer,
   source = "scan",
+  actorUserId = null,
 }: SelfCustodyActionArgs & {
   teamMemberId: string;
   requiredOffer?: SelfCustodyOffer;
+  actorUserId?: string | null;
 }): Promise<SelfCustodyResult> {
   const result = await db.$transaction(async (tx) => {
     await assertTeamMemberBelongsToOrg({ teamMemberId, organizationId }, tx);
@@ -474,7 +539,7 @@ export async function selfTakeCustody({
     await recordEvent(
       {
         organizationId,
-        actorUserId: null,
+        actorUserId,
         action: "CUSTODY_ASSIGNED",
         entityType: "ASSET",
         entityId: assetId,
@@ -525,6 +590,7 @@ export async function selfTakeCustody({
  * @param args.source - Scan or browse list; defaults to scan
  * @param args.note - The volunteer's note on the item, quoted under the
  *   return note and sent to the managers
+ * @param args.actorUserId - Signed-in user performing the action, when there is one
  * @returns The item's title and the name of whoever held it
  * @throws {ShelfError} 400 for an item staff must handle, 403 for an item held
  *   by someone other than `holderTeamMemberId`, 404 for an unknown item, 409
@@ -537,9 +603,11 @@ export async function selfReturnCustody({
   holderTeamMemberId,
   source = "scan",
   note,
+  actorUserId = null,
 }: SelfCustodyActionArgs & {
   holderTeamMemberId?: string;
   note?: string;
+  actorUserId?: string | null;
 }): Promise<SelfCustodyResult> {
   const result = await db.$transaction(async (tx) => {
     const asset = await tx.asset.findFirst({
@@ -616,7 +684,7 @@ export async function selfReturnCustody({
     await recordEvent(
       {
         organizationId,
-        actorUserId: null,
+        actorUserId,
         action: "CUSTODY_RELEASED",
         entityType: "ASSET",
         entityId: assetId,

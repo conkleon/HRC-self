@@ -81,7 +81,10 @@ function assetRow(overrides: Record<string, unknown> = {}) {
     status: AssetStatus.AVAILABLE,
     archivedAt: null,
     availableToBook: true,
-    assetLocations: [{ location: { name: "Warehouse A" } }],
+    assetLocations: [
+      { locationId: "loc-1", location: { name: "Warehouse A" } },
+    ],
+    tags: [],
     assetKits: [],
     custody: [],
     ...overrides,
@@ -94,11 +97,13 @@ function kitRow(overrides: Record<string, unknown> = {}) {
     type: AssetType.INDIVIDUAL,
     status: AssetStatus.AVAILABLE,
     availableToBook: true,
+    tags: [],
   };
   return {
     id: "kit-1",
     name: "First aid kit",
     status: KitStatus.AVAILABLE,
+    locationId: "loc-depot",
     location: { name: "Depot" },
     custody: null,
     assetKits: [{ asset: radio }, { asset: radio }],
@@ -395,6 +400,143 @@ describe("getScannedCodeState", () => {
     expect(state).toMatchObject({ item: { id: "asset-1" } });
   });
 
+  it("refers a scanned item the offer does not cover to not-offered", async () => {
+    vi.mocked(db.qr.findFirst).mockResolvedValue({
+      asset: assetRow({ tags: [] }),
+      kit: null,
+    } as never);
+
+    const state = await getScannedCodeState({
+      organizationId: ORG,
+      code: "qr-1",
+      codeType: "qr",
+      requiredOffer: { tagId: "tag-ss", locationIds: [] },
+    });
+    expect(state).toMatchObject({
+      kind: "unsupported",
+      reason: "not-offered",
+      item: { kind: "asset", id: "asset-1" },
+    });
+  });
+
+  it("accepts a scanned item the offer covers by tag or by location", async () => {
+    const offer = { tagId: "tag-ss", locationIds: ["loc-depot"] };
+
+    vi.mocked(db.qr.findFirst).mockResolvedValueOnce({
+      asset: assetRow({ tags: [{ id: "tag-ss" }] }),
+      kit: null,
+    } as never);
+    expect(
+      await getScannedCodeState({
+        organizationId: ORG,
+        code: "qr-1",
+        codeType: "qr",
+        requiredOffer: offer,
+      })
+    ).toMatchObject({ kind: "available" });
+
+    vi.mocked(db.qr.findFirst).mockResolvedValueOnce({
+      asset: assetRow({
+        tags: [],
+        assetLocations: [
+          { locationId: "loc-depot", location: { name: "Depot" } },
+        ],
+      }),
+      kit: null,
+    } as never);
+    expect(
+      await getScannedCodeState({
+        organizationId: ORG,
+        code: "qr-1",
+        codeType: "qr",
+        requiredOffer: offer,
+      })
+    ).toMatchObject({ kind: "available" });
+  });
+
+  it("refers a scanned kit the offer does not cover to not-offered", async () => {
+    vi.mocked(db.qr.findFirst).mockResolvedValue({
+      asset: null,
+      kit: kitRow({
+        locationId: "loc-other",
+        assetKits: [
+          {
+            asset: {
+              type: AssetType.INDIVIDUAL,
+              status: AssetStatus.AVAILABLE,
+              availableToBook: true,
+              tags: [],
+            },
+          },
+        ],
+      }),
+    } as never);
+
+    await expect(
+      getScannedCodeState({
+        organizationId: ORG,
+        code: "qr-kit",
+        codeType: "qr",
+        requiredOffer: { tagId: null, locationIds: ["loc-depot"] },
+      })
+    ).resolves.toMatchObject({
+      kind: "unsupported",
+      reason: "not-offered",
+      item: { kind: "kit", id: "kit-1" },
+    });
+  });
+
+  it("accepts a scanned kit stored at an offered location or with every item tagged", async () => {
+    vi.mocked(db.qr.findFirst).mockResolvedValueOnce({
+      asset: null,
+      kit: kitRow({ locationId: "loc-depot" }),
+    } as never);
+    expect(
+      await getScannedCodeState({
+        organizationId: ORG,
+        code: "qr-kit",
+        codeType: "qr",
+        requiredOffer: { tagId: "tag-ss", locationIds: ["loc-depot"] },
+      })
+    ).toMatchObject({ kind: "available" });
+
+    const tagged = {
+      type: AssetType.INDIVIDUAL,
+      status: AssetStatus.AVAILABLE,
+      availableToBook: true,
+      tags: [{ id: "tag-ss" }],
+    };
+    vi.mocked(db.qr.findFirst).mockResolvedValueOnce({
+      asset: null,
+      kit: kitRow({
+        locationId: "loc-other",
+        assetKits: [{ asset: tagged }, { asset: tagged }],
+      }),
+    } as never);
+    expect(
+      await getScannedCodeState({
+        organizationId: ORG,
+        code: "qr-kit",
+        codeType: "qr",
+        requiredOffer: { tagId: "tag-ss", locationIds: [] },
+      })
+    ).toMatchObject({ kind: "available" });
+  });
+
+  it("does not filter public scans by an offer", async () => {
+    vi.mocked(db.qr.findFirst).mockResolvedValue({
+      asset: assetRow({ tags: [] }),
+      kit: null,
+    } as never);
+    await expect(
+      getScannedCodeState({
+        organizationId: ORG,
+        code: "qr-1",
+        codeType: "qr",
+      })
+    ).resolves.toMatchObject({ kind: "available" });
+  });
+
   it("answers null for a code nothing in the workspace carries", async () => {
     vi.mocked(db.qr.findFirst).mockResolvedValue(null);
     vi.mocked(db.barcode.findFirst).mockResolvedValue({
@@ -613,6 +755,20 @@ describe("selfTakeCustody", () => {
     const content = tx.note.create.mock.calls[0][0].data.content as string;
     expect(content).not.toContain("{%");
   });
+
+  it("records the signed-in actor when one is given", async () => {
+    await selfTakeCustody({
+      organizationId: ORG,
+      workspaceName: "Hellenic Red Cross",
+      assetId: "asset-1",
+      teamMemberId: "tm-1",
+      actorUserId: "user-1",
+    });
+    expect(recordEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ actorUserId: "user-1" }),
+      tx
+    );
+  });
 });
 
 describe("selfReturnCustody", () => {
@@ -787,5 +943,18 @@ describe("selfReturnCustody", () => {
     });
     expect(tx.custody.deleteMany).not.toHaveBeenCalled();
     expect(sendSelfCustodyAlert).not.toHaveBeenCalled();
+  });
+
+  it("records the signed-in actor when one is given", async () => {
+    await selfReturnCustody({
+      organizationId: ORG,
+      workspaceName: "Hellenic Red Cross",
+      assetId: "asset-1",
+      actorUserId: "user-1",
+    });
+    expect(recordEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ actorUserId: "user-1" }),
+      tx
+    );
   });
 });

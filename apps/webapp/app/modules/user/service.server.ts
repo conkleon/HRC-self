@@ -505,8 +505,9 @@ export async function createUserOrAttachOrg({
  * 1. Pure SSO: User authenticates via SSO but their workspace access is managed manually through invites
  * 2. SCIM SSO: User authenticates via SSO and their workspace access is managed through IDP group mappings
  *
- * All SSO users get a personal workspace and can be invited to other workspaces manually,
- * even if no organizations are configured to use their email domain.
+ * SSO users get a personal workspace unless personal-workspace creation is
+ * disabled, and can be invited to other workspaces manually, even if no
+ * organizations are configured to use their email domain.
  *
  * @param authSession - The authentication session from Supabase containing user ID and email
  * @param userData - User data received from the SSO provider
@@ -1049,10 +1050,10 @@ export async function updateUserFromSSO(
 }
 
 /**
- * Creates a user row and their personal workspace inside an existing
- * transaction. Shared by the Supabase/email signup path and RCD V2 SSO
- * provisioning so both get the same defaults, categories, team member and
- * asset index settings.
+ * Creates a user row and, when signup settings allow it, their personal
+ * workspace inside an existing transaction. Shared by the Supabase/email signup
+ * path and RCD V2 SSO provisioning so both get the same defaults, categories,
+ * team member and asset index settings.
  */
 async function createUserWithPersonalOrg(
   tx: Omit<ExtendedPrismaClient, ITXClientDenyList>,
@@ -1093,13 +1094,16 @@ async function createUserWithPersonalOrg(
   } = payload;
 
   /**
-   * We only create a personal org if the signup is not disabled
-   * and the caller hasn't opted out (e.g. SCIM provisioning).
-   * `forcePersonalOrg` is for external SSO provisioning where a personal
-   * workspace is always expected regardless of signup settings.
+   * We only create a personal org if the signup is not disabled, personal
+   * workspaces are enabled, and the caller hasn't opted out (e.g. SCIM
+   * provisioning). `forcePersonalOrg` is for external SSO provisioning where a
+   * personal workspace is always expected regardless of signup settings.
    */
   const shouldCreatePersonalOrg =
-    forcePersonalOrg || (!skipPersonalOrg && !config.disableSignup);
+    forcePersonalOrg ||
+    (!skipPersonalOrg &&
+      !config.disableSignup &&
+      !config.disablePersonalWorkspace);
 
   const user = await tx.user.create({
     data: {

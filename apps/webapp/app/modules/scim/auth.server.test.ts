@@ -15,7 +15,10 @@ vi.mock("~/database/db.server", () => ({
 
 // why: the ENABLE_SCIM feature flag is read through the config module; mocking
 // it lets us exercise both the enabled and disabled deployments without env vars
-const mockConfig = vi.hoisted(() => ({ enableScim: true }));
+const mockConfig = vi.hoisted(() => ({
+  enableScim: true,
+  disablePersonalWorkspace: false,
+}));
 vi.mock("~/config/shelf.config", () => ({ config: mockConfig }));
 
 const mockDb = await import("~/database/db.server");

@@ -15,7 +15,10 @@ import { GEOCODING_TIMEOUT_MS, geolocate } from "./geolocate.server";
 // why: the config supplies only a User-Agent string, and reading the real one
 // would drag the whole app config into a unit test.
 vi.mock("~/config/shelf.config", () => ({
-  config: { geocoding: { userAgent: "shelf-test" } },
+  config: {
+    disablePersonalWorkspace: false,
+    geocoding: { userAgent: "shelf-test" },
+  },
 }));
 
 describe("geolocate", () => {

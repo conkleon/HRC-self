@@ -1,5 +1,5 @@
 import type { Organization } from "@prisma/client";
-import { ScanCodeType, ScanSource } from "@prisma/client";
+import { OrganizationType, ScanCodeType, ScanSource } from "@prisma/client";
 import { redirect, data } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { z } from "zod";
@@ -23,6 +23,7 @@ import {
   getParams,
   parseData,
 } from "~/utils/http.server";
+import { ROLE_POLICIES, resolveRole } from "~/utils/permissions/role-access";
 
 export const meta = () => [{ title: appendToMetaTitle("QR code") }];
 
@@ -126,6 +127,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     const personalOrganization = organizations.find(
       (org) => org.type === "PERSONAL"
     ) as Pick<Organization, "id">;
+    const membership = userOrganizations.find(
+      (uo) => uo.organization.id === qr.organizationId
+    );
 
     if (!organizationsIds.includes(qr.organizationId)) {
       return redirect(withScanId("contact-owner"));
@@ -148,6 +152,22 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
       return redirect(withScanId("link"), {
         headers,
       });
+    }
+
+    /**
+     * A Base member scanning from the logged-in app goes to the self-service
+     * page when the workspace offers it, so they take or return through
+     * their own custody. BASE is the only role whose custody assign policy is
+     * "none"; every other role keeps the regular asset and kit pages.
+     */
+    const role = resolveRole(membership?.roles);
+    if (
+      ROLE_POLICIES[role].custody.assign === "none" &&
+      membership?.organization.type === OrganizationType.TEAM &&
+      membership.organization.selfCustodyEnabled
+    ) {
+      const search = new URLSearchParams({ scan: id, scanType: "qr" });
+      return redirect(`/my-equipment?${search.toString()}`, { headers });
     }
 
     /** If its linked to an asset, redirect to the asset */

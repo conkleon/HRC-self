@@ -21,7 +21,7 @@ vi.mock("~/database/db.server", () => ({ db: {} }));
 // why: the loader reads shelf.config for the SSO kill-switch; pinning it keeps
 // these assertions independent of DISABLE_SSO in the local environment.
 vi.mock("~/config/shelf.config", () => ({
-  config: { disableSSO: false },
+  config: { disableSSO: false, disablePersonalWorkspace: false },
 }));
 
 // why: a default SSO domain would short-circuit the web branch and change what

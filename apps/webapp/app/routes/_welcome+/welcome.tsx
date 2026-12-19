@@ -7,6 +7,7 @@ import type {
 import { data, redirect, useLoaderData } from "react-router";
 import { z } from "zod";
 import { ChoosePurpose } from "~/components/welcome/choose-purpose";
+import { config } from "~/config/shelf.config";
 import { db } from "~/database/db.server";
 import { sendAuditTrialWelcomeEmail } from "~/emails/stripe/audit-trial-welcome";
 import { sendBarcodeTrialWelcomeEmail } from "~/emails/stripe/barcode-trial-welcome";
@@ -25,13 +26,18 @@ import {
 } from "~/modules/billing/addon-trial-claim.server";
 import { getAppName } from "~/modules/branding/instance-branding";
 import { signalsTeamIntent } from "~/modules/onboarding/constants";
-import { getOrganizationByUserId } from "~/modules/organization/service.server";
+import {
+  getOrganizationByUserId,
+  getUserOrganizations,
+  isSsoUser,
+} from "~/modules/organization/service.server";
 import { getUserByID } from "~/modules/user/service.server";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
 import { ENABLE_PREMIUM_FEATURES } from "~/utils/env";
 import { makeShelfError, ShelfError } from "~/utils/error";
 import { error, parseData, payload } from "~/utils/http.server";
 import { Logger } from "~/utils/logger";
+import { isAdmin } from "~/utils/roles.server";
 import { getOrCreateCustomerId } from "~/utils/stripe.server";
 
 export const meta: MetaFunction = () => [
@@ -47,6 +53,19 @@ export async function loader({ context }: LoaderFunctionArgs) {
   const { userId } = authSession;
 
   try {
+    const userOrganizations = await getUserOrganizations({ userId });
+    const isSSO = await isSsoUser({ userId, userOrganizations });
+    const visibleOrganizations = isSSO
+      ? userOrganizations.filter((uo) => uo.organization.type !== "PERSONAL")
+      : userOrganizations;
+
+    if (visibleOrganizations.length === 0) {
+      const userIsAdmin = isSSO ? await isAdmin(context) : false;
+      return redirect(
+        isSSO && !userIsAdmin ? "/sso-pending-assignment" : "/workspace-pending"
+      );
+    }
+
     const [auditPrices, barcodePrices] = await Promise.all([
       getAuditAddonPrices(),
       getBarcodeAddonPrices(),
@@ -102,6 +121,18 @@ export async function action({ context, request }: ActionFunctionArgs) {
   const { userId, email } = authSession;
 
   try {
+    if (config.disablePersonalWorkspace) {
+      throw new ShelfError({
+        cause: null,
+        title: "Not allowed",
+        message: "Personal workspaces are not available on this instance.",
+        additionalData: { userId },
+        label: "Organization",
+        status: 403,
+        shouldBeCaptured: false,
+      });
+    }
+
     const { intent, auditPriceId, barcodePriceId } = parseData(
       await request.formData(),
       z.object({

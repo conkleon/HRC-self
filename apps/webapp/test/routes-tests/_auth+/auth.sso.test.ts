@@ -12,7 +12,10 @@ import { assertIsDataWithResponseInit } from "@helpers/assertions";
 import { createLoaderArgs } from "@mocks/remix";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ enableRcdV2Sso: false }));
+const state = vi.hoisted(() => ({
+  enableRcdV2Sso: false,
+  disablePersonalWorkspace: false,
+}));
 
 // why: pin the opt-in flag per test without reloading the config module.
 vi.mock("~/config/shelf.config", () => ({ config: state }));

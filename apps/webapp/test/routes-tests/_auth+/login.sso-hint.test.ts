@@ -54,6 +54,12 @@ vi.mock("~/modules/organization/context.server", () => ({
   setSelectedOrganizationIdCookie: vi.fn(),
 }));
 
+// why: the action checks workspace membership only after a successful sign-in;
+// the failure path never calls it.
+vi.mock("~/modules/organization/service.server", () => ({
+  hasAnyOrganization: vi.fn(),
+}));
+
 // why: DISABLE_SSO is read from the environment at import time; pinned so the
 // result does not depend on the machine running the tests.
 vi.mock("~/utils/env", async (importOriginal) => {

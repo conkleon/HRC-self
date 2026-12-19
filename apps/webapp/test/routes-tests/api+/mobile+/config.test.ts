@@ -73,6 +73,7 @@ vi.mock("~/utils/logger", () => ({ Logger: { warn } }));
 vi.mock("~/config/shelf.config", () => ({
   config: {
     disableSSO: false,
+    disablePersonalWorkspace: false,
     get enableRcdV2Sso() {
       return rcdV2.enabled;
     },

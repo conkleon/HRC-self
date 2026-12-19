@@ -489,6 +489,7 @@ const ORGANIZATION_SELECT_FIELDS = {
   selfServiceCanSeeBookings: true,
   baseUserCanSeeCustody: true,
   baseUserCanSeeBookings: true,
+  selfCustodyEnabled: true,
   barcodesEnabled: true,
   usedBarcodeTrial: true,
   auditsEnabled: true,
@@ -533,6 +534,34 @@ export async function isSsoUser({
     select: { sso: true },
   });
   return user?.sso === true;
+}
+
+/**
+ * Whether the user belongs to at least one organization.
+ *
+ * Lighter than {@link getUserOrganizations} for callers that only need the
+ * yes/no answer before deciding where a sign-in should land.
+ *
+ * @param args.userId - The user in question
+ * @returns `true` when at least one membership exists
+ * @throws {ShelfError} when the query fails
+ */
+export async function hasAnyOrganization({ userId }: { userId: string }) {
+  try {
+    const membership = await db.userOrganization.findFirst({
+      where: { userId },
+      select: { id: true },
+    });
+    return membership !== null;
+  } catch (cause) {
+    throw new ShelfError({
+      cause,
+      message:
+        "Something went wrong while checking user organizations. Please try again or contact support.",
+      additionalData: { userId },
+      label,
+    });
+  }
 }
 
 export async function getUserOrganizations({ userId }: { userId: string }) {
