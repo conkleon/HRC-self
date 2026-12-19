@@ -58,6 +58,10 @@ import {
 } from "~/atoms/qr-scanner";
 import { AvailabilityBadge } from "~/components/booking/availability-label";
 import CheckinDialog from "~/components/booking/checkin-dialog";
+import {
+  VehicleOdometerInputs,
+  type VehiclePrompt,
+} from "~/components/booking/vehicle-odometer-field";
 import { Form } from "~/components/custom-form";
 import { CheckIcon } from "~/components/icons/library";
 import ImageWithPreview from "~/components/image-with-preview/image-with-preview";
@@ -121,6 +125,8 @@ export const checkinDispositionSchema = z.object({
   lost: z.number().int().nonnegative().optional(),
   /** Units returned but unusable — writes a DAMAGE log, pool decrements. */
   damaged: z.number().int().nonnegative().optional(),
+  /** Odometer reading, when the slice belongs to a vehicle asset. */
+  vehicleReading: z.number().int().nonnegative().optional(),
 });
 
 export type CheckinDisposition = z.infer<typeof checkinDispositionSchema>;
@@ -482,6 +488,23 @@ export default function PartialCheckinDrawer({
       ),
     ])
   );
+
+  const vehiclePrompts = useMemo<VehiclePrompt[]>(() => {
+    const prompts = new Map<string, VehiclePrompt>();
+    for (const asset of expectedAssets) {
+      if (!asset.isVehicle) continue;
+      if (asset.kind === "INDIVIDUAL" && asset.alreadyCheckedIn) continue;
+      if (!assetIdsForCheckin.includes(asset.id)) continue;
+      if (prompts.has(asset.id)) continue;
+      prompts.set(asset.id, {
+        assetId: asset.id,
+        title: asset.title,
+        unit: asset.vehicleUnit ?? "km",
+        currentOdometer: asset.currentOdometer ?? null,
+      });
+    }
+    return [...prompts.values()];
+  }, [expectedAssets, assetIdsForCheckin]);
 
   /**
    * Slices the operator checked "without scanning": their entry sits under a
@@ -1431,6 +1454,7 @@ export default function PartialCheckinDrawer({
           <CustomForm
             assetIdsForCheckin={assetIdsForCheckin}
             selectedBookingAssetIds={selectedBookingAssetIds}
+            vehiclePrompts={vehiclePrompts}
             isEarlyCheckin={isEarlyCheckin}
             booking={booking}
             isLoading={isLoading}
@@ -2442,6 +2466,7 @@ type CustomFormProps = {
   assetIdsForCheckin: string[];
   /** Slices checked "without scanning"; posted so the action records them as selected. */
   selectedBookingAssetIds: string[];
+  vehiclePrompts: VehiclePrompt[];
   isEarlyCheckin: boolean;
   booking: Pick<Booking, "id" | "name" | "from" | "to">;
   isLoading?: boolean;
@@ -2458,6 +2483,7 @@ type CustomFormProps = {
 const CustomForm = ({
   assetIdsForCheckin,
   selectedBookingAssetIds,
+  vehiclePrompts,
   isEarlyCheckin,
   booking,
   isLoading,
@@ -2500,6 +2526,8 @@ const CustomForm = ({
             value={bookingAssetId}
           />
         ))}
+
+        <VehicleOdometerInputs vehicles={vehiclePrompts} />
 
         {/* Cancel button */}
         <Button type="button" variant="secondary" to=".." className="ml-auto">

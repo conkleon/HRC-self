@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { AssetType } from "@prisma/client";
-import { describe, expect, it, vitest, beforeEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vitest } from "vitest";
 import { db } from "~/database/db.server";
 import { ShelfError } from "~/utils/error";
 import { notifyCustodians } from "./notify.server";
@@ -37,6 +37,15 @@ vitest.mock("~/database/db.server", () => ({
       findUniqueOrThrow: vitest
         .fn()
         .mockResolvedValue({ id: "asset-1", custody: [] }),
+    },
+    // why: release validates vehicle readings inside the transaction; empty
+    // result means the asset in these tests is not a vehicle.
+    vehicle: {
+      findMany: vitest.fn().mockResolvedValue([]),
+      update: vitest.fn().mockResolvedValue({}),
+    },
+    vehicleReading: {
+      create: vitest.fn().mockResolvedValue({}),
     },
   },
 }));
@@ -402,6 +411,123 @@ describe("assertNotKitMembers", () => {
   });
 });
 
+describe("releaseCustody vehicle readings", () => {
+  beforeEach(() => {
+    vitest.clearAllMocks();
+    (db.asset.updateMany as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      count: 1,
+    });
+    (db.custody.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      null
+    );
+    (db.custody.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([
+      { id: "custody-1", teamMemberId: "tm-1" },
+    ]);
+    (db.custody.deleteMany as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      count: 1,
+    });
+    (db.vehicle.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([
+      { assetId: "asset-1", unit: "km" },
+    ]);
+    (db.$queryRaw as ReturnType<typeof vitest.fn>).mockResolvedValue([
+      {
+        id: "vehicle-1",
+        assetId: "asset-1",
+        currentOdometer: 100,
+        unit: "km",
+      },
+    ]);
+    (
+      db.vehicleReading.create as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue({ id: "reading-1" });
+    (db.vehicle.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+  });
+
+  it("requires a reading for a vehicle asset before deleting custody", async () => {
+    await expect(
+      releaseCustody({
+        assetId: "asset-1",
+        organizationId: "org-1",
+        userId: "me",
+        custodyAssign: "anyone",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: {
+        reason: "VEHICLE_ODOMETER_REQUIRED",
+        assetId: "asset-1",
+      },
+    });
+
+    expect(db.custody.deleteMany).not.toHaveBeenCalled();
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+    expect(db.vehicle.update).not.toHaveBeenCalled();
+  });
+
+  it("records a CHECKIN reading linked to the released custody row", async () => {
+    await releaseCustody({
+      assetId: "asset-1",
+      organizationId: "org-1",
+      userId: "me",
+      custodyAssign: "anyone",
+      vehicleReading: "145",
+    });
+
+    expect(db.vehicleReading.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        assetId: "asset-1",
+        kind: "CHECKIN",
+        source: "CUSTODY",
+        value: 145,
+        unit: "km",
+        custodyId: "custody-1",
+        performedById: "me",
+      }),
+    });
+    expect(db.vehicle.update).toHaveBeenCalledWith({
+      where: { assetId: "asset-1" },
+      data: { currentOdometer: 145 },
+    });
+    expect(db.custody.deleteMany).toHaveBeenCalled();
+  });
+
+  afterEach(() => {
+    // Restore the file-wide defaults so the custody-notice suite below does
+    // not inherit a vehicle lock row.
+    (db.vehicle.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([]);
+    (db.$queryRaw as ReturnType<typeof vitest.fn>).mockResolvedValue([]);
+    (db.custody.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([
+      { teamMemberId: "tm-1" },
+    ]);
+    (db.custody.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      null
+    );
+    (
+      db.vehicleReading.create as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue({});
+    (db.vehicle.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+  });
+
+  it("exempts kit-derived custody: no reading needed and the kit refusal wins", async () => {
+    (db.custody.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([]);
+    (db.custody.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      assetId: "asset-1",
+    });
+
+    const error = (await releaseCustody({
+      assetId: "asset-1",
+      organizationId: "org-1",
+      userId: "me",
+      custodyAssign: "anyone",
+    }).catch((cause: unknown) => cause)) as ShelfError;
+
+    expect(error.message).toMatch(/release the kit/i);
+    expect(error.message).not.toMatch(/odometer/i);
+    expect(db.vehicle.findMany).not.toHaveBeenCalled();
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+  });
+});
+
 describe("releaseCustody custody notice", () => {
   beforeEach(() => {
     vitest.clearAllMocks();
@@ -427,7 +553,7 @@ describe("releaseCustody custody notice", () => {
         asset: { organizationId: "org-1" },
         kitCustodyId: null,
       },
-      select: { teamMemberId: true },
+      select: { id: true, teamMemberId: true },
     });
     expect(notifyCustodians).toHaveBeenCalledWith({
       organizationId: "org-1",

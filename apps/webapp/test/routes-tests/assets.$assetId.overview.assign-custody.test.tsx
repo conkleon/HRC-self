@@ -102,6 +102,13 @@ vi.mock("~/database/db.server", () => ({
           findFirst: dbMocks.asset.findFirst,
           updateMany: dbMocks.asset.updateMany,
         },
+        // why: the action validates vehicle odometer readings before recording
+        // them; empty means the asset in these tests is not a vehicle.
+        vehicle: {
+          findMany: vi.fn().mockResolvedValue([]),
+          update: vi.fn().mockResolvedValue({}),
+        },
+        vehicleReading: { create: vi.fn().mockResolvedValue({}) },
       })
     ),
   },
@@ -318,7 +325,7 @@ describe("assets.$assetId.overview.assign-custody action", () => {
     expect(mockAssetUpdate).toHaveBeenCalledWith({
       where: { id: "asset-123", organizationId: "org-1" },
       data: expect.any(Object),
-      select: { id: true, title: true },
+      select: { id: true, title: true, custody: { select: { id: true } } },
     });
     expect(createNoteMock).not.toHaveBeenCalled();
   });
@@ -511,7 +518,7 @@ describe("assets.$assetId.overview.assign-custody action", () => {
           },
         },
       }),
-      select: { id: true, title: true },
+      select: { id: true, title: true, custody: { select: { id: true } } },
     });
 
     expect(createNoteMock).toHaveBeenCalled();

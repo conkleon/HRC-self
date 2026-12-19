@@ -86,6 +86,7 @@ import CheckoutDialog, {
 import type { ModelProgress } from "~/components/booking/model-pending-rows";
 import { buildPendingModelRows } from "~/components/booking/model-pending-rows";
 import { ModelProgressStrips } from "~/components/booking/model-progress-strips";
+import type { VehiclePrompt } from "~/components/booking/vehicle-odometer-field";
 import { Form } from "~/components/custom-form";
 import ImageWithPreview from "~/components/image-with-preview/image-with-preview";
 import { Badge } from "~/components/shared/badge";
@@ -340,6 +341,73 @@ export default function FulfilReservationsDrawer({
     }
     return ids;
   }, [scannedBuckets.kitRows]);
+
+  /**
+   * Vehicle assets this submit sends out. Every vehicle needs an odometer
+   * reading: scanned vehicles, vehicle members of scanned kits, and — when
+   * the whole booking goes out — every vehicle already on it.
+   */
+  const vehiclePrompts = useMemo<VehiclePrompt[]>(() => {
+    const profileById = new Map<string, VehiclePrompt>();
+    const add = (
+      assetId: string | undefined,
+      title: string | undefined,
+      vehicle:
+        | { unit: string; currentOdometer: number | null }
+        | null
+        | undefined
+    ) => {
+      if (!assetId || !vehicle || profileById.has(assetId)) return;
+      profileById.set(assetId, {
+        assetId,
+        title,
+        unit: vehicle.unit,
+        currentOdometer: vehicle.currentOdometer ?? null,
+      });
+    };
+
+    for (const row of session?.alreadyIncluded ?? []) {
+      add(row.id, row.title, row.vehicle ?? undefined);
+    }
+    for (const row of scannedBuckets.rows) {
+      add(row.asset?.id, row.asset?.title, row.asset?.vehicle);
+    }
+    for (const item of Object.values(items)) {
+      if (item?.type !== "kit" || !item.data) continue;
+      const kit = item.data as KitFromQr;
+      for (const membership of kit.assetKits) {
+        add(
+          membership.asset?.id,
+          (membership.asset as { title?: string } | undefined)?.title,
+          membership.asset?.vehicle
+        );
+      }
+    }
+
+    const targetIds = new Set<string>();
+    if (!session?.checksOutScannedOnly) {
+      for (const row of session?.alreadyIncluded ?? []) targetIds.add(row.id);
+    }
+    for (const assetId of assetIdsToSubmit) targetIds.add(assetId);
+    for (const kit of scannedBuckets.kitRows) {
+      if (!kit.kit || !kitIdsToSubmit.includes(kit.kit.id)) continue;
+      for (const membership of kit.kit.assetKits) {
+        if (membership.asset?.id) targetIds.add(membership.asset.id);
+      }
+    }
+
+    return [...profileById.values()].filter((prompt) =>
+      targetIds.has(prompt.assetId)
+    );
+  }, [
+    session?.alreadyIncluded,
+    session?.checksOutScannedOnly,
+    scannedBuckets.rows,
+    scannedBuckets.kitRows,
+    assetIdsToSubmit,
+    kitIdsToSubmit,
+    items,
+  ]);
 
   /**
    * Synthetic pending rows: one per outstanding unit per model. Built after
@@ -629,6 +697,7 @@ export default function FulfilReservationsDrawer({
           notice={notice}
           unassignedUnits={unassignedUnits}
           sourceQuestions={sourceQuestionsToAsk}
+          vehiclePrompts={vehiclePrompts}
           // Only a RESERVED booking's first check-out can move its start date.
           suppressEarlyCheckoutPrompt={session.bookingStatus !== "RESERVED"}
         />
@@ -995,6 +1064,8 @@ type FulfilCheckoutFormProps = {
   suppressEarlyCheckoutPrompt: boolean;
   /** Pools to ask "From location" for; see `CheckoutDialog`. */
   sourceQuestions: CheckoutSourceQuestion[];
+  /** Vehicle assets going out, each needing an odometer reading. */
+  vehiclePrompts: VehiclePrompt[];
 };
 
 /**
@@ -1027,6 +1098,7 @@ function FulfilCheckoutForm({
   unassignedUnits,
   suppressEarlyCheckoutPrompt,
   sourceQuestions,
+  vehiclePrompts,
 }: FulfilCheckoutFormProps) {
   const { t } = useTranslation();
   /**
@@ -1088,6 +1160,7 @@ function FulfilCheckoutForm({
           formId="fulfil-and-checkout-form"
           unassignedUnits={unassignedUnits}
           sourceQuestions={sourceQuestions}
+          vehicles={vehiclePrompts}
           suppressEarlyCheckoutPrompt={suppressEarlyCheckoutPrompt}
           // `grow` (the CheckoutDialog default) makes the button stretch
           // across the drawer — with the disabled primary-300 tint this

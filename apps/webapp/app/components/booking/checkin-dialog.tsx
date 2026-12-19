@@ -15,6 +15,8 @@ import { Trans, useTranslation } from "react-i18next";
 import { useDisabled } from "~/hooks/use-disabled";
 import { isBookingEarlyCheckin } from "~/modules/booking/helpers";
 import { tw } from "~/utils/tw";
+import type { VehiclePrompt } from "./vehicle-odometer-field";
+import { VehicleOdometerInputs } from "./vehicle-odometer-field";
 import { Button, type ButtonProps } from "../shared/button";
 import { DateS } from "../shared/date";
 import {
@@ -59,6 +61,8 @@ type CheckinDialogProps = {
   specificAssetIds?: string[];
   /** Render the trigger button full-width to match a sibling full-width button. */
   fullWidth?: boolean;
+  /** Vehicle assets coming back in this check-in; each needs an odometer. */
+  vehicles?: VehiclePrompt[];
 };
 
 /**
@@ -82,6 +86,7 @@ export default function CheckinDialog({
   variant = "default",
   specificAssetIds,
   fullWidth = false,
+  vehicles = [],
 }: CheckinDialogProps) {
   const { t } = useTranslation();
   const isEarlyCheckin = isBookingEarlyCheckin(booking.to);
@@ -182,6 +187,15 @@ export default function CheckinDialog({
             </>
           ) : null}
         </AlertDialogDescription>
+
+        {vehicles.length > 0 ? (
+          <div className="mb-4 flex flex-col gap-2">
+            <p className="text-sm text-gray-700">
+              {t("bookings.vehicleDialog.checkinDescription")}
+            </p>
+            <VehicleOdometerInputs vehicles={vehicles} formId={formId} />
+          </div>
+        ) : null}
 
         <AlertDialogFooter>
           <AlertDialogCancel asChild>

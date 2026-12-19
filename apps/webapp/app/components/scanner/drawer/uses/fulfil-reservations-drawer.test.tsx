@@ -195,6 +195,7 @@ function makeKit({
         // `KIT_INCLUDE` selects custody as a relation list, so an unheld
         // member is an empty array rather than null.
         custody: [],
+        vehicle: null,
         ...member,
       },
     })) as KitFromQr["assetKits"],

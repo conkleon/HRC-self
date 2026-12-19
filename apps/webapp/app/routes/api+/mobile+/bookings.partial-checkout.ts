@@ -67,8 +67,10 @@ export async function action({ request }: ActionFunctionArgs) {
       method,
       timeZone,
       sourceLocations,
+      vehicleReadings,
     } = await parseMobileBody(
       z.object({
+        vehicleReadings: z.record(z.string(), z.unknown()).optional(),
         bookingId: z.string().min(1),
         // Optional: a QT-only check-out sends its quantities in `checkouts` with
         // an empty `assetIds`. INDIVIDUAL rows still flow through `assetIds`. The
@@ -165,6 +167,7 @@ export async function action({ request }: ActionFunctionArgs) {
       // Never guessed: a bundle that declared no method is recorded as null.
       provenance: { surface: "phone", method: method ?? null },
       sourceLocations: sourceSubmissionFromRecord(sourceLocations),
+      vehicleReadings,
     });
 
     return data({

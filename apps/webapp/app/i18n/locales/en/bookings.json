@@ -762,5 +762,10 @@
   },
   "bookings": {
     "bookings": "Bookings"
+  },
+  "vehicleDialog": {
+    "title": "Odometer readings required",
+    "checkoutDescription": "Enter the odometer or engine-hour reading for each vehicle before checking it out.",
+    "checkinDescription": "Enter the odometer or engine-hour reading for each vehicle when returning it."
   }
 }

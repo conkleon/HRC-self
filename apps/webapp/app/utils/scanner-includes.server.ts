@@ -106,6 +106,7 @@ export const ASSET_INCLUDE = {
       kit: { select: { id: true, name: true } },
     },
   },
+  vehicle: { select: { unit: true, currentOdometer: true } },
   ...ASSET_CUSTODY_INCLUDE,
 };
 
@@ -144,6 +145,7 @@ export const KIT_INCLUDE = {
           // drawers flag a kit whose members are all archived.
           archivedAt: true,
           custody: true,
+          vehicle: { select: { unit: true, currentOdometer: true } },
           // Which `AssetModel` the member is an instance of. The fulfil
           // drawer matches a kit's members against the booking's
           // outstanding `BookingModelRequest`s on this id, so a kit scan

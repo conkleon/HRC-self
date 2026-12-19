@@ -249,6 +249,44 @@ function EditBookingFormInner({
   // checked out, hide the "Scan to check out" entry point.
   const hasItemsToCheckOut = (lifecycleProgress?.bookedCount ?? 0) > 0;
 
+  const checkoutVehicleAssets = (() => {
+    const seen = new Set<string>();
+    return loaderBooking.bookingAssets
+      .filter((ba) => ba.asset.vehicle && !ba.checkedOutAt && !ba.checkedInAt)
+      .flatMap((ba) => {
+        if (seen.has(ba.assetId)) return [];
+        seen.add(ba.assetId);
+        return [
+          {
+            assetId: ba.assetId,
+            title: ba.asset.title,
+            unit: ba.asset.vehicle!.unit,
+            currentOdometer: ba.asset.vehicle!.currentOdometer ?? null,
+          },
+        ];
+      });
+  })();
+
+  const checkinVehicleAssets = (() => {
+    const seen = new Set<string>();
+    return loaderBooking.bookingAssets
+      .filter(
+        (ba) => ba.asset.vehicle && Boolean(ba.checkedOutAt) && !ba.checkedInAt
+      )
+      .flatMap((ba) => {
+        if (seen.has(ba.assetId)) return [];
+        seen.add(ba.assetId);
+        return [
+          {
+            assetId: ba.assetId,
+            title: ba.asset.title,
+            unit: ba.asset.vehicle!.unit,
+            currentOdometer: ba.asset.vehicle!.currentOdometer ?? null,
+          },
+        ];
+      });
+  })();
+
   const isProcessing = isFormProcessing(navigation.state);
   // TIMEZONE FIX: seed the datetime-local inputs with the wall-clock in the
   // user's RESOLVED timezone preference (the same one date DISPLAY uses), so
@@ -599,6 +637,7 @@ function EditBookingFormInner({
                     formId="edit-booking-form"
                     sourceQuestions={checkoutSourceQuestions}
                     booking={{ id, name: name!, from: startDateAsDate }}
+                    vehicleAssets={checkoutVehicleAssets}
                     disabled={disabled}
                     canFullCheckOut={!!bookingStatus?.isReserved}
                     canCheckOutRemaining={
@@ -642,6 +681,7 @@ function EditBookingFormInner({
                   to: endDateAsDate,
                   from: startDateAsDate,
                 }}
+                vehicleAssets={checkinVehicleAssets}
                 disabled={disabled || isLoadingWorkingHours}
                 requireExplicitCheckin={isExplicitScanRequired({
                   access: roleAccess,

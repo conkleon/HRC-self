@@ -457,6 +457,10 @@
         "message_one": "<bold>{{count}} kit is</bold> already added to this location.",
         "message_other": "<bold>{{count}} kits are</bold> already added to this location."
       }
+    },
+    "vehicleOdometer": {
+      "requiredTitle": "Odometer required",
+      "requiredMessage": "Enter the odometer or engine-hour reading for every vehicle in this batch."
     }
   }
 }

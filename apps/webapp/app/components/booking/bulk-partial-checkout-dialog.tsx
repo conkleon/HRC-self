@@ -50,6 +50,8 @@ import { numberInputWheelGuard } from "~/utils/number-input-wheel-guard";
 import { tw } from "~/utils/tw";
 import CheckoutDialog from "./checkout-dialog";
 import { CheckoutSourceSelect } from "./checkout-source-select";
+import { VehicleOdometerInputs } from "./vehicle-odometer-field";
+import type { VehiclePrompt } from "./vehicle-odometer-field";
 import { AssetImage } from "../assets/asset-image/component";
 import { Form } from "../custom-form";
 import KitImage from "../kits/kit-image";
@@ -322,6 +324,22 @@ export default function BulkPartialCheckoutDialog({
   // Final checkout = the selected set IS exactly the still-Booked set. Use set
   // membership (not just count equality) so duplicates or an unrelated selection
   // of the same size can't be misread as "final".
+  const vehiclePrompts = useMemo<VehiclePrompt[]>(() => {
+    const byAssetId = new Map<string, VehiclePrompt>();
+    for (const ba of booking.bookingAssets) {
+      if (!ba.asset.vehicle) continue;
+      if (!selectedAssetIds.includes(ba.assetId)) continue;
+      if (byAssetId.has(ba.assetId)) continue;
+      byAssetId.set(ba.assetId, {
+        assetId: ba.assetId,
+        title: ba.asset.title,
+        unit: ba.asset.vehicle.unit,
+        currentOdometer: ba.asset.vehicle.currentOdometer ?? null,
+      });
+    }
+    return [...byAssetId.values()];
+  }, [booking.bookingAssets, selectedAssetIds]);
+
   const remainingBookedAssetIds = new Set(
     remainingBookedAssets.map((asset) => asset.id)
   );
@@ -614,6 +632,8 @@ export default function BulkPartialCheckoutDialog({
             name="checkouts"
             value={JSON.stringify(checkoutsPayload)}
           />
+
+          <VehicleOdometerInputs vehicles={vehiclePrompts} className="mb-3" />
 
           {skippedCount > 0 && (
             <p className="mb-3 rounded border border-warning-200 bg-warning-50 p-2 text-xs text-warning-800">

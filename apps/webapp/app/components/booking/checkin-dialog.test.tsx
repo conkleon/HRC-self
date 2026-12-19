@@ -114,6 +114,36 @@ describe("CheckinDialog", () => {
     );
   });
 
+  it("asks for and submits an odometer reading for a vehicle check-in", () => {
+    const { submissions } = renderInForm({
+      vehicles: [
+        {
+          assetId: "asset-veh",
+          title: "Van",
+          unit: "hours",
+          currentOdometer: 20,
+        },
+      ],
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Quick check-in/ }));
+
+    expect(
+      screen.getByText(/Enter the odometer or engine-hour reading/)
+    ).toBeInTheDocument();
+    const input = screen.getByRole("spinbutton");
+    expect(input).toHaveAttribute("name", "vehicleReading_asset-veh");
+    expect(input).toHaveAttribute("form", "booking-form");
+    expect(input).toBeRequired();
+    expect(input).toHaveAttribute("placeholder", "20");
+
+    fireEvent.change(input, { target: { value: "25" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check in" }));
+
+    expect(submissions).toHaveLength(1);
+    expect(submissions[0]).toContainEqual(["vehicleReading_asset-veh", "25"]);
+  });
+
   it("submits nothing when cancelled", () => {
     const { submissions } = renderInForm();
 

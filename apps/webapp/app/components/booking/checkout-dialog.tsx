@@ -7,6 +7,8 @@ import type { UnassignedModelUnits } from "~/utils/booking-model-requests";
 import { summarizeUnassignedUnits } from "~/utils/booking-model-requests";
 import { tw } from "~/utils/tw";
 import { CheckoutSourceSelect } from "./checkout-source-select";
+import type { VehiclePrompt } from "./vehicle-odometer-field";
+import { VehicleOdometerInputs } from "./vehicle-odometer-field";
 import type { ButtonProps } from "../shared/button";
 import { Button } from "../shared/button";
 import { DateS } from "../shared/date";
@@ -83,6 +85,11 @@ type CheckoutDialogProps = {
    * check-out stays one click.
    */
   sourceQuestions?: CheckoutSourceQuestion[];
+  /**
+   * Vehicle assets going out in this checkout. Any entry forces the confirm
+   * dialog so every vehicle gets an odometer input before submitting.
+   */
+  vehicles?: VehiclePrompt[];
 };
 
 /**
@@ -91,6 +98,7 @@ type CheckoutDialogProps = {
  */
 const NO_UNASSIGNED_UNITS: UnassignedModelUnits[] = [];
 const NO_SOURCE_QUESTIONS: CheckoutSourceQuestion[] = [];
+const NO_VEHICLES: VehiclePrompt[] = [];
 
 /**
  * The confirm dialog's title: the most pressing reason it opened.
@@ -122,6 +130,7 @@ export default function CheckoutDialog({
   fullWidth = false,
   unassignedUnits = NO_UNASSIGNED_UNITS,
   sourceQuestions = NO_SOURCE_QUESTIONS,
+  vehicles = NO_VEHICLES,
 }: CheckoutDialogProps) {
   const { t } = useTranslation();
   const isEarlyCheckout =
@@ -156,8 +165,9 @@ export default function CheckoutDialog({
   );
 
   const asksSource = sourceQuestions.length > 0;
+  const asksVehicles = vehicles.length > 0;
 
-  if (!isEarlyCheckout && !unassignedSummary && !asksSource) {
+  if (!isEarlyCheckout && !unassignedSummary && !asksSource && !asksVehicles) {
     return (
       <Button
         disabled={disabled}
@@ -193,10 +203,15 @@ export default function CheckoutDialog({
       <AlertDialogContent portalProps={{ container: portalContainer }}>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {checkoutDialogTitle({
-              hasUnassigned: Boolean(unassignedSummary),
-              isEarlyCheckout,
-            })}
+            {asksVehicles &&
+            !unassignedSummary &&
+            !isEarlyCheckout &&
+            !asksSource
+              ? t("bookings.vehicleDialog.title")
+              : checkoutDialogTitle({
+                  hasUnassigned: Boolean(unassignedSummary),
+                  isEarlyCheckout,
+                })}
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="flex flex-col gap-3">
@@ -230,9 +245,16 @@ export default function CheckoutDialog({
                   {t("bookings.checkoutDialog.pickWhereTheUnitsLeave")}
                 </p>
               ) : null}
+              {asksVehicles ? (
+                <p>{t("bookings.vehicleDialog.checkoutDescription")}</p>
+              ) : null}
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
+
+        {asksVehicles ? (
+          <VehicleOdometerInputs vehicles={vehicles} formId={formId} />
+        ) : null}
 
         {asksSource ? (
           <div className="flex max-h-72 flex-col gap-3 overflow-y-auto">

@@ -42,10 +42,11 @@ export async function action({ request }: ActionFunctionArgs) {
 
     await assertMobileCanUseBookings(organizationId);
 
-    const { bookingId, timeZone } = await parseMobileBody(
+    const { bookingId, timeZone, vehicleReadings } = await parseMobileBody(
       z.object({
         bookingId: z.string().min(1),
         timeZone: z.string().optional(),
+        vehicleReadings: z.record(z.string(), z.unknown()).optional(),
       }),
       request,
       "Booking"
@@ -122,6 +123,7 @@ export async function action({ request }: ActionFunctionArgs) {
       userId: user.id,
       // "Check In All": the phone's one tap.
       provenance: { surface: "phone", method: "quick" },
+      vehicleReadings,
     });
 
     return data({

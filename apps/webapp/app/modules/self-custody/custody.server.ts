@@ -32,6 +32,7 @@ import {
   assertNoKitDerivedCustody,
   assertNotKitMembers,
 } from "~/modules/custody/service.server";
+import { assertAndRecordVehicleReadings } from "~/modules/vehicle/service.server";
 import { ShelfError } from "~/utils/error";
 import { stripMarkdocDelimiters } from "~/utils/markdoc-sanitize";
 import { assertTeamMemberBelongsToOrg } from "~/utils/org-validation.server";
@@ -51,6 +52,8 @@ export type SelfCustodyTarget = {
   locationName: string | null;
   /** How many active items a kit holds; null for a single item. */
   itemCount: number | null;
+  /** Vehicle profile on a single asset, for the odometer prompt. */
+  vehicle?: { unit: string; currentOdometer: number | null };
 };
 
 /** Why an item or kit cannot be taken or returned on the self-service page. */
@@ -121,6 +124,7 @@ const ASSET_STATE_SELECT = {
   },
   tags: { select: { id: true } },
   assetKits: { select: { id: true }, take: 1 },
+  vehicle: { select: { unit: true, currentOdometer: true } },
   custody: {
     select: {
       kitCustodyId: true,
@@ -260,6 +264,7 @@ type AssetStateRow = {
   assetLocations: { locationId: string; location: { name: string } }[];
   tags?: { id: string }[];
   assetKits: { id: string }[];
+  vehicle?: { unit: string; currentOdometer: number | null } | null;
   custody: {
     kitCustodyId: string | null;
     custodian: Parameters<typeof resolveTeamMemberName>[0];
@@ -334,6 +339,7 @@ function assetStateOf(
     thumbnailImage: asset.thumbnailImage,
     locationName: asset.assetLocations[0]?.location.name ?? null,
     itemCount: null,
+    ...(asset.vehicle ? { vehicle: asset.vehicle } : {}),
   };
   const refer = (reason: SelfCustodyUnsupportedReason): SelfCustodyState => ({
     kind: "unsupported",
@@ -471,10 +477,13 @@ export async function selfTakeCustody({
   requiredOffer,
   source = "scan",
   actorUserId = null,
+  odometer,
 }: SelfCustodyActionArgs & {
   teamMemberId: string;
   requiredOffer?: SelfCustodyOffer;
   actorUserId?: string | null;
+  /** Odometer / engine-hour reading; required when the item is a vehicle. */
+  odometer?: unknown;
 }): Promise<SelfCustodyResult> {
   const result = await db.$transaction(async (tx) => {
     await assertTeamMemberBelongsToOrg({ teamMemberId, organizationId }, tx);
@@ -529,10 +538,24 @@ export async function selfTakeCustody({
 
     await assertNoKitDerivedCustody(tx, [assetId], organizationId);
 
-    await tx.custody.create({
+    const custody = await tx.custody.create({
       data: {
         custodian: { connect: { id: teamMemberId } },
         asset: { connect: { id: assetId } },
+      },
+      select: { id: true },
+    });
+
+    await assertAndRecordVehicleReadings({
+      tx,
+      organizationId,
+      kind: "CHECKOUT",
+      source: "SELF_CUSTODY",
+      readings: new Map([[assetId, odometer]]),
+      context: {
+        assetIds: [assetId],
+        custodyId: custody.id,
+        performedById: actorUserId,
       },
     });
 
@@ -604,10 +627,13 @@ export async function selfReturnCustody({
   source = "scan",
   note,
   actorUserId = null,
+  odometer,
 }: SelfCustodyActionArgs & {
   holderTeamMemberId?: string;
   note?: string;
   actorUserId?: string | null;
+  /** Odometer / engine-hour reading; required when the item is a vehicle. */
+  odometer?: unknown;
 }): Promise<SelfCustodyResult> {
   const result = await db.$transaction(async (tx) => {
     const asset = await tx.asset.findFirst({
@@ -630,6 +656,7 @@ export async function selfReturnCustody({
     const holds = await tx.custody.findMany({
       where: { assetId, asset: { organizationId } },
       select: {
+        id: true,
         kitCustodyId: true,
         teamMemberId: true,
         custodian: { select: CUSTODIAN_SELECT },
@@ -660,6 +687,20 @@ export async function selfReturnCustody({
     if (holderTeamMemberId && hold.teamMemberId !== holderTeamMemberId) {
       throw refuse(403, "You can only return items in your own custody.");
     }
+
+    await assertAndRecordVehicleReadings({
+      tx,
+      organizationId,
+      kind: "CHECKIN",
+      source: "SELF_CUSTODY",
+      readings: new Map([[assetId, odometer]]),
+      context: {
+        assetIds: [assetId],
+        custodyId: hold.id,
+        note,
+        performedById: actorUserId,
+      },
+    });
 
     // The holder in the predicate keeps the check atomic: custody that moved
     // to someone else since the read above is not released.

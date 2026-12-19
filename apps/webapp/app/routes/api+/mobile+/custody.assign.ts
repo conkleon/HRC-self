@@ -52,6 +52,7 @@ export async function action({ request }: ActionFunctionArgs) {
         // as "every asset matching the filters" — and mobile sends no filters.
         assetId: mobileIdSchema("assetId"),
         custodianId: z.string().min(1),
+        vehicleReading: z.unknown().optional(),
       })
       .safeParse(await request.json().catch(() => null));
 
@@ -66,7 +67,7 @@ export async function action({ request }: ActionFunctionArgs) {
       });
     }
 
-    const { assetId, custodianId } = parsed.data;
+    const { assetId, custodianId, vehicleReading } = parsed.data;
 
     // Caller's access (effective role, custody scope), barcode and audit add-ons
     const { canUseBarcodes, canUseAudits, access } = await getMobileUserContext(
@@ -119,6 +120,8 @@ export async function action({ request }: ActionFunctionArgs) {
        * they can still filter by their OWN custody.
        */
       allowedTeamMemberIds: access.custody.seeAll ? "all" : [],
+      vehicleReadings:
+        vehicleReading !== undefined ? { [assetId]: vehicleReading } : {},
     });
 
     return data({ success: true });

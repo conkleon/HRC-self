@@ -98,6 +98,14 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
             value: true,
           },
         },
+        vehicle: {
+          select: {
+            id: true,
+            plate: true,
+            unit: true,
+            currentOdometer: true,
+          },
+        },
       },
       userOrganizations,
       request,
@@ -266,6 +274,10 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
       minQuantity,
       consumptionType,
       unitOfMeasure,
+      isVehicle,
+      plate,
+      unit,
+      initialOdometer,
     } = parsedData;
 
     /** This checks if tags are passed and build the  */
@@ -303,6 +315,10 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
       minQuantity,
       consumptionType,
       unitOfMeasure,
+      isVehicle,
+      plate,
+      unit,
+      initialOdometer,
       // Nulled inside updateAsset's transaction — see `shouldClearImage`.
       ...(shouldClearImage && {
         mainImage: null,
@@ -377,6 +393,7 @@ export default function AssetEditPage() {
           tags={tags}
           barcodes={asset.barcodes}
           preferredBarcodeId={asset.preferredBarcodeId}
+          vehicle={asset.vehicle ?? null}
           referer={referer}
         />
       </div>

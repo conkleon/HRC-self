@@ -382,6 +382,15 @@ vitest.mock("~/database/db.server", () => ({
       findMany: vitest.fn().mockResolvedValue([]),
       update: vitest.fn().mockResolvedValue({}),
     },
+    // why: checkout/check-in validate vehicle readings inside the transaction;
+    // an empty result keeps non-vehicle flows untouched.
+    vehicle: {
+      findMany: vitest.fn().mockResolvedValue([]),
+      update: vitest.fn().mockResolvedValue({}),
+    },
+    vehicleReading: {
+      create: vitest.fn().mockResolvedValue({}),
+    },
   },
 }));
 
@@ -21693,5 +21702,423 @@ describe("booking emails name who acted", () => {
     });
 
     expectActorLine("Deleted by", 2);
+  });
+});
+
+describe("vehicle odometer readings on booking transitions", () => {
+  const VEHICLES = [
+    { assetId: "asset-veh-a", unit: "km" },
+    { assetId: "asset-veh-b", unit: "km" },
+  ];
+  const LOCKED_VEHICLES = [
+    {
+      id: "vehicle-a",
+      assetId: "asset-veh-a",
+      currentOdometer: 100,
+      unit: "km",
+      assetTitle: "Van A",
+    },
+    {
+      id: "vehicle-b",
+      assetId: "asset-veh-b",
+      currentOdometer: 200,
+      unit: "km",
+      assetTitle: "Van B",
+    },
+  ];
+
+  const vehicleSlice = ({
+    assetId = "asset-veh-a",
+    sliceId = "ba-veh-a",
+    checkedOutAt = null,
+    checkedInAt = null,
+    status = AssetStatus.AVAILABLE,
+  }: {
+    assetId?: string;
+    sliceId?: string;
+    checkedOutAt?: Date | null;
+    checkedInAt?: Date | null;
+    status?: AssetStatus;
+  } = {}) => ({
+    id: sliceId,
+    assetId,
+    quantity: 1,
+    assetKitId: null,
+    sourceKitId: null,
+    sourceLocationId: null,
+    checkedOutAt,
+    checkedInAt,
+    asset: {
+      id: assetId,
+      title: assetId === "asset-veh-b" ? "Van B" : "Van A",
+      type: AssetType.INDIVIDUAL,
+      unitOfMeasure: null,
+      consumptionType: null,
+      status,
+      assetKits: [],
+      bookingAssets: [],
+    },
+  });
+
+  function installVehicleMocks() {
+    (db.vehicle.findMany as ReturnType<typeof vitest.fn>).mockImplementation(
+      (args?: { where?: { assetId?: { in?: string[] } } }) => {
+        const ids = args?.where?.assetId?.in;
+        return Promise.resolve(
+          Array.isArray(ids)
+            ? VEHICLES.filter((vehicle) => ids.includes(vehicle.assetId))
+            : []
+        );
+      }
+    );
+    (
+      db.vehicleReading.create as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue({ id: "reading-1" });
+    (db.vehicle.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+    (db.$queryRaw as ReturnType<typeof vitest.fn>).mockImplementation(
+      (strings: unknown, ...values: unknown[]) => {
+        const sql = Array.isArray(strings)
+          ? strings.join("?")
+          : String(strings);
+        if (sql.includes('FROM "Vehicle"')) {
+          const serialized = JSON.stringify(values);
+          return Promise.resolve(
+            LOCKED_VEHICLES.filter((vehicle) =>
+              serialized.includes(vehicle.assetId)
+            )
+          );
+        }
+        return Promise.resolve([{ status: "ONGOING" }]);
+      }
+    );
+  }
+
+  beforeEach(() => {
+    vitest.clearAllMocks();
+    installVehicleMocks();
+    (db.asset.findMany as ReturnType<typeof vitest.fn>).mockImplementation(
+      (args?: { where?: { id?: { in?: string[] } } }) => {
+        const ids = args?.where?.id?.in;
+        return Promise.resolve(
+          Array.isArray(ids)
+            ? ids.map((id) => ({
+                id,
+                title: `Asset ${id}`,
+                status: AssetStatus.AVAILABLE,
+                type: AssetType.INDIVIDUAL,
+                assetKits: [],
+                bookingAssets: [],
+              }))
+            : []
+        );
+      }
+    );
+    (db.asset.updateMany as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      count: 1,
+    });
+    (db.asset.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+    (db.assetKit.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      []
+    );
+    (db.kit.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([]);
+    (db.booking.update as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      id: "booking-1",
+    });
+    (
+      db.bookingAsset.updateMany as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue({ count: 1 });
+    (
+      db.partialBookingCheckin.findMany as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue([]);
+    (
+      db.partialBookingCheckin.create as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue({});
+    (
+      db.partialBookingCheckout.findMany as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue([]);
+    (
+      db.consumptionLog.findMany as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue([]);
+  });
+
+  it("checkoutBooking requires a vehicle reading and names the offending asset", async () => {
+    const booking = {
+      ...mockBookingData,
+      status: BookingStatus.RESERVED,
+      _count: { bookingAssets: 1 },
+      bookingAssets: [vehicleSlice()],
+    };
+    (
+      db.booking.findUniqueOrThrow as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue(booking);
+    (
+      db.bookingAsset.findMany as ReturnType<typeof vitest.fn>
+    ).mockImplementation((args?: { where?: { OR?: unknown } }) =>
+      Promise.resolve(
+        args?.where?.OR
+          ? [
+              {
+                id: "ba-veh-a",
+                assetId: "asset-veh-a",
+                assetKitId: null,
+                quantity: 1,
+              },
+            ]
+          : []
+      )
+    );
+
+    await expect(
+      checkoutBooking({
+        id: "booking-1",
+        organizationId: "org-1",
+        hints: mockClientHints,
+        from: futureFromDate,
+        to: futureToDate,
+        userId: "user-1",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining("asset-veh-a"),
+    });
+
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+    expect(db.asset.updateMany).not.toHaveBeenCalled();
+    expect(db.booking.update).not.toHaveBeenCalled();
+  });
+
+  it("checkoutBooking records a BOOKING checkout reading linked to the slice", async () => {
+    const booking = {
+      ...mockBookingData,
+      status: BookingStatus.RESERVED,
+      _count: { bookingAssets: 1 },
+      bookingAssets: [vehicleSlice()],
+    };
+    (db.booking.findUniqueOrThrow as ReturnType<typeof vitest.fn>)
+      .mockResolvedValueOnce(booking)
+      .mockResolvedValueOnce({ ...booking, status: BookingStatus.ONGOING });
+    (
+      db.bookingAsset.findMany as ReturnType<typeof vitest.fn>
+    ).mockImplementation((args?: { where?: { OR?: unknown } }) =>
+      Promise.resolve(
+        args?.where?.OR
+          ? [
+              {
+                id: "ba-veh-a",
+                assetId: "asset-veh-a",
+                assetKitId: null,
+                quantity: 1,
+              },
+            ]
+          : []
+      )
+    );
+
+    await checkoutBooking({
+      id: "booking-1",
+      organizationId: "org-1",
+      hints: mockClientHints,
+      from: futureFromDate,
+      to: futureToDate,
+      userId: "user-1",
+      vehicleReadings: { "asset-veh-a": "150" },
+    });
+
+    expect(db.vehicleReading.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        assetId: "asset-veh-a",
+        kind: "CHECKOUT",
+        source: "BOOKING",
+        value: 150,
+        unit: "km",
+        bookingId: "booking-1",
+        bookingAssetId: "ba-veh-a",
+        performedById: "user-1",
+      }),
+    });
+    expect(db.vehicle.update).toHaveBeenCalledWith({
+      where: { assetId: "asset-veh-a" },
+      data: { currentOdometer: 150 },
+    });
+  });
+
+  it("checkinBooking requires a vehicle reading and records it", async () => {
+    const booking = {
+      ...mockBookingData,
+      status: BookingStatus.ONGOING,
+      _count: { bookingAssets: 1 },
+      bookingAssets: [
+        vehicleSlice({
+          checkedOutAt: new Date("2026-01-01T10:00:00.000Z"),
+          status: AssetStatus.CHECKED_OUT,
+        }),
+      ],
+    };
+    (
+      db.booking.findUniqueOrThrow as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue(booking);
+    (
+      db.bookingAsset.findMany as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue([vehicleSlice()]);
+
+    await expect(
+      checkinBooking({
+        id: "booking-1",
+        organizationId: "org-1",
+        hints: mockClientHints,
+        userId: "user-1",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining("asset-veh-a"),
+    });
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+
+    (db.booking.update as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      ...booking,
+      status: BookingStatus.COMPLETE,
+    });
+
+    await checkinBooking({
+      id: "booking-1",
+      organizationId: "org-1",
+      hints: mockClientHints,
+      userId: "user-1",
+      vehicleReadings: { "asset-veh-a": "160" },
+    });
+
+    expect(db.vehicleReading.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        assetId: "asset-veh-a",
+        kind: "CHECKIN",
+        source: "BOOKING",
+        value: 160,
+        unit: "km",
+        bookingId: "booking-1",
+        bookingAssetId: "ba-veh-a",
+        performedById: "user-1",
+      }),
+    });
+    expect(db.vehicle.update).toHaveBeenCalledWith({
+      where: { assetId: "asset-veh-a" },
+      data: { currentOdometer: 160 },
+    });
+  });
+
+  it("partialCheckinBooking requires a reading and repeated partial calls do not duplicate it", async () => {
+    const checkedOutAt = new Date("2026-01-01T10:00:00.000Z");
+    const sliceA = vehicleSlice({
+      assetId: "asset-veh-a",
+      sliceId: "ba-veh-a",
+      checkedOutAt,
+      status: AssetStatus.CHECKED_OUT,
+    });
+    const sliceB = vehicleSlice({
+      assetId: "asset-veh-b",
+      sliceId: "ba-veh-b",
+      checkedOutAt,
+      status: AssetStatus.CHECKED_OUT,
+    });
+    const sliceC = {
+      ...vehicleSlice({
+        assetId: "asset-plain-c",
+        sliceId: "ba-plain-c",
+        checkedOutAt,
+        status: AssetStatus.CHECKED_OUT,
+      }),
+      asset: {
+        ...vehicleSlice({
+          assetId: "asset-plain-c",
+          sliceId: "ba-plain-c",
+          checkedOutAt,
+          status: AssetStatus.CHECKED_OUT,
+        }).asset,
+        title: "Tarp",
+      },
+    };
+    const firstBooking = {
+      ...mockBookingData,
+      status: BookingStatus.ONGOING,
+      bookingAssets: [sliceA, sliceB, sliceC],
+    };
+    const secondBooking = {
+      ...firstBooking,
+      bookingAssets: [
+        { ...sliceA, checkedInAt: new Date("2026-01-01T12:00:00.000Z") },
+        sliceB,
+        sliceC,
+      ],
+    };
+    (db.booking.findUniqueOrThrow as ReturnType<typeof vitest.fn>)
+      .mockResolvedValueOnce(firstBooking)
+      .mockResolvedValueOnce(secondBooking);
+    (
+      db.bookingAsset.findMany as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue([sliceA, sliceB, sliceC]);
+
+    // Missing reading on the first call is refused before any reading write.
+    await expect(
+      partialCheckinBooking({
+        id: "booking-1",
+        organizationId: "org-1",
+        assetIds: ["asset-veh-a"],
+        userId: "user-1",
+        hints: mockClientHints,
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining("asset-veh-a"),
+    });
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+
+    // Retry the first call with A's reading, then a second partial call for B
+    // that still includes A in the posted map. Only B gets a new reading.
+    (db.booking.findUniqueOrThrow as ReturnType<typeof vitest.fn>)
+      .mockReset()
+      .mockResolvedValueOnce(firstBooking)
+      // The in-tx post-update snapshot read.
+      .mockResolvedValueOnce(firstBooking)
+      .mockResolvedValueOnce(secondBooking)
+      .mockResolvedValue(secondBooking);
+
+    await partialCheckinBooking({
+      id: "booking-1",
+      organizationId: "org-1",
+      assetIds: ["asset-veh-a"],
+      userId: "user-1",
+      hints: mockClientHints,
+      vehicleReadings: { "asset-veh-a": "150" },
+    });
+    await partialCheckinBooking({
+      id: "booking-1",
+      organizationId: "org-1",
+      assetIds: ["asset-veh-b"],
+      userId: "user-1",
+      hints: mockClientHints,
+      vehicleReadings: { "asset-veh-a": "150", "asset-veh-b": "210" },
+    });
+
+    const recorded = (
+      db.vehicleReading.create as ReturnType<typeof vitest.fn>
+    ).mock.calls.map(([arg]) => arg.data);
+
+    expect(recorded).toEqual([
+      expect.objectContaining({
+        assetId: "asset-veh-a",
+        kind: "CHECKIN",
+        source: "BOOKING",
+        value: 150,
+        bookingAssetId: "ba-veh-a",
+        performedById: "user-1",
+      }),
+      expect.objectContaining({
+        assetId: "asset-veh-b",
+        kind: "CHECKIN",
+        source: "BOOKING",
+        value: 210,
+        bookingAssetId: "ba-veh-b",
+        performedById: "user-1",
+      }),
+    ]);
   });
 });

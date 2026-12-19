@@ -72,6 +72,7 @@ export async function action({ request }: ActionFunctionArgs) {
       .object({
         assetIds: mobileBulkIdsSchema("assetIds"),
         quantities: mobileQuantitiesSchema,
+        vehicleReadings: z.record(z.string(), z.unknown()).optional(),
       })
       .safeParse(await request.json().catch(() => null));
 
@@ -86,7 +87,7 @@ export async function action({ request }: ActionFunctionArgs) {
       });
     }
 
-    const { assetIds, quantities } = parsed.data;
+    const { assetIds, quantities, vehicleReadings } = parsed.data;
     const { quantityAssetIds, bulkAssetIds } = splitQuantityAssetIds(
       assetIds,
       quantities
@@ -143,6 +144,7 @@ export async function action({ request }: ActionFunctionArgs) {
            * they can still filter by their OWN custody.
            */
           allowedTeamMemberIds: access.custody.seeAll ? "all" : [],
+          vehicleReadings,
         })
       : { skippedQuantityTracked: 0 };
 

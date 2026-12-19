@@ -108,6 +108,14 @@ export const getAssetOverviewFields = (canUseBarcodes: boolean = false) => {
     category: true,
     qrCodes: true,
     tags: true,
+    vehicle: {
+      select: {
+        id: true,
+        plate: true,
+        unit: true,
+        currentOdometer: true,
+      },
+    },
     assetLocations: ASSET_LOCATIONS_INCLUDE,
     custody: {
       // Ordered so `getPrimaryCustody` picks the same row every time;
@@ -271,6 +279,7 @@ export const assetIndexFields = ({
     },
     category: true,
     tags: true,
+    vehicle: { select: { unit: true, currentOdometer: true } },
     // Cover image of the asset's model, rendered when the asset has none of
     // its own. Two columns off a batched to-one relation read; every
     // inheriting asset on the page then shares one public, cacheable URL.
@@ -416,6 +425,7 @@ export const advancedAssetIndexFields = () => {
     },
     category: true,
     tags: true,
+    vehicle: { select: { unit: true, currentOdometer: true } },
     // Cover image of the asset's model, rendered when the asset has none of
     // its own. Two columns off a batched to-one relation read; every
     // inheriting asset on the page then shares one public, cacheable URL.

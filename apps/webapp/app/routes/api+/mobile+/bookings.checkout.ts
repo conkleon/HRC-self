@@ -57,15 +57,17 @@ export async function action({ request }: ActionFunctionArgs) {
 
     await assertMobileCanUseBookings(organizationId);
 
-    const { bookingId, timeZone, sourceLocations } = await parseMobileBody(
-      z.object({
-        bookingId: z.string().min(1),
-        timeZone: z.string().optional(),
-        sourceLocations: mobileSourceLocationsSchema,
-      }),
-      request,
-      "Booking"
-    );
+    const { bookingId, timeZone, sourceLocations, vehicleReadings } =
+      await parseMobileBody(
+        z.object({
+          bookingId: z.string().min(1),
+          timeZone: z.string().optional(),
+          sourceLocations: mobileSourceLocationsSchema,
+          vehicleReadings: z.record(z.string(), z.unknown()).optional(),
+        }),
+        request,
+        "Booking"
+      );
 
     // Load the booking's reservation window so checkoutBooking can run its
     // asset-conflict guard. That guard is gated on `from && to`; without these
@@ -155,6 +157,7 @@ export async function action({ request }: ActionFunctionArgs) {
       // "Check Out All Assets": the phone's one tap.
       provenance: { surface: "phone", method: "quick" },
       sourceLocations: sourceSubmissionFromRecord(sourceLocations),
+      vehicleReadings,
     });
 
     return data({

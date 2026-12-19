@@ -280,6 +280,14 @@ import {
 } from "../note/service.server";
 import { USER_NAME_SELECT } from "../user/fields";
 import { getUserByID } from "../user/service.server";
+import {
+  getVehicleForAsset,
+  pickVehicleReadings,
+  recordVehicleReadings,
+  setVehicleProfile,
+  validateVehicleReadings,
+  type VehicleReadingsInput,
+} from "../vehicle/service.server";
 
 const label: ErrorLabel = "Assets";
 
@@ -1350,6 +1358,10 @@ export async function createAsset({
   consumptionType,
   unitOfMeasure,
   assetModelId,
+  isVehicle,
+  plate,
+  unit,
+  initialOdometer,
 }: Pick<
   Asset,
   "description" | "title" | "categoryId" | "userId" | "valuation"
@@ -1372,9 +1384,29 @@ export async function createAsset({
   consumptionType?: Asset["consumptionType"];
   unitOfMeasure?: Asset["unitOfMeasure"];
   assetModelId?: string;
+  isVehicle?: boolean;
+  plate?: string | null;
+  unit?: string | null;
+  initialOdometer?: number | null;
 }) {
+  const hasVehicleInput = Boolean(
+    isVehicle || plate != null || unit != null || initialOdometer != null
+  );
+
   // Server-side validation for quantity-tracked assets
   if (isQuantityTracked(type)) {
+    if (hasVehicleInput) {
+      throw new ShelfError({
+        cause: null,
+        title: "Vehicle tracking not allowed",
+        message:
+          "Vehicles can only be individually tracked assets. Remove the vehicle details or change the tracking method to INDIVIDUAL.",
+        additionalData: { plate, unit, initialOdometer },
+        label,
+        status: 400,
+        shouldBeCaptured: false,
+      });
+    }
     if (!quantity || quantity <= 0) {
       throw new ShelfError({
         cause: null,
@@ -1747,6 +1779,17 @@ export async function createAsset({
           });
         }
 
+        if (hasVehicleInput) {
+          await setVehicleProfile(tx, {
+            assetId: created.id,
+            organizationId,
+            isVehicle: Boolean(isVehicle),
+            plate,
+            unit,
+            initialOdometer,
+          });
+        }
+
         // Activity event must be inside transaction for atomicity
         await recordEvent(
           {
@@ -1810,6 +1853,11 @@ export async function createAsset({
           }
         }
       }
+
+      // Preserve labelled 4xx ShelfErrors from inside the transaction
+      // (vehicle profile validation, org-scope guards, etc.) so callers see
+      // their status/message/additionalData instead of a generic DB error.
+      if (isLikeShelfError(cause)) throw cause;
 
       throw maybeUniqueConstraintViolation(cause, "Asset", {
         additionalData: { userId, organizationId },
@@ -2157,6 +2205,10 @@ export async function updateAsset({
   minQuantity,
   consumptionType,
   unitOfMeasure,
+  isVehicle,
+  plate,
+  unit,
+  initialOdometer,
 }: UpdateAssetPayload) {
   try {
     /**
@@ -2176,6 +2228,31 @@ export async function updateAsset({
       organizationId,
       actorUserId: userId,
     });
+
+    const hasVehicleIntent =
+      isVehicle === true ||
+      plate != null ||
+      unit != null ||
+      initialOdometer != null;
+    if (hasVehicleIntent) {
+      const currentAsset = await db.asset.findUnique({
+        // eslint-disable-next-line local-rules/require-org-scope-on-id-queries, local-rules/require-archived-at-check-on-asset-queries -- why: by-id type check after assertAssetsAreNotArchived already refused archived assets; organizationId is in the where clause
+        where: { id, organizationId },
+        select: { type: true },
+      });
+      if (currentAsset?.type === AssetType.QUANTITY_TRACKED) {
+        throw new ShelfError({
+          cause: null,
+          title: "Vehicle tracking not allowed",
+          message:
+            "Vehicles can only be individually tracked assets. Remove the vehicle details or change the tracking method.",
+          additionalData: { assetId: id, organizationId },
+          label,
+          status: 400,
+          shouldBeCaptured: false,
+        });
+      }
+    }
 
     const isChangingLocation = newLocationId !== currentLocationId;
     /**
@@ -2811,6 +2888,12 @@ export async function updateAsset({
         }
       }
 
+      const shouldSyncVehicleProfile =
+        typeof isVehicle !== "undefined" ||
+        typeof plate !== "undefined" ||
+        typeof unit !== "undefined" ||
+        typeof initialOdometer !== "undefined";
+
       const updated = await tx.asset.update({
         where: {
           id,
@@ -2835,6 +2918,17 @@ export async function updateAsset({
           assetModel: { select: { id: true, name: true } },
         },
       });
+
+      if (shouldSyncVehicleProfile) {
+        await setVehicleProfile(tx, {
+          assetId: id,
+          organizationId,
+          isVehicle: Boolean(isVehicle),
+          plate,
+          unit,
+          initialOdometer,
+        });
+      }
 
       if (shouldUpdatePlacement) {
         if (newLocationId) {
@@ -5642,12 +5736,25 @@ export async function duplicateAsset({
       });
     }
 
+    // A duplicated vehicle keeps its profile (plate/unit/current odometer) but
+    // never its reading history: readings are append-only facts about the
+    // original vehicle, not a template for its copies.
+    const sourceVehicle = isPool ? null : await getVehicleForAsset(asset.id);
+
     const payload = {
       title: `${asset.title}`,
       organizationId,
       description: asset.description,
       userId,
       categoryId: asset.categoryId,
+      ...(sourceVehicle
+        ? {
+            isVehicle: true,
+            plate: sourceVehicle.plate,
+            unit: sourceVehicle.unit,
+            initialOdometer: sourceVehicle.currentOdometer,
+          }
+        : {}),
       // why: `createAsset` places the whole pool at `locationId`, which would
       // collapse a pool split across locations into one. A pool copy starts
       // unplaced instead; an individual copy keeps the primary location.
@@ -7372,6 +7479,7 @@ export async function bulkCheckOutAssets({
   lastAuditDateAccess,
   timeZone = "UTC",
   allowedTeamMemberIds,
+  vehicleReadings,
 }: {
   userId: User["id"];
   /**
@@ -7405,6 +7513,8 @@ export async function bulkCheckOutAssets({
    * exactly that person's assets.
    */
   allowedTeamMemberIds: AllowedCustodianFilterIds;
+  /** Odometer readings keyed by assetId; required for every vehicle asset. */
+  vehicleReadings?: VehicleReadingsInput;
 }) {
   try {
     // Resolve IDs (works for both simple and advanced mode)
@@ -7553,6 +7663,21 @@ export async function bulkCheckOutAssets({
       // the mobile bulk route and the mobile single-asset route.
       await assertNotKitMembers(tx, assetIdsToCustody, organizationId);
 
+      // Read-only guards run before any write so a bad batch is rejected
+      // whole, naming the offending asset. The kit-derived guard precedes the
+      // vehicle check so a vehicle held through a kit is refused for the kit
+      // reason and never asked for an odometer.
+      await assertNoKitDerivedCustody(tx, assetIdsToCustody, organizationId);
+
+      const validatedVehicleReadings = await validateVehicleReadings({
+        tx,
+        organizationId,
+        kind: "CHECKOUT",
+        source: "CUSTODY",
+        readings: vehicleReadings,
+        context: { assetIds: assetIdsToCustody, performedById: userId },
+      });
+
       /** Clean up any stale custody records that may exist despite AVAILABLE status.
        * This prevents P2002 unique constraint violations when a previous
        * release/checkin updated status but failed to delete the custody row.
@@ -7560,14 +7685,11 @@ export async function bulkCheckOutAssets({
        * `kitCustodyId: null` — only operator-assigned rows are stale here. The
        * `assetsNotAvailable` pre-check rejects an IN_CUSTODY asset, so a
        * kit-derived row reaching this point means status and custody have
-       * already drifted apart; deleting it would orphan the KitCustody and
-       * make the drift permanent. Scoping the delete keeps it for the assert
-       * below, which refuses the assignment instead. */
+       * already drifted apart; scoping the delete keeps it for the guard
+       * above, which refuses the assignment instead. */
       await tx.custody.deleteMany({
         where: { assetId: { in: assetIdsToCustody }, kitCustodyId: null },
       });
-
-      await assertNoKitDerivedCustody(tx, assetIdsToCustody, organizationId);
 
       /**
        * Updating status of assets to IN_CUSTODY — BEFORE the custody rows.
@@ -7614,12 +7736,38 @@ export async function bulkCheckOutAssets({
       }
 
       /** Creating custodies over assets */
-      await tx.custody.createMany({
-        data: assets.map((asset) => ({
-          assetId: asset.id,
-          teamMemberId: custodianId,
-        })),
-      });
+      if (validatedVehicleReadings.length > 0) {
+        const custodyIdByAssetId = new Map<string, string | null>();
+        for (const asset of assets) {
+          const custody = await tx.custody.create({
+            data: {
+              assetId: asset.id,
+              teamMemberId: custodianId,
+            },
+            select: { id: true },
+          });
+          custodyIdByAssetId.set(asset.id, custody.id);
+        }
+        await recordVehicleReadings({
+          tx,
+          readings: validatedVehicleReadings.map((reading) => ({
+            assetId: reading.assetId,
+            kind: "CHECKOUT",
+            source: "CUSTODY",
+            value: reading.value,
+            unit: reading.unit,
+            custodyId: custodyIdByAssetId.get(reading.assetId) ?? null,
+            performedById: userId,
+          })),
+        });
+      } else {
+        await tx.custody.createMany({
+          data: assets.map((asset) => ({
+            assetId: asset.id,
+            teamMemberId: custodianId,
+          })),
+        });
+      }
 
       /** Creating notes for the assets */
       const actor = wrapUserLinkForNote({ ...user, id: userId });
@@ -7680,7 +7828,11 @@ export async function bulkCheckOutAssets({
     throw new ShelfError({
       cause,
       message,
-      additionalData: { assetIds, custodianId },
+      additionalData: {
+        ...(isLikeShelfError(cause) ? cause.additionalData : {}),
+        assetIds,
+        custodianId,
+      },
       label,
     });
   }
@@ -7706,6 +7858,7 @@ export async function bulkCheckInAssets({
   lastAuditDateAccess,
   timeZone = "UTC",
   allowedTeamMemberIds,
+  vehicleReadings,
 }: {
   userId: User["id"];
   /**
@@ -7736,6 +7889,8 @@ export async function bulkCheckInAssets({
    * with the SELF_SERVICE `asset: custody` permission.
    */
   allowedTeamMemberIds: AllowedCustodianFilterIds;
+  /** Odometer readings keyed by assetId; required for every vehicle asset. */
+  vehicleReadings?: VehicleReadingsInput;
 }) {
   try {
     // Resolve IDs (works for both simple and advanced mode)
@@ -7769,7 +7924,11 @@ export async function bulkCheckInAssets({
             // the CUSTODY_RELEASED event, so an arbitrary pick puts the wrong
             // name in the audit trail.
             orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-            select: { id: true, custodian: { include: { user: true } } },
+            select: {
+              id: true,
+              kitCustodyId: true,
+              custodian: { include: { user: true } },
+            },
           },
         },
       }),
@@ -7845,6 +8004,46 @@ export async function bulkCheckInAssets({
      * 2. Update status of all assets to AVAILABLE
      */
     await db.$transaction(async (tx) => {
+      // Only assets with operator-assigned custody ask for a reading. A
+      // vehicle held solely through a kit is exempt; the kit-derived guard
+      // below refuses that batch for its own reason.
+      const operatorCustodyAssetIds = assets
+        .filter((asset) =>
+          (asset.custody ?? []).some((c) => c.kitCustodyId == null)
+        )
+        .map((asset) => asset.id);
+      const validatedVehicleReadings = await validateVehicleReadings({
+        tx,
+        organizationId,
+        kind: "CHECKIN",
+        source: "CUSTODY",
+        readings: pickVehicleReadings(vehicleReadings, operatorCustodyAssetIds),
+        context: {
+          assetIds: operatorCustodyAssetIds,
+          performedById: userId,
+        },
+      });
+      if (validatedVehicleReadings.length > 0) {
+        const custodyIdByAssetId = new Map(
+          assets.map((asset) => [
+            asset.id,
+            getPrimaryCustody(asset.custody)?.id ?? null,
+          ])
+        );
+        await recordVehicleReadings({
+          tx,
+          readings: validatedVehicleReadings.map((reading) => ({
+            assetId: reading.assetId,
+            kind: "CHECKIN",
+            source: "CUSTODY",
+            value: reading.value,
+            unit: reading.unit,
+            custodyId: custodyIdByAssetId.get(reading.assetId) ?? null,
+            performedById: userId,
+          })),
+        });
+      }
+
       /** Deleting custodies over assets. `kitCustodyId: null` — this release
        * owns only operator-assigned rows; kit-derived custody is the kit's to
        * remove, so it is scoped out of the delete and left for the assert
@@ -7959,7 +8158,11 @@ export async function bulkCheckInAssets({
     throw new ShelfError({
       cause,
       message,
-      additionalData: { assetIds, userId },
+      additionalData: {
+        ...(isLikeShelfError(cause) ? cause.additionalData : {}),
+        assetIds,
+        userId,
+      },
       label,
     });
   }
@@ -9817,6 +10020,26 @@ export async function checkOutQuantity({
         });
       }
 
+      const vehicleOnPool = await tx.vehicle.findUnique({
+        where: { assetId },
+        select: { id: true },
+      });
+      if (vehicleOnPool) {
+        throw new ShelfError({
+          cause: null,
+          title: "Action not allowed",
+          message:
+            "Vehicle assets must be individually tracked and cannot use quantity custody operations.",
+          additionalData: {
+            reason: "VEHICLE_QUANTITY_NOT_ALLOWED",
+            assetId,
+          },
+          label,
+          status: 400,
+          shouldBeCaptured: false,
+        });
+      }
+
       /**
        * Step 4: Resolve the custodian, and refuse a self-service caller
        * handing units to anyone but themselves.
@@ -10322,6 +10545,26 @@ export async function releaseQuantity({
           label,
           status: 400,
           additionalData: { assetId, assetType: asset.type },
+        });
+      }
+
+      const vehicleOnPool = await tx.vehicle.findUnique({
+        where: { assetId },
+        select: { id: true },
+      });
+      if (vehicleOnPool) {
+        throw new ShelfError({
+          cause: null,
+          title: "Action not allowed",
+          message:
+            "Vehicle assets must be individually tracked and cannot use quantity custody operations.",
+          additionalData: {
+            reason: "VEHICLE_QUANTITY_NOT_ALLOWED",
+            assetId,
+          },
+          label,
+          status: 400,
+          shouldBeCaptured: false,
         });
       }
 

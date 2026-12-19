@@ -470,6 +470,7 @@ async function checkOutScannedUnits(
     intentChoice: args.checkoutIntentChoice,
     provenance: args.provenance,
     sourceLocations: args.sourceLocations,
+    vehicleReadings: args.vehicleReadings,
   });
 
   return {

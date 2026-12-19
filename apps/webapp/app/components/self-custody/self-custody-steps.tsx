@@ -22,13 +22,68 @@ import { MAX_RETURN_NOTE_LENGTH } from "~/modules/self-custody/return-note";
 /** A volunteer as the search returns them. */
 type Volunteer = { id: string; name: string };
 
+/** Vehicle profile shown with a single item. */
+export type SelfCustodyVehicle = {
+  unit: string;
+  currentOdometer: number | null;
+};
+
 /** The item or kit the page is about. */
 export type SelfCustodyItem = {
   title: string;
   locationName: string | null;
   /** How many items a kit holds; null or absent for a single item. */
   itemCount?: number | null;
+  /** Vehicle profile on a single item, for the odometer prompt. */
+  vehicle?: SelfCustodyVehicle;
 };
+
+/**
+ * Odometer / engine-hour input for taking or returning a vehicle.
+ * Placeholder shows the last recorded reading; the service requires a value.
+ */
+export function VehicleOdometerField({
+  vehicle,
+  form,
+  idPrefix,
+  className,
+}: {
+  vehicle?: SelfCustodyVehicle;
+  /** Id of the form the field belongs to, when rendered outside it. */
+  form?: string;
+  /** Makes the field id unique on a page with several rows/forms. */
+  idPrefix?: string;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  if (!vehicle) return null;
+  const id = `${idPrefix ?? "vehicle"}-odometer`;
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700">
+        {t("custody.selfCustodySteps.odometerLabel", {
+          unit: t(`assets.vehicle.units.${vehicle.unit}`),
+        })}
+      </label>
+      <input
+        id={id}
+        name="vehicleReading"
+        form={form}
+        type="number"
+        min={vehicle.currentOdometer ?? 0}
+        step={1}
+        required
+        inputMode="numeric"
+        placeholder={
+          vehicle.currentOdometer != null
+            ? String(vehicle.currentOdometer)
+            : undefined
+        }
+        className="min-h-[44px] w-full rounded-[4px] border border-gray-300 bg-white px-3 text-[16px] text-gray-900 shadow focus:border-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-100"
+      />
+    </div>
+  );
+}
 
 /** Error text shown under a form, from the action. */
 type ErrorProps = { error?: string | null };
@@ -51,6 +106,14 @@ export function ItemCard({ item }: { item: SelfCustodyItem }) {
         <p className="text-sm text-gray-600">
           {t("custody.selfCustodySteps.location", {
             locationName: item.locationName,
+          })}
+        </p>
+      ) : null}
+      {item.vehicle?.currentOdometer != null ? (
+        <p className="text-sm text-gray-600">
+          {t("custody.selfCustodySteps.currentOdometer", {
+            value: item.vehicle.currentOdometer,
+            unit: t(`assets.vehicle.units.${item.vehicle.unit}`),
           })}
         </p>
       ) : null}
@@ -142,11 +205,13 @@ function pickerReducer(state: PickerState, action: PickerAction): PickerState {
  */
 export function VolunteerPicker({
   itemTitle,
+  itemVehicle,
   error,
   nameError,
   emailError,
 }: {
   itemTitle?: string;
+  itemVehicle?: SelfCustodyVehicle;
   error?: string | null;
   nameError?: string | null;
   emailError?: string | null;
@@ -203,6 +268,11 @@ export function VolunteerPicker({
         <p id={emailHintId} className="mb-4 mt-1 text-sm text-gray-600">
           {t("custody.selfCustodySteps.addItToGetYour")}
         </p>
+        <VehicleOdometerField
+          vehicle={itemVehicle}
+          idPrefix="take-new"
+          className="mb-4"
+        />
         <Button
           type="submit"
           disabled={disabled}
@@ -287,6 +357,11 @@ export function VolunteerPicker({
         <Form method="post" className="mb-4">
           <input type="hidden" name="intent" value="take" />
           <input type="hidden" name="teamMemberId" value={state.selected.id} />
+          <VehicleOdometerField
+            vehicle={itemVehicle}
+            idPrefix="take"
+            className="mb-3"
+          />
           <Button
             type="submit"
             disabled={disabled}
@@ -322,10 +397,12 @@ export function VolunteerPicker({
  */
 export function ReturnPanel({
   holderName,
+  vehicle,
   isKit = false,
   error,
 }: {
   holderName: string;
+  vehicle?: SelfCustodyVehicle;
   isKit?: boolean;
   error?: string | null;
 }) {
@@ -338,6 +415,11 @@ export function ReturnPanel({
       <p className="mb-4 text-gray-700">
         {t("custody.selfCustodySteps.heldBy")} <strong>{holderName}</strong>.
       </p>
+      <VehicleOdometerField
+        vehicle={vehicle}
+        idPrefix="return"
+        className="mb-4"
+      />
       <ReturnNoteField idPrefix="return" className="mb-4" />
       <Button type="submit" disabled={disabled} className="w-full max-w-full">
         {disabled

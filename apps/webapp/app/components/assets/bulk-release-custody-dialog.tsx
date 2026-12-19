@@ -5,6 +5,10 @@ import { z } from "zod";
 import { selectedBulkItemsAtom } from "~/atoms/list";
 import { isQuantityTracked } from "~/modules/asset/utils";
 import { AssetQuantitiesSchema } from "~/utils/asset-quantities-schema";
+import {
+  VehicleOdometerInputs,
+  type VehiclePrompt,
+} from "../booking/vehicle-odometer-field";
 import { BulkUpdateDialogContent } from "../bulk-update-dialog/bulk-update-dialog";
 import { Button } from "../shared/button";
 import { WarningBox } from "../shared/warning-box";
@@ -28,6 +32,23 @@ export default function BulkReleaseCustodyDialog() {
   const quantityTrackedCount = selectedItems.filter((item) =>
     isQuantityTracked(item)
   ).length;
+  const vehiclePrompts: VehiclePrompt[] = selectedItems.flatMap((item) => {
+    if ("_count" in item) return [];
+    const vehicle = (
+      item as {
+        vehicle?: { unit: string; currentOdometer: number | null } | null;
+      }
+    ).vehicle;
+    if (!vehicle) return [];
+    return [
+      {
+        assetId: item.id,
+        title: item.title as string | undefined,
+        unit: vehicle.unit,
+        currentOdometer: vehicle.currentOdometer ?? null,
+      },
+    ];
+  });
 
   return (
     <BulkUpdateDialogContent
@@ -52,6 +73,7 @@ export default function BulkReleaseCustodyDialog() {
               </WarningBox>
             </div>
           ) : null}
+          <VehicleOdometerInputs vehicles={vehiclePrompts} className="mb-4" />
           {fetcherError ? (
             <p className="mb-2 text-sm text-error-500">{fetcherError}</p>
           ) : null}

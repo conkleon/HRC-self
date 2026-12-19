@@ -111,6 +111,12 @@ import {
   type DestroyedKitUnitsResult,
   type EmptiedKitMembership,
 } from "~/modules/kit/service.server";
+import {
+  assertAndRecordVehicleReadings,
+  extractVehicleReadingsFromFormData,
+  pickVehicleReadings,
+  type VehicleReadingsInput,
+} from "~/modules/vehicle/service.server";
 import { assetQtyMeta, formatUnitCount } from "~/utils/asset-quantity";
 import {
   bookingAddableStatusClause,
@@ -3101,6 +3107,7 @@ async function checkoutBookingWritesWithinTx(
     to,
     checkedOutById,
     sourceLocations,
+    vehicleReadings,
   }: {
     bookingId: Booking["id"];
     organizationId: Booking["organizationId"];
@@ -3146,6 +3153,8 @@ async function checkoutBookingWritesWithinTx(
      * {@link recordCheckoutSourceLocations}.
      */
     sourceLocations?: SourceLocationSubmission;
+    /** Odometer readings keyed by assetId; required for vehicle assets. */
+    vehicleReadings?: VehicleReadingsInput;
   }
 ) {
   /**
@@ -3316,6 +3325,28 @@ async function checkoutBookingWritesWithinTx(
       tx,
     });
   }
+
+  const departingVehicleAssetIds = Array.from(
+    new Set(departingSlices.map((slice: { assetId: string }) => slice.assetId))
+  );
+  await assertAndRecordVehicleReadings({
+    tx,
+    organizationId,
+    kind: "CHECKOUT",
+    source: "BOOKING",
+    readings: pickVehicleReadings(vehicleReadings, departingVehicleAssetIds),
+    context: {
+      assetIds: departingVehicleAssetIds,
+      bookingId,
+      performedById: checkedOutById,
+    },
+    bookingAssetIdByAssetId: new Map(
+      departingSlices.map((slice: { id: string; assetId: string }) => [
+        slice.assetId,
+        slice.id,
+      ])
+    ),
+  });
 
   // SECURITY (cross-org IDOR): scope the status mutation to the caller's
   // organization so it can never flip the status of an asset that lives in
@@ -3591,6 +3622,7 @@ export async function checkoutBooking({
   userId,
   provenance,
   sourceLocations,
+  vehicleReadings,
 }: Pick<Booking, "id" | "organizationId"> & {
   hints: ClientHint;
   intentChoice?: CheckoutIntentEnum;
@@ -3609,6 +3641,8 @@ export async function checkoutBooking({
    * the default (see {@link recordCheckoutSourceLocations}).
    */
   sourceLocations?: SourceLocationSubmission;
+  /** Odometer readings keyed by assetId; required for vehicle assets. */
+  vehicleReadings?: VehicleReadingsInput;
 }) {
   try {
     const bookingFound = await db.booking
@@ -3914,6 +3948,7 @@ export async function checkoutBooking({
           to: bookingFound.to,
           checkedOutById: userId ?? null,
           sourceLocations,
+          vehicleReadings,
         });
 
         // Activity events — one BOOKING_CHECKED_OUT per asset on the
@@ -4053,6 +4088,7 @@ export async function fulfilModelRequestsAndCheckout({
   to,
   provenance,
   sourceLocations,
+  vehicleReadings,
 }: {
   bookingId: Booking["id"];
   organizationId: Booking["organizationId"];
@@ -4078,6 +4114,8 @@ export async function fulfilModelRequestsAndCheckout({
    * slice id for slices already on the booking.
    */
   sourceLocations?: SourceLocationSubmission;
+  /** Odometer readings keyed by assetId; required for vehicle assets. */
+  vehicleReadings?: VehicleReadingsInput;
 }) {
   try {
     /**
@@ -4367,6 +4405,7 @@ export async function fulfilModelRequestsAndCheckout({
           to: bookingFound.to,
           checkedOutById: userId ?? null,
           sourceLocations,
+          vehicleReadings,
         });
 
         /**
@@ -5815,6 +5854,7 @@ export async function checkinBooking({
   specificAssetIds,
   checkins,
   provenance,
+  vehicleReadings,
 }: Pick<Booking, "id" | "organizationId"> & {
   hints: ClientHint;
   intentChoice?: CheckinIntentEnum;
@@ -5834,6 +5874,8 @@ export async function checkinBooking({
    * the big Check-in button without opening the scanner drawer.
    */
   checkins?: CheckinDispositionInput[];
+  /** Odometer readings keyed by assetId; required for vehicle assets. */
+  vehicleReadings?: VehicleReadingsInput;
 }) {
   try {
     const bookingFound = await db.booking
@@ -6057,6 +6099,19 @@ export async function checkinBooking({
 
     const assetsToCheckinSet = new Set(assetsToCheckin);
 
+    const transitioningCheckinSlices = bookingFound.bookingAssets.filter(
+      (ba) =>
+        assetsToCheckinSet.has(ba.asset.id) &&
+        Boolean(ba.checkedOutAt) &&
+        !ba.checkedInAt
+    );
+    const transitioningCheckinAssetIds = [
+      ...new Set(transitioningCheckinSlices.map((ba) => ba.asset.id)),
+    ];
+    const transitioningCheckinBookingAssetIdByAssetId = new Map(
+      transitioningCheckinSlices.map((ba) => [ba.asset.id, ba.id])
+    );
+
     /**
      * The kits this check-in hands back. A kit stays CHECKED_OUT while one of
      * its `INDIVIDUAL` members does: the filter above leaves such a member out
@@ -6186,6 +6241,23 @@ export async function checkinBooking({
         assertBookingIsCheckinable({
           status: await lockBookingForStatusCheck(tx, id, organizationId),
           bookingId: id,
+        });
+
+        await assertAndRecordVehicleReadings({
+          tx,
+          organizationId,
+          kind: "CHECKIN",
+          source: "BOOKING",
+          readings: pickVehicleReadings(
+            vehicleReadings,
+            transitioningCheckinAssetIds
+          ),
+          context: {
+            assetIds: transitioningCheckinAssetIds,
+            bookingId: id,
+            performedById: userId ?? null,
+          },
+          bookingAssetIdByAssetId: transitioningCheckinBookingAssetIdByAssetId,
         });
 
         /**
@@ -7378,6 +7450,7 @@ export async function partialCheckinBooking({
   hints,
   intentChoice,
   provenance,
+  vehicleReadings,
 }: Pick<Booking, "id" | "organizationId"> & {
   /** Legacy payload — asset IDs only, no per-asset quantities. */
   assetIds?: Asset["id"][];
@@ -7395,6 +7468,8 @@ export async function partialCheckinBooking({
    * nothing.
    */
   provenance?: BookingMethodProvenance;
+  /** Odometer readings keyed by assetId; required for vehicle assets. */
+  vehicleReadings?: VehicleReadingsInput;
 }) {
   try {
     // Dedupe once up front so counts, the PartialBookingCheckin record, and the
@@ -7855,6 +7930,7 @@ export async function partialCheckinBooking({
           // The batch closes the booking through the full check-in, which
           // writes the events; the rows were still scanned or selected here.
           provenance,
+          vehicleReadings,
         });
 
         return {
@@ -7915,7 +7991,46 @@ export async function partialCheckinBooking({
       pendingAfter: number;
     };
 
+    const individualVehicleTransitionAssetIds = effectiveAssetIds.filter(
+      (assetId) =>
+        assetTypeById.get(assetId) === AssetType.INDIVIDUAL &&
+        bookingFound.bookingAssets.some(
+          (ba) =>
+            ba.asset.id === assetId &&
+            Boolean(ba.checkedOutAt) &&
+            !ba.checkedInAt
+        )
+    );
+    const vehicleCheckinBookingAssetIdByAssetId = new Map(
+      individualVehicleTransitionAssetIds.map((assetId) => [
+        assetId,
+        bookingFound.bookingAssets.find(
+          (ba) =>
+            ba.asset.id === assetId &&
+            Boolean(ba.checkedOutAt) &&
+            !ba.checkedInAt
+        )?.id ?? null,
+      ])
+    );
+
     const txResult = await db.$transaction(async (tx) => {
+      await assertAndRecordVehicleReadings({
+        tx,
+        organizationId,
+        kind: "CHECKIN",
+        source: "BOOKING",
+        readings: pickVehicleReadings(
+          vehicleReadings,
+          individualVehicleTransitionAssetIds
+        ),
+        context: {
+          assetIds: individualVehicleTransitionAssetIds,
+          bookingId: id,
+          performedById: userId,
+        },
+        bookingAssetIdByAssetId: vehicleCheckinBookingAssetIdByAssetId,
+      });
+
       /**
        * Per-asset quantity dispositions for QUANTITY_TRACKED assets.
        * Runs before the status updates so the pool-drain guard can
@@ -9246,6 +9361,7 @@ export async function partialCheckoutBooking({
   intentChoice,
   provenance,
   sourceLocations,
+  vehicleReadings,
 }: Pick<Booking, "id" | "organizationId"> & {
   /** Legacy payload — asset IDs only, no per-asset quantities. INDIVIDUAL rows
    *  implicitly carry quantity = 1. */
@@ -9269,6 +9385,8 @@ export async function partialCheckoutBooking({
    * {@link recordCheckoutSourceLocations}.
    */
   sourceLocations?: SourceLocationSubmission;
+  /** Odometer readings keyed by assetId; required for vehicle assets. */
+  vehicleReadings?: VehicleReadingsInput;
 }) {
   try {
     // Dedupe once up front so counts, the PartialBookingCheckout record, and the
@@ -9655,6 +9773,7 @@ export async function partialCheckoutBooking({
         // here, so what the route said about them travels with the delegate.
         provenance,
         sourceLocations,
+        vehicleReadings,
       });
 
       // Record the final batch in the partial-checkout source of truth.
@@ -9863,6 +9982,18 @@ export async function partialCheckoutBooking({
       });
     }
 
+    const vehicleTransitionAssetIds = assetIdsToCheckOut.filter(
+      (assetId) => assetTypeById.get(assetId) === AssetType.INDIVIDUAL
+    );
+    const vehicleCheckoutBookingAssetIdByAssetId = new Map(
+      vehicleTransitionAssetIds.map((assetId) => [
+        assetId,
+        slicesByAssetId.get(assetId)?.find((slice) => !slice.checkedInAt)?.id ??
+          slicesByAssetId.get(assetId)?.[0]?.id ??
+          null,
+      ])
+    );
+
     /**
      * The slices each kit contributed to this booking.
      *
@@ -9945,6 +10076,23 @@ export async function partialCheckoutBooking({
 
     const result = await db.$transaction(
       async (tx) => {
+        await assertAndRecordVehicleReadings({
+          tx,
+          organizationId,
+          kind: "CHECKOUT",
+          source: "BOOKING",
+          readings: pickVehicleReadings(
+            vehicleReadings,
+            vehicleTransitionAssetIds
+          ),
+          context: {
+            assetIds: vehicleTransitionAssetIds,
+            bookingId: id,
+            performedById: userId,
+          },
+          bookingAssetIdByAssetId: vehicleCheckoutBookingAssetIdByAssetId,
+        });
+
         /**
          * Wave B: per-disposition qty-tracked loop. Mirrors the partial-checkin
          * row-lock pattern — lock → re-read remaining inside tx → enforce cap →
@@ -19497,6 +19645,7 @@ export async function checkinAssets({
       selectedBookingAssetIds,
       (checkins ?? []).map((checkin) => checkin.bookingAssetId)
     ),
+    vehicleReadings: extractVehicleReadingsFromFormData(formData),
   });
 
   /** Effective count of assets touched in this session — for toast messaging. */
@@ -19738,6 +19887,7 @@ export async function checkoutAssets({
       (checkouts ?? []).map((checkout) => checkout.bookingAssetId)
     ),
     sourceLocations: parseSourceLocationsFromFormData(formData),
+    vehicleReadings: extractVehicleReadingsFromFormData(formData),
   });
 
   return respondToPartialCheckout({
@@ -20085,6 +20235,7 @@ export async function checkoutRemainingAssets({
     intentChoice: checkoutIntentChoice,
     provenance,
     sourceLocations: parseSourceLocationsFromFormData(formData),
+    vehicleReadings: extractVehicleReadingsFromFormData(formData),
   });
 
   return respondToPartialCheckout({

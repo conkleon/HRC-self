@@ -99,13 +99,19 @@ function fakeFindMany(args: {
   );
 }
 
-async function submit(assetIds: string[]) {
+async function submit(
+  assetIds: string[],
+  extraFields: Record<string, string> = {}
+) {
   // Indexed names, as `BulkUpdateDialogContent` emits them. A repeated
   // `assetIds[]` key would collapse to its last value in `parseData`, so only
   // one id would reach the guard and the multi-asset cases below would not
   // actually be multi-asset.
   const body = new URLSearchParams();
   assetIds.forEach((id, i) => body.append(`assetIds[${i}]`, id));
+  for (const [key, value] of Object.entries(extraFields)) {
+    body.set(key, value);
+  }
 
   const response = await action(
     createActionArgs({
@@ -168,5 +174,17 @@ describe("bulk release custody as SELF_SERVICE", () => {
 
     expect(response.init?.status).toBe(403);
     expect(bulkCheckInAssets).not.toHaveBeenCalled();
+  });
+
+  it("forwards per-asset vehicle readings to the bulk release call", async () => {
+    await submit(["asset-individual"], {
+      "vehicleReading_asset-individual": "145",
+    });
+
+    expect(bulkCheckInAssets).toHaveBeenCalledWith(
+      expect.objectContaining({
+        vehicleReadings: { "asset-individual": "145" },
+      })
+    );
   });
 });

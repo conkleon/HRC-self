@@ -73,6 +73,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
             },
           },
         },
+        vehicle: {
+          select: { unit: true, currentOdometer: true },
+        },
       },
     });
 
@@ -95,6 +98,7 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
       showModal: true,
       custody: primaryCustody,
       asset: { title: asset.title },
+      vehicle: asset.vehicle ?? null,
     });
   } catch (cause) {
     const reason = makeShelfError(cause, { userId, assetId });
@@ -122,6 +126,8 @@ export const action = async ({
         action: PermissionAction.custody,
       });
     const assignsSelfOnly = access.custody.assign === "self";
+    const formData = await request.formData();
+    const vehicleReading = formData.get("vehicleReading");
 
     const user = await getUserByID(userId, {
       select: {
@@ -191,10 +197,10 @@ export const action = async ({
         teamMemberId: custodyRecord?.custodian?.id,
         targetUserId: custodyRecord?.custodian?.user?.id,
       },
+      vehicleReading,
     });
 
     if (!hasCustody(asset.custody)) {
-      const formData = await request.formData();
       const { custodianName } = parseData(
         formData,
         z.object({
@@ -253,7 +259,7 @@ export function links() {
 
 export default function Custody() {
   const { t } = useTranslation();
-  const { custody, asset } = useLoaderData<typeof loader>();
+  const { custody, asset, vehicle } = useLoaderData<typeof loader>();
   const transition = useNavigation();
   const disabled = isFormProcessing(transition.state);
 
@@ -298,35 +304,64 @@ export default function Custody() {
           </p>
         </div>
         <div className="">
-          <Form method="post" className="flex w-full gap-3">
-            <input
-              type="hidden"
-              name="custodianName"
-              value={
-                custody?.custodian
-                  ? resolveTeamMemberName({
-                      name: custody.custodian.name,
-                      user: custody.custodian.user,
-                    })
-                  : ""
-              }
-            />
-            <Button
-              to=".."
-              variant="secondary"
-              width="full"
-              disabled={disabled}
-            >
-              {t("assets.assetsAssetidOverviewReleaseCustody.cancel")}
-            </Button>
-            <Button
-              variant="primary"
-              width="full"
-              type="submit"
-              disabled={disabled}
-            >
-              {t("assets.assetsAssetidOverviewReleaseCustody.confirm")}
-            </Button>
+          <Form method="post" className="w-full">
+            {vehicle ? (
+              <div className="mb-6">
+                <label
+                  htmlFor="release-custody-vehicle-reading"
+                  className="mb-1 block text-sm font-medium text-gray-700"
+                >
+                  {t("assets.vehicle.odometerInputLabel", {
+                    unit: t(`assets.vehicle.units.${vehicle.unit}`),
+                  })}
+                </label>
+                <input
+                  id="release-custody-vehicle-reading"
+                  name="vehicleReading"
+                  type="number"
+                  min={vehicle.currentOdometer ?? 0}
+                  step={1}
+                  inputMode="numeric"
+                  required
+                  placeholder={
+                    vehicle.currentOdometer != null
+                      ? String(vehicle.currentOdometer)
+                      : undefined
+                  }
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                />
+              </div>
+            ) : null}
+            <div className="flex w-full gap-3">
+              <input
+                type="hidden"
+                name="custodianName"
+                value={
+                  custody?.custodian
+                    ? resolveTeamMemberName({
+                        name: custody.custodian.name,
+                        user: custody.custodian.user,
+                      })
+                    : ""
+                }
+              />
+              <Button
+                to=".."
+                variant="secondary"
+                width="full"
+                disabled={disabled}
+              >
+                {t("assets.assetsAssetidOverviewReleaseCustody.cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                width="full"
+                type="submit"
+                disabled={disabled}
+              >
+                {t("assets.assetsAssetidOverviewReleaseCustody.confirm")}
+              </Button>
+            </div>
           </Form>
         </div>
       </div>

@@ -108,6 +108,7 @@ export type FailureReason = {
     | "Audit"
     | "Activity"
     | "Consumption Log"
+    | "Vehicle"
     | "Update"
     | "Analytics";
   /**

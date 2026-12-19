@@ -86,7 +86,6 @@
     "value": "Value",
     "customFields": "Custom fields",
     "uncategorized": "Uncategorized",
-    "units": "units",
     "noDescription": "No description",
     "noValue": "No value",
     "assetIsAvailableForBeing": "Asset is available for being used in bookings",
@@ -97,7 +96,27 @@
     "includedInKit": "Included in kit",
     "placedAtLocations": "Placed at locations",
     "placedAtLocation": "Placed at location",
-    "noLocationsUnplaced": "No locations · {{quantity}} {{unit}} unplaced"
+    "noLocationsUnplaced": "No locations · {{quantity}} {{unit}} unplaced",
+    "vehicle": "Vehicle",
+    "plateLabel": "Plate",
+    "unitLabel": "Unit",
+    "odometerLabel": "Current odometer",
+    "readingsHistory": "Odometer history",
+    "noReadings": "No odometer readings recorded yet.",
+    "readingDate": "Date",
+    "readingKind": "Type",
+    "readingSource": "Source",
+    "readingOdometer": "Odometer",
+    "readingCheckout": "Check-out",
+    "readingCheckin": "Check-in",
+    "sourceCustody": "Custody",
+    "sourceSelfCustody": "Self-service",
+    "sourceBooking": "Booking",
+    "recordedBy": "Recorded by",
+    "noteLabel": "Note",
+    "unitKm": "km",
+    "unitHours": "hours",
+    "units": "units"
   },
   "assetsAssetidOverviewUpdateLocation": {
     "updateLocation": "Update location",
@@ -546,7 +565,17 @@
     "updateError": "Update Error",
     "thisAssetsLocationIsManaged": "This asset's location is managed by its parent kit <0>\"{{name}}\"</0>. Update the kit's location instead.",
     "eachAssetWillBeNamed": "Each asset will be named using the template below. Use <0>{i}</0> to substitute the asset number; otherwise it's appended.",
-    "usingModelImage": "Using the image from <bold>{{model}}</bold>. Upload one below to override it for this asset."
+    "usingModelImage": "Using the image from <bold>{{model}}</bold>. Upload one below to override it for this asset.",
+    "vehicle": "Vehicle",
+    "vehicleHint": "Track this asset as a vehicle and record odometer or engine-hour readings on check-out and check-in.",
+    "trackAsVehicle": "Track as a vehicle",
+    "plate": "License plate",
+    "platePlaceholder": "e.g., ABC-1234",
+    "odometerUnit": "Odometer unit",
+    "unitKm": "Kilometers (km)",
+    "unitHours": "Engine hours",
+    "initialOdometer": "Initial odometer",
+    "initialOdometerHint": "Starting reading for this vehicle. Required when enabling vehicle tracking."
   },
   "bulkReleaseCustodyDialog": {
     "quantityTrackedAssetSIn": "{{quantityTrackedCount}} quantity-tracked asset(s) in your selection will be skipped. Quantity-tracked assets must have custody released individually.",
@@ -1202,5 +1231,12 @@
     "archivingHidesAnAssetFrom": "Archiving hides an asset from your lists and reports without deleting it. Its history, ID and QR code stay intact, and you can reinstate it at any time.",
     "noAssetsYet": "No assets yet",
     "assetsAreTheCoreOf": "Assets are the core of your inventory. Create your first asset to start tracking equipment, devices, or anything your team manages."
+  },
+  "vehicle": {
+    "odometerInputLabel": "Odometer reading ({{unit}})",
+    "units": {
+      "km": "km",
+      "hours": "hours"
+    }
   }
 }

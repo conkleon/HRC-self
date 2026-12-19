@@ -49,13 +49,22 @@ const QUESTION: CheckoutSourceQuestion = {
 };
 
 /** Renders the dialog inside a form the way the booking page does. */
-function renderInForm(sourceQuestions?: CheckoutSourceQuestion[]) {
+function renderInForm(
+  sourceQuestions?: CheckoutSourceQuestion[],
+  vehicles?: Array<{
+    assetId: string;
+    title?: string;
+    unit: string;
+    currentOdometer: number | null;
+  }>
+) {
   return render(
     <form id="edit-booking-form">
       <CheckoutDialog
         booking={booking}
         formId="edit-booking-form"
         sourceQuestions={sourceQuestions}
+        vehicles={vehicles}
       />
     </form>
   );
@@ -98,5 +107,36 @@ describe("CheckoutDialog From location question", () => {
     const submit = screen.getByRole("button", { name: "Check out" });
     expect(submit).toHaveAttribute("type", "submit");
     expect(submit).toHaveAttribute("value", "checkOut");
+  });
+
+  it("prompts for an odometer reading for a vehicle before checking out", () => {
+    renderInForm(
+      [],
+      [
+        {
+          assetId: "asset-veh",
+          title: "Van",
+          unit: "km",
+          currentOdometer: 100,
+        },
+      ]
+    );
+
+    const trigger = screen.getByRole("button", { name: "Check Out" });
+    expect(trigger).toHaveAttribute("type", "button");
+    fireEvent.click(trigger);
+
+    expect(
+      screen.getByRole("heading", { name: "Odometer readings required" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Enter the odometer or engine-hour reading/)
+    ).toBeInTheDocument();
+    const input = screen.getByRole("spinbutton");
+    expect(input).toHaveAttribute("name", "vehicleReading_asset-veh");
+    expect(input).toHaveAttribute("form", "edit-booking-form");
+    expect(input).toBeRequired();
+    expect(input).toHaveAttribute("placeholder", "100");
+    expect(input).toHaveAttribute("min", "100");
   });
 });

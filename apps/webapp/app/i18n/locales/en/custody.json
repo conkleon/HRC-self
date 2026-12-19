@@ -123,7 +123,9 @@
     "unsupportedNotOffered": "This item is not offered for self-service in this workspace.",
     "addANote": "Add a note",
     "noteForStaff": "Note for staff (optional)",
-    "noteForStaffHint": "For example, something broken or missing. Staff will see it on the item."
+    "noteForStaffHint": "For example, something broken or missing. Staff will see it on the item.",
+    "odometerLabel": "Odometer reading ({{unit}})",
+    "currentOdometer": "Current odometer: {{value}} {{unit}}"
   },
   "settingsSelfService": {
     "selfServiceCustody": "Self-service custody",

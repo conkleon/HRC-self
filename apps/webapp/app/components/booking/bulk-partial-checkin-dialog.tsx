@@ -22,6 +22,8 @@ import {
 } from "~/utils/booking-assets";
 import { tw } from "~/utils/tw";
 import CheckinDialog from "./checkin-dialog";
+import { VehicleOdometerInputs } from "./vehicle-odometer-field";
+import type { VehiclePrompt } from "./vehicle-odometer-field";
 import { AssetImage } from "../assets/asset-image/component";
 import { Form } from "../custom-form";
 import KitImage from "../kits/kit-image";
@@ -135,6 +137,22 @@ export default function BulkPartialCheckinDialog({
   // final-checkin detection and submission.
   const selectedAssetIds = Array.from(eligibleAssetIds);
 
+  const vehiclePrompts = (() => {
+    const byAssetId = new Map<string, VehiclePrompt>();
+    for (const ba of booking.bookingAssets) {
+      if (!ba.asset.vehicle) continue;
+      if (!eligibleAssetIds.has(ba.assetId)) continue;
+      if (byAssetId.has(ba.assetId)) continue;
+      byAssetId.set(ba.assetId, {
+        assetId: ba.assetId,
+        title: ba.asset.title,
+        unit: ba.asset.vehicle.unit,
+        currentOdometer: ba.asset.vehicle.currentOdometer ?? null,
+      });
+    }
+    return [...byAssetId.values()];
+  })();
+
   const isFinalCheckin =
     selectedAssetIds.length === remainingCheckedOutAssetIds.size &&
     remainingCheckedOutAssetIds.size > 0;
@@ -225,6 +243,8 @@ export default function BulkPartialCheckinDialog({
               value={assetId}
             />
           ))}
+
+          <VehicleOdometerInputs vehicles={vehiclePrompts} className="mb-3" />
 
           {skippedCount > 0 && (
             <p className="mb-3 rounded border border-warning-200 bg-warning-50 p-2 text-xs text-warning-800">

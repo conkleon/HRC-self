@@ -58,6 +58,7 @@ import { fulfilAndCheckOut } from "~/modules/booking/fulfil-and-checkout.server"
 import { getBooking } from "~/modules/booking/service.server";
 import { deriveBookingScanSession } from "~/modules/booking-model-request/scan-session.server";
 import { getBookingSettingsForOrganization } from "~/modules/booking-settings/service.server";
+import { extractVehicleReadingsFromFormData } from "~/modules/vehicle/service.server";
 import scannerCss from "~/styles/scanner.css?url";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
 import { validateBookingOwnership } from "~/utils/booking-authorization.server";
@@ -346,6 +347,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
       // scan adds has no slice yet, so it gets the default (see
       // `recordCheckoutSourceLocations`).
       sourceLocations: parseSourceLocationsFromFormData(formData),
+      vehicleReadings: extractVehicleReadingsFromFormData(formData),
     });
 
     sendNotification({

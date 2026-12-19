@@ -25,6 +25,10 @@ import {
 } from "~/atoms/qr-scanner";
 import CheckoutDialog from "~/components/booking/checkout-dialog";
 import { CheckoutSourceSelect } from "~/components/booking/checkout-source-select";
+import {
+  VehicleOdometerInputs,
+  type VehiclePrompt,
+} from "~/components/booking/vehicle-odometer-field";
 import { Form } from "~/components/custom-form";
 import { ScanBookingHeader } from "~/components/scanner/drawer/scan-booking-header";
 import { Button } from "~/components/shared/button";
@@ -90,6 +94,8 @@ export const checkoutDispositionSchema = z.object({
   bookingAssetId: z.string().min(1),
   /** Units to check out from this slice. Must be ≥ 1. */
   quantity: z.number().int().positive(),
+  /** Odometer reading, when the slice belongs to a vehicle asset. */
+  vehicleReading: z.number().int().nonnegative().optional(),
 });
 
 export type CheckoutDispositionInput = z.infer<
@@ -634,6 +640,23 @@ export default function PartialCheckoutDrawer({
     (assetId) => !zeroedQtyAssetIds.has(assetId)
   );
 
+  const vehiclePrompts = useMemo<VehiclePrompt[]>(() => {
+    const prompts = new Map<string, VehiclePrompt>();
+    for (const asset of expectedAssets) {
+      if (!asset.isVehicle) continue;
+      if (asset.kind === "INDIVIDUAL" && asset.alreadyCheckedIn) continue;
+      if (!submittedAssetIds.includes(asset.id)) continue;
+      if (prompts.has(asset.id)) continue;
+      prompts.set(asset.id, {
+        assetId: asset.id,
+        title: asset.title,
+        unit: asset.vehicleUnit ?? "km",
+        currentOdometer: asset.currentOdometer ?? null,
+      });
+    }
+    return [...prompts.values()];
+  }, [expectedAssets, submittedAssetIds]);
+
   // Assets in this booking still available to check out (asset-scoped, so it
   // matches the asset-counted numerator regardless of the kits-as-unit setting).
   // Uses the same shared eligibility rule as the filter above, so the
@@ -875,6 +898,7 @@ export default function PartialCheckoutDrawer({
             assetIdsForCheckout={submittedAssetIds}
             selectedBookingAssetIds={selectedBookingAssetIds}
             checkoutsPayload={checkoutsPayload}
+            vehiclePrompts={vehiclePrompts}
             isEarlyCheckout={isEarlyCheckout}
             booking={booking}
             isLoading={isLoading}
@@ -1428,6 +1452,7 @@ type CustomFormProps = {
    * check-IN drawer uses for `checkins`.
    */
   checkoutsPayload: CheckoutDispositionInput[];
+  vehiclePrompts: VehiclePrompt[];
   isEarlyCheckout: boolean;
   booking: Pick<Booking, "id" | "name" | "from" | "to">;
   isLoading?: boolean;
@@ -1438,6 +1463,7 @@ const CustomForm = ({
   assetIdsForCheckout,
   selectedBookingAssetIds,
   checkoutsPayload,
+  vehiclePrompts,
   isEarlyCheckout,
   booking,
   isLoading,
@@ -1487,6 +1513,8 @@ const CustomForm = ({
             value={bookingAssetId}
           />
         ))}
+
+        <VehicleOdometerInputs vehicles={vehiclePrompts} />
 
         {/* Cancel button */}
         <Button type="button" variant="secondary" to=".." className="ml-auto">

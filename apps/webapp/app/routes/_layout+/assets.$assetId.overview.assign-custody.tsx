@@ -35,6 +35,7 @@ import { hasCustody } from "~/modules/custody/utils";
 import { createNote } from "~/modules/note/service.server";
 import { getTeamMember } from "~/modules/team-member/service.server";
 import { getUserByID } from "~/modules/user/service.server";
+import { assertAndRecordVehicleReadings } from "~/modules/vehicle/service.server";
 import styles from "~/styles/layout/custom-modal.css?url";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
 import { sendNotification } from "~/utils/emitter/send-notification.server";
@@ -126,6 +127,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
             id: true,
           },
         },
+        vehicle: {
+          select: { unit: true, currentOdometer: true },
+        },
         bookingAssets: {
           where: {
             booking: {
@@ -212,6 +216,7 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
       showModal: true,
       teamMembers,
       asset,
+      vehicle: asset.vehicle ?? null,
       totalTeamMembers,
     });
   } catch (cause) {
@@ -262,15 +267,13 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
 
     const assignsSelfOnly = access.custody.assign === "self";
 
-    const { custodian } = parseData(
-      await request.formData(),
-      AssignCustodySchema,
-      {
-        additionalData: { userId, assetId },
-        message: "Please select a team member",
-        shouldBeCaptured: false,
-      }
-    );
+    const formData = await request.formData();
+    const { custodian } = parseData(formData, AssignCustodySchema, {
+      additionalData: { userId, assetId },
+      message: "Please select a team member",
+      shouldBeCaptured: false,
+    });
+    const vehicleReading = formData.get("vehicleReading");
 
     const user = await getUserByID(userId, {
       select: {
@@ -464,6 +467,20 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
           select: {
             id: true,
             title: true,
+            custody: { select: { id: true } },
+          },
+        });
+
+        await assertAndRecordVehicleReadings({
+          tx,
+          organizationId,
+          kind: "CHECKOUT",
+          source: "CUSTODY",
+          readings: new Map([[assetId, vehicleReading]]),
+          context: {
+            assetIds: [assetId],
+            custodyId: updated.custody?.[0]?.id ?? null,
+            performedById: userId,
           },
         });
 
@@ -558,7 +575,7 @@ export function links() {
 
 export default function Custody() {
   const { t } = useTranslation();
-  const { asset, teamMembers } = useLoaderData<typeof loader>();
+  const { asset, teamMembers, vehicle } = useLoaderData<typeof loader>();
   const firstReservedBookingId = asset?.bookingAssets?.[0]?.booking?.id;
   const actionData = useActionData<typeof action>();
   const transition = useNavigation();
@@ -637,6 +654,33 @@ export default function Custody() {
               renderItem={(item) => resolveTeamMemberName(item, true)}
             />
           </div>
+          {vehicle ? (
+            <div className="mb-6">
+              <label
+                htmlFor="assign-custody-vehicle-reading"
+                className="mb-1 block text-sm font-medium text-gray-700"
+              >
+                {t("assets.vehicle.odometerInputLabel", {
+                  unit: t(`assets.vehicle.units.${vehicle.unit}`),
+                })}
+              </label>
+              <input
+                id="assign-custody-vehicle-reading"
+                name="vehicleReading"
+                type="number"
+                min={vehicle.currentOdometer ?? 0}
+                step={1}
+                inputMode="numeric"
+                required
+                placeholder={
+                  vehicle.currentOdometer != null
+                    ? String(vehicle.currentOdometer)
+                    : undefined
+                }
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              />
+            </div>
+          ) : null}
           {error ? (
             <div className="-mt-8 mb-8 text-sm text-error-500">{error}</div>
           ) : null}

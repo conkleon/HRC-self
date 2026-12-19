@@ -173,6 +173,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       organizationId: organization.id,
       workspaceName: organization.name,
     };
+    const odometer = formData.get("vehicleReading");
 
     if (intent === "return") {
       if (state.kind !== "in-custody") {
@@ -194,6 +195,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
               ...target,
               assetId: state.item.id,
               note,
+              ...(odometer !== null ? { odometer } : {}),
             });
       return data(payload({ done: { kind: "returned" as const, ...result } }));
     }
@@ -235,6 +237,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
             ...target,
             assetId: state.item.id,
             teamMemberId,
+            ...(odometer !== null ? { odometer } : {}),
           });
     return data(payload({ done: { kind: "taken" as const, ...result } }));
   } catch (cause) {
@@ -322,6 +325,7 @@ export default function SelfCustodyPage() {
       ) : state.kind === "available" ? (
         <VolunteerPicker
           itemTitle={state.item.title}
+          itemVehicle={state.item.vehicle}
           error={nameError || emailError ? null : errorMessage}
           nameError={nameError}
           emailError={emailError}
@@ -329,6 +333,7 @@ export default function SelfCustodyPage() {
       ) : state.kind === "in-custody" ? (
         <ReturnPanel
           holderName={state.holderName}
+          vehicle={state.item.vehicle}
           isKit={state.item.kind === "kit"}
           error={errorMessage}
         />

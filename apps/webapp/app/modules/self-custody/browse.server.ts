@@ -100,6 +100,8 @@ type BrowseEntry = {
   contents: KitContent[] | null;
   /** Thumbnail to show, or null for none (the page shows an icon). */
   imageUrl: string | null;
+  /** Vehicle profile on a single item, for the odometer prompt. */
+  vehicle: { unit: string; currentOdometer: number | null } | null;
 };
 
 /**
@@ -148,6 +150,7 @@ const ASSET_ENTRY_SELECT = {
   title: true,
   type: true,
   consumptionType: true,
+  vehicle: { select: { unit: true, currentOdometer: true } },
   ...ASSET_IMAGE_SELECT,
   category: { select: { name: true } },
   assetLocations: {
@@ -194,6 +197,7 @@ function assetEntry(
     consumptionType: ConsumptionType | null;
     category: { name: string } | null;
     assetLocations: { location: { name: string } }[];
+    vehicle?: { unit: string; currentOdometer: number | null } | null;
   } & AssetWithResolvableImage,
   unitCount: number
 ): BrowseEntry {
@@ -213,6 +217,7 @@ function assetEntry(
         : null,
     contents: null,
     imageUrl: thumbnailOf(asset),
+    vehicle: asset.vehicle ?? null,
   };
 }
 
@@ -247,6 +252,7 @@ function kitEntry(kit: {
       imageUrl: thumbnailOf(asset),
     })),
     imageUrl: kit.image,
+    vehicle: null,
   };
 }
 

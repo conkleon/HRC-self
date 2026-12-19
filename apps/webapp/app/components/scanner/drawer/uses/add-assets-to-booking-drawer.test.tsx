@@ -147,6 +147,7 @@ function kitFixture({
         availableToBook: true,
         archivedAt: null,
         custody: [],
+        vehicle: null,
         ...member,
       },
     })) as KitFromQr["assetKits"],

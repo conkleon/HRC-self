@@ -27,8 +27,11 @@ import { sendSelfCustodyAlert } from "./notify.server";
 const tx = {
   asset: { updateMany: vi.fn(), findFirst: vi.fn() },
   custody: { create: vi.fn(), findMany: vi.fn(), deleteMany: vi.fn() },
-  teamMember: { findFirst: vi.fn() },
+  teamMember: { findFirst: vi.fn(), findUnique: vi.fn() },
   note: { create: vi.fn() },
+  vehicle: { findMany: vi.fn(), update: vi.fn() },
+  vehicleReading: { create: vi.fn() },
+  $queryRaw: vi.fn(),
 };
 
 // why: unit tests run without a database
@@ -573,6 +576,10 @@ describe("selfTakeCustody", () => {
       title: "Radio #12",
       status: AssetStatus.IN_CUSTODY,
     });
+    tx.custody.create.mockResolvedValue({ id: "custody-1" });
+    tx.vehicle.findMany.mockResolvedValue([]);
+    tx.vehicleReading.create.mockResolvedValue({});
+    tx.vehicle.update.mockResolvedValue({});
   });
 
   const take = () =>
@@ -611,6 +618,7 @@ describe("selfTakeCustody", () => {
         custodian: { connect: { id: "tm-1" } },
         asset: { connect: { id: "asset-1" } },
       },
+      select: { id: true },
     });
   });
 
@@ -787,6 +795,9 @@ describe("selfReturnCustody", () => {
       },
     ]);
     tx.custody.deleteMany.mockResolvedValue({ count: 1 });
+    tx.vehicle.findMany.mockResolvedValue([]);
+    tx.vehicleReading.create.mockResolvedValue({});
+    tx.vehicle.update.mockResolvedValue({});
   });
 
   const giveBack = () =>
@@ -956,5 +967,187 @@ describe("selfReturnCustody", () => {
       expect.objectContaining({ actorUserId: "user-1" }),
       tx
     );
+  });
+});
+
+describe("self-service vehicle odometer readings", () => {
+  const vehicleRows = [{ assetId: "asset-1", unit: "km" }];
+  const lockedVehicle = [
+    {
+      id: "vehicle-1",
+      assetId: "asset-1",
+      currentOdometer: 100 as number | null,
+      unit: "km",
+    },
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    tx.teamMember.findFirst.mockResolvedValue({
+      id: "tm-1",
+      name: "Maria P.",
+      user: null,
+    });
+    tx.asset.updateMany.mockResolvedValue({ count: 1 });
+    tx.asset.findFirst.mockResolvedValue({
+      title: "Van #1",
+      status: AssetStatus.IN_CUSTODY,
+      type: AssetType.INDIVIDUAL,
+      archivedAt: null,
+    });
+    tx.custody.create.mockResolvedValue({ id: "custody-1" });
+    tx.custody.findMany.mockResolvedValue([
+      {
+        id: "custody-1",
+        kitCustodyId: null,
+        teamMemberId: "tm-1",
+        custodian: { name: "Maria P.", user: null },
+      },
+    ]);
+    tx.custody.deleteMany.mockResolvedValue({ count: 1 });
+    tx.vehicle.findMany.mockResolvedValue(vehicleRows);
+    tx.$queryRaw.mockResolvedValue(lockedVehicle);
+    tx.vehicleReading.create.mockResolvedValue({ id: "reading-1" });
+    tx.vehicle.update.mockResolvedValue({});
+  });
+
+  it("requires an odometer when taking a vehicle", async () => {
+    await expect(
+      selfTakeCustody({
+        organizationId: ORG,
+        workspaceName: "Hellenic Red Cross",
+        assetId: "asset-1",
+        teamMemberId: "tm-1",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: {
+        reason: "VEHICLE_ODOMETER_REQUIRED",
+        assetId: "asset-1",
+      },
+    });
+
+    expect(tx.vehicleReading.create).not.toHaveBeenCalled();
+    expect(tx.vehicle.update).not.toHaveBeenCalled();
+  });
+
+  it("records the take reading linked to the custody row", async () => {
+    await selfTakeCustody({
+      organizationId: ORG,
+      workspaceName: "Hellenic Red Cross",
+      assetId: "asset-1",
+      teamMemberId: "tm-1",
+      odometer: "145",
+    });
+
+    expect(tx.vehicleReading.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        assetId: "asset-1",
+        kind: "CHECKOUT",
+        source: "SELF_CUSTODY",
+        value: 145,
+        unit: "km",
+        custodyId: "custody-1",
+        performedById: null,
+      }),
+    });
+    expect(tx.vehicle.update).toHaveBeenCalledWith({
+      where: { assetId: "asset-1" },
+      data: { currentOdometer: 145 },
+    });
+  });
+
+  it("uses the vehicle's unit (hours) and accepts the first reading when no baseline exists", async () => {
+    tx.vehicle.findMany.mockResolvedValue([
+      { assetId: "asset-1", unit: "hours" },
+    ]);
+    tx.$queryRaw.mockResolvedValue([
+      {
+        id: "vehicle-1",
+        assetId: "asset-1",
+        currentOdometer: null,
+        unit: "hours",
+      },
+    ]);
+
+    await selfTakeCustody({
+      organizationId: ORG,
+      workspaceName: "Hellenic Red Cross",
+      assetId: "asset-1",
+      teamMemberId: "tm-1",
+      odometer: 0,
+    });
+
+    expect(tx.vehicleReading.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ value: 0, unit: "hours" }),
+    });
+  });
+
+  it("requires an odometer when returning a vehicle", async () => {
+    await expect(
+      selfReturnCustody({
+        organizationId: ORG,
+        workspaceName: "Hellenic Red Cross",
+        assetId: "asset-1",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: {
+        reason: "VEHICLE_ODOMETER_REQUIRED",
+        assetId: "asset-1",
+      },
+    });
+
+    expect(tx.custody.deleteMany).not.toHaveBeenCalled();
+    expect(tx.vehicleReading.create).not.toHaveBeenCalled();
+  });
+
+  it("records the return reading linked to the released custody row", async () => {
+    await selfReturnCustody({
+      organizationId: ORG,
+      workspaceName: "Hellenic Red Cross",
+      assetId: "asset-1",
+      odometer: "160",
+      actorUserId: "user-1",
+    });
+
+    expect(tx.vehicleReading.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        assetId: "asset-1",
+        kind: "CHECKIN",
+        source: "SELF_CUSTODY",
+        value: 160,
+        unit: "km",
+        custodyId: "custody-1",
+        performedById: "user-1",
+      }),
+    });
+    expect(tx.vehicle.update).toHaveBeenCalledWith({
+      where: { assetId: "asset-1" },
+      data: { currentOdometer: 160 },
+    });
+  });
+
+  it("exempts kit-derived custody: the kit refusal wins with no odometer prompt", async () => {
+    tx.custody.findMany.mockResolvedValue([
+      {
+        id: "custody-kit",
+        kitCustodyId: "kc-1",
+        teamMemberId: "tm-1",
+        custodian: { name: "Maria P.", user: null },
+      },
+    ]);
+
+    const error = (await selfReturnCustody({
+      organizationId: ORG,
+      workspaceName: "Hellenic Red Cross",
+      assetId: "asset-1",
+    }).catch((cause: unknown) => cause)) as Error & { status?: number };
+
+    expect(error.message).not.toMatch(/odometer/i);
+    expect(error.status).toBe(400);
+    expect(tx.vehicle.findMany).not.toHaveBeenCalled();
+    expect(tx.vehicleReading.create).not.toHaveBeenCalled();
+    expect(tx.custody.deleteMany).not.toHaveBeenCalled();
   });
 });

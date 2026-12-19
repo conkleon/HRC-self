@@ -6,6 +6,10 @@ import {
 } from "@shelf/labels";
 import { db } from "~/database/db.server";
 import { recordEvent } from "~/modules/activity-event/service.server";
+import {
+  assertAndRecordVehicleReadings,
+  pickVehicleReadings,
+} from "~/modules/vehicle/service.server";
 import { ShelfError } from "~/utils/error";
 import type { RoleAccess } from "~/utils/permissions/role-access";
 import { notifyCustodians } from "./notify.server";
@@ -273,6 +277,7 @@ export async function releaseCustody({
   userId,
   custodyAssign,
   activityEvent,
+  vehicleReading,
 }: {
   assetId: Asset["id"];
   organizationId: Asset["organizationId"];
@@ -289,6 +294,12 @@ export async function releaseCustody({
     teamMemberId?: string;
     targetUserId?: string;
   };
+  /**
+   * Odometer / engine-hour reading for a vehicle asset. Required for vehicle
+   * assets; ignored for non-vehicles. Recorded as a CHECKIN reading linked to
+   * the custody row being released, before the row is deleted.
+   */
+  vehicleReading?: unknown;
 }) {
   try {
     // Wrap in a transaction so the custody release + activity event
@@ -354,7 +365,29 @@ export async function releaseCustody({
         // Who held it, read before the delete, so they can be told after commit
         const holders = await tx.custody.findMany({
           where: { assetId, asset: { organizationId }, kitCustodyId: null },
-          select: { teamMemberId: true },
+          select: { id: true, teamMemberId: true },
+        });
+        const primaryCustodyId =
+          holders.find((holder) => holder.id)?.id ?? holders[0]?.id ?? null;
+
+        // Only operator-assigned custody asks for an odometer. A kit-derived
+        // row is the kit's to release and stays exempt, so the guard below
+        // reports the kit refusal instead of an odometer error.
+        const operatorCustodyAssetIds = holders.length > 0 ? [assetId] : [];
+        await assertAndRecordVehicleReadings({
+          tx,
+          organizationId,
+          kind: "CHECKIN",
+          source: "CUSTODY",
+          readings: pickVehicleReadings(
+            new Map([[assetId, vehicleReading]]),
+            operatorCustodyAssetIds
+          ),
+          context: {
+            assetIds: operatorCustodyAssetIds,
+            custodyId: primaryCustodyId,
+            performedById: userId,
+          },
         });
 
         await tx.custody.deleteMany({

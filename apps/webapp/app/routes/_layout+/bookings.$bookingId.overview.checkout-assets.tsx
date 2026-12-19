@@ -279,6 +279,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
           })(),
           kitId: sourceKit?.id ?? null,
           kitName: sourceKit?.name ?? null,
+          isVehicle: Boolean(asset.vehicle),
+          vehicleUnit: asset.vehicle?.unit ?? null,
+          currentOdometer: asset.vehicle?.currentOdometer ?? null,
         };
 
         if (asset.type === AssetType.QUANTITY_TRACKED) {

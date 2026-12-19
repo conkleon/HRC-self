@@ -32,6 +32,7 @@ import { useControlledDropdownMenu } from "~/hooks/use-controlled-dropdown-menu"
 import type { CheckoutSourceQuestion } from "~/modules/booking/checkout-source-location";
 import { tw } from "~/utils/tw";
 import CheckoutDialog from "./checkout-dialog";
+import type { VehiclePrompt } from "./vehicle-odometer-field";
 import type { ButtonProps } from "../shared/button";
 import { Button } from "../shared/button";
 import {
@@ -80,6 +81,8 @@ type CheckoutDropdownProps = {
    * with a "From location" select per pool; see `CheckoutDialog`.
    */
   sourceQuestions?: CheckoutSourceQuestion[];
+  /** Vehicle assets the quick check-out will send out. */
+  vehicleAssets?: VehiclePrompt[];
 };
 
 /**
@@ -104,6 +107,7 @@ export default function CheckoutDropdown({
   canScanCheckOut,
   requireExplicitCheckout,
   sourceQuestions,
+  vehicleAssets,
 }: CheckoutDropdownProps) {
   const { t } = useTranslation();
   const {
@@ -212,6 +216,7 @@ export default function CheckoutDropdown({
         label={quickCheckoutLabel}
         suppressEarlyCheckoutPrompt={canCheckOutRemaining}
         sourceQuestions={sourceQuestions}
+        vehicles={vehicleAssets}
       />
     );
   }
@@ -286,6 +291,7 @@ export default function CheckoutDropdown({
                 variant="dropdown"
                 suppressEarlyCheckoutPrompt={canCheckOutRemaining}
                 sourceQuestions={sourceQuestions}
+                vehicles={vehicleAssets}
               />
             </DropdownMenuItem>
             <DropdownMenuItem className="py-1 lg:p-0">

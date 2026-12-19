@@ -98,6 +98,7 @@ import {
 import type { RouteHandleWithName } from "~/modules/types";
 import { USER_NAME_SELECT } from "~/modules/user/fields";
 import { getUserByID } from "~/modules/user/service.server";
+import { extractVehicleReadingsFromFormData } from "~/modules/vehicle/service.server";
 import { getWorkingHoursForOrganization } from "~/modules/working-hours/service.server";
 import bookingPageCss from "~/styles/booking.css?url";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
@@ -473,6 +474,7 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
           // counts against global headroom; kit custody is internal
           // earmarking and shouldn't reduce the available pool.
           custody: { select: { id: true, quantity: true, kitCustodyId: true } },
+          vehicle: { select: { unit: true, currentOdometer: true } },
           tags: TAG_WITH_COLOR_SELECT,
           // Pivot-aware kit relation — kits live on the `AssetKit` pivot
           // post-4a, so include each membership with its full kit + the
@@ -1844,6 +1846,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
           // The confirm dialog's "From location" picks, one per pool at two
           // or more placements. Absent when the dialog asked nothing.
           sourceLocations: parseSourceLocationsFromFormData(formData),
+          vehicleReadings: extractVehicleReadingsFromFormData(formData),
         });
 
         const actor = wrapUserLinkForNote({ ...user, id: userId });
@@ -1943,6 +1946,7 @@ export async function action({ context, request, params }: ActionFunctionArgs) {
           // included, so this intent is always quick and the explicit-rule
           // guard above is right to refuse it.
           provenance: { surface: "web", method: "quick" },
+          vehicleReadings: extractVehicleReadingsFromFormData(formData),
         });
 
         // Only write notes for assets that were actually checked out before

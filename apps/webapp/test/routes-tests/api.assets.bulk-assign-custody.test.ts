@@ -385,6 +385,44 @@ describe("api/assets/bulk-assign-custody", () => {
       expect.objectContaining({ custodyAssign: "anyone" })
     );
   });
+
+  it("forwards per-asset vehicle readings to bulkCheckOutAssets", async () => {
+    requirePermissionMock.mockResolvedValue({
+      organizationId: "org-1",
+      role: OrganizationRoles.ADMIN,
+      access: accessFor(["ADMIN"]),
+      currentOrganization: { auditsEnabled: true },
+      canUseBarcodes: false,
+    } as Awaited<ReturnType<typeof requirePermission>>);
+
+    mockGetTeamMember.mockResolvedValue({
+      id: "team-member-123",
+      userId: "user-123",
+    });
+
+    const formData = new FormData();
+    formData.set("assetIds", JSON.stringify(["asset-1"]));
+    formData.set(
+      "custodian",
+      JSON.stringify({ id: "team-member-123", name: "Self User" })
+    );
+    formData.set("currentSearchParams", "");
+    formData.set("vehicleReading_asset-1", "150");
+
+    const request = new Request(
+      "https://example.com/api/assets/bulk-assign-custody",
+      { method: "POST", body: formData }
+    );
+
+    await action(createActionArgs({ request }));
+
+    expect(bulkCheckOutAssets).toHaveBeenCalledWith(
+      expect.objectContaining({
+        vehicleReadings: { "asset-1": "150" },
+      })
+    );
+  });
+
   /**
    * The scanner submits a `quantities` map; the assets index submits none.
    * That single field is what decides whether an asset is handed over unit by

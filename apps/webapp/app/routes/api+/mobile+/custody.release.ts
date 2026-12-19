@@ -39,9 +39,10 @@ export async function action({ request }: ActionFunctionArgs) {
     // The caller's custody scope: `releaseCustody` enforces it.
     const { access } = await getMobileUserContext(user.id, organizationId);
 
-    const { assetId } = await parseMobileBody(
+    const { assetId, vehicleReading } = await parseMobileBody(
       z.object({
         assetId: z.string().min(1),
+        vehicleReading: z.unknown().optional(),
       }),
       request,
       "Assets"
@@ -109,6 +110,7 @@ export async function action({ request }: ActionFunctionArgs) {
         teamMemberId: custodyRecord?.custodian?.id,
         targetUserId: custodyRecord?.custodian?.user?.id,
       },
+      vehicleReading,
     });
 
     // Create a note for the activity log (matches webapp format)

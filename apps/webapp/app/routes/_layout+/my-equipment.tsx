@@ -407,6 +407,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
       additionalData: { ...attemptContext, intent },
       shouldBeCaptured: false,
     });
+    const odometer = formData.get("vehicleReading");
 
     // Only a quantity-tracked row sends a unit count.
     const units = formData.has("units")
@@ -447,6 +448,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
               holderTeamMemberId: member.id,
               note,
               actorUserId: userId,
+              ...(odometer !== null ? { odometer } : {}),
             });
       return data(payload({ done: { kind: "returned" as const, ...result } }));
     }
@@ -483,6 +485,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
             teamMemberId: member.id,
             requiredOffer: offer,
             actorUserId: userId,
+            ...(odometer !== null ? { odometer } : {}),
           });
     return data(payload({ done: { kind: "taken" as const, ...result } }));
   } catch (cause) {
@@ -539,6 +542,7 @@ async function scanAction({
     source: "scan" as const,
     actorUserId,
   };
+  const odometer = formData.get("vehicleReading");
 
   if (intent === "scan-return") {
     if (state.kind !== "in-custody") {
@@ -561,6 +565,7 @@ async function scanAction({
             assetId: item.id,
             holderTeamMemberId: memberId,
             note,
+            ...(odometer !== null ? { odometer } : {}),
           });
     return data(payload({ done: { kind: "returned" as const, ...result } }));
   }
@@ -587,6 +592,7 @@ async function scanAction({
           assetId: item.id,
           teamMemberId: memberId,
           requiredOffer: offer,
+          ...(odometer !== null ? { odometer } : {}),
         });
   return data(payload({ done: { kind: "taken" as const, ...result } }));
 }

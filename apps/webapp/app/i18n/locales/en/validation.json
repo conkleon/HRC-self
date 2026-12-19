@@ -80,7 +80,10 @@
     "countMustBeAWhole": "Count must be a whole number",
     "countMustBeAtLeast": "Count must be at least 2",
     "countMustBeAtMost": "Count must be at most 100",
-    "pleaseSelectACategory": "Please select a category"
+    "pleaseSelectACategory": "Please select a category",
+    "odometerMustBeAWhole": "Odometer must be a whole number",
+    "odometerMustBeNonNegative": "Odometer cannot be negative",
+    "plateTooLong": "License plate must be 64 characters or fewer"
   },
   "markdownNoteForm": {
     "contentIsRequired": "Content is required"
@@ -420,5 +423,10 @@
   },
   "selfCustody": {
     "returnNoteTooLong": "Keep the note to 500 characters or fewer"
+  },
+  "vehicle": {
+    "odometerRequired": "An odometer reading is required for this vehicle.",
+    "odometerInvalid": "Odometer reading must be a whole number not lower than the current reading.",
+    "quantityNotAllowed": "Vehicle assets must be individually tracked and cannot use quantity custody operations."
   }
 }

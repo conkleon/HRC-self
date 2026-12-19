@@ -500,6 +500,10 @@ export type BookingExpectedAssetBase = {
   /** When this slice was booked via a kit on the booking. */
   kitId?: string | null;
   kitName?: string | null;
+  /** Vehicle profile on the underlying asset, when it is tracked as one. */
+  isVehicle?: boolean;
+  vehicleUnit?: string | null;
+  currentOdometer?: number | null;
 };
 
 export type BookingExpectedAsset =
@@ -801,6 +805,8 @@ export type AlreadyIncludedRow = {
    * is implicitly `× 1`).
    */
   type: "INDIVIDUAL" | "QUANTITY_TRACKED";
+  /** Vehicle profile, for the odometer prompt on check-out. */
+  vehicle?: { unit: string; currentOdometer: number | null } | null;
 };
 
 /**

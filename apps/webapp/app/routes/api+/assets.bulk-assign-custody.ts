@@ -15,6 +15,7 @@ import {
   getTeamMember,
   scopeCustodianFilterIds,
 } from "~/modules/team-member/service.server";
+import { extractVehicleReadingsFromFormData } from "~/modules/vehicle/service.server";
 import { getClientHint } from "~/utils/client-hints";
 import { resolveUserFormatPrefsById } from "~/utils/date-format.server";
 import { sendNotification } from "~/utils/emitter/send-notification.server";
@@ -86,6 +87,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
       assetIds,
       quantities
     );
+    const vehicleReadings = extractVehicleReadingsFromFormData(formData);
 
     /**
      * Validate the custodian belongs to the same organization (early 404).
@@ -173,6 +175,7 @@ export async function action({ context, request }: ActionFunctionArgs) {
             userId,
             organizationId,
           }),
+          vehicleReadings,
         })
       : { skippedQuantityTracked: 0 };
 

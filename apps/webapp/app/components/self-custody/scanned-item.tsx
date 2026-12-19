@@ -22,6 +22,7 @@ import {
   ItemCard,
   ReturnNoteField,
   StaffOnlyNotice,
+  VehicleOdometerField,
 } from "./self-custody-steps";
 import type { SelfCustodyItem } from "./self-custody-steps";
 
@@ -181,6 +182,13 @@ function ScanActionForm({
       <input type="hidden" name="code" value={scanned.code} />
       <input type="hidden" name="codeType" value={scanned.codeType} />
       <input type="hidden" name="teamMemberId" value={memberId} />
+      {scanned.state?.item?.vehicle ? (
+        <VehicleOdometerField
+          vehicle={scanned.state.item.vehicle}
+          idPrefix={`scan-${intent}`}
+          className="mb-3"
+        />
+      ) : null}
       {intent === "scan-return" ? (
         <ReturnNoteField idPrefix="scan-return" className="mb-3" />
       ) : null}

@@ -19,6 +19,7 @@ import { AssetReminderCards } from "~/components/assets/asset-reminder-cards";
 import { MoveUnitsDialog } from "~/components/assets/move-units-dialog";
 import { QuantityCustodyList } from "~/components/assets/quantity-custody-list";
 import { QuantityOverviewCard } from "~/components/assets/quantity-overview-card";
+import { VehicleOverviewCard } from "~/components/assets/vehicle-overview-card";
 import { BarcodeCard } from "~/components/barcode/barcode-card";
 import { UnlockBarcodesBanner } from "~/components/barcode/unlock-barcodes-banner";
 import { CodePreview } from "~/components/code-preview/code-preview";
@@ -90,6 +91,7 @@ import { moveAssetKitUnits } from "~/modules/kit/service.server";
 import { generateQrObj } from "~/modules/qr/utils.server";
 import { getLastScanForViewer } from "~/modules/scan/service.server";
 import { getTeamMembersForQuantityCustody } from "~/modules/team-member/service.server";
+import { listVehicleReadings } from "~/modules/vehicle/service.server";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
 import { assetDescriptionSchema } from "~/utils/asset-description";
 import { formatAssetValueWithBreakdown } from "~/utils/asset-value";
@@ -208,7 +210,7 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
      */
     const canSeeAuditHistory =
       lastAuditDateAccessFor(access, currentOrganization) === "available";
-    const [lastScan, auditHistory] = await Promise.all([
+    const [lastScan, auditHistory, vehicleReadings] = await Promise.all([
       getLastScanForViewer({
         target: { assetId: asset.id },
         userId,
@@ -222,6 +224,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
             limit: LAST_AUDIT_CARD_RECENT_LIMIT,
           })
         : null,
+      asset.vehicle
+        ? listVehicleReadings(asset.id, { take: 20 })
+        : Promise.resolve([]),
     ]);
 
     const qrObj = await generateQrObj({
@@ -438,6 +443,8 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
       userId,
       lastScan,
       auditHistory,
+      vehicle: asset.vehicle ?? null,
+      vehicleReadings,
       header,
       locale,
       timeZone,
@@ -822,6 +829,8 @@ export default function AssetOverview() {
     qrObj,
     lastScan,
     auditHistory,
+    vehicle,
+    vehicleReadings,
     currentOrganization,
     userId,
     quantityData,
@@ -1633,6 +1642,10 @@ export default function AssetOverview() {
           <AssetReminderCards className="my-2" />
 
           <AssetLastAuditCard assetId={asset.id} history={auditHistory} />
+
+          {vehicle ? (
+            <VehicleOverviewCard vehicle={vehicle} readings={vehicleReadings} />
+          ) : null}
 
           {(() => {
             /**

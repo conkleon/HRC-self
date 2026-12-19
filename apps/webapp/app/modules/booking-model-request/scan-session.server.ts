@@ -49,6 +49,7 @@ export type BookingAssetRowForScanSession = BookingAssetRowForClaim & {
     mainImage: string | null;
     thumbnailImage: string | null;
     assetKits: Array<{ kitId: string }>;
+    vehicle?: { unit: string; currentOdometer: number | null } | null;
   };
 };
 
@@ -118,6 +119,7 @@ export async function deriveBookingScanSession({
     kitId: row.asset.assetKits[0]?.kitId ?? null,
     bookedQuantity: row.quantity,
     type: row.asset.type as "INDIVIDUAL" | "QUANTITY_TRACKED",
+    vehicle: row.asset.vehicle ?? null,
   }));
 
   return { expectedModelRequests, alreadyIncluded };

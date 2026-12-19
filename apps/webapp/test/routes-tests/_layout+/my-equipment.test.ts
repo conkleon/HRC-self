@@ -546,9 +546,28 @@ describe("POST /my-equipment — take and return", () => {
     });
   });
 
+  it("forwards the vehicle reading as the odometer for take and return", async () => {
+    await post({
+      intent: "take",
+      assetId: "asset-1",
+      vehicleReading: "145",
+    });
+    expect(mockTake).toHaveBeenCalledWith(
+      expect.objectContaining({ odometer: "145" })
+    );
+
+    await post({
+      intent: "return",
+      assetId: "asset-1",
+      vehicleReading: "160",
+    });
+    expect(mockReturn).toHaveBeenCalledWith(
+      expect.objectContaining({ odometer: "160" })
+    );
+  });
+
   it("takes a kit with the offer", async () => {
     const { body } = read(await post({ intent: "take", kitId: "kit-1" }));
-
     expect(body.done).toMatchObject({
       kind: "taken",
       assetTitle: "Trauma kit",

@@ -486,6 +486,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
     const target = parseData(formData, ItemActionSchema);
     const { teamMemberId } = target;
+    const odometer = formData.get("vehicleReading");
     // The volunteer must be an NRM of this workspace, as on the loader.
     const volunteer = await getVolunteer({
       organizationId: organization.id,
@@ -535,6 +536,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
               source: "list",
               holderTeamMemberId: volunteer.id,
               note,
+              ...(odometer !== null ? { odometer } : {}),
             });
       return data(payload({ done: { kind: "returned" as const, ...result } }));
     }
@@ -569,6 +571,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
             source: "list",
             teamMemberId: volunteer.id,
             requiredOffer: offer,
+            ...(odometer !== null ? { odometer } : {}),
           });
     return data(payload({ done: { kind: "taken" as const, ...result } }));
   } catch (cause) {
@@ -622,6 +625,7 @@ async function scanAction(
     workspaceName: organization.name,
     source: "scan" as const,
   };
+  const odometer = formData.get("vehicleReading");
 
   if (intent === "scan-return") {
     if (state.kind !== "in-custody") {
@@ -644,6 +648,7 @@ async function scanAction(
             assetId: item.id,
             holderTeamMemberId: volunteer.id,
             note,
+            ...(odometer !== null ? { odometer } : {}),
           });
     return data(payload({ done: { kind: "returned" as const, ...result } }));
   }
@@ -668,6 +673,7 @@ async function scanAction(
           ...workspace,
           assetId: item.id,
           teamMemberId: volunteer.id,
+          ...(odometer !== null ? { odometer } : {}),
         });
   return data(payload({ done: { kind: "taken" as const, ...result } }));
 }

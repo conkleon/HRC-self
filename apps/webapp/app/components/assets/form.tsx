@@ -32,6 +32,10 @@ import { useDiscardRemount } from "~/hooks/use-discard-remount";
 import { useTrackedFormRef } from "~/hooks/use-unsaved-changes";
 import { useTranslateMessage } from "~/i18n/use-translate-message";
 import { getPrimaryKit, isQuantityTracked } from "~/modules/asset/utils";
+import {
+  vehicleProfileFields,
+  type VehicleUnit,
+} from "~/modules/vehicle/schema";
 import type {
   AssetEditLoaderData,
   loader,
@@ -74,6 +78,7 @@ import {
 } from "../forms/image-file-field";
 import Input from "../forms/input";
 import { RefererRedirectInput } from "../forms/referer-redirect-input";
+import { Switch } from "../forms/switch";
 import { UnsavedChangesGuard } from "../forms/unsaved-changes-bar";
 import ImageWithPreview from "../image-with-preview/image-with-preview";
 import InlineEntityCreationDialog from "../inline-entity-creation-dialog/inline-entity-creation-dialog";
@@ -189,6 +194,7 @@ export const NewAssetFormSchema = z.object({
       (v) => !v || !/{%|%}/.test(v),
       "validation.form.unitOfMeasureMayNot"
     ),
+  ...vehicleProfileFields,
 });
 
 /**
@@ -248,6 +254,11 @@ type Props = Partial<
   qrId?: Qr["id"] | null;
   tags?: Tag[];
   barcodes?: Pick<Barcode, "id" | "value" | "type">[];
+  vehicle?: {
+    plate: string | null;
+    unit: string;
+    currentOdometer: number | null;
+  } | null;
   referer?: string | null;
   /**
    * Location is not a column on `Asset` — it lives on the `AssetLocation`
@@ -314,6 +325,7 @@ const AssetFormInner = ({
   tags,
   barcodes,
   preferredBarcodeId,
+  vehicle,
   referer,
   bulkMode = false,
   onDiscard,
@@ -447,6 +459,7 @@ const AssetFormInner = ({
     bulkMode ? AssetType.INDIVIDUAL : assetType ?? AssetType.INDIVIDUAL
   );
   const isQtyTracked = isQuantityTracked(selectedAssetType);
+  const [isVehicle, setIsVehicle] = useState(Boolean(vehicle));
 
   // ── Bulk-mode controlled state ─────────────────────────────────────
   // Three related inputs grouped into one useState object so they
@@ -936,6 +949,77 @@ const AssetFormInner = ({
         <When truthy={bulkMode}>
           {/* Bulk-create assets are always INDIVIDUAL by design. */}
           <input type="hidden" name="type" value={AssetType.INDIVIDUAL} />
+        </When>
+
+        <When truthy={!bulkMode && !isQtyTracked}>
+          <FormRow
+            rowLabel={t("assets.form.vehicle")}
+            className="border-b-0 pb-[10px]"
+            subHeading={<p>{t("assets.form.vehicleHint")}</p>}
+          >
+            <div className="flex w-full flex-col gap-3">
+              <div className="flex items-center justify-between gap-3 rounded border border-gray-200 p-3">
+                <span className="text-[14px] font-medium text-gray-900">
+                  {t("assets.form.trackAsVehicle")}
+                </span>
+                <Switch
+                  name="isVehicle"
+                  checked={isVehicle}
+                  onCheckedChange={setIsVehicle}
+                  aria-label={t("assets.form.trackAsVehicle")}
+                />
+              </div>
+              <When truthy={isVehicle}>
+                <Input
+                  label={t("assets.form.plate")}
+                  name="plate"
+                  className="w-full"
+                  defaultValue={vehicle?.plate ?? ""}
+                  placeholder={t("assets.form.platePlaceholder")}
+                  error={
+                    validationErrors?.plate?.message ||
+                    zo.errors.plate()?.message
+                  }
+                />
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="vehicle-unit"
+                    className="text-[14px] font-medium text-gray-700"
+                  >
+                    {t("assets.form.odometerUnit")}
+                  </label>
+                  <select
+                    id="vehicle-unit"
+                    name="unit"
+                    defaultValue={
+                      (vehicle?.unit as VehicleUnit | undefined) ?? "km"
+                    }
+                    className="w-full rounded-[4px] border border-gray-300 bg-white px-3 py-2 text-[16px] text-gray-900"
+                  >
+                    <option value="km">{t("assets.form.unitKm")}</option>
+                    <option value="hours">{t("assets.form.unitHours")}</option>
+                  </select>
+                </div>
+                <Input
+                  type="number"
+                  label={t("assets.form.initialOdometer")}
+                  name="initialOdometer"
+                  className="w-full"
+                  min={0}
+                  step={1}
+                  defaultValue={vehicle?.currentOdometer ?? ""}
+                  required={vehicle?.currentOdometer == null}
+                  error={
+                    validationErrors?.initialOdometer?.message ||
+                    zo.errors.initialOdometer()?.message
+                  }
+                />
+                <p className="text-[12px] text-gray-600">
+                  {t("assets.form.initialOdometerHint")}
+                </p>
+              </When>
+            </div>
+          </FormRow>
         </When>
 
         <When truthy={isQtyTracked}>

@@ -2582,6 +2582,14 @@ export const assetReturnFragment = (options: AssetReturnOptions = {}) => {
               'thumbnailImage', aq."assetModelThumbnailImage"
             )
           END,
+          'vehicle', (
+            SELECT jsonb_build_object(
+              'unit', v.unit,
+              'currentOdometer', v."currentOdometer"
+            )
+            FROM public."Vehicle" v
+            WHERE v."assetId" = aq."assetId"
+          ),
           'organizationId', aq."assetOrganizationId",
           'status', aq."assetStatus",
           'type', aq."assetType",

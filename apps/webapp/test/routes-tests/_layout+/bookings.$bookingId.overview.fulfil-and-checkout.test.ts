@@ -110,11 +110,13 @@ function post({
   creatorId = "someone-else",
   custodianUserId = "someone-else",
   requireExplicitCheckoutForAdmin = false,
+  extraFields = {},
 }: {
   roles: OrganizationRoles[];
   creatorId?: string;
   custodianUserId?: string;
   requireExplicitCheckoutForAdmin?: boolean;
+  extraFields?: Record<string, string>;
 }) {
   fulfilMock.mockResolvedValue({
     booking: { id: "booking-1", name: "Load-in", status: "ONGOING" },
@@ -140,7 +142,10 @@ function post({
         // repeated plain key collapses to a string and the schema 400s BEFORE
         // the guard, which would make the refusal assertions pass for the wrong
         // reason.
-        body: new URLSearchParams({ "assetIds[0]": "asset-1" }),
+        body: new URLSearchParams({
+          "assetIds[0]": "asset-1",
+          ...extraFields,
+        }),
       }
     ),
     params: { bookingId: "booking-1" },
@@ -230,6 +235,19 @@ describe("fulfil-and-checkout action", () => {
     expect(fulfilMock).toHaveBeenCalledWith(
       expect.objectContaining({
         provenance: { surface: "web", method: "scanned" },
+      })
+    );
+  });
+
+  it("forwards per-asset vehicle readings to the fulfil service", async () => {
+    await post({
+      roles: [OrganizationRoles.ADMIN],
+      extraFields: { "vehicleReading_asset-1": "150" },
+    });
+
+    expect(fulfilMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        vehicleReadings: { "asset-1": "150" },
       })
     );
   });

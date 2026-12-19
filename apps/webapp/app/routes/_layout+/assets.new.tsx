@@ -203,6 +203,10 @@ export async function action({ context, request }: LoaderFunctionArgs) {
       minQuantity,
       consumptionType,
       unitOfMeasure,
+      isVehicle,
+      plate,
+      unit,
+      initialOdometer,
     } = payload;
 
     /** This checks if tags are passed and build the  */
@@ -299,6 +303,10 @@ export async function action({ context, request }: LoaderFunctionArgs) {
       minQuantity,
       consumptionType,
       unitOfMeasure,
+      isVehicle,
+      plate,
+      unit,
+      initialOdometer,
     });
 
     // `asset.user` is the full User row (createAsset includes `user: true`), so

@@ -17,6 +17,10 @@ import {
 } from "~/utils/asset-quantities-schema";
 import { tw } from "~/utils/tw";
 import { resolveTeamMemberName } from "~/utils/user";
+import {
+  VehicleOdometerInputs,
+  type VehiclePrompt,
+} from "../booking/vehicle-odometer-field";
 import { BulkUpdateDialogContent } from "../bulk-update-dialog/bulk-update-dialog";
 import DynamicSelect from "../dynamic-select/dynamic-select";
 import { Button } from "../shared/button";
@@ -52,6 +56,23 @@ export default function BulkAssignCustodyDialog() {
   const quantityTrackedCount = selectedItems.filter((item) =>
     isQuantityTracked(item)
   ).length;
+  const vehiclePrompts: VehiclePrompt[] = selectedItems.flatMap((item) => {
+    if ("_count" in item) return [];
+    const vehicle = (
+      item as {
+        vehicle?: { unit: string; currentOdometer: number | null } | null;
+      }
+    ).vehicle;
+    if (!vehicle) return [];
+    return [
+      {
+        assetId: item.id,
+        title: item.title as string | undefined,
+        unit: vehicle.unit,
+        currentOdometer: vehicle.currentOdometer ?? null,
+      },
+    ];
+  });
 
   return (
     <BulkUpdateDialogContent
@@ -123,6 +144,7 @@ export default function BulkAssignCustodyDialog() {
                 {translateError(zo.errors.custodian()?.message)}
               </p>
             ) : null}
+            <VehicleOdometerInputs vehicles={vehiclePrompts} className="mt-4" />
             {fetcherError ? (
               <p className="text-sm text-error-500">{fetcherError}</p>
             ) : null}

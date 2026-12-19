@@ -157,6 +157,15 @@ vitest.mock("~/database/db.server", () => {
       custody: {
         findMany: vitest.fn().mockResolvedValue([]),
       },
+      // why: checkout validates vehicle odometer readings inside the
+      // transaction; empty keeps these non-vehicle fixtures on the same path.
+      vehicle: {
+        findMany: vitest.fn().mockResolvedValue([]),
+        update: vitest.fn().mockResolvedValue({}),
+      },
+      vehicleReading: {
+        create: vitest.fn().mockResolvedValue({}),
+      },
       // why: post-pivot the bookingAsset pivot is read by both
       // checkoutBooking's delegate-path enumeration AND
       // `computeBookingAssetRemainingToCheckOut` (which computes booked total
@@ -1495,6 +1504,171 @@ describe("partialCheckoutBooking", () => {
     expect(result).toMatchObject({
       remainingAssetCount: BOOKING_SIZE - 1,
       isComplete: false,
+    });
+  });
+
+  describe("vehicle odometer readings", () => {
+    const VEHICLES = [
+      { assetId: "asset-veh-a", unit: "km" },
+      { assetId: "asset-veh-b", unit: "km" },
+    ];
+    const LOCKED_VEHICLES = [
+      {
+        id: "vehicle-a",
+        assetId: "asset-veh-a",
+        currentOdometer: 100,
+        unit: "km",
+        assetTitle: "Van A",
+      },
+      {
+        id: "vehicle-b",
+        assetId: "asset-veh-b",
+        currentOdometer: 200,
+        unit: "km",
+        assetTitle: "Van B",
+      },
+    ];
+
+    const slice = (assetId: string, checkedOutAt: Date | null = null) => ({
+      id: `ba-${assetId}`,
+      assetId,
+      quantity: 1,
+      assetKitId: null,
+      sourceKitId: null,
+      sourceLocationId: null,
+      checkedOutAt,
+      checkedInAt: null,
+      asset: {
+        id: assetId,
+        status: AssetStatus.AVAILABLE,
+        type: AssetType.INDIVIDUAL,
+        title: assetId === "asset-veh-b" ? "Van B" : "Van A",
+        unitOfMeasure: null,
+        assetKits: [],
+      },
+    });
+
+    const vehicleBooking = (
+      slices = [slice("asset-veh-a"), slice("asset-veh-b")]
+    ) => ({
+      ...reservedBooking,
+      status: BookingStatus.ONGOING,
+      _count: { bookingAssets: slices.length },
+      bookingAssets: slices,
+    });
+
+    function installVehicleMocks() {
+      (db.vehicle.findMany as ReturnType<typeof vitest.fn>).mockImplementation(
+        (args?: { where?: { assetId?: { in?: string[] } } }) => {
+          const ids = args?.where?.assetId?.in;
+          return Promise.resolve(
+            Array.isArray(ids)
+              ? VEHICLES.filter((vehicle) => ids.includes(vehicle.assetId))
+              : []
+          );
+        }
+      );
+      (
+        db.vehicleReading.create as ReturnType<typeof vitest.fn>
+      ).mockResolvedValue({ id: "reading-1" });
+      (db.vehicle.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+      (db.$queryRaw as ReturnType<typeof vitest.fn>).mockImplementation(
+        (strings: unknown, ...values: unknown[]) => {
+          const sql = Array.isArray(strings)
+            ? strings.join("?")
+            : String(strings);
+          if (sql.includes('FROM "Vehicle"')) {
+            const serialized = JSON.stringify(values);
+            return Promise.resolve(
+              LOCKED_VEHICLES.filter((vehicle) =>
+                serialized.includes(vehicle.assetId)
+              )
+            );
+          }
+          return Promise.resolve([{ status: "ONGOING" }]);
+        }
+      );
+      onTestFinished(() => {
+        (db.vehicle.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue(
+          []
+        );
+        (db.$queryRaw as ReturnType<typeof vitest.fn>).mockResolvedValue([
+          { status: "ONGOING" },
+        ]);
+      });
+    }
+
+    it("requires a vehicle reading before recording the partial checkout", async () => {
+      installVehicleMocks();
+      const booking = vehicleBooking();
+      (
+        db.booking.findUniqueOrThrow as ReturnType<typeof vitest.fn>
+      ).mockResolvedValue(booking);
+
+      await expect(
+        partialCheckoutBooking({
+          ...baseParams,
+          assetIds: ["asset-veh-a"],
+        })
+      ).rejects.toMatchObject({
+        status: 400,
+        message: expect.stringContaining("asset-veh-a"),
+      });
+
+      expect(db.vehicleReading.create).not.toHaveBeenCalled();
+      expect(db.partialBookingCheckout.create).not.toHaveBeenCalled();
+    });
+
+    it("records a reading for the transitioned vehicle only, not a repeated asset in the posted map", async () => {
+      installVehicleMocks();
+      const firstBooking = vehicleBooking();
+      const secondBooking = vehicleBooking([
+        slice("asset-veh-a", new Date("2026-01-01T10:00:00.000Z")),
+        slice("asset-veh-b"),
+      ]);
+      (db.booking.findUniqueOrThrow as ReturnType<typeof vitest.fn>)
+        .mockReset()
+        .mockResolvedValueOnce(firstBooking)
+        // In-tx post-update snapshot read for the first call.
+        .mockResolvedValueOnce(firstBooking)
+        .mockResolvedValueOnce(secondBooking)
+        .mockResolvedValue(secondBooking);
+
+      await partialCheckoutBooking({
+        ...baseParams,
+        assetIds: ["asset-veh-a"],
+        vehicleReadings: { "asset-veh-a": "150" },
+      });
+      await partialCheckoutBooking({
+        ...baseParams,
+        assetIds: ["asset-veh-b"],
+        vehicleReadings: { "asset-veh-a": "150", "asset-veh-b": "210" },
+      });
+
+      const recorded = (
+        db.vehicleReading.create as ReturnType<typeof vitest.fn>
+      ).mock.calls.map(([arg]) => arg.data);
+
+      expect(recorded).toEqual([
+        expect.objectContaining({
+          assetId: "asset-veh-a",
+          kind: "CHECKOUT",
+          source: "BOOKING",
+          value: 150,
+          bookingId: "booking-1",
+          bookingAssetId: "ba-asset-veh-a",
+          performedById: "user-1",
+        }),
+        expect.objectContaining({
+          assetId: "asset-veh-b",
+          kind: "CHECKOUT",
+          source: "BOOKING",
+          value: 210,
+          bookingId: "booking-1",
+          bookingAssetId: "ba-asset-veh-b",
+          performedById: "user-1",
+        }),
+      ]);
     });
   });
 });

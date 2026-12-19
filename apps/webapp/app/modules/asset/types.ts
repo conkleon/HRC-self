@@ -19,6 +19,7 @@ import type {
 } from "@prisma/client";
 import type { Return } from "@prisma/client/runtime/library";
 import type { assetIndexFields } from "./fields";
+import type { VehicleUnit } from "../vehicle/schema";
 
 export interface ICustomFieldValueJson {
   raw: string | number | boolean;
@@ -77,6 +78,11 @@ export interface UpdateAssetPayload {
   minQuantity?: Asset["minQuantity"];
   consumptionType?: Asset["consumptionType"];
   unitOfMeasure?: Asset["unitOfMeasure"];
+  /** Vehicle profile fields — only valid on INDIVIDUAL assets. */
+  isVehicle?: boolean;
+  plate?: string | null;
+  unit?: VehicleUnit;
+  initialOdometer?: number | null;
 }
 
 export interface CreateAssetFromContentImportPayload
@@ -188,6 +194,8 @@ export type AdvancedIndexAsset = Pick<
    * Shaped as the nested relation the Prisma selects return so
    * `resolveAssetImage` takes the same input on both index modes. */
   assetModel: { image: string | null; thumbnailImage: string | null } | null;
+  /** Vehicle profile, for odometer prompts in bulk custody dialogs. */
+  vehicle?: { unit: string; currentOdometer: number | null } | null;
   /** Primary kit (oldest pivot row) — mirrors the LATERAL primary-pick
    * used by ORDER BY and filters. Kept alongside `kits` for back-compat
    * with consumers that only need the primary. */

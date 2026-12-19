@@ -331,6 +331,9 @@ export const BOOKING_WITH_ASSETS_INCLUDE = {
           thumbnailImage: true,
           // Model cover image for assets with no image of their own
           ...ASSET_MODEL_IMAGE_SELECT,
+          // Vehicle profile so checkout/check-in surfaces can prompt for an
+          // odometer reading and show the current one as a placeholder.
+          vehicle: { select: { unit: true, currentOdometer: true } },
           // Tag names — searchable in-memory by filterBookingAssets (assets only).
           tags: { select: { name: true } },
           category: {

@@ -4,7 +4,15 @@ import {
   Prisma,
   type AssetIndexSettings,
 } from "@prisma/client";
-import { describe, expect, it, vi, vitest, beforeEach } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  vitest,
+} from "vitest";
 import { extractStoragePath } from "~/components/assets/asset-image/utils";
 import type { Filter } from "~/components/assets/assets-index/advanced-filters/schema";
 import { db } from "~/database/db.server";
@@ -246,6 +254,20 @@ vitest.mock("~/database/db.server", () => ({
     // the success message. Default: none.
     booking: {
       findMany: vitest.fn().mockResolvedValue([]),
+    },
+    // why: createAsset / updateAsset / duplicateAsset read and write the
+    // optional vehicle profile in their transactions.
+    vehicle: {
+      findMany: vitest.fn().mockResolvedValue([]),
+      findUnique: vitest.fn().mockResolvedValue(null),
+      findFirst: vitest.fn().mockResolvedValue(null),
+      create: vitest.fn().mockResolvedValue({}),
+      update: vitest.fn().mockResolvedValue({}),
+      delete: vitest.fn().mockResolvedValue({}),
+    },
+    // why: duplicateAsset must never copy reading history; assert that here.
+    vehicleReading: {
+      create: vitest.fn().mockResolvedValue({}),
     },
   },
 }));
@@ -7490,6 +7512,393 @@ describe("bulk custody paths — kit-derived custody guard", () => {
   });
 });
 
+describe("bulk custody — vehicle odometer readings", () => {
+  const AVAILABLE_ASSETS = [
+    {
+      id: "asset-1",
+      title: "Van",
+      status: "AVAILABLE",
+      type: "INDIVIDUAL",
+    },
+    {
+      id: "asset-2",
+      title: "Tarp",
+      status: "AVAILABLE",
+      type: "INDIVIDUAL",
+    },
+  ];
+  const IN_CUSTODY_ASSETS = [
+    {
+      id: "asset-1",
+      title: "Van",
+      status: "IN_CUSTODY",
+      type: "INDIVIDUAL",
+      custody: [
+        {
+          id: "custody-1",
+          kitCustodyId: null,
+          custodian: { id: "tm-1", name: "Alice", user: null },
+        },
+      ],
+    },
+    {
+      id: "asset-2",
+      title: "Tarp",
+      status: "IN_CUSTODY",
+      type: "INDIVIDUAL",
+      custody: [
+        {
+          id: "custody-2",
+          kitCustodyId: null,
+          custodian: { id: "tm-1", name: "Alice", user: null },
+        },
+      ],
+    },
+  ];
+
+  beforeEach(() => {
+    vitest.clearAllMocks();
+    (db.custody.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      null
+    );
+    (db.asset.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+    (db.asset.updateMany as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      count: 2,
+    });
+    (db.asset.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      AVAILABLE_ASSETS
+    );
+    (db.teamMember.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      {
+        id: "tm-1",
+        name: "Custodian",
+        user: {
+          id: "custodian-user",
+          firstName: "Cust",
+          lastName: "Odian",
+          displayName: null,
+        },
+      }
+    );
+    (db.vehicle.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([
+      { assetId: "asset-1", unit: "km" },
+    ]);
+    (db.$queryRaw as ReturnType<typeof vitest.fn>).mockResolvedValue([
+      {
+        id: "vehicle-1",
+        assetId: "asset-1",
+        currentOdometer: 100,
+        unit: "km",
+      },
+    ]);
+    (db.custody.create as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      id: "custody-new",
+    });
+    (
+      db.vehicleReading.create as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue({ id: "reading-1" });
+    (db.vehicle.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+  });
+
+  it("rejects the whole assign batch, naming the vehicle, before any write", async () => {
+    await expect(
+      bulkCheckOutAssets({
+        lastAuditDateAccess: "hidden",
+        allowedTeamMemberIds: "all" as const,
+        userId: "user-1",
+        assetIds: ["asset-1", "asset-2"],
+        custodianId: "tm-1",
+        custodianName: "Custodian",
+        organizationId: "org-1",
+        settings: ASSET_INDEX_SETTINGS,
+        custodyAssign: "anyone",
+        // asset-1 is a vehicle and has no entry in the map.
+        vehicleReadings: { "asset-2": 5 },
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: {
+        reason: "VEHICLE_ODOMETER_REQUIRED",
+        assetId: "asset-1",
+      },
+    });
+
+    expect(db.custody.deleteMany).not.toHaveBeenCalled();
+    expect(db.custody.createMany).not.toHaveBeenCalled();
+    expect(db.custody.create).not.toHaveBeenCalled();
+    expect(db.asset.updateMany).not.toHaveBeenCalled();
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+    expect(db.note.createMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects the whole assign batch when a reading is below the current odometer", async () => {
+    await expect(
+      bulkCheckOutAssets({
+        lastAuditDateAccess: "hidden",
+        allowedTeamMemberIds: "all" as const,
+        userId: "user-1",
+        assetIds: ["asset-1", "asset-2"],
+        custodianId: "tm-1",
+        custodianName: "Custodian",
+        organizationId: "org-1",
+        settings: ASSET_INDEX_SETTINGS,
+        custodyAssign: "anyone",
+        vehicleReadings: { "asset-1": 99 },
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: {
+        reason: "VEHICLE_ODOMETER_INVALID",
+        assetId: "asset-1",
+      },
+    });
+
+    expect(db.custody.deleteMany).not.toHaveBeenCalled();
+    expect(db.custody.createMany).not.toHaveBeenCalled();
+    expect(db.custody.create).not.toHaveBeenCalled();
+    expect(db.asset.updateMany).not.toHaveBeenCalled();
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+  });
+
+  it("records the reading linked to the created custody row after validating", async () => {
+    (db.custody.create as ReturnType<typeof vitest.fn>)
+      .mockResolvedValueOnce({ id: "custody-1" })
+      .mockResolvedValueOnce({ id: "custody-2" });
+
+    await bulkCheckOutAssets({
+      lastAuditDateAccess: "hidden",
+      allowedTeamMemberIds: "all" as const,
+      userId: "user-1",
+      assetIds: ["asset-1", "asset-2"],
+      custodianId: "tm-1",
+      custodianName: "Custodian",
+      organizationId: "org-1",
+      settings: ASSET_INDEX_SETTINGS,
+      custodyAssign: "anyone",
+      vehicleReadings: { "asset-1": "150" },
+    });
+
+    expect(db.custody.createMany).not.toHaveBeenCalled();
+    expect(db.custody.create).toHaveBeenCalledTimes(2);
+    expect(db.vehicleReading.create).toHaveBeenCalledWith({
+      data: {
+        assetId: "asset-1",
+        kind: "CHECKOUT",
+        source: "CUSTODY",
+        value: 150,
+        unit: "km",
+        note: null,
+        custodyId: "custody-1",
+        bookingId: null,
+        bookingAssetId: null,
+        performedById: "user-1",
+      },
+    });
+    expect(db.vehicle.update).toHaveBeenCalledWith({
+      where: { assetId: "asset-1" },
+      data: { currentOdometer: 150 },
+    });
+  });
+
+  it("rejects the whole release batch when a vehicle reading is missing, before deleting custody", async () => {
+    (db.asset.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      IN_CUSTODY_ASSETS
+    );
+
+    await expect(
+      bulkCheckInAssets({
+        lastAuditDateAccess: "hidden",
+        allowedTeamMemberIds: "all" as const,
+        userId: "user-1",
+        assetIds: ["asset-1", "asset-2"],
+        organizationId: "org-1",
+        settings: ASSET_INDEX_SETTINGS,
+        custodyAssign: "anyone",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: {
+        reason: "VEHICLE_ODOMETER_REQUIRED",
+        assetId: "asset-1",
+      },
+    });
+
+    expect(db.custody.deleteMany).not.toHaveBeenCalled();
+    expect(db.asset.updateMany).not.toHaveBeenCalled();
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+  });
+
+  afterEach(() => {
+    // Restore the file-wide defaults so later suites do not inherit these
+    // vehicle-shaped stubs.
+    (db.vehicle.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([]);
+    (db.$queryRaw as ReturnType<typeof vitest.fn>).mockResolvedValue([]);
+    (db.asset.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([]);
+    (db.asset.updateMany as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      count: 0,
+    });
+    (db.custody.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      null
+    );
+    (db.custody.create as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+    (db.teamMember.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      {
+        user: null,
+      }
+    );
+  });
+
+  it("records the release reading linked to the asset's custody row", async () => {
+    (db.asset.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      IN_CUSTODY_ASSETS
+    );
+
+    await bulkCheckInAssets({
+      lastAuditDateAccess: "hidden",
+      allowedTeamMemberIds: "all" as const,
+      userId: "user-1",
+      assetIds: ["asset-1", "asset-2"],
+      organizationId: "org-1",
+      settings: ASSET_INDEX_SETTINGS,
+      custodyAssign: "anyone",
+      vehicleReadings: { "asset-1": "160" },
+    });
+
+    expect(db.vehicleReading.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        assetId: "asset-1",
+        kind: "CHECKIN",
+        source: "CUSTODY",
+        value: 160,
+        unit: "km",
+        custodyId: "custody-1",
+        performedById: "user-1",
+      }),
+    });
+    expect(db.custody.deleteMany).toHaveBeenCalledWith({
+      where: { assetId: { in: ["asset-1", "asset-2"] }, kitCustodyId: null },
+    });
+  });
+
+  it("exempts a kit-derived custody row from the vehicle reading and lets the kit guard refuse", async () => {
+    (db.asset.findMany as ReturnType<typeof vitest.fn>).mockResolvedValue([
+      {
+        id: "asset-1",
+        title: "Van",
+        status: "IN_CUSTODY",
+        type: "INDIVIDUAL",
+        custody: [
+          {
+            id: "custody-kit",
+            kitCustodyId: "kit-custody-1",
+            custodian: { id: "tm-1", name: "Alice", user: null },
+          },
+        ],
+      },
+    ]);
+    (db.custody.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      assetId: "asset-1",
+    });
+
+    const error = (await bulkCheckInAssets({
+      lastAuditDateAccess: "hidden",
+      allowedTeamMemberIds: "all" as const,
+      userId: "user-1",
+      assetIds: ["asset-1"],
+      organizationId: "org-1",
+      settings: ASSET_INDEX_SETTINGS,
+      custodyAssign: "anyone",
+    }).catch((err: unknown) => err)) as ShelfError;
+
+    expect(error.message).toMatch(/release the kit/i);
+    expect(error.message).not.toMatch(/odometer/i);
+    expect(db.$queryRaw).not.toHaveBeenCalled();
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("quantity custody — vehicles are refused", () => {
+  const mockLock = lockAssetForQuantityUpdate as ReturnType<typeof vitest.fn>;
+
+  const lockedAsset = {
+    id: "asset-1",
+    title: "Van",
+    organizationId: "org-1",
+    type: "QUANTITY_TRACKED" as const,
+    quantity: 100,
+  };
+
+  beforeEach(() => {
+    vitest.clearAllMocks();
+    mockLock.mockResolvedValue(lockedAsset);
+    (db.custody.aggregate as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      _sum: { quantity: 0 },
+    });
+    (
+      db.bookingAsset.aggregate as ReturnType<typeof vitest.fn>
+    ).mockResolvedValue({ _sum: { quantity: 0 } });
+    (db.assetKit.aggregate as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      _sum: { quantity: 0 },
+    });
+    (db.asset.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+  });
+
+  it("rejects checkOutQuantity for a vehicle asset", async () => {
+    (
+      db.vehicle.findUnique as ReturnType<typeof vitest.fn>
+    ).mockResolvedValueOnce({ id: "vehicle-1" });
+
+    await expect(
+      checkOutQuantity({
+        assetId: "asset-1",
+        teamMemberId: "tm-1",
+        quantity: 5,
+        userId: "user-1",
+        organizationId: "org-1",
+        custodyAssign: "anyone",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: {
+        reason: "VEHICLE_QUANTITY_NOT_ALLOWED",
+        assetId: "asset-1",
+      },
+    });
+
+    expect(db.custody.create).not.toHaveBeenCalled();
+  });
+
+  afterEach(() => {
+    (db.$queryRaw as ReturnType<typeof vitest.fn>).mockResolvedValue([]);
+  });
+
+  it("rejects releaseQuantity for a vehicle asset", async () => {
+    (
+      db.vehicle.findUnique as ReturnType<typeof vitest.fn>
+    ).mockResolvedValueOnce({ id: "vehicle-1" });
+
+    await expect(
+      releaseQuantity({
+        assetId: "asset-1",
+        teamMemberId: "tm-1",
+        quantity: 5,
+        userId: "user-1",
+        organizationId: "org-1",
+        custodyAssign: "anyone",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: {
+        reason: "VEHICLE_QUANTITY_NOT_ALLOWED",
+        assetId: "asset-1",
+      },
+    });
+
+    expect(db.custody.update).not.toHaveBeenCalled();
+    expect(db.custody.delete).not.toHaveBeenCalled();
+  });
+});
+
 describe("bulkUpdateAssetLocation — location activity notes", () => {
   beforeEach(() => {
     vitest.clearAllMocks();
@@ -7651,5 +8060,207 @@ describe("getAdvancedPaginatedAndFilterableAssets - lastAuditDate gating", () =>
       preParsedFilters: [],
     });
     expect(sql).toContain('"completedAt"');
+  });
+});
+
+describe("vehicle profile on create/update/duplicate", () => {
+  beforeEach(() => {
+    vitest.clearAllMocks();
+    // `clearAllMocks` keeps queued *Once values/implementations from earlier
+    // suites; reset the delegates this suite routes through.
+    (db.asset.findUnique as ReturnType<typeof vitest.fn>).mockReset();
+    (db.asset.findFirst as ReturnType<typeof vitest.fn>).mockReset();
+    (db.vehicle.findUnique as ReturnType<typeof vitest.fn>).mockReset();
+    (db.vehicle.create as ReturnType<typeof vitest.fn>).mockReset();
+    (db.vehicle.update as ReturnType<typeof vitest.fn>).mockReset();
+    (db.vehicle.delete as ReturnType<typeof vitest.fn>).mockReset();
+    (db.vehicleReading.create as ReturnType<typeof vitest.fn>).mockReset();
+    (db.asset.create as ReturnType<typeof vitest.fn>).mockReset();
+    (db.asset.create as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      id: "asset-new",
+    });
+    (db.asset.update as ReturnType<typeof vitest.fn>).mockReset();
+    (db.asset.update as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      id: "asset-1",
+      title: "Vehicle",
+    });
+    (db.vehicle.findUnique as ReturnType<typeof vitest.fn>).mockResolvedValue(
+      null
+    );
+    (db.vehicle.create as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+    (db.vehicle.update as ReturnType<typeof vitest.fn>).mockResolvedValue({});
+    (db.asset.findFirst as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      id: "asset-new",
+    });
+  });
+
+  it("rejects vehicle fields on a QUANTITY_TRACKED asset create", async () => {
+    await expect(
+      createAsset({
+        title: "Van parts",
+        description: null,
+        userId: "user-1",
+        categoryId: null,
+        valuation: null,
+        organizationId: "org-1",
+        type: "QUANTITY_TRACKED",
+        quantity: 10,
+        consumptionType: "ONE_WAY",
+        isVehicle: true,
+        initialOdometer: 100,
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      title: "Vehicle tracking not allowed",
+    });
+
+    expect(db.asset.create).not.toHaveBeenCalled();
+  });
+
+  it("creates the vehicle profile with the initial odometer on an INDIVIDUAL asset", async () => {
+    await createAsset({
+      title: "Delivery van",
+      description: null,
+      userId: "user-1",
+      categoryId: null,
+      valuation: null,
+      organizationId: "org-1",
+      type: "INDIVIDUAL",
+      isVehicle: true,
+      plate: "ABC-123",
+      unit: "km",
+      initialOdometer: 500,
+    });
+
+    expect(db.vehicle.create).toHaveBeenCalledWith({
+      data: {
+        assetId: "asset-new",
+        plate: "ABC-123",
+        unit: "km",
+        currentOdometer: 500,
+      },
+    });
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
+  });
+
+  it("requires an initial odometer when flagging an asset as a vehicle on create", async () => {
+    await expect(
+      createAsset({
+        title: "Delivery van",
+        description: null,
+        userId: "user-1",
+        categoryId: null,
+        valuation: null,
+        organizationId: "org-1",
+        type: "INDIVIDUAL",
+        isVehicle: true,
+        unit: "km",
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      additionalData: { reason: "VEHICLE_INITIAL_ODOMETER_REQUIRED" },
+    });
+  });
+
+  it("rejects vehicle fields when updating a QUANTITY_TRACKED asset", async () => {
+    (db.asset.findUnique as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      type: "QUANTITY_TRACKED",
+    });
+
+    await expect(
+      updateAsset({
+        id: "asset-1",
+        organizationId: "org-1",
+        userId: "user-1",
+        request: new Request("http://localhost/assets/asset-1/edit"),
+        isVehicle: true,
+        initialOdometer: 100,
+      } as never)
+    ).rejects.toMatchObject({
+      status: 400,
+      title: "Vehicle tracking not allowed",
+    });
+
+    expect(db.asset.update).not.toHaveBeenCalled();
+  });
+
+  it("updates the vehicle profile on an INDIVIDUAL asset", async () => {
+    const typeLookup = db.asset.findUnique as ReturnType<typeof vitest.fn>;
+    typeLookup.mockResolvedValue({ type: "INDIVIDUAL" });
+    const assetLookup = db.asset.findFirst as ReturnType<typeof vitest.fn>;
+    assetLookup.mockResolvedValue({ id: "asset-1" });
+    (db.vehicle.findUnique as ReturnType<typeof vitest.fn>).mockResolvedValue({
+      id: "vehicle-1",
+      plate: "OLD",
+      unit: "km",
+      currentOdometer: 100,
+      _count: { readings: 1 },
+    });
+
+    await updateAsset({
+      id: "asset-1",
+      organizationId: "org-1",
+      userId: "user-1",
+      request: new Request("http://localhost/assets/asset-1/edit"),
+      isVehicle: true,
+      plate: "NEW-1",
+      unit: "hours",
+      initialOdometer: 120,
+    } as never);
+
+    expect(db.vehicle.update).toHaveBeenCalledWith({
+      where: { assetId: "asset-1" },
+      data: { plate: "NEW-1", unit: "hours", currentOdometer: 120 },
+    });
+  });
+
+  it("duplicates the vehicle profile without copying readings", async () => {
+    const assetLookup = db.asset.findFirst as ReturnType<typeof vitest.fn>;
+    assetLookup.mockResolvedValue({ id: "asset-new" });
+    const vehicleLookup = db.vehicle.findUnique as ReturnType<typeof vitest.fn>;
+    vehicleLookup
+      .mockResolvedValueOnce({
+        id: "vehicle-src",
+        currentOdometer: 900,
+        unit: "km",
+        plate: "SRC-1",
+      })
+      .mockResolvedValueOnce(null);
+
+    await duplicateAsset({
+      asset: {
+        id: "asset-src",
+        title: "Van",
+        description: null,
+        categoryId: null,
+        valuation: null,
+        mainImage: null,
+        tags: [],
+        customFields: [],
+        custody: [],
+        assetLocations: [],
+        type: AssetType.INDIVIDUAL,
+        quantity: null,
+        minQuantity: null,
+        consumptionType: null,
+        unitOfMeasure: null,
+        availableToBook: true,
+        assetModelId: null,
+        archivedAt: null,
+      } as never,
+      userId: "user-1",
+      amountOfDuplicates: 1,
+      organizationId: "org-1",
+    });
+
+    expect(db.vehicle.create).toHaveBeenCalledWith({
+      data: {
+        assetId: "asset-new",
+        plate: "SRC-1",
+        unit: "km",
+        currentOdometer: 900,
+      },
+    });
+    expect(db.vehicleReading.create).not.toHaveBeenCalled();
   });
 });

@@ -13,6 +13,7 @@ import {
   splitQuantityAssetIds,
 } from "~/modules/custody/quantity-custody.server";
 import { scopeCustodianFilterIds } from "~/modules/team-member/service.server";
+import { extractVehicleReadingsFromFormData } from "~/modules/vehicle/service.server";
 import { getClientHint } from "~/utils/client-hints";
 import { resolveUserFormatPrefsById } from "~/utils/date-format.server";
 import { sendNotification } from "~/utils/emitter/send-notification.server";
@@ -69,6 +70,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       assetIds,
       quantities
     );
+    const vehicleReadings = extractVehicleReadingsFromFormData(formData);
 
     /**
      * A caller whose scope is `self` may release only custody assigned to
@@ -151,6 +153,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
             userId,
             organizationId,
           }),
+          vehicleReadings,
         })
       : { skippedQuantityTracked: 0 };
 

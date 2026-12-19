@@ -137,6 +137,7 @@ model User {
   assetFilterPresets AssetFilterPreset[]
   assetModels        AssetModel[]
   consumptionLogs    ConsumptionLog[]
+  vehicleReadings    VehicleReading[]
 
   // Org-scoped SCIM external IDs (one per org, managed by the org's identity provider)
   scimExternalIds UserScimExternalId[]
@@ -302,6 +303,8 @@ model Asset {
   scans           Scan[]
   assetKits      AssetKit[]
   assetLocations AssetLocation[]
+  vehicle        Vehicle?
+  vehicleReadings VehicleReading[]
 
   // Per-asset override: when an org has multiple linked Barcodes (only possible
   // with the barcode add-on), this picks the specific Barcode to display in
@@ -1647,6 +1650,67 @@ model Invite {
   @@index([teamMemberId])
 }
 
+enum VehicleReadingKind {
+  CHECKOUT
+  CHECKIN
+}
+
+enum VehicleReadingSource {
+  CUSTODY
+  SELF_CUSTODY
+  BOOKING
+}
+
+/// 1:1 vehicle profile on an INDIVIDUAL asset.
+model Vehicle {
+  id        String @id @default(cuid())
+  asset     Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  assetId   String @unique
+  plate     String?
+  unit      String @default("km")
+  currentOdometer Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  readings VehicleReading[]
+}
+
+/// Append-only odometer / engine-hour reading history for a vehicle.
+///
+/// `custodyId` and `bookingAssetId` are plain snapshot columns with raw SQL
+/// foreign keys (ON DELETE SET NULL) added in the migration, so deleting the
+/// referenced row never deletes the reading history — the reading stays and
+/// merely loses the per-row link, mirroring `ConsumptionLog.bookingAssetId`.
+model VehicleReading {
+  id       String  @id @default(cuid())
+  asset    Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "VehicleReading_assetId_asset_fkey")
+  vehicle  Vehicle @relation(fields: [assetId], references: [assetId], onDelete: Cascade, onUpdate: Cascade, map: "VehicleReading_assetId_vehicle_fkey")
+  assetId  String
+  kind     VehicleReadingKind
+  source   VehicleReadingSource
+  value    Int
+  unit     String  @default("km")
+  note     String?
+
+  custodyId      String?
+  booking        Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  bookingId      String?
+  bookingAssetId String?
+
+  performedBy   User?   @relation(fields: [performedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  performedById String?
+
+  createdAt DateTime @default(now())
+
+  @@index([assetId, createdAt])
+  @@index([assetId, kind, createdAt])
+  @@index([custodyId])
+  @@index([bookingId])
+  @@index([bookingAssetId])
+  @@index([performedById])
+}
+
 model Announcement {
   id String @id @default(cuid())
 
@@ -1954,6 +2018,7 @@ model Booking {
 
   bookingAssets   BookingAsset[]
   consumptionLogs ConsumptionLog[]
+  vehicleReadings VehicleReading[]
   notes           BookingNote[]
   // Unfulfilled model-level requests (intent rows). Converted into
   // concrete `bookingAssets` at scan-to-assign time.

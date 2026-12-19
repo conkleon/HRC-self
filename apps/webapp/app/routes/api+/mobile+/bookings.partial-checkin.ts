@@ -56,10 +56,11 @@ export async function action({ request }: ActionFunctionArgs) {
 
     await assertMobileCanUseBookings(organizationId);
 
-    const { bookingId, assetIds, checkins, method, timeZone } =
+    const { bookingId, assetIds, checkins, method, timeZone, vehicleReadings } =
       await parseMobileBody(
         z.object({
           bookingId: z.string().min(1),
+          vehicleReadings: z.record(z.string(), z.unknown()).optional(),
           // Legacy / INDIVIDUAL: bare asset ids. For a QUANTITY_TRACKED asset a
           // bare id still means "check in all remaining" (simple case); explicit
           // per-unit dispositions go in `checkins`. Optional so the picker can
@@ -159,6 +160,7 @@ export async function action({ request }: ActionFunctionArgs) {
       hints,
       // Never guessed: a bundle that declared no method is recorded as null.
       provenance: { surface: "phone", method: method ?? null },
+      vehicleReadings,
     });
 
     return data({

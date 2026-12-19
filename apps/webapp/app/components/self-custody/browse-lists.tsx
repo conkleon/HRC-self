@@ -30,7 +30,7 @@ import { AssetsIcon } from "~/components/icons/library";
 import { Button } from "~/components/shared/button";
 import { useDisabled } from "~/hooks/use-disabled";
 import { tw } from "~/utils/tw";
-import { ReturnNoteField } from "./self-custody-steps";
+import { ReturnNoteField, VehicleOdometerField } from "./self-custody-steps";
 
 /** A row of either list: a single item or a kit. */
 export type BrowseItem = {
@@ -60,6 +60,8 @@ export type BrowseItem = {
     | null;
   /** Thumbnail to show, or null for none (an icon shows instead). */
   imageUrl: string | null;
+  /** Vehicle profile on a single item, for the odometer prompt. */
+  vehicle?: { unit: string; currentOdometer: number | null } | null;
 };
 
 /** One page of offered entries, as the loader sends it. */
@@ -429,6 +431,13 @@ function ItemRow({
           value={item.id}
         />
         <input type="hidden" name="teamMemberId" value={memberId} />
+        {item.kind === "item" && item.vehicle ? (
+          <VehicleOdometerField
+            vehicle={item.vehicle}
+            idPrefix={formId}
+            className="w-28"
+          />
+        ) : null}
         {item.units ? (
           <UnitsField
             item={item}

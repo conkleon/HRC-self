@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useControlledDropdownMenu } from "~/hooks/use-controlled-dropdown-menu";
 import { tw } from "~/utils/tw";
 import CheckinDialog from "./checkin-dialog";
+import type { VehiclePrompt } from "./vehicle-odometer-field";
 import { Button } from "../shared/button";
 import {
   DropdownMenu,
@@ -20,6 +21,8 @@ type CheckinDropdownProps = {
   /** Form ID for explicit form association when buttons render in a portal */
   formId?: string;
   requireExplicitCheckin?: boolean;
+  /** Vehicle assets currently out that need an odometer on check-in. */
+  vehicleAssets?: VehiclePrompt[];
 };
 
 export default function CheckinDropdown({
@@ -28,6 +31,7 @@ export default function CheckinDropdown({
   portalContainer,
   formId,
   requireExplicitCheckin,
+  vehicleAssets,
 }: CheckinDropdownProps) {
   const { t } = useTranslation();
   const {
@@ -118,6 +122,7 @@ export default function CheckinDropdown({
                 onClose={closeMenu}
                 label={t("bookings.checkinDropdown.quickCheckIn")}
                 variant="dropdown"
+                vehicles={vehicleAssets}
               />
             </DropdownMenuItem>
             <DropdownMenuItem className="py-1 lg:p-0">
