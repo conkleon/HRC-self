@@ -26,6 +26,7 @@ import BlockInteractions from "./components/layout/maintenance-mode";
 import { SidebarTrigger } from "./components/layout/sidebar/sidebar";
 import { Clarity } from "./components/marketing/clarity";
 import { CloudflareWebAnalytics } from "./components/marketing/cloudflare-web-analytics";
+import { PwaInstallPrompt } from "./components/pwa-install-prompt";
 import { AnimationProvider } from "./components/shared/animation-provider";
 import { Button } from "./components/shared/button";
 import { TooltipProvider } from "./components/shared/tooltip";
@@ -70,6 +71,7 @@ import {
   shouldShowLaunchSplash,
 } from "./utils/launch-splash";
 import { useNonce } from "./utils/nonce-provider";
+import { PWA_INSTALL_SCRIPT } from "./utils/pwa-install";
 import { isAdmin } from "./utils/roles.server";
 import { manifestHrefFor } from "./utils/route-manifest";
 import { splashScreenLinks } from "./utils/splash-screen-links";
@@ -270,6 +272,14 @@ export function Layout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: HYDRATION_WATCHDOG_SCRIPT }}
         />
         <ClientHintCheck nonce={nonce} />
+        {/* why: `beforeinstallprompt` fires early and only once, so it must be
+            captured before the module bundle loads. The script also registers
+            the minimal service worker that makes the app installable. */}
+        <script
+          nonce={nonce}
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: PWA_INSTALL_SCRIPT }}
+        />
         <style data-fullcalendar />
         <Meta />
         {/* Favicon and brand palette come from the instance branding, so they
@@ -343,6 +353,8 @@ export function Layout({ children }: { children: ReactNode }) {
               icon="x"
             />
           )}
+
+          <PwaInstallPrompt appName={branding.appName} />
 
           <ScrollRestoration />
           {/* why: SSR env injection must execute in the browser; React's `<script>{text}</script>` does not run. */}

@@ -541,5 +541,13 @@
   },
   "launchSplash": {
     "loading": "Loading {{appName}}"
+  },
+  "pwaInstall": {
+    "title": "Install {{appName}}",
+    "description": "Add {{appName}} to your home screen for quick access.",
+    "install": "Install",
+    "notNow": "Not now",
+    "iosInstructions": "Tap the Share button, then choose Add to Home Screen.",
+    "otherInstructions": "Open your browser's menu and choose Install app, or click the install icon in the address bar."
   }
 }
