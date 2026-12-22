@@ -248,6 +248,9 @@ describe("listOfferedItems", () => {
           units: null,
           contents: null,
           imageUrl: null,
+          fullImageUrl: null,
+          description: null,
+          heldSince: null,
           vehicle: null,
         },
       ],
@@ -299,6 +302,9 @@ describe("listOfferedItems", () => {
         { id: "a9", title: "Splint", quantity: null, imageUrl: null },
       ],
       imageUrl: null,
+      fullImageUrl: null,
+      description: null,
+      heldSince: null,
       vehicle: null,
     });
     expect(db.kit.findMany).toHaveBeenCalledWith(
@@ -801,16 +807,27 @@ describe("listBrowseFilterOptions", () => {
 });
 
 describe("listVolunteerItems", () => {
+  const KIT_TAKEN = new Date("2026-12-01T08:00:00Z");
+  const EARLIER = new Date("2026-12-02T08:00:00Z");
+  const LATER = new Date("2026-12-03T08:00:00Z");
+
   it("lists the volunteer's kits, then their own, not kit-held, custody of active items with the units they hold", async () => {
     vi.mocked(db.kit.findMany).mockResolvedValue([
-      kitRow("k1", "Trauma kit"),
+      {
+        ...kitRow("k1", "Trauma kit"),
+        description: "Red bag",
+        custody: { createdAt: KIT_TAKEN },
+      },
     ] as never);
     vi.mocked(db.asset.findMany).mockResolvedValue([
       {
         ...unitsRow("q1", "Bandages"),
-        custody: [{ quantity: 2 }, { quantity: 3 }],
+        custody: [
+          { quantity: 2, createdAt: LATER },
+          { quantity: 3, createdAt: EARLIER },
+        ],
       },
-      { ...row("a2", "Torch"), custody: [{ quantity: 1 }] },
+      { ...row("a2", "Torch"), custody: [{ quantity: 1, createdAt: LATER }] },
     ] as never);
 
     const items = await listVolunteerItems({
@@ -823,12 +840,24 @@ describe("listVolunteerItems", () => {
       ["item", "q1", { count: 5, oneWay: false }],
       ["item", "a2", null],
     ]);
+    // Since when each is held: the kit's custody, an item's earliest row.
+    expect(
+      items.map((entry) => [entry.id, entry.heldSince, entry.description])
+    ).toEqual([
+      ["k1", KIT_TAKEN, "Red bag"],
+      ["q1", EARLIER, null],
+      ["a2", LATER, null],
+    ]);
     expect(db.kit.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
           organizationId: ORG,
           custody: { is: { custodianId: "tm-1" } },
         },
+        select: expect.objectContaining({
+          description: true,
+          custody: { select: { createdAt: true } },
+        }),
       })
     );
     expect(db.asset.findMany).toHaveBeenCalledWith(
@@ -841,7 +870,7 @@ describe("listVolunteerItems", () => {
         select: expect.objectContaining({
           custody: {
             where: { teamMemberId: "tm-1", kitCustodyId: null },
-            select: { quantity: true },
+            select: { quantity: true, createdAt: true },
           },
         }),
       })

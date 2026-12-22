@@ -1,15 +1,22 @@
 /**
  * Browse lists - unit tests
  *
- * Covers what a volunteer can open and enter on a row: a kit's contents,
- * shown on tap, and the unit count of a quantity-tracked item; and the row
- * thumbnails, which fall back to an icon.
+ * Covers what a volunteer can open and enter on a row: its details dialog,
+ * a kit's contents shown in place, and the unit count of a quantity-tracked
+ * item; and the row thumbnails, which fall back to an icon.
  *
  * @see {@link file://./browse-lists.tsx}
  */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// why: DateS reads the user's format prefs from the root loader, which this
+// stub does not mount; render the raw value instead.
+vi.mock("~/components/shared/date", () => ({
+  DateS: ({ date }: { date: string }) => <time>{date}</time>,
+}));
+
 import { MyItems } from "./browse-lists";
 import type { BrowseItem } from "./browse-lists";
 
@@ -61,9 +68,11 @@ async function renderMine(items: BrowseItem[]) {
 }
 
 describe("MyItems", () => {
-  it("shows what is inside a kit when its name is tapped, and hides it again", async () => {
+  it("shows what is inside a kit when its chevron is tapped, and hides it again", async () => {
     await renderMine([KIT]);
-    const toggle = screen.getByRole("button", { name: /^Trauma kit/ });
+    const toggle = screen.getByRole("button", {
+      name: "Show what is in this kit",
+    });
 
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(document.getElementById("kit-contents-return-k1")).toBeNull();
@@ -75,8 +84,51 @@ describe("MyItems", () => {
     expect(contents).toHaveTextContent("Bandages× 20");
     expect(contents).toHaveTextContent("Splint");
 
+    expect(toggle).toHaveAccessibleName("Hide what is in this kit");
     fireEvent.click(toggle);
     expect(document.getElementById("kit-contents-return-k1")).toBeNull();
+  });
+
+  it("opens an item's details when its name is tapped, and closes them", async () => {
+    await renderMine([
+      {
+        ...BANDAGES,
+        locationName: "Depot",
+        description: "Sterile, 10 cm wide.",
+        fullImageUrl: "https://storage/q2-full.jpg",
+        heldSince: "2026-12-01T09:30:00.000Z",
+      },
+    ]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Gauze/ }));
+    const dialog = screen.getByRole("dialog");
+
+    expect(
+      within(dialog).getByRole("heading", { name: "Gauze" })
+    ).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Sterile, 10 cm wide.");
+    expect(dialog).toHaveTextContent("You have 5");
+    expect(dialog).toHaveTextContent("Depot");
+    expect(dialog).toHaveTextContent("Held since2026-12-01T09:30:00.000Z");
+    expect(
+      dialog.querySelector('img[src="https://storage/q2-full.jpg"]')
+    ).not.toBeNull();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("lists a kit's contents in its details", async () => {
+    await renderMine([KIT]);
+    fireEvent.click(screen.getByRole("button", { name: /^Trauma kit/ }));
+
+    const dialog = screen.getByRole("dialog");
+    const contents = within(dialog).getByRole("list", {
+      name: "In Trauma kit",
+    });
+    expect(contents).toHaveTextContent("Bandages× 20");
+    expect(contents).toHaveTextContent("Splint");
   });
 
   it("asks how many of a consumable came back, from 0 to everything held", async () => {
@@ -111,7 +163,9 @@ describe("MyItems", () => {
 
   it("shows the pictures of a kit's items when it is opened", async () => {
     await renderMine([KIT]);
-    fireEvent.click(screen.getByRole("button", { name: /^Trauma kit/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Show what is in this kit" })
+    );
 
     const contents = document.getElementById("kit-contents-return-k1");
     expect(

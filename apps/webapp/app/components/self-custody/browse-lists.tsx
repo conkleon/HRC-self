@@ -5,8 +5,10 @@
  * who they are: a bar naming them, two tabs ("Available" and "Your items"),
  * and in each tab a list of kits and single items with one big Take or Return
  * button per row. A quantity-tracked item's row also asks how many: how many
- * to take, or how many came back. Tapping a kit's name shows what is inside
- * it. Rows show a thumbnail when the item or kit has a picture, and an icon
+ * to take, or how many came back. Tapping a row's name or picture opens its
+ * details (picture, description, where it lives, since when it is held, and
+ * a kit's contents); a kit's chevron shows what is inside it in place. Rows
+ * show a thumbnail when the item or kit has a picture, and an icon
  * otherwise. The Available tab searches as the volunteer types and
  * filters by kind, location and category; every choice lives in the URL, so
  * the server builds each list and the back button works.
@@ -27,7 +29,9 @@ import { Form, useLocation, useNavigation, useSubmit } from "react-router";
 
 import Input from "~/components/forms/input";
 import { AssetsIcon } from "~/components/icons/library";
+import { Dialog, DialogPortal } from "~/components/layout/dialog";
 import { Button } from "~/components/shared/button";
+import { DateS } from "~/components/shared/date";
 import { useDisabled } from "~/hooks/use-disabled";
 import { tw } from "~/utils/tw";
 import { ReturnNoteField, VehicleOdometerField } from "./self-custody-steps";
@@ -60,6 +64,15 @@ export type BrowseItem = {
     | null;
   /** Thumbnail to show, or null for none (an icon shows instead). */
   imageUrl: string | null;
+  /** Full-size picture for the details view; falls back to the thumbnail. */
+  fullImageUrl?: string | null;
+  /** The item's or kit's description, shown in the details view. */
+  description?: string | null;
+  /**
+   * When the volunteer took it, on "Your items" only. A string once the
+   * loader has serialized it.
+   */
+  heldSince?: string | Date | null;
   /** Vehicle profile on a single item, for the odometer prompt. */
   vehicle?: { unit: string; currentOdometer: number | null } | null;
 };
@@ -240,7 +253,8 @@ export function ListTabs({
  * expired or removed file) falls back to the icon. Decorative: the row's
  * title names the item.
  *
- * @param props.size - "row" for a list row, "small" for a kit's contents
+ * @param props.size - "row" for a list row, "small" for a kit's contents,
+ *   "large" for the details view
  */
 function Thumbnail({
   kind,
@@ -249,10 +263,13 @@ function Thumbnail({
 }: {
   kind: BrowseItem["kind"];
   imageUrl: string | null;
-  size?: "row" | "small";
+  size?: "row" | "small" | "large";
 }) {
   const [failed, setFailed] = useState(false);
-  const box = size === "row" ? "size-10" : "size-8";
+  const box =
+    size === "large" ? "size-24" : size === "row" ? "size-10" : "size-8";
+  const icon =
+    size === "large" ? "size-10" : size === "row" ? "size-5" : "size-4";
 
   if (imageUrl && !failed) {
     return (
@@ -278,9 +295,9 @@ function Thumbnail({
       )}
     >
       {kind === "kit" ? (
-        <Package className={size === "row" ? "size-5" : "size-4"} />
+        <Package className={icon} />
       ) : (
-        <AssetsIcon className={size === "row" ? "size-5" : "size-4"} />
+        <AssetsIcon className={icon} />
       )}
     </span>
   );
@@ -370,55 +387,57 @@ function ItemRow({
   // Only a kit with something in it can be opened.
   const contents = item.contents?.length ? item.contents : null;
   const [open, setOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const contentsId = `kit-contents-${intent}-${item.id}`;
   const formId = `${intent}-${item.kind}-${item.id}`;
 
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 text-left">
-      <Thumbnail kind={item.kind} imageUrl={item.imageUrl} />
-      <div className="min-w-0 flex-1">
-        {contents ? (
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls={open ? contentsId : undefined}
-            className="-mx-1 flex min-h-[44px] items-center gap-1 rounded px-1 text-left font-medium text-gray-900 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
-          >
-            <span className="line-clamp-2 break-words">{item.title}</span>
-            <ChevronDown
-              aria-hidden="true"
-              className={tw(
-                "size-4 shrink-0 text-gray-500 transition-transform",
-                open && "rotate-180"
-              )}
-            />
-            <span className="sr-only">
-              {open
-                ? t("custody.browseLists.hideWhatIsInThis")
-                : t("custody.browseLists.showWhatIsInThis")}
-            </span>
-          </button>
-        ) : (
-          <p className="line-clamp-2 break-words font-medium text-gray-900">
+      <button
+        type="button"
+        onClick={() => setDetailsOpen(true)}
+        aria-haspopup="dialog"
+        className="group -m-1 flex min-h-[44px] min-w-0 flex-1 items-center gap-3 rounded p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
+      >
+        <Thumbnail kind={item.kind} imageUrl={item.imageUrl} />
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 break-words font-medium text-gray-900 group-hover:text-primary-700">
             {item.title}
-          </p>
-        )}
-        {details.length > 0 ? (
-          <p className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-gray-600">
-            {details.map((detail) => (
-              <span key={detail} className="break-words">
-                {detail}
-              </span>
-            ))}
-          </p>
-        ) : null}
-        {usedHint ? (
-          <p id={hintId} className="mt-1 text-sm text-gray-600">
-            {usedHint}
-          </p>
-        ) : null}
-      </div>
+            <span className="sr-only">
+              {" "}
+              {t("custody.browseLists.showDetails")}
+            </span>
+          </span>
+          {details.length > 0 ? (
+            <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-gray-600">
+              {details.map((detail) => (
+                <span key={detail} className="break-words">
+                  {detail}
+                </span>
+              ))}
+            </span>
+          ) : null}
+        </span>
+      </button>
+      {contents ? (
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls={open ? contentsId : undefined}
+          aria-label={
+            open
+              ? t("custody.browseLists.hideWhatIsInThis")
+              : t("custody.browseLists.showWhatIsInThis")
+          }
+          className="flex size-11 shrink-0 items-center justify-center rounded text-gray-500 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className={tw("size-4 transition-transform", open && "rotate-180")}
+          />
+        </button>
+      ) : null}
       <Form
         id={formId}
         method="post"
@@ -456,6 +475,11 @@ function ItemRow({
           {label}
         </Button>
       </Form>
+      {usedHint ? (
+        <p id={hintId} className="w-full basis-full text-sm text-gray-600">
+          {usedHint}
+        </p>
+      ) : null}
       {intent === "return" ? (
         <ReturnNoteField
           idPrefix={formId}
@@ -464,30 +488,186 @@ function ItemRow({
         />
       ) : null}
       {contents && open ? (
-        <ul
+        <KitContentsList
           id={contentsId}
-          aria-label={t("custody.browseLists.in", { title: item.title })}
-          className="w-full basis-full divide-y divide-gray-100 rounded-md border border-gray-100 bg-gray-50 px-3"
-        >
-          {contents.map((content) => (
-            <li
-              key={content.id}
-              className="flex items-center gap-3 py-2 text-sm text-gray-700"
-            >
-              <Thumbnail kind="item" imageUrl={content.imageUrl} size="small" />
-              <span className="min-w-0 flex-1 break-words">
-                {content.title}
-              </span>
-              {content.quantity !== null ? (
-                <span className="shrink-0 tabular-nums text-gray-600">
-                  × {content.quantity}
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+          title={item.title}
+          contents={contents}
+          className="w-full basis-full"
+        />
+      ) : null}
+      {detailsOpen ? (
+        <ItemDetailsDialog
+          item={item}
+          intent={intent}
+          details={details}
+          onClose={() => setDetailsOpen(false)}
+        />
       ) : null}
     </li>
+  );
+}
+
+/**
+ * What a kit holds, each item with its picture and, for a quantity-tracked
+ * one, the kit's share of units.
+ */
+function KitContentsList({
+  id,
+  title,
+  contents,
+  className,
+}: {
+  id?: string;
+  title: string;
+  contents: NonNullable<BrowseItem["contents"]>;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <ul
+      id={id}
+      aria-label={t("custody.browseLists.in", { title })}
+      className={tw(
+        "divide-y divide-gray-100 rounded-md border border-gray-100 bg-gray-50 px-3",
+        className
+      )}
+    >
+      {contents.map((content) => (
+        <li
+          key={content.id}
+          className="flex items-center gap-3 py-2 text-sm text-gray-700"
+        >
+          <Thumbnail kind="item" imageUrl={content.imageUrl} size="small" />
+          <span className="min-w-0 flex-1 break-words">{content.title}</span>
+          {content.quantity !== null ? (
+            <span className="shrink-0 tabular-nums text-gray-600">
+              × {content.quantity}
+            </span>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The details of one row, opened from its name or picture: a larger picture,
+ * the facts the row lists, the vehicle's odometer, since when the volunteer
+ * holds it, its description and a kit's contents. Read-only: taking and
+ * returning stay on the row.
+ *
+ * @param props.item - The row to describe
+ * @param props.intent - The row's list: "take" for Available, "return" for
+ *   the volunteer's own
+ * @param props.details - The row's summary facts, already translated
+ * @param props.onClose - Closes the dialog
+ */
+function ItemDetailsDialog({
+  item,
+  intent,
+  details,
+  onClose,
+}: {
+  item: BrowseItem;
+  intent: "take" | "return";
+  details: string[];
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const headingId = `details-${intent}-${item.kind}-${item.id}`;
+  const contents = item.contents?.length ? item.contents : null;
+  const picture = item.fullImageUrl ?? item.imageUrl;
+
+  return (
+    <DialogPortal>
+      <Dialog
+        open
+        onClose={onClose}
+        className="md:max-w-lg"
+        title={
+          <h2
+            id={headingId}
+            className="min-w-0 break-words pt-2 text-lg font-semibold text-gray-900"
+          >
+            {item.title}
+          </h2>
+        }
+      >
+        <div
+          role="group"
+          aria-labelledby={headingId}
+          className="flex flex-col gap-4 px-6 pb-6 text-left text-sm text-gray-700"
+        >
+          <Thumbnail kind={item.kind} imageUrl={picture} size="large" />
+
+          {details.length > 0 ? (
+            <p className="flex flex-wrap gap-x-3 text-gray-600">
+              {details.map((detail) => (
+                <span key={detail} className="break-words">
+                  {detail}
+                </span>
+              ))}
+            </p>
+          ) : null}
+
+          {item.heldSince || item.vehicle ? (
+            <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1">
+              {item.heldSince ? (
+                <>
+                  <dt className="font-medium text-gray-900">
+                    {t("custody.browseLists.heldSince")}
+                  </dt>
+                  <dd>
+                    <DateS date={item.heldSince} includeTime />
+                  </dd>
+                </>
+              ) : null}
+              {item.vehicle ? (
+                <>
+                  <dt className="font-medium text-gray-900">
+                    {t("custody.browseLists.odometer")}
+                  </dt>
+                  <dd>
+                    {item.vehicle.currentOdometer !== null
+                      ? t("custody.browseLists.odometerValue", {
+                          value: item.vehicle.currentOdometer,
+                          unit: t(`assets.vehicle.units.${item.vehicle.unit}`),
+                        })
+                      : t("custody.browseLists.noReadingYet")}
+                  </dd>
+                </>
+              ) : null}
+            </dl>
+          ) : null}
+
+          {item.description ? (
+            <section>
+              <h3 className="mb-1 font-medium text-gray-900">
+                {t("custody.browseLists.description")}
+              </h3>
+              <p className="whitespace-pre-wrap break-words">
+                {item.description}
+              </p>
+            </section>
+          ) : null}
+
+          {contents ? (
+            <section>
+              <h3 className="mb-1 font-medium text-gray-900">
+                {t("custody.browseLists.whatIsInThisKit")}
+              </h3>
+              <KitContentsList title={item.title} contents={contents} />
+            </section>
+          ) : null}
+
+          <div className="flex justify-end">
+            <Button type="button" variant="secondary" onClick={onClose}>
+              {t("custody.browseLists.close")}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    </DialogPortal>
   );
 }
 

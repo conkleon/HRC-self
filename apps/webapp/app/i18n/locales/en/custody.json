@@ -76,7 +76,15 @@
     "results_other": "{{count}} results",
     "kindAll": "All",
     "kindItems": "Items",
-    "kindKits": "Kits"
+    "kindKits": "Kits",
+    "showDetails": "Show details",
+    "heldSince": "Held since",
+    "odometer": "Odometer",
+    "odometerValue": "{{value}} {{unit}}",
+    "noReadingYet": "No reading yet",
+    "description": "Description",
+    "whatIsInThisKit": "What is in this kit",
+    "close": "Close"
   },
   "selfCustodySteps": {
     "location": "Location: {{locationName}}",

@@ -76,7 +76,15 @@
     "results_other": "{{count}} αποτελέσματα",
     "kindAll": "Όλα",
     "kindItems": "Αντικείμενα",
-    "kindKits": "Σετ"
+    "kindKits": "Σετ",
+    "showDetails": "Εμφάνιση λεπτομερειών",
+    "heldSince": "Σε χρέωση από",
+    "odometer": "Οδόμετρο",
+    "odometerValue": "{{value}} {{unit}}",
+    "noReadingYet": "Δεν υπάρχει ένδειξη ακόμα",
+    "description": "Περιγραφή",
+    "whatIsInThisKit": "Περιεχόμενο σετ",
+    "close": "Κλείσιμο"
   },
   "selfCustodySteps": {
     "location": "Τοποθεσία: {{locationName}}",

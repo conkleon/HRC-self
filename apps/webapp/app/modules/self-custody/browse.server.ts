@@ -100,6 +100,15 @@ type BrowseEntry = {
   contents: KitContent[] | null;
   /** Thumbnail to show, or null for none (the page shows an icon). */
   imageUrl: string | null;
+  /** Full-size picture for the details view, or null for none. */
+  fullImageUrl: string | null;
+  /** The item's or kit's description, or null when it has none. */
+  description: string | null;
+  /**
+   * When the volunteer took it: the kit's custody, or the earliest of their
+   * own custody rows of an item. Set on the volunteer's own list only.
+   */
+  heldSince: Date | null;
   /** Vehicle profile on a single item, for the odometer prompt. */
   vehicle: { unit: string; currentOdometer: number | null } | null;
 };
@@ -130,6 +139,12 @@ function thumbnailOf(asset: AssetWithResolvableImage): string | null {
   return resolved.source === "placeholder" ? null : resolved.thumbnailUrl;
 }
 
+/** An asset's full-size URL, or null when only the placeholder would show. */
+function fullImageOf(asset: AssetWithResolvableImage): string | null {
+  const resolved = resolveAssetImage(asset);
+  return resolved.source === "placeholder" ? null : resolved.fullUrl;
+}
+
 /** The unit count of a quantity-tracked row; see `BrowseEntry.units`. */
 type BrowseUnits = { count: number; oneWay: boolean };
 
@@ -148,6 +163,7 @@ type FilterOption = { id: string; name: string };
 const ASSET_ENTRY_SELECT = {
   id: true,
   title: true,
+  description: true,
   type: true,
   consumptionType: true,
   vehicle: { select: { unit: true, currentOdometer: true } },
@@ -165,6 +181,7 @@ const KIT_ENTRY_SELECT = {
   id: true,
   organizationId: true,
   name: true,
+  description: true,
   image: true,
   imageExpiration: true,
   category: { select: { name: true } },
@@ -188,18 +205,21 @@ const KIT_ENTRY_SELECT = {
  *
  * @param unitCount - For a quantity-tracked asset, the units the row shows
  *   (free or held, by list); ignored for an individual asset
+ * @param heldSince - When the volunteer took it, on their own list only
  */
 function assetEntry(
   asset: {
     id: string;
     title: string;
+    description?: string | null;
     type: AssetType;
     consumptionType: ConsumptionType | null;
     category: { name: string } | null;
     assetLocations: { location: { name: string } }[];
     vehicle?: { unit: string; currentOdometer: number | null } | null;
   } & AssetWithResolvableImage,
-  unitCount: number
+  unitCount: number,
+  heldSince: Date | null = null
 ): BrowseEntry {
   return {
     kind: "item",
@@ -217,26 +237,37 @@ function assetEntry(
         : null,
     contents: null,
     imageUrl: thumbnailOf(asset),
+    fullImageUrl: fullImageOf(asset),
+    description: asset.description ?? null,
+    heldSince,
     vehicle: asset.vehicle ?? null,
   };
 }
 
-/** Maps a selected kit to the row the page renders. */
-function kitEntry(kit: {
-  id: string;
-  name: string;
-  image: string | null;
-  category: { name: string } | null;
-  location: { name: string } | null;
-  assetKits: {
-    quantity: number;
-    asset: {
-      id: string;
-      title: string;
-      type: AssetType;
-    } & AssetWithResolvableImage;
-  }[];
-}): BrowseEntry {
+/**
+ * Maps a selected kit to the row the page renders.
+ *
+ * @param heldSince - When the volunteer took it, on their own list only
+ */
+function kitEntry(
+  kit: {
+    id: string;
+    name: string;
+    description?: string | null;
+    image: string | null;
+    category: { name: string } | null;
+    location: { name: string } | null;
+    assetKits: {
+      quantity: number;
+      asset: {
+        id: string;
+        title: string;
+        type: AssetType;
+      } & AssetWithResolvableImage;
+    }[];
+  },
+  heldSince: Date | null = null
+): BrowseEntry {
   return {
     kind: "kit",
     id: kit.id,
@@ -252,6 +283,9 @@ function kitEntry(kit: {
       imageUrl: thumbnailOf(asset),
     })),
     imageUrl: kit.image,
+    fullImageUrl: kit.image,
+    description: kit.description ?? null,
+    heldSince,
     vehicle: null,
   };
 }
@@ -599,7 +633,7 @@ export async function listOfferedItems({
   const fresh = await withFreshImages({ organizationId, kits, assets });
   return {
     items: [
-      ...fresh.kits.map(kitEntry),
+      ...fresh.kits.map((kit) => kitEntry(kit)),
       ...fresh.assets.map((asset) =>
         assetEntry(asset, freeUnits.get(asset.id) ?? 0)
       ),
@@ -658,10 +692,19 @@ export async function listBrowseFilterOptions({
   return { locations, categories };
 }
 
+/** The earliest of some dates, or null for none. */
+function earliest(dates: Date[]): Date | null {
+  return dates.reduce<Date | null>(
+    (first, date) => (first === null || date < first ? date : first),
+    null
+  );
+}
+
 /**
  * What a volunteer holds and can return themselves: the kits in their
  * custody, then their own (not kit-held) custody of active items, offered or
- * not. A quantity-tracked item shows the units they hold.
+ * not. A quantity-tracked item shows the units they hold, and every entry
+ * says since when they hold it.
  *
  * @param args.organizationId - The workspace of the browse link (server-resolved)
  * @param args.teamMemberId - The volunteer, already proven to be an NRM of the workspace
@@ -677,7 +720,7 @@ export async function listVolunteerItems({
   const [kits, assets] = await Promise.all([
     db.kit.findMany({
       where: { organizationId, custody: { is: { custodianId: teamMemberId } } },
-      select: KIT_ENTRY_SELECT,
+      select: { ...KIT_ENTRY_SELECT, custody: { select: { createdAt: true } } },
       orderBy: { name: "asc" },
     }),
     db.asset.findMany({
@@ -691,7 +734,7 @@ export async function listVolunteerItems({
         // Units held by this volunteer, from their own custody rows only.
         custody: {
           where: { teamMemberId, kitCustodyId: null },
-          select: { quantity: true },
+          select: { quantity: true, createdAt: true },
         },
       },
       orderBy: { title: "asc" },
@@ -699,11 +742,12 @@ export async function listVolunteerItems({
   ]);
   const fresh = await withFreshImages({ organizationId, kits, assets });
   return [
-    ...fresh.kits.map(kitEntry),
+    ...fresh.kits.map((kit) => kitEntry(kit, kit.custody?.createdAt ?? null)),
     ...fresh.assets.map((asset) =>
       assetEntry(
         asset,
-        asset.custody.reduce((sum, row) => sum + row.quantity, 0)
+        asset.custody.reduce((sum, row) => sum + row.quantity, 0),
+        earliest(asset.custody.map((row) => row.createdAt))
       )
     ),
   ];
