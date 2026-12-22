@@ -2,16 +2,14 @@
 /**
  * Server-side authorization test for the asset activity (notes) loader.
  *
- * The loader used to gate on `asset:read` and then hand every note back in the
- * page payload, leaving `note:read` to a check in the component. BASE and
- * SELF_SERVICE hold `asset: [read]` and `note: []`, so both roles received the
- * full note list and it was hidden only by React — a server-side authorization
- * gap, not a display bug.
+ * The loader gates on `asset:read` and then on `note:read`, both before a
+ * single note is read, so a caller without `note:read` never receives a note
+ * in the page payload whatever the component shows.
  *
  * These tests drive the real `Role2PermissionMap` through a `requirePermission`
- * stub, so they assert the actual role matrix rather than a restatement of it:
- * a role without `note:read` must be rejected BEFORE any note is read, and a
- * role with it must still get its notes.
+ * stub, so they assert the actual role matrix rather than a restatement of it.
+ * BASE and SELF_SERVICE read activity (read-only); a denied `note:read` must
+ * stop the loader before any note is fetched.
  *
  * @see {@link file://../../../app/routes/_layout+/assets.$assetId.activity.tsx}
  */
@@ -170,35 +168,51 @@ describe("asset activity loader — note:read is enforced server-side", () => {
   });
 
   it.each([OrganizationRoles.BASE, OrganizationRoles.SELF_SERVICE])(
-    "rejects %s and never reads a single note",
+    "returns notes to %s, which reads activity but cannot post",
     async (role) => {
-      // Precondition: this is exactly the gap. The role CAN read the asset but
-      // has no note permission at all.
-      expect(Role2PermissionMap[role]?.[PermissionEntity.asset]).toContain(
-        PermissionAction.read
-      );
-      expect(Role2PermissionMap[role]?.[PermissionEntity.note]).toEqual([]);
+      expect(Role2PermissionMap[role]?.[PermissionEntity.note]).toEqual([
+        PermissionAction.read,
+      ]);
 
       actAs(role);
+      const result = (await loader(loaderArgs())) as unknown as {
+        data: { items: unknown[] };
+      };
 
-      // The loader rethrows as `data(..., { status })`. Assert the observable
-      // outcome is a 403 specifically — `toBeDefined()` alone would also pass
-      // on a parse error or a 500 from error mapping, which is not the denial
-      // this test is about.
-      const thrown = await loader(loaderArgs()).then(
-        () => null,
-        (caught: unknown) => caught
-      );
-
-      expect((thrown as { init?: { status?: number } })?.init?.status).toBe(
-        403
-      );
-
-      // The point of the fix: the notes are never fetched, so they can never
-      // reach the payload. A client-side check would have let this call run.
-      expect(getPaginatedAndFilterableAssetNotes).not.toHaveBeenCalled();
+      expect(result.data.items).toHaveLength(1);
     }
   );
+
+  it("never reads a single note when note:read is denied", async () => {
+    actAs(OrganizationRoles.BASE);
+    const allow = requirePermission.getMockImplementation()!;
+    // A caller whose `note:read` is refused, with every other check as BASE.
+    requirePermission.mockImplementation(
+      (args: { entity: PermissionEntity; action: PermissionAction }) =>
+        args.entity === PermissionEntity.note
+          ? Promise.reject(
+              new ShelfError({
+                cause: null,
+                title: "Unauthorized",
+                message: "You have no permission to perform this action",
+                status: 403,
+                label: "Permission",
+                shouldBeCaptured: false,
+              })
+            )
+          : allow(args)
+    );
+
+    // The loader rethrows as `data(..., { status })`; assert the 403 itself,
+    // not just that something was thrown.
+    const thrown = await loader(loaderArgs()).then(
+      () => null,
+      (caught: unknown) => caught
+    );
+
+    expect((thrown as { init?: { status?: number } })?.init?.status).toBe(403);
+    expect(getPaginatedAndFilterableAssetNotes).not.toHaveBeenCalled();
+  });
 
   it("still returns notes for a role that holds note:read", async () => {
     actAs(OrganizationRoles.ADMIN);

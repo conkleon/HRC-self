@@ -55,12 +55,14 @@ const BANDAGES: BrowseItem = {
 };
 
 /** Renders the volunteer's list inside a data router. */
-async function renderMine(items: BrowseItem[]) {
+async function renderMine(items: BrowseItem[], linkToPages = false) {
   const Stub = createRoutesStub([
     {
       path: "/",
       HydrateFallback: () => null,
-      Component: () => <MyItems items={items} memberId="tm-1" />,
+      Component: () => (
+        <MyItems items={items} memberId="tm-1" linkToPages={linkToPages} />
+      ),
     },
   ]);
   render(<Stub initialEntries={["/"]} />);
@@ -117,6 +119,20 @@ describe("MyItems", () => {
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("links each row to its asset or kit page for a signed-in member", async () => {
+    await renderMine([KIT, BANDAGES], true);
+
+    expect(screen.getByRole("link", { name: /^Trauma kit/ })).toHaveAttribute(
+      "href",
+      "/kits/k1"
+    );
+    expect(screen.getByRole("link", { name: /^Gauze/ })).toHaveAttribute(
+      "href",
+      "/assets/q2/overview"
+    );
+    expect(screen.queryByRole("button", { name: /^Gauze/ })).toBeNull();
   });
 
   it("lists a kit's contents in its details", async () => {

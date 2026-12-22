@@ -64,11 +64,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
 
     /**
      * Step 2 of the gate: `note:read`, enforced BEFORE a single note is
-     * fetched. This MUST stay server-side. `asset: [read]` is granted to BASE
-     * and SELF_SERVICE while `note: []` is not, so gating only on `asset:read`
-     * and hiding the notes in the component put every asset note in the page
-     * payload of users not allowed to read them — visible to anyone who opens
-     * devtools.
+     * fetched. This MUST stay server-side: `asset:read` and `note:read` are
+     * separate grants, and a component-side check would still put every note
+     * in the page payload of a role that holds the first but not the second.
      *
      * The two steps are sequential rather than parallel by necessity: the
      * switch-workspace hand-off has to precede the gate, and the gate has to

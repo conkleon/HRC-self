@@ -65,7 +65,9 @@ export const Role2PermissionMap: {
     [PermissionEntity.workingHours]: [PermissionAction.read],
     [PermissionEntity.subscription]: [],
     [PermissionEntity.kit]: [PermissionAction.read],
-    [PermissionEntity.note]: [],
+    // Read-only asset activity (history and comments), so a member can see
+    // an item's past from its page. Posting a comment needs `create`.
+    [PermissionEntity.note]: [PermissionAction.read],
     [PermissionEntity.scan]: [],
     [PermissionEntity.custody]: [],
     [PermissionEntity.assetReminders]: [],
@@ -121,7 +123,9 @@ export const Role2PermissionMap: {
     [PermissionEntity.workingHours]: [PermissionAction.read],
     [PermissionEntity.subscription]: [],
     [PermissionEntity.kit]: [PermissionAction.read, PermissionAction.custody],
-    [PermissionEntity.note]: [],
+    // Read-only asset activity (history and comments), so a member can see
+    // an item's past from its page. Posting a comment needs `create`.
+    [PermissionEntity.note]: [PermissionAction.read],
     [PermissionEntity.scan]: [],
     [PermissionEntity.custody]: [],
     [PermissionEntity.assetReminders]: [],

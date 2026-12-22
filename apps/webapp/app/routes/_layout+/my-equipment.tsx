@@ -666,13 +666,18 @@ export default function MyEquipmentPage() {
         mineCount={loaderData.myItems.length}
       />
       {loaderData.tab === "mine" ? (
-        <MyItems items={loaderData.myItems} memberId={loaderData.member.id} />
+        <MyItems
+          items={loaderData.myItems}
+          memberId={loaderData.member.id}
+          linkToPages
+        />
       ) : (
         <OfferedItems
           list={loaderData.list}
           filters={loaderData.filters}
           options={loaderData.filterOptions}
           memberId={loaderData.member.id}
+          linkToPages
         />
       )}
     </div>

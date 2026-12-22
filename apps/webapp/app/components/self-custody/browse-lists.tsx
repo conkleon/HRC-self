@@ -5,9 +5,11 @@
  * who they are: a bar naming them, two tabs ("Available" and "Your items"),
  * and in each tab a list of kits and single items with one big Take or Return
  * button per row. A quantity-tracked item's row also asks how many: how many
- * to take, or how many came back. Tapping a row's name or picture opens its
- * details (picture, description, where it lives, since when it is held, and
- * a kit's contents); a kit's chevron shows what is inside it in place. Rows
+ * to take, or how many came back. Tapping a row's name or picture opens the
+ * item's or kit's own page for a signed-in member (`linkToPages`), and a
+ * details dialog otherwise (picture, description, where it lives, since when
+ * it is held, and a kit's contents); a kit's chevron shows what is inside it
+ * in place. Rows
  * show a thumbnail when the item or kit has a picture, and an icon
  * otherwise. The Available tab searches as the volunteer types and
  * filters by kind, location and category; every choice lives in the URL, so
@@ -25,7 +27,13 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
 import { ChevronDown, Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Form, useLocation, useNavigation, useSubmit } from "react-router";
+import {
+  Form,
+  Link,
+  useLocation,
+  useNavigation,
+  useSubmit,
+} from "react-router";
 
 import Input from "~/components/forms/input";
 import { AssetsIcon } from "~/components/icons/library";
@@ -347,11 +355,25 @@ function UnitsField({
   );
 }
 
+/** Classes of a row's opener, whether it renders as a link or a button. */
+const ROW_OPENER_CLASSES =
+  "group -m-1 flex min-h-[44px] min-w-0 flex-1 items-center gap-3 rounded p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300";
+
+/** The signed-in page of a row: the asset's overview, or the kit's page. */
+function pagePath(item: BrowseItem) {
+  return item.kind === "kit"
+    ? `/kits/${item.id}`
+    : `/assets/${item.id}/overview`;
+}
+
 /**
  * One kit or item with its action button, which posts `intent`, the target
  * (`kitId` or `assetId`) and the volunteer. A quantity-tracked item also
  * posts `units` (see {@link UnitsField}), and a return can carry a note for
  * staff, rendered under the row and tied to the form by its id.
+ *
+ * @param props.linkToPages - Whether the name and picture link to the item's
+ *   or kit's page; otherwise they open {@link ItemDetailsDialog}
  */
 function ItemRow({
   item,
@@ -359,12 +381,14 @@ function ItemRow({
   intent,
   label,
   disabled,
+  linkToPages,
 }: {
   item: BrowseItem;
   memberId: string;
   intent: "take" | "return";
   label: string;
   disabled: boolean;
+  linkToPages: boolean;
 }) {
   const { t } = useTranslation();
   const details = [
@@ -390,35 +414,50 @@ function ItemRow({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const contentsId = `kit-contents-${intent}-${item.id}`;
   const formId = `${intent}-${item.kind}-${item.id}`;
+  // What the row's opener (a link or a button) shows: picture, name, facts.
+  const summary = (
+    <>
+      <Thumbnail kind={item.kind} imageUrl={item.imageUrl} />
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 break-words font-medium text-gray-900 group-hover:text-primary-700">
+          {item.title}
+          <span className="sr-only">
+            {" "}
+            {t("custody.browseLists.showDetails")}
+          </span>
+        </span>
+        {details.length > 0 ? (
+          <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-gray-600">
+            {details.map((detail) => (
+              <span key={detail} className="break-words">
+                {detail}
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </span>
+    </>
+  );
 
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 text-left">
-      <button
-        type="button"
-        onClick={() => setDetailsOpen(true)}
-        aria-haspopup="dialog"
-        className="group -m-1 flex min-h-[44px] min-w-0 flex-1 items-center gap-3 rounded p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
-      >
-        <Thumbnail kind={item.kind} imageUrl={item.imageUrl} />
-        <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 break-words font-medium text-gray-900 group-hover:text-primary-700">
-            {item.title}
-            <span className="sr-only">
-              {" "}
-              {t("custody.browseLists.showDetails")}
-            </span>
-          </span>
-          {details.length > 0 ? (
-            <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-gray-600">
-              {details.map((detail) => (
-                <span key={detail} className="break-words">
-                  {detail}
-                </span>
-              ))}
-            </span>
-          ) : null}
-        </span>
-      </button>
+      {linkToPages ? (
+        <Link
+          to={pagePath(item)}
+          className={tw(ROW_OPENER_CLASSES, "no-underline")}
+        >
+          {summary}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setDetailsOpen(true)}
+          aria-haspopup="dialog"
+          className={ROW_OPENER_CLASSES}
+        >
+          {summary}
+        </button>
+      )}
       {contents ? (
         <button
           type="button"
@@ -677,11 +716,13 @@ function Rows({
   memberId,
   intent,
   label,
+  linkToPages,
 }: {
   items: BrowseItem[];
   memberId: string;
   intent: "take" | "return";
   label: string;
+  linkToPages: boolean;
 }) {
   const disabled = useDisabled();
   return (
@@ -694,6 +735,7 @@ function Rows({
           intent={intent}
           label={label}
           disabled={disabled}
+          linkToPages={linkToPages}
         />
       ))}
     </ul>
@@ -705,13 +747,17 @@ function Rows({
  *
  * @param props.items - What they hold that they can return here
  * @param props.memberId - The volunteer's team member id
+ * @param props.linkToPages - Link each row to its item or kit page, for a
+ *   signed-in member; otherwise a row opens a details dialog
  */
 export function MyItems({
   items,
   memberId,
+  linkToPages = false,
 }: {
   items: BrowseItem[];
   memberId: string;
+  linkToPages?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -729,6 +775,7 @@ export function MyItems({
           memberId={memberId}
           intent="return"
           label={t("custody.browseLists.return")}
+          linkToPages={linkToPages}
         />
       )}
     </section>
@@ -902,17 +949,21 @@ function OfferedFilters({
  * @param props.filters - The current search and filters
  * @param props.options - Locations and categories to filter by
  * @param props.memberId - The volunteer's team member id
+ * @param props.linkToPages - Link each row to its item or kit page, for a
+ *   signed-in member; otherwise a row opens a details dialog
  */
 export function OfferedItems({
   list,
   filters,
   options,
   memberId,
+  linkToPages = false,
 }: {
   list: BrowseItemsPage;
   filters: BrowseListFilters;
   options: BrowseFilterOptions;
   memberId: string;
+  linkToPages?: boolean;
 }) {
   const { t } = useTranslation();
   const navigation = useNavigation();
@@ -957,6 +1008,7 @@ export function OfferedItems({
             memberId={memberId}
             intent="take"
             label={t("custody.browseLists.take")}
+            linkToPages={linkToPages}
           />
         )}
       </div>

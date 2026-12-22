@@ -1247,7 +1247,9 @@
         "read",
         "custody"
       ],
-      "note": [],
+      "note": [
+        "read"
+      ],
       "scan": [],
       "custody": [],
       "assetReminders": [],
@@ -1315,7 +1317,9 @@
       "kit": [
         "read"
       ],
-      "note": [],
+      "note": [
+        "read"
+      ],
       "scan": [],
       "custody": [],
       "assetReminders": [],
@@ -8268,7 +8272,9 @@
         "read",
         "custody"
       ],
-      "note": [],
+      "note": [
+        "read"
+      ],
       "scan": [],
       "custody": [],
       "assetReminders": [],
@@ -9545,7 +9551,9 @@
         "read",
         "custody"
       ],
-      "note": [],
+      "note": [
+        "read"
+      ],
       "scan": [],
       "custody": [],
       "assetReminders": [],
