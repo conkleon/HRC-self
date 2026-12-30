@@ -224,7 +224,7 @@ const QRScanner = () => {
 
   // Define the handler using useCallback to prevent recreating it on every render
   const handleCodeDetectionSuccess = useCallback(
-    ({ value, error, type }: OnCodeDetectionSuccessProps) => {
+    ({ value, error, type, barcodeType }: OnCodeDetectionSuccessProps) => {
       // IMPORTANT: Always use the current value from the ref
       const currentAction = actionRef.current;
 
@@ -263,7 +263,11 @@ const QRScanner = () => {
           }
 
           triggerSuccess();
-          void navigate(`/barcode/${encodeURIComponent(value)}`);
+          void navigate(
+            `/barcode/${encodeURIComponent(value)}${
+              barcodeType ? `?barcodeType=${barcodeType}` : ""
+            }`
+          );
           return;
         }
 

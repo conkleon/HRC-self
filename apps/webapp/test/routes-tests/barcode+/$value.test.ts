@@ -8,6 +8,7 @@
  *
  * @see {@link file://./../../../app/routes/barcode+/$value.tsx}
  */
+import { OrganizationRoles } from "@prisma/client";
 
 const { mockRequirePermission } = vi.hoisted(() => ({
   mockRequirePermission: vi.fn(),
@@ -52,14 +53,15 @@ import { loader } from "~/routes/barcode+/$value";
  *
  * @returns the redirect `Response`, or the thrown error response
  */
-async function view(value: string) {
+async function view(value: string, search = "") {
   try {
     return (await loader({
       request: new Request(
-        `http://localhost/barcode/${encodeURIComponent(value)}`,
+        `http://localhost/barcode/${encodeURIComponent(value)}${search}`,
         { headers: { "user-agent": "Mozilla/5.0" } }
       ),
-      params: { value },
+      // The router turns a slash inside a segment back into %2F.
+      params: { value: value.replaceAll("/", "%2F") },
       context: { getSession: () => ({ userId: "user-1" }) },
     } as unknown as Parameters<typeof loader>[0])) as Response;
   } catch (thrown) {
@@ -145,5 +147,54 @@ describe("GET /barcode/:value records the scan", () => {
     await view("NOPE");
 
     expect(mockRecordScanNonFatal).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /barcode/:value for an unregistered barcode", () => {
+  const asRole = (role: OrganizationRoles) =>
+    mockRequirePermission.mockResolvedValue({
+      organizationId: "org-1",
+      canUseBarcodes: true,
+      role,
+      userOrganizations: [{ organization: { id: "org-1", type: "TEAM" } }],
+    });
+
+  beforeEach(() => mockGetBarcodeByValue.mockResolvedValue(null));
+
+  it("offers someone who manages items to register it", async () => {
+    asRole(OrganizationRoles.ADMIN);
+    const response = (await view("NEW-1", "?barcodeType=Code128")) as Response;
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe(
+      "/barcode/NEW-1/link?barcodeType=Code128"
+    );
+  });
+
+  it("offers the same for a barcode left behind by a deleted item", async () => {
+    asRole(OrganizationRoles.ADMIN);
+    mockGetBarcodeByValue.mockResolvedValue({
+      id: "barcode-3",
+      assetId: null,
+      kitId: null,
+      organizationId: "org-1",
+    });
+    const response = (await view("OLD-1")) as Response;
+    expect(response.headers.get("Location")).toContain("/barcode/OLD-1/link");
+  });
+
+  it("answers not found to everyone else", async () => {
+    asRole(OrganizationRoles.BASE);
+    const thrown = await view("NEW-1");
+    expect(thrown).not.toBeInstanceOf(Response);
+    expect(JSON.stringify(thrown)).toContain("Barcode not found");
+  });
+
+  it("looks a code with a slash up by its real value", async () => {
+    asRole(OrganizationRoles.ADMIN);
+    await view("A/B 1%2");
+    expect(mockGetBarcodeByValue).toHaveBeenCalledWith({
+      value: "A/B 1%2",
+      organizationId: "org-1",
+    });
   });
 });

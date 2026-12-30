@@ -561,12 +561,60 @@ async function syncDepartmentMembership({
 }
 
 /**
+ * Adds the user as Base to every other workspace opened to their departments
+ * (`Organization.rcdMemberDepartmentIds`), whatever their department role.
+ *
+ * Create-only: existing memberships are skipped by the database, so roles given
+ * there by hand are kept and simultaneous sign-ins cannot collide.
+ */
+async function joinWorkspacesOpenToDepartments({
+  userId,
+  departmentIds,
+  departmentOrganizationIds,
+  memberName,
+}: {
+  userId: string;
+  departmentIds: string[];
+  /** The departments' own workspaces, whose roles are synced separately. */
+  departmentOrganizationIds: string[];
+  memberName: string;
+}) {
+  const workspaces = await db.organization.findMany({
+    where: {
+      type: OrganizationType.TEAM,
+      rcdMemberDepartmentIds: { hasSome: departmentIds },
+      id: { notIn: departmentOrganizationIds },
+    },
+    select: { id: true },
+  });
+  if (workspaces.length === 0) return;
+
+  await db.userOrganization.createMany({
+    data: workspaces.map(({ id }) => ({
+      userId,
+      organizationId: id,
+      roles: [OrganizationRoles.BASE],
+    })),
+    skipDuplicates: true,
+  });
+
+  for (const { id } of workspaces) {
+    await ensureUserTeamMember(db, {
+      userId,
+      organizationId: id,
+      name: memberName,
+    });
+  }
+}
+
+/**
  * Maps RCD V2 departments to Shelf TEAM workspaces and reconciles the signing-in
  * user's memberships:
  * - missing workspaces are created with `externalDepartmentId = department.id`
  * - missionAdmin -> ADMIN, volunteer -> BASE
  * - an existing OWNER role is preserved
  * - every department workspace gets a live TeamMember for the user
+ * - other workspaces opened to a department are joined as BASE
  *
  * Missing/empty departments return an empty result so the caller falls back to
  * the existing landing behaviour.
@@ -616,6 +664,13 @@ export async function syncRcdDepartmentWorkspaces({
       organizationRole: organizationRoleForRcdDepartmentRole(department.role),
     });
   }
+
+  await joinWorkspacesOpenToDepartments({
+    userId,
+    departmentIds: departments.map((department) => department.id),
+    departmentOrganizationIds: organizations.map(({ id }) => id),
+    memberName,
+  });
 
   return {
     organizations,

@@ -16,6 +16,41 @@
  * @see {@link file://./../routes/api+/mobile+/barcode.$value.ts}
  */
 
+/** Decodes a segment once; `fallback` when it is missing or malformed. */
+function decodeSegment(raw: string | undefined, fallback: string): string {
+  if (!raw) {
+    return fallback;
+  }
+
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    // A malformed escape (`50%` sent unencoded) is not decodable. The router's
+    // own `decodePath` swallows the same failure and hands back the segment
+    // untouched, so falling back to its result keeps the two consistent.
+    return fallback;
+  }
+}
+
+/**
+ * One path segment of a request URL, decoded exactly once.
+ *
+ * @param request - The incoming request; only its URL is read
+ * @param index - Position in the path, from 0: in `/barcode/X/link`, X is 1
+ * @param fallback - Returned when the segment cannot be decoded; pass the
+ *   route param
+ * @returns The segment as the client sent it, or `fallback`
+ */
+export function readRawPathSegment(
+  request: Request,
+  index: number,
+  fallback: string
+): string {
+  // The path starts with "/", so the first item of the split is empty.
+  const segments = new URL(request.url).pathname.split("/");
+  return decodeSegment(segments[index + 1], fallback);
+}
+
 /**
  * The last path segment of a request URL, decoded exactly once.
  *
@@ -31,18 +66,5 @@ export function readRawLastPathSegment(
   fallback: string
 ): string {
   const segments = new URL(request.url).pathname.split("/");
-  const raw = segments[segments.length - 1];
-
-  if (!raw) {
-    return fallback;
-  }
-
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    // A malformed escape (`50%` sent unencoded) is not decodable. The router's
-    // own `decodePath` swallows the same failure and hands back the segment
-    // untouched, so falling back to its result keeps the two consistent.
-    return fallback;
-  }
+  return decodeSegment(segments[segments.length - 1], fallback);
 }

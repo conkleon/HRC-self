@@ -67,6 +67,71 @@ async function assertBarcodeTargetBelongsToOrg({
 }
 
 /**
+ * Links a barcode that no item has. Deleting an item leaves its barcodes in the
+ * workspace, and a value is unique there, so the row is taken over.
+ *
+ * The write itself requires the row to be unlinked, so of two people claiming
+ * it at once only the first succeeds.
+ *
+ * @param args.value - The normalized value
+ * @returns The linked barcode, or null when an item already has it
+ */
+async function claimUnlinkedBarcode({
+  type,
+  value,
+  organizationId,
+  assetId,
+  kitId,
+}: Omit<CreateBarcodeParams, "userId">): Promise<Barcode | null> {
+  const { count } = await db.barcode.updateMany({
+    where: { value, organizationId, assetId: null, kitId: null },
+    data: { type, ...(assetId && { assetId }), ...(kitId && { kitId }) },
+  });
+  return count > 0
+    ? db.barcode.findFirst({ where: { value, organizationId } })
+    : null;
+}
+
+/**
+ * Marks the barcodes that exist in the workspace without an item, so that
+ * `createAsset` links those rows instead of adding a second one.
+ *
+ * @param args.barcodes - Barcodes for a new item
+ * @param args.organizationId - The caller's workspace
+ * @returns The same barcodes, with `existingId` where a row can be reused
+ */
+export async function withReusableBarcodes({
+  barcodes,
+  organizationId,
+}: {
+  barcodes: { type: BarcodeType; value: string }[];
+  organizationId: Organization["id"];
+}): Promise<{ type: BarcodeType; value: string; existingId?: string }[]> {
+  if (barcodes.length === 0) return [];
+
+  const unlinked = await db.barcode.findMany({
+    where: {
+      value: {
+        in: barcodes.map(({ type, value }) =>
+          normalizeBarcodeValue(type, value)
+        ),
+      },
+      organizationId,
+      assetId: null,
+      kitId: null,
+    },
+    select: { id: true, value: true },
+  });
+  const idByValue = new Map(unlinked.map(({ id, value }) => [value, id]));
+
+  return barcodes.map(({ type, value }) => ({
+    type,
+    value,
+    existingId: idByValue.get(normalizeBarcodeValue(type, value)),
+  }));
+}
+
+/**
  * Create a single barcode
  *
  * @throws {ShelfError} 400 when the target asset or kit is not in `organizationId`
@@ -113,6 +178,15 @@ export async function createBarcode({
       const target = prismaError.meta?.target;
 
       if (target && target.includes("value")) {
+        const reused = await claimUnlinkedBarcode({
+          type,
+          value: normalizeBarcodeValue(type, value),
+          organizationId,
+          assetId,
+          kitId,
+        });
+        if (reused) return reused;
+
         // Use existing validation function for detailed error messages
         const relationshipType = assetId ? "asset" : "kit";
         await validateBarcodeUniqueness(

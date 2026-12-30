@@ -32,6 +32,11 @@ import {
   VolunteerPicker,
 } from "~/components/self-custody/self-custody-steps";
 import { Button } from "~/components/shared/button";
+import { useSearchParams } from "~/hooks/search-params";
+import {
+  isRcdSignInAvailable,
+  rcdSignInPath,
+} from "~/modules/auth/rcd-return.server";
 import {
   getSelfCustodyState,
   selfReturnCustody,
@@ -105,7 +110,7 @@ function redact(state: SelfCustodyState): SelfCustodyState {
   return { ...state, holderName: "" };
 }
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
+export async function loader({ context, request, params }: LoaderFunctionArgs) {
   const { qrId } = getParams(params, ParamsSchema);
 
   try {
@@ -123,6 +128,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         workspaceName: organization.name,
         unlocked,
         state: unlocked ? state : redact(state),
+        signedIn: context.isAuthenticated,
+        rcdSignInPath:
+          !context.isAuthenticated && isRcdSignInAvailable()
+            ? rcdSignInPath(`/qr/${qrId}`, { offerPin: true })
+            : null,
       })
     );
   } catch (cause) {
@@ -290,8 +300,10 @@ async function unlock(
 
 export default function SelfCustodyPage() {
   const { t } = useTranslation();
-  const { qrId, workspaceName, unlocked, state } =
+  const { qrId, workspaceName, unlocked, state, signedIn, rcdSignInPath } =
     useLoaderData<typeof loader>();
+  const [searchParams] = useSearchParams();
+  const rcdFailed = searchParams.get("rcdError") === "1";
   const actionData = useActionData<
     DataOrErrorResponse & {
       done?: {
@@ -317,6 +329,10 @@ export default function SelfCustodyPage() {
       <p className="mb-6 text-gray-600">{workspaceName}</p>
 
       {state.item ? <ItemCard item={state.item} /> : null}
+
+      {rcdFailed && !actionData ? (
+        <FormError error={t("qr.qridSelfCustody.rcdSignInFailed")} />
+      ) : null}
 
       {actionData?.done ? (
         <DoneNotice {...actionData.done} />
@@ -344,17 +360,30 @@ export default function SelfCustodyPage() {
         </>
       )}
 
-      <div className="mt-8 text-center text-sm text-gray-500">
-        {t("qr.qridSelfCustody.staffMember")}{" "}
+      {rcdSignInPath ? (
         <Button
-          variant="link"
-          to={`/login?${new URLSearchParams({
-            redirectTo: `/qr/${qrId}`,
-          }).toString()}`}
+          variant="secondary"
+          width="full"
+          className="mt-8"
+          to={rcdSignInPath}
+          reloadDocument
         >
-          {t("qr.qridSelfCustody.logIn")}
+          {t("qr.qridSelfCustody.signInWithRcd")}
         </Button>
-      </div>
+      ) : null}
+      {signedIn ? null : (
+        <div className="mt-8 text-center text-sm text-gray-500">
+          {t("qr.qridSelfCustody.staffMember")}{" "}
+          <Button
+            variant="link"
+            to={`/login?${new URLSearchParams({
+              redirectTo: `/qr/${qrId}`,
+            }).toString()}`}
+          >
+            {t("qr.qridSelfCustody.logIn")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

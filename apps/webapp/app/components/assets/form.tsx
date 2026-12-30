@@ -253,7 +253,8 @@ type Props = Partial<
 > & {
   qrId?: Qr["id"] | null;
   tags?: Tag[];
-  barcodes?: Pick<Barcode, "id" | "value" | "type">[];
+  /** Rows to open with. A row without an `id` is not saved yet. */
+  barcodes?: (Pick<Barcode, "value" | "type"> & { id?: Barcode["id"] })[];
   vehicle?: {
     plate: string | null;
     unit: string;

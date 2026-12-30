@@ -5,13 +5,22 @@ import { config } from "~/config/shelf.config";
 import { deleteExpiredMobileAuthCodes } from "~/modules/auth/mobile-sso.server";
 import { createRcdMobileAuthCode } from "~/modules/auth/rcd-mobile-session.server";
 import {
+  clearRcdReturnTo,
+  qrPinPath,
+  readRcdReturnTo,
+} from "~/modules/auth/rcd-return.server";
+import {
   createRcdV2Session,
   resolveRcdV2User,
   setRcdLandingOrganization,
   syncRcdDepartmentWorkspaces,
   verifyRcdV2Token,
 } from "~/modules/auth/rcd-sso.server";
-import { setSelectedOrganizationIdCookie } from "~/modules/organization/context.server";
+import {
+  getSelectedOrganizationIdCookie,
+  setSelectedOrganizationIdCookie,
+} from "~/modules/organization/context.server";
+import { getUserOrganizations } from "~/modules/organization/service.server";
 import { detectFormatPrefsForPersistence } from "~/utils/client-hints";
 import { expireListPreferenceCookies, setCookie } from "~/utils/cookies.server";
 import { makeShelfError, ShelfError } from "~/utils/error";
@@ -22,6 +31,19 @@ const MOBILE_CALLBACK_URL = "shelf://auth-callback";
 
 /** S256 code challenge the companion app always sends (RFC 7636, 43 chars). */
 const MOBILE_CODE_CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * Whether the workspace selected in this browser is one of the user's. Someone
+ * returning to the page they were on keeps working in it.
+ */
+async function isInSelectedWorkspace(request: Request, userId: string) {
+  const selectedId = await getSelectedOrganizationIdCookie(request);
+  if (!selectedId) return false;
+  const memberships = await getUserOrganizations({ userId });
+  return memberships.some(
+    ({ organizationId }) => organizationId === selectedId
+  );
+}
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
   if (!config.enableRcdV2Sso) {
@@ -62,6 +84,9 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     }
     mobileCodeChallenge = rawCodeChallenge;
   }
+
+  // The page that asked for this sign-in. The companion has its own way back.
+  const returnTo = isMobile ? null : await readRcdReturnTo(request);
 
   try {
     const token = url.searchParams.get("token");
@@ -123,13 +148,20 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
       ["Cache-Control", "no-store"],
     ];
 
-    if (landingOrganizationId) {
+    if (
+      landingOrganizationId &&
+      !(returnTo && (await isInSelectedWorkspace(request, user.id)))
+    ) {
       headers.push(
         setCookie(await setSelectedOrganizationIdCookie(landingOrganizationId))
       );
     }
 
-    return redirect("/", { headers });
+    if (returnTo) {
+      headers.push(["Set-Cookie", await clearRcdReturnTo()]);
+    }
+
+    return redirect(returnTo ?? "/", { headers });
   } catch (cause) {
     const reason = makeShelfError(cause);
 
@@ -145,6 +177,18 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
         }),
         { headers: { "Cache-Control": "no-store" } }
       );
+    }
+
+    // Someone holding a scanned item can still go on with the PIN.
+    const pinPath = qrPinPath(returnTo, { failed: true });
+    if (pinPath) {
+      logException(reason);
+      return redirect(pinPath, {
+        headers: [
+          ["Set-Cookie", await clearRcdReturnTo()],
+          ["Cache-Control", "no-store"],
+        ],
+      });
     }
 
     throw data(error(reason), { status: reason.status });

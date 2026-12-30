@@ -49,7 +49,17 @@ vi.mock("~/modules/auth/mobile-sso.server", () => mobileSsoMocks);
 // data access is behind the mocked service above.
 vi.mock("~/database/db.server", () => ({ db: {} }));
 
+const memberships = vi.hoisted(() => ({ getUserOrganizations: vi.fn() }));
+// why: reads the caller's memberships from the database.
+vi.mock("~/modules/organization/service.server", () => memberships);
+
 const { loader } = await import("~/routes/_auth+/auth.sso");
+const { setSelectedOrganizationIdCookie } = await import(
+  "~/modules/organization/context.server"
+);
+const { serializeRcdReturnTo } = await import(
+  "~/modules/auth/rcd-return.server"
+);
 
 const claims = {
   sub: "42",
@@ -73,14 +83,27 @@ function mobileUrl(codeChallenge = MOBILE_CODE_CHALLENGE) {
 async function runLoader({
   url = "http://localhost/auth/sso",
   setSession = vi.fn(),
+  returnTo,
+  workspace,
 }: {
+  /** The workspace selected in this browser before the sign-in. */
+  workspace?: string;
   url?: string;
+  /** Path kept in the return cookie, as `/auth/rcd` stores it. */
+  returnTo?: string;
   setSession?: ReturnType<typeof vi.fn>;
 } = {}) {
   try {
+    const cookie = [
+      returnTo ? await serializeRcdReturnTo(returnTo) : "",
+      workspace ? await setSelectedOrganizationIdCookie(workspace) : "",
+    ]
+      .filter(Boolean)
+      .map((header) => header.split(";")[0])
+      .join("; ");
     const result = await loader(
       createLoaderArgs({
-        request: new Request(url),
+        request: new Request(url, { headers: { Cookie: cookie } }),
         context: { setSession } as never,
       })
     );
@@ -206,6 +229,100 @@ describe("/auth/sso", () => {
 
     assertIsDataWithResponseInit(error);
     expect(error.init?.status).toBe(401);
+  });
+
+  describe("returning to the page that asked for the sign-in", () => {
+    const url = "http://localhost/auth/sso?token=one-time-token";
+
+    it("returns a first-time user to the scanned QR once their workspaces exist", async () => {
+      state.enableRcdV2Sso = true;
+      const order: string[] = [];
+      rcdMocks.resolveRcdV2User.mockImplementation(() => {
+        order.push("account");
+        return Promise.resolve({ id: "new-user", email: "new@example.com" });
+      });
+      rcdMocks.syncRcdDepartmentWorkspaces.mockImplementation(() => {
+        order.push("workspaces");
+        return Promise.resolve({
+          organizations: [],
+          landingOrganizationId: "org-patra",
+        });
+      });
+
+      const { result, setSession } = await runLoader({
+        url,
+        returnTo: "/qr/abc",
+      });
+
+      const response = result as Response;
+      expect(order).toEqual(["account", "workspaces"]);
+      expect(setSession).toHaveBeenCalled();
+      expect(response.headers.get("Location")).toBe("/qr/abc");
+      expect(response.headers.get("Set-Cookie")).toMatch(
+        /__rcdReturnTo=;.*Max-Age=0/
+      );
+    });
+
+    it.each([
+      ["keeps the workspace they were working in", "org-other", false],
+      ["leaves a workspace they do not belong to", "org-foreign", true],
+      ["selects their department's when none was selected", undefined, true],
+    ])("%s", async (_name, workspace, switches) => {
+      state.enableRcdV2Sso = true;
+      memberships.getUserOrganizations.mockResolvedValue([
+        { organizationId: "org-patra" },
+        { organizationId: "org-other" },
+      ]);
+      rcdMocks.syncRcdDepartmentWorkspaces.mockResolvedValue({
+        organizations: [],
+        landingOrganizationId: "org-patra",
+      });
+
+      const { result } = await runLoader({
+        url,
+        returnTo: "/scanner",
+        workspace,
+      });
+
+      const cookies = (result as Response).headers.get("Set-Cookie") ?? "";
+      expect(cookies.includes("selected-organization-id=")).toBe(switches);
+    });
+
+    it("sends a failed scan sign-in to the PIN page instead of an error", async () => {
+      state.enableRcdV2Sso = true;
+      rcdMocks.verifyRcdV2Token.mockRejectedValue(new Error("expired"));
+
+      const { result, error } = await runLoader({ url, returnTo: "/qr/abc" });
+
+      expect(error).toBeNull();
+      expect((result as Response).headers.get("Location")).toBe(
+        "/qr/abc?pin=1&rcdError=1"
+      );
+    });
+
+    it("keeps the error page when no item was scanned", async () => {
+      state.enableRcdV2Sso = true;
+      rcdMocks.verifyRcdV2Token.mockRejectedValue(new Error("expired"));
+
+      const { error } = await runLoader({ url, returnTo: "/assets" });
+
+      assertIsDataWithResponseInit(error);
+    });
+
+    it("leaves the companion sign-in alone", async () => {
+      state.enableRcdV2Sso = true;
+
+      const { result } = await runLoader({
+        url: mobileUrl(),
+        returnTo: "/qr/abc",
+      });
+
+      assertIsDataWithResponseInit(result);
+      const headers = new Headers(
+        (result as { init?: ResponseInit }).init?.headers
+      );
+      expect(headers.get("set-cookie")).toBeNull();
+    });
   });
 
   describe("companion app (platform=mobile)", () => {

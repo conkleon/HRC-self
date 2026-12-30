@@ -3,7 +3,13 @@ import { OrganizationType, ScanCodeType, ScanSource } from "@prisma/client";
 import { redirect, data } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { z } from "zod";
+import { isRcdAuthSession } from "@server/session";
 import { ErrorContent } from "~/components/errors";
+import {
+  isRcdSignInAvailable,
+  rcdSignInPath,
+} from "~/modules/auth/rcd-return.server";
+import { validateRcdV2Session } from "~/modules/auth/rcd-sso.server";
 import { setSelectedOrganizationIdCookie } from "~/modules/organization/context.server";
 import { getUserOrganizations } from "~/modules/organization/service.server";
 import { getQr } from "~/modules/qr/service.server";
@@ -12,7 +18,8 @@ import {
   updateScan,
   updateScanGeolocation,
 } from "~/modules/scan/service.server";
-import { isSelfCustodyEnabled } from "~/modules/self-custody/settings.server";
+import { getSelfCustodyGate } from "~/modules/self-custody/settings.server";
+import { isUnlocked } from "~/modules/self-custody/unlock-cookie.server";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
 import { setCookie } from "~/utils/cookies.server";
 import { makeShelfError, ShelfError } from "~/utils/error";
@@ -28,10 +35,19 @@ import { ROLE_POLICIES, resolveRole } from "~/utils/permissions/role-access";
 export const meta = () => [{ title: appendToMetaTitle("QR code") }];
 
 export async function loader({ context, request, params }: LoaderFunctionArgs) {
-  const authSession = context.isAuthenticated
-    ? context.getSession()
-    : { userId: "anonymous" };
-  const { userId } = authSession;
+  let session = context.isAuthenticated ? context.getSession() : null;
+  // This page is public, so no middleware has checked that an RCD V2 session is
+  // still live. An expired one counts as signed out and is renewed below.
+  if (
+    session &&
+    isRcdAuthSession(session) &&
+    !(await validateRcdV2Session(session))
+  ) {
+    context.destroySession();
+    session = null;
+  }
+  const userId = session?.userId ?? "anonymous";
+  const searchParams = new URL(request.url).searchParams;
   const { qrId: id } = getParams(params, z.object({ qrId: z.string() }), {
     additionalData: { userId },
   });
@@ -42,6 +58,31 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     /**
      * If the QR doesn't exist, getQR will throw a 404
      */
+
+    /**
+     * Self-service custody lets people without a session in this workspace take
+     * or return a linked item. Read only for them: members never need it.
+     */
+    const isLinked = Boolean(qr.assetId || qr.kitId);
+    const selfCustodyGate =
+      !session && qr.organizationId && isLinked
+        ? await getSelfCustodyGate(qr.organizationId)
+        : null;
+
+    /**
+     * Sign the visitor in through RCD V2 and return here. Decided before the
+     * scan is recorded, so the return visit records it once, under their name.
+     * `pin=1` means they already chose the PIN or RCD V2 could not sign them
+     * in; an unlocked phone chose it earlier.
+     */
+    if (
+      selfCustodyGate &&
+      searchParams.get("pin") !== "1" &&
+      isRcdSignInAvailable() &&
+      !(await isUnlocked(request, selfCustodyGate))
+    ) {
+      return redirect(rcdSignInPath(`/qr/${id}`, { offerPin: true }));
+    }
 
     /**
      * Record the scan against the asset or kit the QR points at, in its
@@ -80,17 +121,15 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
      *  - If not, redirect to the login page, which will automatically then redirect back to here so all checks are performed again
      *  - If so, continue
      */
-    if (!context.isAuthenticated) {
-      /**
-       * A workspace with self-service custody lets volunteers without an
-       * account take or return the item; that page links staff to log in.
-       */
-      if (
-        qr.organizationId &&
-        (qr.assetId || qr.kitId) &&
-        (await isSelfCustodyEnabled(qr.organizationId))
-      ) {
-        return redirect(withScanId("self-custody"));
+    if (!session) {
+      /** The PIN page, which also links to both ways of signing in. */
+      if (selfCustodyGate) {
+        return redirect(
+          withScanId(
+            "self-custody",
+            searchParams.get("rcdError") === "1" ? { rcdError: "1" } : {}
+          )
+        );
       }
       return redirect(withScanId("not-logged-in", { redirectTo: `/qr/${id}` }));
     }
@@ -119,9 +158,7 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     /** There could be a case when you get removed from an organization while browsing it.
      * In this case what we do is we set the current organization to the first one in the list
      */
-    const userOrganizations = await getUserOrganizations({
-      userId: authSession.userId,
-    });
+    const userOrganizations = await getUserOrganizations({ userId });
     const organizations = userOrganizations.map((uo) => uo.organization);
     const organizationsIds = organizations.map((org) => org.id);
     const personalOrganization = organizations.find(
@@ -132,6 +169,10 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     );
 
     if (!organizationsIds.includes(qr.organizationId)) {
+      /** An outsider can still take or return a linked item with the PIN. */
+      if (isLinked && (await getSelfCustodyGate(qr.organizationId))) {
+        return redirect(withScanId("self-custody"));
+      }
       return redirect(withScanId("contact-owner"));
     }
 

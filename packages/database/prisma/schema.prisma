@@ -1081,6 +1081,10 @@ model Organization {
   // RCD V2 department mapped to this workspace (one TEAM workspace per department)
   externalDepartmentId String? @unique
 
+  // Further RCD V2 departments whose people join this workspace as Base when
+  // they sign in. Roles they already have here are never changed.
+  rcdMemberDepartmentIds String[] @default([])
+
   members TeamMember[]
   assets  Asset[]
   assetKits AssetKit[]

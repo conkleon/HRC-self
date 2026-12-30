@@ -574,5 +574,9 @@
     "theConsumedUnitsWereRemoved": "The consumed units were removed from stock; the rest are back in the available pool.",
     "theUnitsWereUsedUp": "The units were used up and have been removed from stock.",
     "theQuantityHasBeenReturned": "The quantity has been returned to the available pool."
+  },
+  "barcodeLinkAsset": {
+    "assigned": "Barcode assigned",
+    "scanNext": "The item now has this barcode. Open the scanner for the next one."
   }
 }

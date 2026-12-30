@@ -4,7 +4,15 @@ import { redirect, data } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { z } from "zod";
 import { ErrorContent } from "~/components/errors";
+import {
+  canRegisterBarcodes,
+  getBarcodeRegistrationRights,
+} from "~/modules/barcode/registration";
 import { getBarcodeByValue } from "~/modules/barcode/service.server";
+import {
+  barcodeLinkPath,
+  resolveBarcodeType,
+} from "~/modules/barcode/validation";
 import { setSelectedOrganizationIdCookie } from "~/modules/organization/context.server";
 import { recordScanNonFatal } from "~/modules/scan/service.server";
 import { appendToMetaTitle } from "~/utils/append-to-meta-title";
@@ -15,6 +23,7 @@ import {
   PermissionAction,
   PermissionEntity,
 } from "~/utils/permissions/permission.data";
+import { readRawPathSegment } from "~/utils/raw-path-param";
 import { requirePermission } from "~/utils/roles.server";
 
 export const meta = () => [{ title: appendToMetaTitle("Barcode") }];
@@ -22,12 +31,13 @@ export const meta = () => [{ title: appendToMetaTitle("Barcode") }];
 export async function loader({ context, request, params }: LoaderFunctionArgs) {
   const authSession = context.getSession();
   const { userId } = authSession;
-  const { value } = getParams(params, z.object({ value: z.string() }), {
+  const { value: param } = getParams(params, z.object({ value: z.string() }), {
     additionalData: { userId },
   });
+  const value = readRawPathSegment(request, 1, param);
 
   try {
-    const { organizationId, userOrganizations, canUseBarcodes } =
+    const { organizationId, userOrganizations, canUseBarcodes, role } =
       await requirePermission({
         userId,
         request,
@@ -55,8 +65,20 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     });
 
     /**
-     * If the barcode doesn't exist, getBarcodeByValue will return null
+     * No item has it: the value is new, or its item was deleted. People who
+     * manage items can register it on the spot.
      */
+    if (
+      !barcode?.assetId &&
+      !barcode?.kitId &&
+      canRegisterBarcodes(getBarcodeRegistrationRights(role))
+    ) {
+      const scannedType = new URL(request.url).searchParams.get("barcodeType");
+      return redirect(
+        barcodeLinkPath(value, resolveBarcodeType(scannedType, value))
+      );
+    }
+
     if (!barcode) {
       throw new ShelfError({
         cause: null,
@@ -130,7 +152,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     /** If its linked to an asset, redirect to the asset */
     if (barcode.assetId) {
       return redirect(
-        `/assets/${barcode.assetId}/overview?ref=barcode&barcodeValue=${value}`,
+        `/assets/${
+          barcode.assetId
+        }/overview?ref=barcode&barcodeValue=${encodeURIComponent(value)}`,
         {
           headers,
         }
@@ -138,7 +162,9 @@ export async function loader({ context, request, params }: LoaderFunctionArgs) {
     } else if (barcode.kitId) {
       /** If its linked to a kit, redirect to the kit */
       return redirect(
-        `/kits/${barcode.kitId}?ref=barcode&barcodeValue=${value}`,
+        `/kits/${barcode.kitId}?ref=barcode&barcodeValue=${encodeURIComponent(
+          value
+        )}`,
         {
           headers,
         }

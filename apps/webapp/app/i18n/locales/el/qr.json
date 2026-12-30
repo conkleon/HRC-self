@@ -94,7 +94,9 @@
   "qridSelfCustody": {
     "takeOrReturnAnItem": "Παραλαβή ή επιστροφή υλικού",
     "staffMember": "Είστε μέλος του προσωπικού;",
-    "logIn": "Σύνδεση"
+    "logIn": "Σύνδεση",
+    "signInWithRcd": "Σύνδεση με RCD",
+    "rcdSignInFailed": "Δεν ήταν δυνατή η σύνδεση μέσω RCD. Χρησιμοποιήστε το PIN ή δοκιμάστε ξανά."
   },
   "route": {
     "home": "Αρχική"

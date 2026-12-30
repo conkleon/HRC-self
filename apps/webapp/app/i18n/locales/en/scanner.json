@@ -462,5 +462,27 @@
       "requiredTitle": "Odometer required",
       "requiredMessage": "Enter the odometer or engine-hour reading for every vehicle in this batch."
     }
+  },
+  "unknownBarcode": {
+    "title": "This barcode isn't registered",
+    "text": "No item in this workspace has it yet. Add it to one now.",
+    "barcode": "Barcode",
+    "type": "Barcode type",
+    "assignToExisting": "Assign to an existing item",
+    "createNew": "Create a new item with it",
+    "scanAgain": "Scan again"
+  },
+  "assignBarcode": {
+    "title": "Assign the barcode",
+    "subHeading": "Choose the item that has this barcode: {{value}}",
+    "confirmTitle": "Assign the barcode to '{{title}}'?",
+    "confirmText": "{{value}} will open this item when scanned. Barcodes the item already has stay as they are.",
+    "cancel": "Cancel",
+    "confirm": "Assign",
+    "back": "Back",
+    "imageOf": "Image of {{title}}",
+    "noItems": "No items found",
+    "noItemsText": "Try another search, or create a new item with this barcode.",
+    "createNew": "Create a new item"
   }
 }

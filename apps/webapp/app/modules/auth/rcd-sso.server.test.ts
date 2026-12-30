@@ -63,8 +63,16 @@ const dbMocks = vi.hoisted(() => {
     create: vi.fn(),
     update: vi.fn(),
   };
-  const userOrganization = { upsert: vi.fn(), findUnique: vi.fn() };
-  const organization = { findUnique: vi.fn(), create: vi.fn() };
+  const userOrganization = {
+    upsert: vi.fn(),
+    findUnique: vi.fn(),
+    createMany: vi.fn(),
+  };
+  const organization = {
+    findUnique: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+  };
   const teamMember = { findFirst: vi.fn(), create: vi.fn() };
   const db = {
     externalIdentity,
@@ -146,6 +154,8 @@ beforeEach(() => {
   dbMocks.user.update.mockResolvedValue({});
   dbMocks.userOrganization.upsert.mockResolvedValue({});
   dbMocks.userOrganization.findUnique.mockResolvedValue(null);
+  dbMocks.userOrganization.createMany.mockResolvedValue({ count: 0 });
+  dbMocks.organization.findMany.mockResolvedValue([]);
   dbMocks.organization.findUnique.mockResolvedValue(null);
   dbMocks.organization.create.mockResolvedValue({ id: "org-athens" });
   dbMocks.teamMember.findFirst.mockResolvedValue(null);
@@ -912,6 +922,79 @@ describe("syncRcdDepartmentWorkspaces", () => {
       email: "jane@example.com",
     });
     expect(parsed.departments).toEqual([]);
+  });
+});
+
+describe("workspaces opened to a department", () => {
+  const sync = (role: "missionAdmin" | "volunteer") =>
+    syncRcdDepartmentWorkspaces({
+      userId: "user-1",
+      claims: claims({ departments: [{ id: "2", name: "Patra", role }] }),
+    });
+
+  it.each(["volunteer", "missionAdmin"] as const)(
+    "adds a %s as Base, never touching a membership they already have",
+    async (role) => {
+      dbMocks.organization.findMany.mockResolvedValue([
+        { id: "org-samarites" },
+        { id: "org-divers" },
+      ]);
+
+      const result = await sync(role);
+
+      expect(dbMocks.organization.findMany).toHaveBeenCalledWith({
+        where: {
+          type: OrganizationType.TEAM,
+          rcdMemberDepartmentIds: { hasSome: ["2"] },
+          id: { notIn: ["org-athens"] },
+        },
+        select: { id: true },
+      });
+      // skipDuplicates leaves existing rows, and so their roles, as they are,
+      // and makes two sign-ins at the same moment harmless.
+      expect(dbMocks.userOrganization.createMany).toHaveBeenCalledWith({
+        data: [
+          {
+            userId: "user-1",
+            organizationId: "org-samarites",
+            roles: [OrganizationRoles.BASE],
+          },
+          {
+            userId: "user-1",
+            organizationId: "org-divers",
+            roles: [OrganizationRoles.BASE],
+          },
+        ],
+        skipDuplicates: true,
+      });
+      // The only role ever rewritten is the department workspace's own.
+      expect(dbMocks.userOrganization.upsert).toHaveBeenCalledTimes(1);
+      expect(result.landingOrganizationId).toBe("org-athens");
+      expect(result.organizations).toHaveLength(1);
+    }
+  );
+
+  it("gives the person a team member in each, so they can hold items", async () => {
+    dbMocks.organization.findMany.mockResolvedValue([{ id: "org-divers" }]);
+    await sync("volunteer");
+    expect(dbMocks.teamMember.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ organizationId: "org-divers" }),
+      })
+    );
+  });
+
+  it("writes nothing when no workspace is opened to the department", async () => {
+    await sync("volunteer");
+    expect(dbMocks.userOrganization.createMany).not.toHaveBeenCalled();
+  });
+
+  it("looks nothing up for someone without a department", async () => {
+    await syncRcdDepartmentWorkspaces({
+      userId: "user-1",
+      claims: claims({ departments: [] }),
+    });
+    expect(dbMocks.organization.findMany).not.toHaveBeenCalled();
   });
 });
 

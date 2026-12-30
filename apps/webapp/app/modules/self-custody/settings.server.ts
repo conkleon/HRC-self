@@ -132,24 +132,36 @@ export async function setSelfCustodyPin({
   });
 }
 
+/** The workspace fields that decide how a visitor's scan is handled. */
+export type SelfCustodyGate = {
+  id: string;
+  selfCustodyEnabled: boolean;
+  selfCustodyPinUpdatedAt: Date | null;
+};
+
 /**
- * Whether anonymous scans of this workspace's QR codes open the self-service page.
+ * Reads whether visitors may use this workspace's self-service page.
  *
- * Non-fatal: every anonymous scan runs it, so a failed read logs and answers
- * false, and the scanner still reaches the regular not-logged-in page.
+ * Non-fatal: visitors' scans run it, so a failed read logs and answers null,
+ * and the scanner still reaches the regular page for visitors.
  *
  * @param organizationId - The workspace that owns the scanned QR
- * @returns The switch; false for an unknown workspace or a failed read
+ * @returns The workspace while self-service is on; null when it is off, for an
+ *   unknown workspace or after a failed read
  */
-export async function isSelfCustodyEnabled(
+export async function getSelfCustodyGate(
   organizationId: string
-): Promise<boolean> {
+): Promise<SelfCustodyGate | null> {
   try {
     const organization = await db.organization.findUnique({
       where: { id: organizationId },
-      select: { selfCustodyEnabled: true },
+      select: {
+        id: true,
+        selfCustodyEnabled: true,
+        selfCustodyPinUpdatedAt: true,
+      },
     });
-    return organization?.selfCustodyEnabled ?? false;
+    return organization?.selfCustodyEnabled ? organization : null;
   } catch (cause) {
     Logger.error(
       new ShelfError({
@@ -159,7 +171,7 @@ export async function isSelfCustodyEnabled(
         label: "Custody",
       })
     );
-    return false;
+    return null;
   }
 }
 

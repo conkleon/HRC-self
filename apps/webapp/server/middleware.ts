@@ -2,6 +2,10 @@ import { createMiddleware } from "hono/factory";
 import { pathToRegexp } from "path-to-regexp";
 import { getSession } from "remix-hono/session";
 
+import {
+  isRcdSignInAvailable,
+  rcdSignInPath,
+} from "~/modules/auth/rcd-return.server";
 import { validateRcdV2Session } from "~/modules/auth/rcd-sso.server";
 import {
   refreshAccessToken,
@@ -109,6 +113,29 @@ export function protect({
       const isValidRcdSession = await validateRcdV2Session(auth);
 
       if (!isValidRcdSession) {
+        // RCD V2 usually still knows the person, so a page load passes through
+        // it and comes back. Router requests cannot follow a redirect to
+        // another site and a form post would lose its body: both log in.
+        if (
+          isRcdSignInAvailable() &&
+          c.req.method === "GET" &&
+          !c.req.path.endsWith(".data")
+        ) {
+          const isPage = c.req.header("Accept")?.includes("text/html");
+          if (!isPage) {
+            // Event streams and images have nobody to sign in. The session is
+            // kept, so the next page load is the one that renews it.
+            return c.text("Session expired", 401);
+          }
+          if (!c.req.path.startsWith("/api/")) {
+            // The address as sent: `c.req.path` is decoded, and a header
+            // cannot carry characters outside Latin-1.
+            const { pathname, search } = new URL(c.req.url);
+            session.unset(authSessionKey);
+            return c.redirect(rcdSignInPath(`${pathname}${search}`));
+          }
+        }
+
         session.flash(
           "errorMessage",
           "Session might have expired. Please log in again."

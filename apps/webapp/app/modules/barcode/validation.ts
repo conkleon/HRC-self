@@ -307,3 +307,79 @@ export const BarcodeSchema = z
       });
     }
   });
+
+/**
+ * Types to try when a scan does not say which one it is. ExternalQR accepts any
+ * content, so it answers for nearly every value a handheld scanner types.
+ */
+const DETECTION_ORDER: BarcodeType[] = [
+  BarcodeType.ExternalQR,
+  BarcodeType.EAN13,
+  BarcodeType.Code39,
+  BarcodeType.DataMatrix,
+  BarcodeType.Code128,
+  BarcodeType.ITF,
+];
+
+/** Whether a value, once normalized for the type, is valid for it. */
+function fitsBarcodeType(type: BarcodeType, value: string): boolean {
+  return !validateBarcodeValue(type, normalizeBarcodeValue(type, value));
+}
+
+/**
+ * Finds a type for a value whose symbology is unknown.
+ *
+ * @param value - The scanned or typed value
+ * @returns The first type that accepts it, or null when none does
+ */
+export function detectBarcodeType(value: string): BarcodeType | null {
+  return DETECTION_ORDER.find((type) => fitsBarcodeType(type, value)) ?? null;
+}
+
+/**
+ * Lists every type a value could be stored as, for a person to choose from.
+ *
+ * @param value - The scanned or typed value
+ */
+export function barcodeTypesFor(value: string): BarcodeType[] {
+  return DETECTION_ORDER.filter((type) => fitsBarcodeType(type, value));
+}
+
+/**
+ * Turns a type taken from an address or a form into one the value can have.
+ *
+ * @param type - The claimed type, as untrusted text
+ * @param value - The barcode value
+ * @returns The claimed type when it is known and fits, else the detected one
+ */
+export function resolveBarcodeType(
+  type: string | null,
+  value: string
+): BarcodeType | null {
+  const known = DETECTION_ORDER.find((candidate) => candidate === type);
+  return known && fitsBarcodeType(known, value)
+    ? known
+    : detectBarcodeType(value);
+}
+
+/**
+ * The page that registers an unknown barcode.
+ *
+ * Read the value back with `readRawPathSegment`: route params cannot tell a
+ * slash from a literal `%2F`.
+ *
+ * @param value - The scanned value
+ * @param type - The scanned type, when known
+ * @param step - "asset" for the page that picks the item
+ */
+export function barcodeLinkPath(
+  value: string,
+  type: BarcodeType | null,
+  step?: "asset"
+): string {
+  return [
+    `/barcode/${encodeURIComponent(value)}/link`,
+    step ? `/${step}` : "",
+    type ? `?barcodeType=${type}` : "",
+  ].join("");
+}

@@ -15,6 +15,7 @@ import {
   validateBarcodeUniqueness,
   parseBarcodesFromImportData,
   importDataHasBarcodes,
+  withReusableBarcodes,
 } from "./service.server";
 
 // @vitest-environment node
@@ -36,6 +37,7 @@ vitest.mock("~/database/db.server", () => ({
       create: vitest.fn().mockResolvedValue({}),
       createMany: vitest.fn().mockResolvedValue({}),
       update: vitest.fn().mockResolvedValue({}),
+      updateMany: vitest.fn().mockResolvedValue({ count: 0 }),
       delete: vitest.fn().mockResolvedValue({}),
       deleteMany: vitest.fn().mockResolvedValue({}),
       findFirst: vitest.fn().mockResolvedValue(null),
@@ -1515,7 +1517,7 @@ describe("parseBarcodesFromImportData", () => {
       {
         key: "asset-1",
         title: "Test Asset 1",
-        barcode_Code128: "ABC123,,  ,DEF456", // Empty values and spaces
+        barcode_Code128: "ABC123,  ,DEF456", // Empty values and spaces
         barcode_Code39: "", // Empty string
         barcode_DataMatrix: "   ", // Only spaces
       },
@@ -1724,5 +1726,35 @@ describe("parseBarcodesFromImportData", () => {
     ).rejects.toThrow(
       "Some barcodes are already linked to other assets or kits in your organization"
     );
+  });
+});
+
+describe("withReusableBarcodes", () => {
+  it("points a barcode left behind by a deleted item at its row", async () => {
+    vitest
+      .mocked(db.barcode.findMany)
+      .mockResolvedValue([{ id: "old-1", value: "ABC123" }] as never);
+
+    await expect(
+      withReusableBarcodes({
+        barcodes: [
+          { type: BarcodeType.Code128, value: "abc123" },
+          { type: BarcodeType.Code128, value: "NEW123" },
+        ],
+        organizationId: "org-1",
+      })
+    ).resolves.toEqual([
+      { type: BarcodeType.Code128, value: "abc123", existingId: "old-1" },
+      { type: BarcodeType.Code128, value: "NEW123", existingId: undefined },
+    ]);
+    expect(db.barcode.findMany).toHaveBeenCalledWith({
+      where: {
+        value: { in: ["ABC123", "NEW123"] },
+        organizationId: "org-1",
+        assetId: null,
+        kitId: null,
+      },
+      select: { id: true, value: true },
+    });
   });
 });

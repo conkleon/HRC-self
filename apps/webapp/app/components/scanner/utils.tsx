@@ -2,8 +2,9 @@ import type { MutableRefObject } from "react";
 import { BarcodeType } from "@prisma/client";
 import { readBarcodes, type ReadResult } from "zxing-wasm/reader";
 import {
-  validateBarcodeValue,
+  detectBarcodeType,
   normalizeBarcodeValue,
+  validateBarcodeValue,
 } from "~/modules/barcode/validation";
 import { isQrId } from "~/utils/id";
 import { isShelfQrCode } from "~/utils/qr-code";
@@ -141,40 +142,6 @@ export function getBestBackCamera(devices: MediaDeviceInfo[]) {
  * @param position  The position of the detected barcode
  * @returns void
  */
-/**
- * Attempts to detect what type of barcode a value might be based on its characteristics
- * Returns the barcode type if it matches validation rules, null otherwise
- *
- * Note: Tests fixed-length types (Code39, DataMatrix) before variable-length Code128
- * to avoid misclassification of shorter values as Code128
- */
-function detectBarcodeType(value: string): BarcodeType | null {
-  // Check types by specificity: most restrictive validation rules first
-  // Order by specificity: URLs and flexible content first, then structured barcodes
-  const orderedTypes: BarcodeType[] = [
-    BarcodeType.ExternalQR, // 1-2048 characters, URLs and flexible content (check first for URLs)
-    BarcodeType.EAN13, // Exactly 13 numeric digits with check digit validation
-    BarcodeType.Code39, // 4-43 characters, alphanumeric only
-    BarcodeType.DataMatrix, // 4-100 characters
-    BarcodeType.Code128, // 4-40 characters, most permissive (check last)
-    // Every ITF value is also a valid Code 128, so a typed or keyboard-wedge
-    // value never lands here. The camera path reads the symbology from zxing
-    // ("ITF") and classifies ITF labels directly.
-    BarcodeType.ITF,
-  ];
-
-  for (const type of orderedTypes) {
-    // Use proper normalization for each type
-    const normalizedValue = normalizeBarcodeValue(type, value);
-    const validationError = validateBarcodeValue(type, normalizedValue);
-    if (!validationError) {
-      return type;
-    }
-  }
-
-  return null;
-}
-
 /**
  * Checks if a scanned value is a valid barcode format
  */

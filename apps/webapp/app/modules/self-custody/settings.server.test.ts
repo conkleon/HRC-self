@@ -10,8 +10,8 @@ import { db } from "~/database/db.server";
 import { verifyPin } from "./pin.server";
 import {
   browseLinkUrl,
+  getSelfCustodyGate,
   getSelfCustodySettings,
-  isSelfCustodyEnabled,
   listSelfCustodyLocationChoices,
   renderBrowseLinkQr,
   rotateSelfCustodyBrowseToken,
@@ -39,17 +39,24 @@ const findLocations = vi.mocked(db.location.findMany);
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("isSelfCustodyEnabled", () => {
-  it("reads the workspace switch", async () => {
-    findUnique.mockResolvedValue({ selfCustodyEnabled: true } as never);
-    await expect(isSelfCustodyEnabled("org-1")).resolves.toBe(true);
+describe("getSelfCustodyGate", () => {
+  it("reads the workspace while self-service is on", async () => {
+    const org = {
+      id: "org-1",
+      selfCustodyEnabled: true,
+      selfCustodyPinUpdatedAt: new Date("2026-10-01"),
+    };
+    findUnique.mockResolvedValue(org as never);
+    await expect(getSelfCustodyGate("org-1")).resolves.toEqual(org);
   });
 
-  it("answers false for an unknown workspace or a failed read", async () => {
+  it("answers null when it is off, unknown or cannot be read", async () => {
+    findUnique.mockResolvedValueOnce({ selfCustodyEnabled: false } as never);
+    await expect(getSelfCustodyGate("org-1")).resolves.toBeNull();
     findUnique.mockResolvedValueOnce(null);
-    await expect(isSelfCustodyEnabled("org-x")).resolves.toBe(false);
+    await expect(getSelfCustodyGate("org-x")).resolves.toBeNull();
     findUnique.mockRejectedValueOnce(new Error("db down"));
-    await expect(isSelfCustodyEnabled("org-1")).resolves.toBe(false);
+    await expect(getSelfCustodyGate("org-1")).resolves.toBeNull();
   });
 });
 

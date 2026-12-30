@@ -53,6 +53,15 @@ vi.mock("~/modules/self-custody/volunteers.server", async (importOriginal) => ({
 // otherwise open a real PostgreSQL connection.
 vi.mock("~/database/db.server", () => ({ db: { $connect: vi.fn() } }));
 
+const rcd = vi.hoisted(() => ({ available: true }));
+// why: whether RCD sign-in is set up is deployment configuration.
+vi.mock("~/modules/auth/rcd-return.server", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("~/modules/auth/rcd-return.server")
+  >()),
+  isRcdSignInAvailable: () => rcd.available,
+}));
+
 import { resetLockoutsForTests } from "~/modules/self-custody/lockout.server";
 import { hashPin } from "~/modules/self-custody/pin.server";
 import { action, loader } from "~/routes/qr+/_public+/$qrId_.self-custody";
@@ -87,8 +96,8 @@ const kit = {
 };
 
 const URL_ = "http://localhost/qr/qr-1/self-custody";
-const args = (request: Request) =>
-  ({ request, params: { qrId: "qr-1" }, context: {} }) as never;
+const args = (request: Request, context: Record<string, unknown> = {}) =>
+  ({ request, params: { qrId: "qr-1" }, context }) as never;
 
 /** A POST from the given client, optionally carrying a cookie. */
 function post(
@@ -122,6 +131,7 @@ async function unlock() {
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  rcd.available = true;
   resetLockoutsForTests();
   pinHash ||= await hashPin(PIN);
   mockGetState.mockResolvedValue({
@@ -159,6 +169,23 @@ describe("GET /qr/:qrId/self-custody", () => {
     );
     expect(open.body?.unlocked).toBe(true);
     expect(open.body?.state).toMatchObject({ holderName: "Maria P." });
+  });
+});
+
+describe("RCD sign-in on the PIN page", () => {
+  const get = async (context?: Record<string, unknown>) =>
+    read(await loader(args(new Request(URL_), context))).body;
+
+  it("is offered to signed-out visitors and returns to the scan", async () => {
+    expect((await get())?.rcdSignInPath).toBe(
+      "/auth/rcd?redirectTo=%2Fqr%2Fqr-1&pin=1"
+    );
+  });
+
+  it("is hidden when signed in or not set up", async () => {
+    expect((await get({ isAuthenticated: true }))?.rcdSignInPath).toBeNull();
+    rcd.available = false;
+    expect((await get())?.rcdSignInPath).toBeNull();
   });
 });
 

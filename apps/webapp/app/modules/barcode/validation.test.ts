@@ -1,5 +1,13 @@
 import { BarcodeType } from "@prisma/client";
-import { getExternalQrValueWarning, validateBarcodeValue } from "./validation";
+import { readRawPathSegment } from "~/utils/raw-path-param";
+import {
+  barcodeLinkPath,
+  barcodeTypesFor,
+  detectBarcodeType,
+  getExternalQrValueWarning,
+  resolveBarcodeType,
+  validateBarcodeValue,
+} from "./validation";
 
 // @vitest-environment node
 // 👋 see https://vitest.dev/guide/environment.html#environments-for-specific-files
@@ -111,4 +119,58 @@ describe("getExternalQrValueWarning", () => {
   ])("stays silent for %j", (value) => {
     expect(getExternalQrValueWarning(value)).toBeNull();
   });
+});
+
+describe("resolveBarcodeType", () => {
+  it("keeps a known type that fits the value", () => {
+    expect(resolveBarcodeType("ITF", "12345678")).toBe(BarcodeType.ITF);
+    expect(resolveBarcodeType("Code128", "abc-123")).toBe(BarcodeType.Code128);
+  });
+
+  it.each([null, "", "Nonsense", "toString"])(
+    "falls back to detection for the type %j",
+    (type) => {
+      expect(resolveBarcodeType(type, "ABC123")).toBe(
+        detectBarcodeType("ABC123")
+      );
+    }
+  );
+
+  it("falls back to detection when the type does not fit the value", () => {
+    expect(resolveBarcodeType("EAN13", "ABC123")).toBe(
+      detectBarcodeType("ABC123")
+    );
+  });
+
+  it("answers null for a value no type accepts", () => {
+    expect(resolveBarcodeType(null, "   ")).toBeNull();
+  });
+});
+
+describe("barcodeTypesFor", () => {
+  it("lists only the types that accept the value", () => {
+    const types = barcodeTypesFor("ABC-123");
+    expect(types).toContain(BarcodeType.Code128);
+    expect(types).not.toContain(BarcodeType.EAN13);
+    expect(types).not.toContain(BarcodeType.ITF);
+  });
+});
+
+describe("barcodeLinkPath", () => {
+  it("builds the page and the assign step", () => {
+    expect(barcodeLinkPath("ABC123", null)).toBe("/barcode/ABC123/link");
+    expect(barcodeLinkPath("ABC123", BarcodeType.Code39, "asset")).toBe(
+      "/barcode/ABC123/link/asset?barcodeType=Code39"
+    );
+  });
+
+  it.each(["A/B 1%2", "A%2FB", "https://example.com/x?a=1", "ΚΟΥΤΙ-7#3"])(
+    "carries %s through the address unchanged",
+    (value) => {
+      const request = new Request(
+        `http://localhost${barcodeLinkPath(value, null, "asset")}`
+      );
+      expect(readRawPathSegment(request, 1, "fallback")).toBe(value);
+    }
+  );
 });

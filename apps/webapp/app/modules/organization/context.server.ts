@@ -42,7 +42,8 @@ type SelectedOrganization = {
 
 type SelectedOrganizationCache = Map<string, Promise<SelectedOrganization>>;
 
-async function getSelectedOrganizationIdCookie(request: Request) {
+/** The workspace last selected in this browser; not checked against memberships. */
+export async function getSelectedOrganizationIdCookie(request: Request) {
   return parseCookie<SelectedOrganizationId>(
     selectedOrganizationIdCookie,
     request

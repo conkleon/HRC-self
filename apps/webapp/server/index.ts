@@ -274,6 +274,8 @@ export default createHonoServer<ServerEnv>({
           "/oauth/callback",
           "/oauth/callback/mobile", // Native-app SSO callback (web-delegated)
           "/auth/sso", // RCD V2 SSO handoff callback
+          "/auth/rcd", // Leaves for RCD V2 to sign in
+          "/auth/rcd/cancel", // Back from RCD V2 without signing in
           "/logout",
           "/otp",
           "/resend-otp",

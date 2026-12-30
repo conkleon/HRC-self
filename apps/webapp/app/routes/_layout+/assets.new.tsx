@@ -23,6 +23,8 @@ import {
   getAssetModel,
   getAssetModels,
 } from "~/modules/asset-model/service.server";
+import { barcodesFromSearchParams } from "~/modules/barcode/prefill";
+import { withReusableBarcodes } from "~/modules/barcode/service.server";
 import { getActiveCustomFields } from "~/modules/custom-field/service.server";
 import { createNote } from "~/modules/note/service.server";
 import { assertWhetherQrBelongsToCurrentOrganization } from "~/modules/qr/service.server";
@@ -282,7 +284,10 @@ export async function action({ context, request }: LoaderFunctionArgs) {
 
     /** Extract barcode data from form only if barcodes are enabled */
     const barcodes = canUseBarcodes
-      ? extractBarcodesFromFormData(formData)
+      ? await withReusableBarcodes({
+          barcodes: extractBarcodesFromFormData(formData),
+          organizationId,
+        })
       : [];
 
     const asset = await createAsset({
@@ -399,6 +404,7 @@ export default function NewAssetPage() {
       <div>
         <AssetForm
           qrId={qrId}
+          barcodes={barcodesFromSearchParams(searchParams)}
           categoryId={categoryFromUrl}
           sequentialId={nextSequentialId}
           bulkMode={bulkMode}

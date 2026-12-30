@@ -24,6 +24,7 @@ import { useSearchParams } from "~/hooks/search-params";
 import { useAutoFocus } from "~/hooks/use-auto-focus";
 import { getServerT } from "~/i18n/i18n.server";
 import { ContinueWithEmailForm } from "~/modules/auth/components/continue-with-email-form";
+import { isRcdSignInAvailable } from "~/modules/auth/rcd-return.server";
 import {
   INVALID_CREDENTIALS_MESSAGE,
   signInWithEmail,
@@ -64,7 +65,15 @@ export async function loader({ context }: LoaderFunctionArgs) {
   const subHeading = t("auth.pages.login.subHeading");
   const { disableSignup, disableSSO } = config;
 
-  return data(payload({ title, subHeading, disableSignup, disableSSO }));
+  return data(
+    payload({
+      title,
+      subHeading,
+      disableSignup,
+      disableSSO,
+      rcdSignIn: isRcdSignInAvailable(),
+    })
+  );
 }
 
 const LoginFormSchema = z.object({
@@ -214,7 +223,8 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 
 export default function IndexLoginForm() {
   const { t } = useTranslation();
-  const { disableSignup, disableSSO } = useLoaderData<typeof loader>();
+  const { disableSignup, disableSSO, rcdSignIn } =
+    useLoaderData<typeof loader>();
   const zo = useZorm("NewQuestionWizardScreen", LoginFormSchema);
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? undefined;
@@ -251,6 +261,19 @@ export default function IndexLoginForm() {
         <div role="alert" className="mb-8 text-center text-error-600">
           {t("auth.login.thisEmailAddressSignsIn")}
         </div>
+      ) : null}
+      {rcdSignIn ? (
+        <Button
+          variant="secondary"
+          width="full"
+          className="mb-6 text-center"
+          to={`/auth/rcd?${new URLSearchParams({
+            redirectTo: redirectTo ?? "/",
+          }).toString()}`}
+          reloadDocument
+        >
+          {t("auth.login.signInWithRcd")}
+        </Button>
       ) : null}
       <Form ref={zo.ref} method="post" replace className="flex flex-col gap-5">
         <div>

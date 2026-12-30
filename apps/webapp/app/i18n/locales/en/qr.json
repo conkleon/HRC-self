@@ -94,7 +94,9 @@
   "qridSelfCustody": {
     "takeOrReturnAnItem": "Take or return an item",
     "staffMember": "Staff member?",
-    "logIn": "Log in"
+    "logIn": "Log in",
+    "signInWithRcd": "Sign in with RCD",
+    "rcdSignInFailed": "We couldn't sign you in with RCD. Use the PIN or try again."
   },
   "route": {
     "home": "Home"
